@@ -92,6 +92,9 @@ export function AppNav({ admin, unreadCount, name, email, appName, logoUrl, show
       labels={{ skip: t.common.skipToContent, navigation: t.nav.mainAria, more: t.admin.nav.more, close: t.common.close }}
       brand={brand}
       sidebarHeader={sidebarHeader}
+      // The header's own 0.75rem below the status bar, not inside it: under
+      // iOS's status bar the inset alone would put the logo against the clock.
+      classNames={{ header: "pt-[calc(env(safe-area-inset-top)+0.75rem)]" }}
       actions={
         <>
           <NotificationBell unreadCount={unreadCount} />
