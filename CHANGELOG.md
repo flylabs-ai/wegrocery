@@ -30,7 +30,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ### Fixed
 - 🛒 **The last product is fully visible.** On phones and tablets the "Total / Confirm" bar no longer covers half of the last product at the end of the list.
-- 📱 **A sharp header on iPhone.** In the dark theme the installed app fills the status bar with the header's colour, so iOS's dark fade no longer dims the logo and the profile icon. Open the app again after the update to see it.
+- 📱 **A sharp header on iPhone.** In the installed app the header leaves a little more room at the top, so the fade iOS draws under its status bar no longer dims the logo and the profile icon.
 - [tech] **Quieter logs on public pages.** Opening the sign-in page or the group page without being signed in no longer logs an "Unauthorized access" error from the app launch counter.
 
 ## [1.55.0] - 2026-11-27

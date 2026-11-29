@@ -17,7 +17,7 @@ FlyLabs Kit 0.25, profile `white-label` (`flylabs-kit.json`): modules auth, chan
 
 ## Waiting on `staging` for the next release
 
-- Version 1.55.1 (prepared): the order page's sticky bar no longer covers the last product (PR #491), the installed app uses the `black-translucent` status bar in the dark theme so iOS 26's fade no longer dims the header (PR #491, to be checked on a real iPhone), and signed-out app launches are no longer logged as errors (PR #490). No migration or configuration change.
+- Version 1.55.1 (prepared): the order page's sticky bar no longer covers the last product (PR #491), the header of the installed iPhone app leaves room for the fade iOS 26 draws under its status bar (PR #491 and the follow-up; `black-translucent` was tried on staging and changed nothing), and signed-out app launches are no longer logged as errors (PR #490). No migration or configuration change.
 
 ## In 1.55.0
 

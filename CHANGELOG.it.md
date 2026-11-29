@@ -31,7 +31,7 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ### Risolto
 - 🛒 **L'ultimo prodotto si vede tutto.** Su telefono e tablet la barra "Totale / Conferma" non copre più metà dell'ultimo prodotto in fondo alla lista.
-- 📱 **Intestazione nitida su iPhone.** Nel tema scuro l'app installata riempie la barra di stato col colore dell'intestazione, così la sfumatura scura di iOS non offusca più logo e icona del profilo. Riapri l'app dopo l'aggiornamento per vederlo.
+- 📱 **Intestazione nitida su iPhone.** Nell'app installata l'intestazione lascia un po' più di spazio in alto, così la sfumatura che iOS disegna sotto la barra di stato non offusca più logo e icona del profilo.
 - [tecnico] **Log più puliti sulle pagine pubbliche.** Aprire la pagina di accesso o quella del gruppo senza aver fatto l'accesso non registra più un errore "Accesso non autorizzato" dal contatore di avvio dell'app.
 
 ## [1.55.0] - 2026-11-27
