@@ -32,6 +32,7 @@ const jetbrainsMono = JetBrains_Mono({
 // request; language stays the deploy's.
 export async function generateMetadata(): Promise<Metadata> {
   const b = await getBrand();
+  const chosen = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return {
     title: {
       default: b.appName,
@@ -40,7 +41,11 @@ export async function generateMetadata(): Promise<Metadata> {
     description: b.description,
     appleWebApp: {
       capable: true,
-      statusBarStyle: "default",
+      // iOS 26 draws a dark fade under its own status bar that dims the top
+      // of the header in the dark theme. With "black-translucent" the page
+      // runs under the status bar and the header's colour fills it instead.
+      // Its clock and icons are always white, so only the dark theme gets it.
+      statusBarStyle: chosen === "dark" ? "black-translucent" : "default",
       title: b.shortName,
     },
     formatDetection: { telephone: false },
