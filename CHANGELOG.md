@@ -24,7 +24,13 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.55.1] - 2026-11-30
+
+*The last product of the order is no longer hidden, and the top of the installed app is sharp again.*
+
 ### Fixed
+- 🛒 **The last product is fully visible.** On phones and tablets the "Total / Confirm" bar no longer covers half of the last product at the end of the list.
+- 📱 **A sharp header on iPhone.** In the dark theme the installed app fills the status bar with the header's colour, so iOS's dark fade no longer dims the logo and the profile icon. Open the app again after the update to see it.
 - [tech] **Quieter logs on public pages.** Opening the sign-in page or the group page without being signed in no longer logs an "Unauthorized access" error from the app launch counter.
 
 ## [1.55.0] - 2026-11-27
@@ -1038,6 +1044,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ---
 
+[1.55.1]: https://github.com/flylabs-ai/wegrocery/compare/v1.55.0...v1.55.1
 [1.55.0]: https://github.com/flylabs-ai/wegrocery/releases/tag/v1.55.0
 [1.54.0]: https://github.com/flylabs-ai/wegrocery/releases/tag/v1.54.0
 [1.53.0]: https://github.com/flylabs-ai/wegrocery/releases/tag/v1.53.0
