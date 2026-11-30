@@ -31,6 +31,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 ### Fixed
 - 🛒 **The last product is fully visible.** On phones and tablets the "Total / Confirm" bar no longer covers half of the last product at the end of the list.
 - 📱 **A sharp header on iPhone.** In the installed app the header leaves a little more room at the top, so the fade iOS draws under its status bar no longer dims the logo and the profile icon.
+- 💳 **"Review and pay" on Home.** The button on a draft to pay now says where it leads: to the order, to check it before paying.
 - [tech] **Quieter logs on public pages.** Opening the sign-in page or the group page without being signed in no longer logs an "Unauthorized access" error from the app launch counter.
 
 ## [1.55.0] - 2026-11-27

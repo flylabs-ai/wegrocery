@@ -55,7 +55,7 @@ export const it = {
     notOrdered: "Non hai ancora ordinato.",
     orderCta: "Ordina",
     editCta: "Modifica",
-    payCta: "Paga",
+    payCta: "Rivedi e paga",
     paidBadge: "Pagato",
     noOpenNow: "Nessun ordine aperto adesso.",
     nextOpens: (when: string, title: string) => `Il prossimo apre ${when}: ${title}.`,
