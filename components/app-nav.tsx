@@ -92,6 +92,9 @@ export function AppNav({ admin, unreadCount, name, email, appName, logoUrl, show
       labels={{ skip: t.common.skipToContent, navigation: t.nav.mainAria, more: t.admin.nav.more, close: t.common.close }}
       brand={brand}
       sidebarHeader={sidebarHeader}
+      // The header's own 0.75rem below the status bar, plus room for iOS's
+      // fade in the installed iPhone app (--standalone-top, app/globals.css).
+      classNames={{ header: "pt-[calc(env(safe-area-inset-top)+0.75rem+var(--standalone-top,0px))]" }}
       actions={
         <>
           <NotificationBell unreadCount={unreadCount} />

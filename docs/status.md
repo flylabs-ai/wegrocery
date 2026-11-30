@@ -2,23 +2,22 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-11-27 (1.55.0 prepared: PWA and Web Push).
+Last updated: 2026-11-29 (1.55.1 prepared: order bar and iOS status bar).
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.54.0 (2026-11-26) | up to `0057` |
-| Public demo (`main`) | 1.54.0 | up to `0056` (`0057` before the 1.55.0 merge, from the Console) |
+| Production (`main`) | 1.55.0 (2026-11-27) | up to `0057` |
+| Public demo (`main`) | 1.55.0 | up to `0057` |
 | Example brand installation | 1.52.1 | up to `0056` (migrates on build) |
-| Staging (`staging`) | 1.55.0 prepared | up to `0057` (Neon branch `staging`) |
+| Staging (`staging`) | 1.55.1 prepared | up to `0057` (Neon branch `staging`) |
 
 FlyLabs Kit 0.25, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
 ## Waiting on `staging` for the next release
 
-- PWA standard (spec v1.2), WGR-06: sign-in returns to the page asked for. `proxy.ts` redirects a GET of a page without a session to `/login?next=<path+query>` and passes the asked path to the page in `x-wegrocery-path` for an expired session (`requireUserSession`); `safeCallbackPath` is replaced by `safeInternalPath`/`nextAfterLogin` (`lib/auth/hosts.ts`, Stellar's `safeNext` rules, refuses control characters such as `"/\t/evil.example"`). No migration or configuration change.
-- Version 1.55.0 (prepared): PWA and Web Push W1 to W7 below plus WGR-06 above. Migration `0057` (applied on staging and production, demo before the merge). Push delivery stays `simulated` everywhere until the pilot (`PUSH_PILOT_MEMBER_IDS`, only in Production).
+- Version 1.55.1 (prepared): the order page's sticky bar no longer covers the last product (PR #491), the header of the installed iPhone app leaves room for the fade iOS 26 draws under its status bar (PR #491 and the follow-up; `black-translucent` was tried on staging and changed nothing), and signed-out app launches are no longer logged as errors (PR #490). No migration or configuration change.
 
 ## In 1.55.0
 
@@ -36,6 +35,7 @@ FlyLabs Kit 0.25, profile `white-label` (`flylabs-kit.json`): modules auth, chan
 
 ## Recent releases
 
+- **1.55.0** (2026-11-27): PWA and Web Push groundwork (W1 to W7), sign-in returns to the page asked for.
 - **1.54.0** (2026-11-26): the deadline reads the same everywhere, and moving the close of an open cycle notifies members (PR #475).
 - **1.53.0** (2026-11-23): Treasury records manual credits and charges with a reason and a balance preview (PR #473).
 - **1.52.3** (2026-11-22): compact Admin cycle activity and a searchable cycle picker (PRs #468, #469 and #471).

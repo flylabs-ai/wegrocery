@@ -55,7 +55,7 @@ export const es: Strings = {
     notOrdered: "Todavía no has pedido.",
     orderCta: "Pedir",
     editCta: "Modificar",
-    payCta: "Pagar",
+    payCta: "Revisar y pagar",
     paidBadge: "Pagado",
     noOpenNow: "Ahora no hay pedidos abiertos.",
     nextOpens: (when: string, title: string) => `El próximo abre ${when}: ${title}.`,

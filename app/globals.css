@@ -54,6 +54,19 @@
   }
 }
 
+/* The installed app on iPhone: iOS 26 draws a fade about 30pt tall under
+   its own status bar, over the top of the page, and it dims the header's
+   logo and avatar. The header keeps that much more room at the top there
+   (components/app-nav.tsx), so the fade falls on its empty background.
+   -webkit-touch-callout is only supported by WebKit on iOS. */
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      --standalone-top: 1.25rem;
+    }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

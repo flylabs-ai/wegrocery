@@ -25,6 +25,16 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.55.1] - 2026-11-30
+
+*L'ultimo prodotto dell'ordine non resta più nascosto, e la parte alta dell'app installata torna nitida.*
+
+### Risolto
+- 🛒 **L'ultimo prodotto si vede tutto.** Su telefono e tablet la barra "Totale / Conferma" non copre più metà dell'ultimo prodotto in fondo alla lista.
+- 📱 **Intestazione nitida su iPhone.** Nell'app installata l'intestazione lascia un po' più di spazio in alto, così la sfumatura che iOS disegna sotto la barra di stato non offusca più logo e icona del profilo.
+- 💳 **"Rivedi e paga" in Home.** Il pulsante sulla bozza da pagare ora dice dove porta: all'ordine, per ricontrollarlo prima di pagare.
+- [tecnico] **Log più puliti sulle pagine pubbliche.** Aprire la pagina di accesso o quella del gruppo senza aver fatto l'accesso non registra più un errore "Accesso non autorizzato" dal contatore di avvio dell'app.
+
 ## [1.55.0] - 2026-11-27
 
 *Le notifiche sui dispositivi si preparano: l'app installata funziona offline e i link portano dove puntano.*
@@ -1037,6 +1047,7 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ---
 
+[1.55.1]: https://github.com/flylabs-ai/wegrocery/compare/v1.55.0...v1.55.1
 [1.55.0]: https://github.com/flylabs-ai/wegrocery/releases/tag/v1.55.0
 [1.54.0]: https://github.com/flylabs-ai/wegrocery/releases/tag/v1.54.0
 [1.53.0]: https://github.com/flylabs-ai/wegrocery/releases/tag/v1.53.0

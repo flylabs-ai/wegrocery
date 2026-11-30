@@ -7,7 +7,7 @@ export function ShellSkeleton() {
       {/* The rail (tablet) or sidebar (PC), without items. */}
       <div className="sticky top-0 hidden h-dvh w-20 shrink-0 border-r border-border bg-card md:block lg:w-56" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 pt-[calc(env(safe-area-inset-top)+0.75rem+var(--standalone-top,0px))] md:hidden">
           <div className="h-[26px] w-28 animate-pulse rounded-md bg-tint/[0.05]" />
           {/* The bell and the avatar. */}
           <div className="flex gap-2">

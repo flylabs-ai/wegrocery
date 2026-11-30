@@ -126,8 +126,11 @@ export function OrderTotals({ orderTotal, payAmount, afterBalance, walletFeeCent
 
   return (
     // Just above the kit shell's bottom bar: --app-bottom is its height
-    // (with the safe area) on phones and 0 from md (components/shell).
-    <div className="sticky z-10 -mx-4 mt-4 -mb-[calc(var(--app-bottom)+1rem)] bottom-(--app-bottom) md:-mx-6 md:-mb-6 md:bottom-0 lg:hidden [transform:translateZ(0)]">
+    // (with the safe area) on phones and 0 from md (components/shell). The
+    // negative margin takes back only main's 1rem: the --app-bottom part of
+    // main's padding stays under the bar, so at the end of the list the bar
+    // rests above the bottom nav instead of covering the last product.
+    <div className="sticky z-10 -mx-4 mt-4 -mb-4 bottom-(--app-bottom) md:-mx-6 md:-mb-6 md:bottom-0 lg:hidden [transform:translateZ(0)]">
       <div className="border-t border-border bg-background px-4 py-2.5 md:px-6">
         {error && (
           <p className="mb-2 text-[13px] leading-[1.4] text-destructive">{error}</p>
