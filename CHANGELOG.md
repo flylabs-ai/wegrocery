@@ -25,6 +25,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 ## [Unreleased]
 
 ### Changed
+- 🏦 **Admins see the drafts paid by bank debit.** In a cycle's Orders → Drafts, a draft paid by SEPA and waiting for the bank says so, with the amount and when it was paid.
 - 🔔 **Simpler notification settings.** Four groups instead of seven: Payments and balance, Order to confirm, Order cycles, Pickup. Everything that moves your money now also arrives by email, unless you turn it off; saved choices are kept.
 
 ## [1.56.0] - 2026-12-04

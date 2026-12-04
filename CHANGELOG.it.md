@@ -26,6 +26,7 @@ dettagli tecnici", la release su GitHub la tiene.
 ## [Unreleased]
 
 ### Modificato
+- 🏦 **L'admin vede le bozze pagate con addebito bancario.** In Ordini → Bozze di un ciclo, una bozza pagata con SEPA e in attesa della banca lo dice, con importo e ora del pagamento.
 - 🔔 **Preferenze notifiche più semplici.** Quattro gruppi invece di sette: Pagamenti e saldo, Ordine da confermare, Cicli d'ordine, Ritiro. Tutto ciò che muove i tuoi soldi arriva ora anche via email, se non la spegni; le scelte già salvate restano.
 
 ## [1.56.0] - 2026-12-04
