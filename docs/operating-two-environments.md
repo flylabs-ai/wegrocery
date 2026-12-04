@@ -167,6 +167,30 @@ npx -y neonctl branches reset staging --parent \
 
 After a reset, re-apply the pending migrations to `staging` (next section).
 
+### Test cycles kept ready on staging
+
+Every night (job `staging-fixtures` of `.github/workflows/demo-reset.yml`,
+02:00 UTC, also runnable by hand) `scripts/staging-fixtures.ts` makes sure
+staging has five test cycles, ids `cyc_test_<kind>_<timestamp>`:
+
+| Kind | Payment | What it is for |
+|---|---|---|
+| `wallet_open` | wallet | open, closes in about a week |
+| `card_long` | card, 2% fee | open, closes more than 5 business days ahead: SEPA Direct Debit offered |
+| `card_short` | card, 2% fee | open, closes in 1-4 business days: SEPA left out |
+| `wallet_planned`, `card_planned` | wallet, card | planned, opens in about a week (the app's cron opens it) |
+
+A cycle that no longer fits its kind gets a replacement. The old one is
+deleted at once when nobody touched it, after its close when it holds orders
+or drafts but no money, and never when it holds a payment, a refund or a
+ledger row (the job warns about it: close it by hand). Products come from
+the suppliers' catalogue. The script writes straight to the database (no
+notices) and refuses a database without the preview admin account or with
+more than a few non-`@example.com` members, so it cannot run on production
+or the demo. It needs the repository secret `STAGING_DATABASE_URL` (the
+`app_rw` connection string of the Neon branch `staging`); without it the job
+is skipped.
+
 ## Database migrations
 
 Migrations are hand-written `drizzle/NNNN_*.sql` files (additive, idempotent,
