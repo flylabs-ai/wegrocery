@@ -2,22 +2,26 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-04 (1.56.0 prepared: SEPA on order payments, confirm dialogs).
+Last updated: 2026-12-04 (1.57.0 prepared: notifications in four groups, SEPA drafts in Admin).
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.55.1 (2026-11-30) | up to `0057` |
-| Public demo (`main`) | 1.55.1 | up to `0057` |
-| Example brand installation | 1.55.1 | up to `0057` (migrates on build) |
-| Staging (`staging`) | 1.56.0 prepared | up to `0057` (Neon branch `staging`) |
+| Production (`main`) | 1.56.0 (2026-12-04) | up to `0057` |
+| Public demo (`main`) | 1.56.0 | up to `0057` |
+| Example brand installation | 1.56.0 | up to `0057` (migrates on build) |
+| Staging (`staging`) | 1.57.0 prepared | up to `0057` (Neon branch `staging`) |
 
 FlyLabs Kit 0.25.1, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
 ## Waiting on `staging` for the next release
 
-- Version 1.56.0 (prepared). SEPA Direct Debit on order payments (PR #499, #502): the order Checkout leaves `sepa_debit` out when the cycle closes in fewer than 5 business days (TARGET2 calendar), has no close date, or replaces a waiting payment (`lib/payments/delayed-methods.ts`). A completed, unpaid Checkout is remembered (`payment_intent_id` on the pending row, `lib/payments/delayed-store.ts`) and shown as "Pagamento in attesa di conferma" on Home and the order page; "Paga subito con carta" closes the waiting row as `failed` (audit `order_payment_superseded`), and if the bank pays it later the existing closed-but-paid path refunds its order part. Draft reminders skip members with a pending order payment. Top-ups keep every method. A pending row reads as waiting only once its PaymentIntent is recorded. Confirm dialogs no longer push the confirm button out on tablets and desktops (PR #500, Kit 0.25.1). No migration or configuration change.
+- Version 1.57.0 (prepared). Notification preferences in four groups (PR #505): `payments` (all money types, email on by default), `draft_reminder`, `cycles`, `pickup` (`lib/notifications/categories.ts`). Legacy rows are folded in code (OR of the old effective values) and deleted when a member saves the new group; old unsubscribe links map to the new group. Admin cycle drafts show a pending SEPA order payment with amount and time (PR #507). No migration or configuration change.
+
+## In 1.56.0
+
+- SEPA Direct Debit on order payments (PR #499, #502): the order Checkout leaves `sepa_debit` out when the cycle closes in fewer than 5 business days (TARGET2 calendar), has no close date, or replaces a waiting payment (`lib/payments/delayed-methods.ts`). A completed, unpaid Checkout is remembered (`payment_intent_id` on the pending row, `lib/payments/delayed-store.ts`) and shown as "Pagamento in attesa di conferma" on Home and the order page; "Paga subito con carta" closes the waiting row as `failed` (audit `order_payment_superseded`), and if the bank pays it later the existing closed-but-paid path refunds its order part. Draft reminders skip members with a pending order payment. Top-ups keep every method. A pending row reads as waiting only once its PaymentIntent is recorded. Confirm dialogs no longer push the confirm button out on tablets and desktops (PR #500, Kit 0.25.1). No migration or configuration change.
 
 ## In 1.55.0
 
