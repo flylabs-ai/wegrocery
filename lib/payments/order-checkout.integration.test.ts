@@ -89,7 +89,7 @@ describeDb("expiring open order checkouts", () => {
     await sql`UPDATE payments SET status = 'expired' WHERE payment_id = ${p.paymentId}`;
   });
 
-  it("reads a pending row as waiting for the bank once the completed event or the Checkout's life says so", async () => {
+  it("reads a pending row as waiting for the bank only once its PaymentIntent is recorded", async () => {
     const q = await scope.createPendingOrderPayment("q", cycleId, 600, []);
     // A Checkout just opened is not waiting for a bank.
     expect(await getAwaitingOrderPayment(getDb(), scope.memberId, cycleId)).toBeNull();
@@ -99,9 +99,9 @@ describeDb("expiring open order checkouts", () => {
     await sql`UPDATE payments SET payment_intent_id = NULL WHERE payment_id = ${q.paymentId}`;
     await markAwaitingBank(getDb(), q.paymentId, "cs_other", q.paymentIntentId);
     expect(await getAwaitingOrderPayment(getDb(), scope.memberId, cycleId)).toBeNull();
-    // Past the Checkout's 31 minutes a pending row can only be waiting.
+    // A Checkout left unpaid, its "expired" event late, is not a bank wait.
     await sql`UPDATE payments SET created_at = now() - interval '40 minutes' WHERE payment_id = ${q.paymentId}`;
-    expect((await getAwaitingOrderPayment(getDb(), scope.memberId, cycleId))?.paymentId).toBe(q.paymentId);
+    expect(await getAwaitingOrderPayment(getDb(), scope.memberId, cycleId)).toBeNull();
     await sql`UPDATE payments SET status = 'expired' WHERE payment_id = ${q.paymentId}`;
   });
 

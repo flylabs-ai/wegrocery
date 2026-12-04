@@ -18,10 +18,11 @@ export async function markAwaitingBank(db: Db, paymentId: string, sessionId: str
   `);
 }
 
-// A Checkout lives 31 minutes (startOrderPayment): a row still pending past
-// that, with its Checkout, was completed and waits for the bank even when the
-// "completed" event came before this code knew about it.
-const AWAITING_SQL = sql`(payment_intent_id IS NOT NULL OR created_at < now() - interval '32 minutes')`;
+// Only the recorded PaymentIntent says "waiting for the bank" (set by
+// checkout.session.completed, or when the member pays again and the app reads
+// the Checkout). A pending row without it may be a Checkout left unpaid whose
+// "expired" event has not arrived yet: never read that as a bank wait.
+const AWAITING_SQL = sql`payment_intent_id IS NOT NULL`;
 
 export type AwaitingPayment = { paymentId: string; amountCents: number; createdAt: Date };
 
