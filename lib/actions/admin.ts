@@ -1035,7 +1035,7 @@ export async function adminUpdateCycle(
     await writeAudit(db, admin.email, "update_cycle", "cycle", cycleId, { ...data, ...(accessLevel && { accessLevel }) });
 
     // Members who ordered hear about a new, moved, cleared or confirmed pickup, through
-    // their "Data di ritiro" preferences. A cancelled cycle has nothing to
+    // their "Ritiro" preferences. A cancelled cycle has nothing to
     // pick up.
     let pickupNotified = 0;
     if (before.status !== "cancelled") {

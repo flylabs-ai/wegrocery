@@ -1,6 +1,12 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { memberUnsubscribeHeaders, signMemberUnsubscribeToken, verifyMemberUnsubscribeToken } from "./unsubscribe-config";
+import { signUnsubscribeToken } from "./unsubscribe";
+import {
+  memberUnsubscribeHeaders,
+  signMemberUnsubscribeToken,
+  unsubscribeConfig,
+  verifyMemberUnsubscribeToken,
+} from "./unsubscribe-config";
 
 const SECRET = "x".repeat(40);
 
@@ -13,9 +19,9 @@ function legacyToken(memberId: string, category: string, secret: string): string
 
 describe("member unsubscribe links", () => {
   it("round-trips a member and a category in the kit's format", () => {
-    const token = signMemberUnsubscribeToken("mem_1", "order_charge", SECRET);
+    const token = signMemberUnsubscribeToken("mem_1", "payments", SECRET);
     expect(token).toMatch(/^v2\./);
-    expect(verifyMemberUnsubscribeToken(token, SECRET)).toEqual({ memberId: "mem_1", category: "order_charge" });
+    expect(verifyMemberUnsubscribeToken(token, SECRET)).toEqual({ memberId: "mem_1", category: "payments" });
     expect(verifyMemberUnsubscribeToken(token, "y".repeat(40))).toBeNull();
   });
 
@@ -24,6 +30,15 @@ describe("member unsubscribe links", () => {
     expect(verifyMemberUnsubscribeToken(legacyToken("mem_1", "pickup", "other".repeat(8)), SECRET)).toBeNull();
     expect(verifyMemberUnsubscribeToken(legacyToken("mem_1", "not_a_category", SECRET), SECRET)).toBeNull();
     expect(verifyMemberUnsubscribeToken("garbage", SECRET)).toBeNull();
+  });
+
+  it("maps the old group of an email sent before 1.57 to its current group", () => {
+    const old = signUnsubscribeToken({ memberId: "mem_1", category: "wallet_topup" }, unsubscribeConfig(SECRET));
+    expect(verifyMemberUnsubscribeToken(old, SECRET)).toEqual({ memberId: "mem_1", category: "payments" });
+    expect(verifyMemberUnsubscribeToken(legacyToken("mem_1", "picked_up", SECRET), SECRET)).toEqual({
+      memberId: "mem_1",
+      category: "pickup",
+    });
   });
 
   it("gives the one-click pair pointing at /api/unsubscribe, with a link that verifies", () => {

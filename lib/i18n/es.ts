@@ -567,33 +567,21 @@ export const es: Strings = {
       saved: "Preferencias actualizadas",
       error: "No se han podido guardar las preferencias",
       categories: {
-        cycle_opened: {
-          label: "Nuevo ciclo abierto",
-          hint: "Cuando se abre un ciclo de pedidos en el que puedes participar, o cambia su cierre.",
-        },
-        order_charge: {
-          label: "Cargos y pagos",
-          hint: "El cargo de tu pedido al cerrar el ciclo (compra, envío, cuota de preparación), un ajuste por pagar, la cuota de socio y los cargos registrados por tesorería, la confirmación de los pagos online.",
-        },
-        order_updates: {
-          label: "Cambios en el pedido",
-          hint: "Cuando el admin corrige tu pedido, las cantidades entregadas o el envío, o cancela el ciclo.",
-        },
-        wallet_topup: {
-          label: "Saldo y reembolsos",
-          hint: "Recargas, saldo que se te devuelve y reembolsos a la tarjeta, también los fallidos.",
-        },
-        pickup: {
-          label: "Fecha de recogida",
-          hint: "Cuando el admin fija o cambia la fecha o la hora de recogida de un ciclo en el que has pedido.",
+        payments: {
+          label: "Pagos y saldo",
+          hint: "Pedidos pagados y cargados, ajustes por pagar, recargas, reembolsos, cuota de socio y movimientos de caja, correcciones del pedido que cambian el importe.",
         },
         draft_reminder: {
           label: "Pedido por confirmar",
           hint: "El día antes del cierre, si tienes un pedido o cambios sin confirmar.",
         },
-        picked_up: {
-          label: "Pedido recogido",
-          hint: "Cuando se marca que has recogido tu pedido. Lo encuentras igualmente en el Historial.",
+        cycles: {
+          label: "Ciclos de pedido",
+          hint: "Cuando se abre un ciclo en el que puedes participar, cambia su cierre o se cancela.",
+        },
+        pickup: {
+          label: "Recogida",
+          hint: "Cuando cambian la fecha o el horario de recogida de uno de tus pedidos, y cuando tu pedido se marca como recogido.",
         },
       },
     },
