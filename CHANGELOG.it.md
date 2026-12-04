@@ -29,6 +29,9 @@ dettagli tecnici", la release su GitHub la tiene.
 - 🏦 **Gli addebiti bancari non arrivano più dopo la chiusura.** L'addebito SEPA, che la banca conferma in 3-4 giorni lavorativi, si può scegliere per un ordine solo se il ciclo chiude almeno 5 giorni lavorativi dopo.
 - ⏳ **"Pagamento in attesa di conferma".** Un ordine pagato con addebito bancario lo dice in Home e nella pagina Ordine, invece di chiedere di nuovo di confermare e pagare; "Paga subito con carta" paga subito e il pagamento in attesa torna indietro quando la banca lo conferma.
 
+### Risolto
+- 🗑️ **"Cancella ordine" si conferma anche su tablet e computer.** Nella finestra "Cancellare l'ordine?", e nelle altre conferme, il pulsante rosso non esce più dalla finestra: i due pulsanti ora si dividono la riga.
+
 ## [1.55.1] - 2026-11-30
 
 *L'ultimo prodotto dell'ordine non resta più nascosto, e la parte alta dell'app installata torna nitida.*

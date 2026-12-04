@@ -1,7 +1,7 @@
 {
   "app": "wegrocery",
   "profile": "white-label",
-  "kit": "0.25",
+  "kit": "0.25.1",
   "modules": {
     "auth": {
       "version": "1.0.1",
@@ -45,7 +45,7 @@
       "path": "lib/brand"
     },
     "ui": {
-      "version": "1.1",
+      "version": "1.1.1",
       "path": "components/ui"
     },
     "web-push": {
