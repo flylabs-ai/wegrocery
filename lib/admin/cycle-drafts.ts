@@ -19,6 +19,9 @@ export type CycleDraftSummary = {
 };
 
 export type CycleDraftDetails = Omit<CycleDraftSummary, "lines"> & {
+  // The member paid this draft with a bank debit (SEPA) that the bank has not
+  // confirmed yet (lib/payments/delayed-store.ts): it becomes the order then.
+  awaitingBank?: { amountCents: number; paidAt: Date } | null;
   lines: ReadonlyArray<DraftLine & {
     productName: string;
     variant: string | null;

@@ -4,171 +4,151 @@ import {
   NOTIFICATION_CATEGORIES,
   categoryForType,
   channelsForType,
+  currentCategory,
   isNotificationCategory,
+  legacyCategoriesOf,
   resolvePreferences,
 } from "./categories";
 
 describe("CATEGORY_DEFAULTS", () => {
-  it("has an entry for every category", () => {
+  it("has an entry for every category, all in the app", () => {
     for (const category of NOTIFICATION_CATEGORIES) {
-      expect(CATEGORY_DEFAULTS[category]).toBeDefined();
+      expect(CATEGORY_DEFAULTS[category].app).toBe(true);
     }
   });
 
-  it("enables the in-app channel for every category but the pickup receipt", () => {
+  it("emails money and the draft reminder by default, nothing else", () => {
     for (const category of NOTIFICATION_CATEGORIES) {
-      expect(CATEGORY_DEFAULTS[category].app).toBe(category !== "picked_up");
-    }
-  });
-
-  it("sends no email by default except for draft_reminder", () => {
-    for (const category of NOTIFICATION_CATEGORIES) {
-      expect(CATEGORY_DEFAULTS[category].email).toBe(category === "draft_reminder");
+      expect(CATEGORY_DEFAULTS[category].email, category).toBe(category === "payments" || category === "draft_reminder");
     }
   });
 });
 
 describe("categoryForType", () => {
-  it("maps legacy DB types to their category", () => {
-    expect(categoryForType("order_closed")).toBe("order_charge");
-    expect(categoryForType("topup_received")).toBe("wallet_topup");
-    expect(categoryForType("order_corrected")).toBe("order_updates");
-    expect(categoryForType("order_adjusted")).toBe("order_updates");
+  it("pins every known type", () => {
+    const expected: Record<string, string> = {
+      order_closed: "payments",
+      settlement_due: "payments",
+      manual_charge_recorded: "payments",
+      membership_fee_charged: "payments",
+      order_paid: "payments",
+      balance_paid: "payments",
+      topup_received: "payments",
+      manual_credit_recorded: "payments",
+      payout_sent: "payments",
+      order_refund_sent: "payments",
+      refund_failed: "payments",
+      order_corrected: "payments",
+      order_adjusted: "payments",
+      cycle_opened: "cycles",
+      cycle_deadline_changed: "cycles",
+      cycle_cancelled: "cycles",
+      pickup_changed: "pickup",
+      order_picked_up: "pickup",
+      order_draft_reminder: "draft_reminder",
+    };
+    for (const [type, category] of Object.entries(expected)) {
+      expect(categoryForType(type), type).toBe(category);
+    }
   });
 
-  it("maps the new event types to their category", () => {
-    expect(categoryForType("cycle_opened")).toBe("cycle_opened");
-    expect(categoryForType("cycle_cancelled")).toBe("order_updates");
-  });
-
-  // Manual Cassa movements reuse existing categories, so no new preference
-  // toggle appears: a payout is the other side of a top-up, a manual charge
-  // or a membership fee is a debit on the balance like an order.
-  it("maps the manual Cassa movements to existing categories", () => {
-    expect(categoryForType("payout_sent")).toBe("wallet_topup");
-    expect(categoryForType("manual_charge_recorded")).toBe("order_charge");
-    expect(categoryForType("membership_fee_charged")).toBe("order_charge");
-  });
-
-  it("files a failed card refund under top-ups", () => {
-    expect(categoryForType("refund_failed")).toBe("wallet_topup");
-  });
-
-  it("files a pickup change under its own category", () => {
-    expect(categoryForType("pickup_changed")).toBe("pickup");
-    expect(isNotificationCategory("pickup")).toBe(true);
-  });
-
-  it("files the pickup receipt under its own category, off by default", () => {
-    expect(categoryForType("order_picked_up")).toBe("picked_up");
-    expect(channelsForType("order_picked_up", resolvePreferences([]))).toEqual({ app: false, email: false });
-  });
-
-  it("files a draft reminder under its own category with both channels on", () => {
-    expect(categoryForType("order_draft_reminder")).toBe("draft_reminder");
-    expect(channelsForType("order_draft_reminder", resolvePreferences([]))).toEqual({ app: true, email: true });
-  });
-
-  it("returns null for unknown types", () => {
+  it("returns null for unknown and retired types", () => {
     expect(categoryForType("shipping_charge")).toBeNull();
     expect(categoryForType("something_new")).toBeNull();
-  });
-
-  // The closing-reminder feature was removed, but notifications sent while it
-  // existed are still in members' inboxes. They must keep rendering, which the
-  // unknown-type branch guarantees: in-app yes, email never.
-  it("treats the retired closing reminder as an unknown type", () => {
     expect(categoryForType("cycle_closing_reminder")).toBeNull();
-    expect(isNotificationCategory("cycle_closing_reminder")).toBe(false);
   });
 });
 
-describe("isNotificationCategory", () => {
-  it("accepts known categories and rejects everything else", () => {
-    expect(isNotificationCategory("order_charge")).toBe(true);
-    expect(isNotificationCategory("order_closed")).toBe(false); // that's a type, not a category
+describe("isNotificationCategory and currentCategory", () => {
+  it("knows only the four current groups", () => {
+    expect(isNotificationCategory("payments")).toBe(true);
+    expect(isNotificationCategory("order_charge")).toBe(false);
+    expect(isNotificationCategory("order_closed")).toBe(false); // a type, not a category
     expect(isNotificationCategory("")).toBe(false);
+  });
+
+  it("maps the old group names to their current group", () => {
+    expect(currentCategory("order_charge")).toBe("payments");
+    expect(currentCategory("order_updates")).toBe("payments");
+    expect(currentCategory("wallet_topup")).toBe("payments");
+    expect(currentCategory("cycle_opened")).toBe("cycles");
+    expect(currentCategory("picked_up")).toBe("pickup");
+    expect(currentCategory("pickup")).toBe("pickup");
+    expect(currentCategory("cycle_closing_reminder")).toBeNull();
+    expect(currentCategory("toString")).toBeNull();
+  });
+
+  it("lists the old names a group replaces", () => {
+    expect(legacyCategoriesOf("payments").sort()).toEqual(["order_charge", "order_updates", "wallet_topup"]);
+    expect(legacyCategoriesOf("cycles")).toEqual(["cycle_opened"]);
+    expect(legacyCategoriesOf("pickup")).toEqual(["picked_up"]);
+    expect(legacyCategoriesOf("draft_reminder")).toEqual([]);
   });
 });
 
 describe("resolvePreferences", () => {
-  it("returns the defaults when there are no stored rows", () => {
-    expect(resolvePreferences([])).toEqual(CATEGORY_DEFAULTS);
-  });
-
-  it("does not mutate CATEGORY_DEFAULTS", () => {
+  it("returns the defaults with no rows, without sharing them", () => {
     const resolved = resolvePreferences([]);
-    resolved.order_charge.email = true;
-    expect(CATEGORY_DEFAULTS.order_charge.email).toBe(false);
+    expect(resolved).toEqual(CATEGORY_DEFAULTS);
+    resolved.payments.email = false;
+    expect(CATEGORY_DEFAULTS.payments.email).toBe(true);
   });
 
-  it("overlays a stored row on top of the defaults", () => {
+  it("uses a row saved under a current group", () => {
+    const resolved = resolvePreferences([{ category: "payments", appEnabled: false, emailEnabled: false }]);
+    expect(resolved.payments).toEqual({ app: false, email: false });
+    expect(resolved.cycles).toEqual(CATEGORY_DEFAULTS.cycles);
+  });
+
+  it("folds old rows into their group: a channel on in any old group stays on", () => {
     const resolved = resolvePreferences([
-      { category: "order_charge", appEnabled: false, emailEnabled: true },
+      { category: "order_charge", appEnabled: false, emailEnabled: false },
+      { category: "wallet_topup", appEnabled: false, emailEnabled: true },
     ]);
-    expect(resolved.order_charge).toEqual({ app: false, email: true });
-    // untouched categories keep their defaults
-    expect(resolved.wallet_topup).toEqual({ app: true, email: false });
-    expect(resolved.cycle_opened).toEqual({ app: true, email: false });
+    // order_updates had no row: its old default (app on, email off) counts too.
+    expect(resolved.payments).toEqual({ app: true, email: true });
+  });
+
+  it("keeps an old choice of no emails at all: the new default does not override it", () => {
+    const resolved = resolvePreferences([
+      { category: "order_charge", appEnabled: true, emailEnabled: false },
+    ]);
+    expect(resolved.payments).toEqual({ app: true, email: false });
+  });
+
+  it("folds the old cycle and pickup groups", () => {
+    const resolved = resolvePreferences([
+      { category: "cycle_opened", appEnabled: false, emailEnabled: true },
+      { category: "picked_up", appEnabled: false, emailEnabled: true },
+    ]);
+    expect(resolved.cycles).toEqual({ app: false, email: true });
+    // pickup had no row: its default (app on) counts with picked_up's email.
+    expect(resolved.pickup).toEqual({ app: true, email: true });
+  });
+
+  it("reads a pickup row alone as before", () => {
+    const resolved = resolvePreferences([{ category: "pickup", appEnabled: false, emailEnabled: false }]);
+    expect(resolved.pickup).toEqual({ app: false, email: false });
   });
 
   it("ignores rows for unknown categories", () => {
     const resolved = resolvePreferences([
-      { category: "ghost_category", appEnabled: false, emailEnabled: false },
+      { category: "cycle_closing_reminder", appEnabled: false, emailEnabled: true },
+      { category: "bogus", appEnabled: false, emailEnabled: true },
     ]);
     expect(resolved).toEqual(CATEGORY_DEFAULTS);
   });
 });
 
 describe("channelsForType", () => {
-  const resolved = resolvePreferences([
-    { category: "order_charge", appEnabled: false, emailEnabled: false },
-  ]);
+  const resolved = resolvePreferences([{ category: "payments", appEnabled: false, emailEnabled: false }]);
 
   it("resolves a known type through its category preferences", () => {
     expect(channelsForType("order_closed", resolved)).toEqual({ app: false, email: false });
-    expect(channelsForType("topup_received", resolved)).toEqual({ app: true, email: false });
+    expect(channelsForType("cycle_opened", resolved)).toEqual({ app: true, email: false });
   });
 
   it("delivers unknown types in-app only, never by email", () => {
     expect(channelsForType("shipping_charge", resolved)).toEqual({ app: true, email: false });
-  });
-});
-
-describe("pay-per-order notification types", () => {
-  // Each preference voice must match its hint: everything the member is
-  // charged or pays (order paid online, balance paid) sits under
-  // "Charges and payments"; only money coming back sits under the wallet.
-  it("files payments under order_charge and refunds under the wallet", () => {
-    expect(categoryForType("order_paid")).toBe("order_charge");
-    expect(categoryForType("balance_paid")).toBe("order_charge");
-    expect(categoryForType("settlement_due")).toBe("order_charge");
-    expect(categoryForType("order_refund_sent")).toBe("wallet_topup");
-  });
-});
-
-describe("full type to category map", () => {
-  it("pins every known type", () => {
-    const expected: Record<string, string> = {
-      cycle_opened: "cycle_opened",
-      order_draft_reminder: "draft_reminder",
-      order_closed: "order_charge",
-      settlement_due: "order_charge",
-      manual_charge_recorded: "order_charge",
-      membership_fee_charged: "order_charge",
-      order_paid: "order_charge",
-      balance_paid: "order_charge",
-      order_adjusted: "order_updates",
-      order_corrected: "order_updates",
-      cycle_cancelled: "order_updates",
-      topup_received: "wallet_topup",
-      payout_sent: "wallet_topup",
-      manual_credit_recorded: "wallet_topup",
-      order_refund_sent: "wallet_topup",
-      refund_failed: "wallet_topup",
-    };
-    for (const [type, category] of Object.entries(expected)) {
-      expect(categoryForType(type), type).toBe(category);
-    }
   });
 });

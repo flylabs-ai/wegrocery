@@ -30,15 +30,12 @@ describe("countChannels", () => {
   it("counts the groups each channel has on", () => {
     expect(
       countChannels({
-        cycle_opened: { app: true, email: true },
-        order_charge: { app: true, email: false },
-        order_updates: { app: false, email: false },
-        wallet_topup: { app: true, email: false },
-        pickup: { app: true, email: true },
-        picked_up: { app: false, email: false },
+        payments: { app: true, email: true },
         draft_reminder: { app: true, email: true },
+        cycles: { app: false, email: false },
+        pickup: { app: true, email: false },
       }),
-    ).toEqual({ app: 5, email: 3, total: 7 });
+    ).toEqual({ app: 3, email: 2, total: 4 });
   });
 });
 

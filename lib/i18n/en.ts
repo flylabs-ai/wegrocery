@@ -567,33 +567,21 @@ export const en: Strings = {
       saved: "Preferences updated",
       error: "Couldn't save preferences",
       categories: {
-        cycle_opened: {
-          label: "New cycle opened",
-          hint: "When an order cycle you can take part in opens, or its deadline changes.",
-        },
-        order_charge: {
-          label: "Charges and payments",
-          hint: "Your order being charged when the cycle closes (groceries, shipping, preparation fee), a settlement to pay, the membership fee and charges recorded by the treasurer, confirmation of online payments.",
-        },
-        order_updates: {
-          label: "Order changes",
-          hint: "When the admin corrects your order, the delivered quantities or the shipping, or cancels the cycle.",
-        },
-        wallet_topup: {
-          label: "Balance and refunds",
-          hint: "Top-ups, balance paid back to you and card refunds, including failed ones.",
-        },
-        pickup: {
-          label: "Pickup date",
-          hint: "When the admin sets or changes the pickup date or time of a cycle you ordered in.",
+        payments: {
+          label: "Payments and balance",
+          hint: "Orders paid and charged, settlements to pay, top-ups, refunds, membership fee and treasurer entries, order corrections that change the amount.",
         },
         draft_reminder: {
           label: "Order to confirm",
           hint: "The day before the deadline, if you have an unconfirmed order or changes.",
         },
-        picked_up: {
-          label: "Order collected",
-          hint: "When your order is marked as collected. You find it in History either way.",
+        cycles: {
+          label: "Order cycles",
+          hint: "When a cycle you can take part in opens, its deadline changes or it is cancelled.",
+        },
+        pickup: {
+          label: "Pickup",
+          hint: "When the pickup date or time of one of your orders changes, and when your order is marked as collected.",
         },
       },
     },
@@ -1251,6 +1239,9 @@ export const en: Strings = {
       draftChanges: "Changes",
       draftEstimate: (amount: string) => `about ${amount}`,
       draftModified: (when: string) => `edited ${when}`,
+      draftAwaitingBank: "SEPA payment pending",
+      draftAwaitingBankDetail: (amount: string, when: string) =>
+        `Paid ${amount} on ${when} by bank debit (SEPA): the order confirms itself when the bank answers, usually in 3-4 business days. If that comes after the close, it is refunded.`,
       draftNoProducts: "No products in this draft.",
       perOrderCloseWarning: (drafts: number, pending: number) =>
         `Unpaid drafts: ${drafts}\nOpen payment attempts: ${pending}. (These may refer to the drafts already listed)`,
