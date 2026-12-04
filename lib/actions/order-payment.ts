@@ -20,6 +20,7 @@ import { reportError } from "@/lib/observability";
 import { normalizeDraftLines } from "@/lib/order-draft";
 import { getConsolidatedBalanceCents, getWalletOffset } from "@/lib/payments/balance-due";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
+import { excludedOrderMethods } from "@/lib/payments/delayed-methods";
 import { expireOpenCheckouts } from "@/lib/payments/order-checkout";
 import { cancelOrderWrite, confirmOrderWithoutPayment, getCycleCoverageCents } from "@/lib/payments/order-confirm";
 import {
@@ -37,6 +38,7 @@ import { requestOrigin } from "@/lib/request-origin";
 import { canAccessCycle } from "@/lib/roles";
 import { readCycleStock, stockFitsSql, stockShortages, type Shortage, type StockLine } from "@/lib/products/stock";
 import type { Db } from "@/lib/payments/effects";
+import type Stripe from "stripe";
 
 // Pay-per-order (payment mode 'per_order'): the member confirms the order by
 // paying it. Refusals come back as values, like saveOrder's.
@@ -48,6 +50,7 @@ export type OrderPaymentErrorCode =
   | "membership_inactive"
   | "unavailable"
   | "in_progress"
+  | "awaiting_bank"
   | "too_high"
   | "changed"
   | "balance_due"
@@ -81,9 +84,17 @@ function genId(prefix: string): string {
 
 const cents = (euros: string | number) => Math.round(Number(euros) * 100);
 
+// Stripe types the excluded methods as a union: only the key when there is something to leave out.
+function excludedMethodsParam(types: string[]): { excluded_payment_method_types?: Stripe.Checkout.SessionCreateParams.ExcludedPaymentMethodType[] } {
+  return types.length > 0 ? { excluded_payment_method_types: types as Stripe.Checkout.SessionCreateParams.ExcludedPaymentMethodType[] } : {};
+}
+
 export async function startOrderPayment(
   cycleId: string,
   lines: { productId: string; quantity: number }[],
+  // "Paga subito con carta": close the payment that waits for its bank and
+  // pay again without delayed methods (lib/payments/delayed-methods.ts).
+  options: { replaceAwaiting?: boolean } = {},
 ): Promise<OrderPaymentResult> {
   try {
     const { memberId, personId, email, role } = await requireActiveMember();
@@ -127,8 +138,12 @@ export async function startOrderPayment(
     // The key is enough: in a wallet group online top-ups may stay off while
     // its card cycles are paid by card.
     const stripe = settings.stripeKey.usable ? await getStripe() : null;
-    if (stripe && (await expireOpenCheckouts(db, stripe, memberId, cycleId)) === "paid") {
-      return refuse("in_progress", t.order.pay.inProgress);
+    const replaceAwaiting = options.replaceAwaiting === true;
+    if (stripe) {
+      const open = await expireOpenCheckouts(db, stripe, memberId, cycleId, "order", { replaceAwaiting });
+      if (open === "paid") return refuse("in_progress", t.order.pay.inProgress);
+      if (open === "awaiting") return refuse("awaiting_bank", t.order.pay.awaitingRefused);
+      if (replaceAwaiting) await writeAudit(email, "replaceAwaitingPayment", cycleId, {});
     }
     const covered = await getCycleCoverageCents(db, memberId, cycleId);
     // With the group's switch on, the payment also settles the wallet: it
@@ -260,6 +275,9 @@ export async function startOrderPayment(
           })),
           metadata,
           payment_intent_data: { metadata, description: `${(await getBrand()).orgName}: ${cycle.title}` },
+          // SEPA Direct Debit answers in days: not when the cycle closes too
+          // soon for it, nor when this payment replaces one still waiting.
+          ...excludedMethodsParam(excludedOrderMethods({ closeAt: cycle.orderCloseAt, now, replacing: replaceAwaiting })),
           // Same short life as a top-up's session (Stripe's minimum is 30 min).
           expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
           success_url: `${back}&esito=ok&session_id={CHECKOUT_SESSION_ID}`,
@@ -305,9 +323,9 @@ async function cancelOrderOf(memberId: string, email: string, cycleId: string): 
   // An open Checkout would bring the order back if it were paid after the
   // cancel: expire it first. One already paid lands in the settlement.
   const stripe = await getStripe();
-  if (stripe && (await expireOpenCheckouts(db, stripe, memberId, cycleId)) === "paid") {
-    return refuse("in_progress", t.order.pay.inProgress);
-  }
+  const open = stripe ? await expireOpenCheckouts(db, stripe, memberId, cycleId) : "clear";
+  if (open === "paid") return refuse("in_progress", t.order.pay.inProgress);
+  if (open === "awaiting") return refuse("awaiting_bank", t.order.pay.awaitingRefused);
   const [cycle] = await db
     .select({ title: orderCycles.title })
     .from(orderCycles)

@@ -294,6 +294,16 @@ describe("homeOrderStatus", () => {
     expect(homeOrderStatus({ hasConfirmedOrder: false, draft: null, coveredCents: 0 })).toBeNull();
   });
 
+  it("says a payment waits for its bank instead of asking to pay the draft", () => {
+    expect(
+      homeOrderStatus({ hasConfirmedOrder: false, draft: draft(1102), coveredCents: 0, awaitingCents: 1102 }),
+    ).toEqual({ kind: "awaiting", amountCents: 1102 });
+    expect(homeOrderStatus({ hasConfirmedOrder: true, draft: draft(300), coveredCents: 700, awaitingCents: 300 })).toEqual({
+      kind: "awaiting",
+      amountCents: 300,
+    });
+  });
+
   it("asks to pay a draft that is not an order yet", () => {
     expect(homeOrderStatus({ hasConfirmedOrder: false, draft: draft(2500), coveredCents: 0 })).toEqual({
       kind: "draft",

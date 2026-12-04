@@ -17,6 +17,7 @@ FlyLabs Kit 0.25, profile `white-label` (`flylabs-kit.json`): modules auth, chan
 
 ## Waiting on `staging` for the next release
 
+- SEPA Direct Debit on order payments (unreleased): the order Checkout leaves `sepa_debit` out when the cycle closes in fewer than 5 business days (TARGET2 calendar), has no close date, or replaces a waiting payment (`lib/payments/delayed-methods.ts`). A completed, unpaid Checkout is remembered (`payment_intent_id` on the pending row, `lib/payments/delayed-store.ts`) and shown as "Pagamento in attesa di conferma" on Home and the order page; "Paga subito con carta" closes the waiting row as `failed` (audit `order_payment_superseded`), and if the bank pays it later the existing closed-but-paid path refunds its order part. Draft reminders skip members with a pending order payment. Top-ups keep every method. No migration.
 - Version 1.55.1 (prepared): the order page's sticky bar no longer covers the last product (PR #491), the header of the installed iPhone app leaves room for the fade iOS 26 draws under its status bar (PR #491 and the follow-up; `black-translucent` was tried on staging and changed nothing), and signed-out app launches are no longer logged as errors (PR #490). No migration or configuration change.
 
 ## In 1.55.0
