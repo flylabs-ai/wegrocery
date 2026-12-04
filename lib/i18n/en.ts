@@ -1239,6 +1239,9 @@ export const en: Strings = {
       draftChanges: "Changes",
       draftEstimate: (amount: string) => `about ${amount}`,
       draftModified: (when: string) => `edited ${when}`,
+      draftAwaitingBank: "SEPA payment pending",
+      draftAwaitingBankDetail: (amount: string, when: string) =>
+        `Paid ${amount} on ${when} by bank debit (SEPA): the order confirms itself when the bank answers, usually in 3-4 business days. If that comes after the close, it is refunded.`,
       draftNoProducts: "No products in this draft.",
       perOrderCloseWarning: (drafts: number, pending: number) =>
         `Unpaid drafts: ${drafts}\nOpen payment attempts: ${pending}. (These may refer to the drafts already listed)`,

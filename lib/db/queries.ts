@@ -617,10 +617,34 @@ export async function getCycleDrafts(cycleId: string): Promise<CycleDraftDetails
   ]);
   if (drafts.length === 0) return [];
 
-  const confirmedLines = await db
-    .select({ memberId: orders.memberId, productId: orders.productId, quantity: orders.quantity })
-    .from(orders)
-    .where(and(eq(orders.cycleId, cycleId), inArray(orders.memberId, drafts.map((draft) => draft.memberId))));
+  const draftOwners = drafts.map((draft) => draft.memberId);
+  const [confirmedLines, awaiting] = await Promise.all([
+    db
+      .select({ memberId: orders.memberId, productId: orders.productId, quantity: orders.quantity })
+      .from(orders)
+      .where(and(eq(orders.cycleId, cycleId), inArray(orders.memberId, draftOwners))),
+    // Order payments waiting for the bank (SEPA, lib/payments/delayed-store.ts).
+    db
+      .select({ memberId: payments.memberId, amountCents: payments.amountCents, createdAt: payments.createdAt })
+      .from(payments)
+      .where(
+        and(
+          eq(payments.cycleId, cycleId),
+          eq(payments.kind, "order"),
+          eq(payments.status, "pending"),
+          isNotNull(payments.checkoutSessionId),
+          isNotNull(payments.paymentIntentId),
+          inArray(payments.memberId, draftOwners),
+        ),
+      )
+      .orderBy(desc(payments.createdAt)),
+  ]);
+  const awaitingByMember = new Map<string, { amountCents: number; paidAt: Date }>();
+  for (const row of awaiting) {
+    if (!awaitingByMember.has(row.memberId)) {
+      awaitingByMember.set(row.memberId, { amountCents: Number(row.amountCents), paidAt: row.createdAt });
+    }
+  }
   const confirmedLinesByMember = new Map<string, DraftLine[]>();
   for (const line of confirmedLines) {
     const lines = confirmedLinesByMember.get(line.memberId) ?? [];
@@ -635,6 +659,7 @@ export async function getCycleDrafts(cycleId: string): Promise<CycleDraftDetails
     confirmedLinesByMember,
   ).map((draft) => ({
     ...draft,
+    awaitingBank: awaitingByMember.get(draft.memberId) ?? null,
     lines: draft.lines.map((line) => {
       // Summaries contain only products still available in this cycle.
       const product = productsById.get(line.productId)!;

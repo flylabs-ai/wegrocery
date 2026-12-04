@@ -1241,6 +1241,9 @@ export const it = {
       draftChanges: "Modifiche",
       draftEstimate: (amount: string) => `circa ${amount}`,
       draftModified: (when: string) => `modificata ${when}`,
+      draftAwaitingBank: "Pagamento SEPA in attesa",
+      draftAwaitingBankDetail: (amount: string, when: string) =>
+        `Pagato ${amount} il ${when} con addebito bancario (SEPA): l'ordine si conferma da solo quando la banca dà l'esito, di solito in 3-4 giorni lavorativi. Se l'esito arriva dopo la chiusura, l'importo dell'ordine viene rimborsato.`,
       draftNoProducts: "Nessun prodotto in questa bozza.",
       perOrderCloseWarning: (drafts: number, pending: number) =>
         `Bozze non pagate: ${drafts}\nTentativi di pagamento aperti: ${pending}. (Possono riferirsi alle bozze già elencate)`,

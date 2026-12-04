@@ -50,8 +50,9 @@ export function CycleDraftsCard({ drafts, cardPayment }: {
                   <span className="min-w-0 flex-1 break-words text-[14px] font-semibold text-foreground">{draft.name}</span>
                   <span className="shrink-0 whitespace-nowrap text-[14px] font-semibold tabular-nums text-foreground">{c.draftEstimate(formatEur(draft.estimatedTotal))}</span>
                 </span>
-                <span className="mt-1 flex items-center gap-2">
+                <span className="mt-1 flex flex-wrap items-center gap-2">
                   <Badge className="shrink-0">{draft.kind === "new" ? c.draftNewOrder : c.draftChanges}</Badge>
+                  {draft.awaitingBank && <Badge tone="warning" className="shrink-0">{c.draftAwaitingBank}</Badge>}
                   <span className="min-w-0 text-[12px] text-muted-foreground">
                     <time dateTime={draft.updatedAt.toISOString()}>{c.draftModified(formatDateTime(draft.updatedAt))}</time>
                   </span>
@@ -59,6 +60,11 @@ export function CycleDraftsCard({ drafts, cardPayment }: {
                 </span>
               </summary>
               <div className="border-t border-dashed border-border px-4 py-2.5">
+                {draft.awaitingBank && (
+                  <p className="mb-2.5 text-[13px] text-secondary-foreground">
+                    {c.draftAwaitingBankDetail(formatEur(draft.awaitingBank.amountCents / 100), formatDateTime(draft.awaitingBank.paidAt))}
+                  </p>
+                )}
                 {draft.lines.length === 0 ? (
                   <p className="text-[13px] text-secondary-foreground">{c.draftNoProducts}</p>
                 ) : (

@@ -1239,6 +1239,9 @@ export const fr: Strings = {
       draftChanges: "Modifications",
       draftEstimate: (amount: string) => `environ ${amount}`,
       draftModified: (when: string) => `modifié le ${when}`,
+      draftAwaitingBank: "Paiement SEPA en attente",
+      draftAwaitingBankDetail: (amount: string, when: string) =>
+        `Payé ${amount} le ${when} par prélèvement bancaire (SEPA) : la commande se confirme seule quand la banque répond, en général sous 3-4 jours ouvrés. Si la réponse arrive après la clôture, elle est remboursée.`,
       draftNoProducts: "Aucun produit dans ce brouillon.",
       perOrderCloseWarning: (drafts: number, pending: number) =>
         `Brouillons non payés : ${drafts}\nTentatives de paiement ouvertes : ${pending}. (Elles peuvent concerner les brouillons déjà indiqués)`,

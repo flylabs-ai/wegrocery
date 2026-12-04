@@ -1239,6 +1239,9 @@ export const es: Strings = {
       draftChanges: "Cambios",
       draftEstimate: (amount: string) => `aprox. ${amount}`,
       draftModified: (when: string) => `modificado ${when}`,
+      draftAwaitingBank: "Pago SEPA pendiente",
+      draftAwaitingBankDetail: (amount: string, when: string) =>
+        `Pagado ${amount} el ${when} con adeudo bancario (SEPA): el pedido se confirma solo cuando el banco responde, normalmente en 3-4 días hábiles. Si llega después del cierre, se reembolsa.`,
       draftNoProducts: "No hay productos en este borrador.",
       perOrderCloseWarning: (drafts: number, pending: number) =>
         `Borradores sin pagar: ${drafts}\nIntentos de pago abiertos: ${pending}. (Pueden corresponder a los borradores ya indicados)`,

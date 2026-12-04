@@ -98,7 +98,20 @@ describeDb("cycle draft summaries", () => {
       lines: [{ productId, productName: "Test Rice", variant: "Brown", format: "500 g", unit: "pack", quantity: 2, unitPrice: 3 }],
     });
     expect(drafts[1]).toMatchObject({ memberId: editingMemberId, kind: "changes", estimatedTotal: 0, lineCount: 0, lines: [] });
+    expect(drafts[0].awaitingBank).toBeNull();
     expect(JSON.stringify(drafts)).not.toContain("email");
     expect(await getOpenCycleStats(cycleId)).toMatchObject({ unpaidDrafts: 2, drafts });
+  });
+
+  it("says which drafts are paid by a bank debit still waiting for the bank", async () => {
+    const { cycleId, productIds: [productId] } = await scope.createCycle("sepa", { products: [{ name: "Test Eggs", unitPrice: 3.5 }] });
+    await sql`INSERT INTO order_drafts (cycle_id, member_id, lines, updated_at)
+      VALUES (${cycleId}, ${scope.memberId}, ${JSON.stringify([{ productId, quantity: 2 }])}::jsonb, now())`;
+    const pay = await scope.createPendingOrderPayment("sepa", cycleId, 714, []);
+    // An open Checkout is not a bank wait.
+    expect((await getCycleDrafts(cycleId))[0].awaitingBank).toBeNull();
+    await sql`UPDATE payments SET payment_intent_id = ${pay.paymentIntentId} WHERE payment_id = ${pay.paymentId}`;
+    expect((await getCycleDrafts(cycleId))[0].awaitingBank).toMatchObject({ amountCents: 714 });
+    await sql`UPDATE payments SET status = 'expired' WHERE payment_id = ${pay.paymentId}`;
   });
 });
