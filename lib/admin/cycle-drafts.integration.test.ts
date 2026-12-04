@@ -37,6 +37,7 @@ describeDb("cycle draft summaries", () => {
         lineCount: 1,
         lines: [{ productId, productName: "Test Apples", variant: null, format: null, unit: null, quantity: 3, unitPrice: 2.5 }],
         updatedAt: new Date("2026-11-14T10:00:00Z"),
+        awaitingBank: null,
       },
       {
         memberId: scope.memberId,
@@ -46,6 +47,7 @@ describeDb("cycle draft summaries", () => {
         lineCount: 1,
         lines: [{ productId, productName: "Test Apples", variant: null, format: null, unit: null, quantity: 2, unitPrice: 2.5 }],
         updatedAt: new Date("2026-11-14T09:00:00Z"),
+        awaitingBank: null,
       },
     ]);
     for (const draft of drafts) {
