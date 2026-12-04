@@ -31,6 +31,7 @@ import { homeGroups } from "@/lib/home";
 import { formatLongDay, formatPickupLong } from "@/lib/i18n/deadline";
 import { getConsolidatedBalanceCents, getWalletBalance, getWalletOffset } from "@/lib/payments/balance-due";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
+import { getAwaitingOrderPayment } from "@/lib/payments/delayed-store";
 import { getCycleCoverageCents } from "@/lib/payments/order-confirm";
 import {
   cycleHandlingFee,
@@ -115,9 +116,10 @@ export default async function HomePage({
     if (!paidByCard(cycle) || (feeType !== "percent" && feeType !== "fixed") || cycle.handlingFeeValue === null) {
       return null;
     }
-    const [coveredCents, draftLines] = await Promise.all([
+    const [coveredCents, draftLines, awaiting] = await Promise.all([
       getCycleCoverageCents(getDb(), memberId, cycle.cycleId),
       getOrderDraft(memberId, cycle.cycleId),
+      getAwaitingOrderPayment(getDb(), memberId, cycle.cycleId),
     ]);
     const prices = new Map(cycleProducts.map((p) => [p.productId, Math.round(Number(p.unitPrice) * 100)]));
     const draft = draftLines
@@ -133,7 +135,7 @@ export default async function HomePage({
           depositPct: cycleWeighingDeposit(cycle),
         })
       : null;
-    return homeOrderStatus({ hasConfirmedOrder, draft, coveredCents });
+    return homeOrderStatus({ hasConfirmedOrder, draft, coveredCents, awaitingCents: awaiting?.amountCents ?? null });
   }
 
   // Only what the wallet will pay: a card cycle's order is paid already.

@@ -27,7 +27,7 @@ import { CategoryBar, categoryAnchor } from "./category-bar";
 import { ORDER_SEARCH_MIN_PRODUCTS, filterOrderProducts } from "@/lib/order-filter";
 import { CycleNotes } from "@/components/cycle-notes";
 import { HelpLink } from "@/components/guide/help-link";
-import { formatDeadlineLong } from "@/lib/i18n/deadline";
+import { formatDeadlineLong, formatLongDay } from "@/lib/i18n/deadline";
 import { Input } from "@/components/ui/input";
 
 type Product = {
@@ -86,7 +86,13 @@ export type PayPerOrder = {
   wallet?: WalletOffset;
   // The cycle's weighing deposit, percent of the products; null = none.
   depositPct?: number | null;
-  payAction: (cycleId: string, lines: SaveOrderLine[]) => Promise<OrderPaymentResult>;
+  // A payment of the member that waits for its bank (SEPA Direct Debit), or null.
+  awaiting?: { amountCents: number; createdAt: string } | null;
+  payAction: (
+    cycleId: string,
+    lines: SaveOrderLine[],
+    options?: { replaceAwaiting?: boolean },
+  ) => Promise<OrderPaymentResult>;
   cancelAction: (cycleId: string) => Promise<OrderPaymentResult>;
 };
 
@@ -408,7 +414,7 @@ export function OrderForm({
           toast.error(result.error);
           setSaveError({ key: orderLinesKey(toLines(quantities)), message: result.error });
           if (result.code === "sold_out" && result.shortages) setShortages(result.shortages);
-          if (["cycle_not_open", "changed", "in_progress", "sold_out"].includes(result.code)) router.refresh();
+          if (["cycle_not_open", "changed", "in_progress", "awaiting_bank", "sold_out"].includes(result.code)) router.refresh();
           return;
         }
         if (result.status === "redirect") {
@@ -493,11 +499,28 @@ export function OrderForm({
       void handleCancelOrder();
       return;
     }
+    if (payPerOrder?.awaiting) {
+      void handlePayNow();
+      return;
+    }
     if (payPerOrder) {
       runPayment(() => payPerOrder.payAction(cycleId, toLines(draft)), draft);
       return;
     }
     persist(draft, false);
+  }
+
+  // A payment waits for its bank: pay again now without delayed methods; the
+  // waiting one comes back when the bank pays it (lib/payments/order-checkout.ts).
+  async function handlePayNow() {
+    if (!payPerOrder) return;
+    const ok = await confirm({
+      title: t.order.pay.payNowTitle,
+      message: t.order.pay.payNowMessage,
+      confirmLabel: t.order.pay.payNowConfirm,
+      cancelLabel: t.common.cancel,
+    });
+    if (ok) runPayment(() => payPerOrder.payAction(cycleId, toLines(draft), { replaceAwaiting: true }), draft);
   }
 
   const cartIds = new Set(Object.keys(draft));
@@ -523,6 +546,7 @@ export function OrderForm({
     isPending,
     error: saveError?.key === draftKey ? saveError.message : null,
     onConfirm: handleSave,
+    awaiting: Boolean(payPerOrder?.awaiting),
   };
 
   return (
@@ -551,8 +575,30 @@ export function OrderForm({
 
       <CycleNotes notes={cycleNotes} className="mt-3" />
 
-      {/* Unconfirmed edits found on arrival (order_drafts). */}
-      {isEditing && showDraftBanner && (
+      {/* A payment waiting for its bank (SEPA): the order confirms itself when it lands. */}
+      {payPerOrder?.awaiting && (
+        <div role="status" className="mt-3 rounded-card border border-primary-mid bg-primary-bg py-3 px-3.5">
+          <p className="text-[14px] font-bold text-foreground">{t.order.pay.awaitingTitle}</p>
+          <p className="mt-1 text-[13px] leading-[1.45] text-foreground">
+            {t.order.pay.awaitingBody(
+              formatEur(payPerOrder.awaiting.amountCents / 100),
+              formatLongDay(payPerOrder.awaiting.createdAt),
+            )}
+          </p>
+          <p className="mt-1 text-[13px] leading-[1.45] text-secondary-foreground">{t.order.pay.awaitingLate}</p>
+          <button
+            type="button"
+            onClick={handlePayNow}
+            disabled={isPending}
+            className={cn(buttonVariants({ variant: "outline" }), "mt-2.5 min-h-11 px-4")}
+          >
+            {t.order.pay.payNowByCard}
+          </button>
+        </div>
+      )}
+
+      {/* Unconfirmed edits found on arrival (order_drafts); not while a payment waits for its bank. */}
+      {isEditing && showDraftBanner && !payPerOrder?.awaiting && (
         <div className="mt-3 rounded-card border border-primary-mid bg-primary-bg py-3 px-3.5">
           <p className="text-[14px] font-bold text-foreground">{t.order.draftBannerTitle}</p>
           <p className="mt-1 text-[12px] leading-[1.45] text-foreground">{t.order.draftBannerBody}</p>

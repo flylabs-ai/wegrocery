@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Changed
+- 🏦 **Bank debits no longer miss the close.** Paying an order by SEPA direct debit, which the bank confirms in 3-4 business days, is offered only when the cycle closes at least 5 business days later.
+- ⏳ **"Payment awaiting confirmation".** An order paid by bank debit says so on Home and on the order page, instead of asking to confirm and pay again; "Pay now by card" pays at once, and the waiting payment comes back when the bank confirms it.
+
 ## [1.55.1] - 2026-11-30
 
 *The last product of the order is no longer hidden, and the top of the installed app is sharp again.*

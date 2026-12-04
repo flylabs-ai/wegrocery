@@ -21,6 +21,8 @@ type Props = {
   /** The last refusal of a save (balance, card, closed cycle), cleared on the next edit. */
   error: string | null;
   onConfirm: () => void;
+  /** A payment waits for its bank: the action pays again now by card. */
+  awaiting?: boolean;
   /**
    * "footer" (phones and tablets): the sticky bar at the bottom, hidden from
    * lg. "panel" (from lg): the same amounts in the cart beside the catalogue,
@@ -43,7 +45,7 @@ type Props = {
 // compositing layer (translateZ), the background is opaque (no
 // backdrop-filter), and each amount is keyed on its value so a change mounts
 // a fresh node, whose old rectangle WebKit does invalidate.
-export function OrderTotals({ orderTotal, payAmount, afterBalance, walletFeeCents, hasOrder, isPending, error, onConfirm, variant = "footer" }: Props) {
+export function OrderTotals({ orderTotal, payAmount, afterBalance, walletFeeCents, hasOrder, isPending, error, onConfirm, awaiting = false, variant = "footer" }: Props) {
   const [details, setDetails] = useState(false);
   const shown = payAmount ? payAmount.requiredCents / 100 : orderTotal;
   const hasDetails = hasOrder && (payAmount !== null || walletFeeCents > 0);
@@ -54,7 +56,9 @@ export function OrderTotals({ orderTotal, payAmount, afterBalance, walletFeeCent
       ? payAmount
         ? t.order.pay.cancelOrder
         : t.order.removeOrder
-      : !payAmount
+      : awaiting
+        ? t.order.pay.payNowByCard
+        : !payAmount
         ? t.order.confirmOrder
         : payAmount.chargeCents > 0
           ? t.order.pay.payAndConfirm
