@@ -13,7 +13,7 @@ Last updated: 2026-11-29 (1.55.1 prepared: order bar and iOS status bar).
 | Example brand installation | 1.52.1 | up to `0056` (migrates on build) |
 | Staging (`staging`) | 1.55.1 prepared | up to `0057` (Neon branch `staging`) |
 
-FlyLabs Kit 0.25, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
+FlyLabs Kit 0.25.1, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
 ## Waiting on `staging` for the next release
 
