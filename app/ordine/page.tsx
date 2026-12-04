@@ -18,6 +18,7 @@ import { PendingRefresh } from "@/components/ricarica/pending-refresh";
 import { getDb } from "@/lib/db/client";
 import { getOrderPaymentStatus } from "@/lib/db/queries";
 import { getWalletBalance, getWalletOffset } from "@/lib/payments/balance-due";
+import { getAwaitingOrderPayment } from "@/lib/payments/delayed-store";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
 import { getCycleCoverageCents } from "@/lib/payments/order-confirm";
 import { cycleHandlingFee, cycleWeighingDeposit, type HandlingFee } from "@/lib/payments/order-payment";
@@ -94,7 +95,7 @@ export default async function OrdinePage({
   const cycleFee = cycleHandlingFee(openCycle);
   const fee: HandlingFee | null =
     openCycle.paymentMode === "per_order" && !member?.paysOffline ? cycleFee : null;
-  const [coveredCents, payment, wallet] = fee
+  const [coveredCents, payment, wallet, awaiting] = fee
     ? await Promise.all([
         getCycleCoverageCents(getDb(), memberId, openCycle.cycleId),
         getOrderPaymentStatus(memberId, openCycle.cycleId, esito === "ok" ? sessionId : undefined),
@@ -102,12 +103,14 @@ export default async function OrdinePage({
         getPaymentSettings().then((settings) =>
           getWalletOffset(getDb(), memberId, { enabled: settings.cardSettlesWallet, paysOffline: false }),
         ),
+        // A payment waiting for its bank (SEPA): the form says so and offers to pay by card.
+        getAwaitingOrderPayment(getDb(), memberId, openCycle.cycleId),
       ])
-    : [0, null, undefined];
+    : [0, null, undefined, null];
   // What the way back from Stripe says; the payment row is the truth (only
   // the signed webhook moves it), never the redirect.
   const notice =
-    !fee || !esito
+    !fee || !esito || (awaiting && esito === "ok")
       ? null
       : esito === "annullato"
         ? { tone: "info" as const, text: t.order.pay.payCancelled, pending: false }
@@ -207,6 +210,7 @@ export default async function OrdinePage({
                 coveredCents,
                 wallet,
                 depositPct: cycleWeighingDeposit(openCycle),
+                awaiting: awaiting ? { amountCents: awaiting.amountCents, createdAt: awaiting.createdAt.toISOString() } : null,
                 payAction: startOrderPayment,
                 cancelAction: cancelOrder,
               }

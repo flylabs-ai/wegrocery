@@ -89,14 +89,17 @@ export function OpenCycleCard({
       {toPay && (
         <div className="flex items-center justify-between gap-3 border-t border-primary-mid bg-primary-bg px-4 py-1.5">
           <span className="min-w-0 text-[14px] font-semibold text-primary-text">
-            {toPay.kind === "draft"
-              ? t.order.pay.statusDraft(formatEur(toPay.amountCents / 100))
-              : toPay.kind === "changes"
-                ? t.order.pay.statusChanges(formatEur(toPay.amountCents / 100))
-                : t.order.pay.statusChangesNoPay}
+            {toPay.kind === "awaiting"
+              ? t.order.pay.statusAwaiting(formatEur(toPay.amountCents / 100))
+              : toPay.kind === "draft"
+                ? t.order.pay.statusDraft(formatEur(toPay.amountCents / 100))
+                : toPay.kind === "changes"
+                  ? t.order.pay.statusChanges(formatEur(toPay.amountCents / 100))
+                  : t.order.pay.statusChangesNoPay}
           </span>
-          <Link href={orderHref} className={PILL_FILLED}>
-            {toPay.kind === "changes_no_pay" ? h.editCta : h.payCta}
+          {/* Waiting for the bank: nothing to do, only where to read more. */}
+          <Link href={orderHref} className={toPay.kind === "awaiting" ? PILL_OUTLINE : PILL_FILLED}>
+            {toPay.kind === "awaiting" ? h.awaitingCta : toPay.kind === "changes_no_pay" ? h.editCta : h.payCta}
           </Link>
         </div>
       )}

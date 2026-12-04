@@ -39,9 +39,19 @@ describe("planWebhookAction", () => {
     });
   });
 
-  it("waits for the async event when a completed session is still unpaid", () => {
+  it("waits for the async event when a completed session is still unpaid, remembering its PaymentIntent", () => {
     const unpaid = { ...paidSession, payment_status: "unpaid" };
-    expect(planWebhookAction(event("checkout.session.completed", unpaid))).toEqual({ kind: "ignore" });
+    expect(planWebhookAction(event("checkout.session.completed", unpaid))).toEqual({
+      kind: "awaiting",
+      paymentId: "pay_1",
+      sessionId: "cs_1",
+      paymentIntentId: "pi_1",
+    });
+    expect(planWebhookAction(event("checkout.session.completed", { ...unpaid, payment_intent: null }))).toEqual({
+      kind: "ignore",
+    });
+    // An unpaid "succeeded" never credits.
+    expect(planWebhookAction(event("checkout.session.async_payment_succeeded", unpaid))).toEqual({ kind: "ignore" });
   });
 
   it("ignores sessions this app did not create", () => {

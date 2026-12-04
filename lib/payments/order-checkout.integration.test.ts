@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db/client";
 import { describeDb, makeScope } from "@/test/int/fixtures";
+import { getAwaitingOrderPayment, markAwaitingBank } from "./delayed-store";
 import { expireOpenCheckouts, type CheckoutApi } from "./order-checkout";
 
 // Before a new Checkout for the same member and cycle, the open ones are
@@ -10,13 +11,20 @@ describeDb("expiring open order checkouts", () => {
   const { sql } = scope;
   let cycleId: string;
 
-  function stripe(sessionStatus: Record<string, "open" | "complete" | "expired">) {
+  function stripe(
+    sessionStatus: Record<string, "open" | "complete" | "expired">,
+    unpaid: Record<string, string> = {}, // session id -> PaymentIntent of a delayed method (SEPA)
+  ) {
     const expire = vi.fn(async (id: string) => {
       if (sessionStatus[id] !== "open") throw Object.assign(new Error("not open"), { type: "StripeInvalidRequestError" });
       sessionStatus[id] = "expired";
       return { id, status: "expired" };
     });
-    const retrieve = vi.fn(async (id: string) => ({ id, status: sessionStatus[id] }));
+    const retrieve = vi.fn(async (id: string) =>
+      unpaid[id]
+        ? { id, status: sessionStatus[id], payment_status: "unpaid", payment_intent: unpaid[id] }
+        : { id, status: sessionStatus[id], payment_status: sessionStatus[id] === "complete" ? "paid" : "unpaid" },
+    );
     return { api: { checkout: { sessions: { expire, retrieve } } } as unknown as CheckoutApi, expire };
   }
   const status = async (paymentId: string) =>
@@ -49,6 +57,52 @@ describeDb("expiring open order checkouts", () => {
     expect(await expireOpenCheckouts(getDb(), s.api, scope.memberId, cycleId)).toBe("paid");
     expect(await status(c.paymentId)).toBe("pending"); // the webhook will credit it
     await sql`UPDATE payments SET status = 'expired' WHERE payment_id = ${c.paymentId}`;
+  });
+
+  it("tells a payment waiting for its bank apart, and closes it only to pay again by card", async () => {
+    const w = await scope.createPendingOrderPayment("w", cycleId, 1102, []);
+    const s = stripe({ [w.sessionId]: "complete" }, { [w.sessionId]: w.paymentIntentId });
+    expect(await expireOpenCheckouts(getDb(), s.api, scope.memberId, cycleId)).toBe("awaiting");
+    expect(await status(w.paymentId)).toBe("pending");
+    // The PaymentIntent is remembered: the order page reads the row as waiting.
+    expect(await getAwaitingOrderPayment(getDb(), scope.memberId, cycleId)).toMatchObject({
+      paymentId: w.paymentId,
+      amountCents: 1102,
+    });
+    expect(await expireOpenCheckouts(getDb(), s.api, scope.memberId, cycleId, "order", { replaceAwaiting: true })).toBe(
+      "clear",
+    );
+    // Closed: if the bank pays it after all, it goes back like a late payment.
+    expect(await status(w.paymentId)).toBe("failed");
+    expect(await getAwaitingOrderPayment(getDb(), scope.memberId, cycleId)).toBeNull();
+    const audits = await sql`SELECT 1 FROM audit_log WHERE action = 'order_payment_superseded' AND entity_id = ${w.paymentId}`;
+    expect(audits).toHaveLength(1);
+  });
+
+  it("never treats a paid checkout as waiting, even when asked to replace one", async () => {
+    const p = await scope.createPendingOrderPayment("p", cycleId, 900, []);
+    const s = stripe({ [p.sessionId]: "complete" });
+    expect(await expireOpenCheckouts(getDb(), s.api, scope.memberId, cycleId, "order", { replaceAwaiting: true })).toBe(
+      "paid",
+    );
+    expect(await status(p.paymentId)).toBe("pending");
+    await sql`UPDATE payments SET status = 'expired' WHERE payment_id = ${p.paymentId}`;
+  });
+
+  it("reads a pending row as waiting for the bank only once its PaymentIntent is recorded", async () => {
+    const q = await scope.createPendingOrderPayment("q", cycleId, 600, []);
+    // A Checkout just opened is not waiting for a bank.
+    expect(await getAwaitingOrderPayment(getDb(), scope.memberId, cycleId)).toBeNull();
+    await markAwaitingBank(getDb(), q.paymentId, q.sessionId, q.paymentIntentId);
+    expect((await getAwaitingOrderPayment(getDb(), scope.memberId, cycleId))?.paymentId).toBe(q.paymentId);
+    // Another session id never touches the row.
+    await sql`UPDATE payments SET payment_intent_id = NULL WHERE payment_id = ${q.paymentId}`;
+    await markAwaitingBank(getDb(), q.paymentId, "cs_other", q.paymentIntentId);
+    expect(await getAwaitingOrderPayment(getDb(), scope.memberId, cycleId)).toBeNull();
+    // A Checkout left unpaid, its "expired" event late, is not a bank wait.
+    await sql`UPDATE payments SET created_at = now() - interval '40 minutes' WHERE payment_id = ${q.paymentId}`;
+    expect(await getAwaitingOrderPayment(getDb(), scope.memberId, cycleId)).toBeNull();
+    await sql`UPDATE payments SET status = 'expired' WHERE payment_id = ${q.paymentId}`;
   });
 
   it("leaves alone a row whose checkout may still be being created, and closes an old one", async () => {

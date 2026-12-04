@@ -67,6 +67,9 @@ export async function sendDraftReminders(db: Db, now: Date): Promise<{ sent: num
         WHERE c.cycle_id = ${cycle.cycleId} AND c.status = 'open' AND c.order_close_at > ${now}
           AND m.member_id IN (${candidates}) AND m.active AND m.merged_into IS NULL
           AND EXISTS (SELECT 1 FROM order_drafts d WHERE d.cycle_id = c.cycle_id AND d.member_id = m.member_id)
+          -- Not who already paid and waits (a Checkout in progress, or SEPA waiting for the bank).
+          AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.cycle_id = c.cycle_id AND p.member_id = m.member_id
+                          AND p.kind = 'order' AND p.status = 'pending')
         ON CONFLICT (cycle_id, member_id) DO NOTHING RETURNING cycle_id, member_id
       ), jobs AS (
         ${bookDraftReminderPushes(sql`reserved`, now)}

@@ -1,12 +1,17 @@
-name: Nightly Demo Reset
+name: Nightly Demo Reset and Staging Fixtures
 
-# Re-seeds the DEMO Neon database every night so the public demo always
-# looks fresh (the open cycle's dates are relative to "now"). Also runnable
-# on demand from the Actions tab.
+# Two independent nightly jobs on the test environments, never production:
+# - reset: re-seeds the DEMO Neon database so the public demo always looks
+#   fresh (the open cycle's dates are relative to "now");
+# - staging-fixtures: keeps test cycles ready on STAGING (open and planned,
+#   wallet and card, with and without SEPA), scripts/staging-fixtures.ts.
+#   Idempotent, touches only cyc_test_* cycles, never one holding money.
+# Also runnable on demand from the Actions tab.
 #
-# Required GitHub repository secret:
-#   - DEMO_DATABASE_URL  Neon DEMO connection string (NOT production)
-# Without it (a client installation, a fork) the job is skipped with a
+# GitHub repository secrets, each optional:
+#   - DEMO_DATABASE_URL     Neon DEMO connection string (NOT production)
+#   - STAGING_DATABASE_URL  Neon STAGING branch connection string (NOT production)
+# Without one (a client installation, a fork) its job is skipped with a
 # warning instead of failing every night.
 
 on:
@@ -20,15 +25,22 @@ jobs:
     timeout-minutes: 2
     outputs:
       enabled: ${{ steps.check.outputs.enabled }}
+      staging: ${{ steps.check.outputs.staging }}
     steps:
       - id: check
         env:
           HAS_DB: ${{ secrets.DEMO_DATABASE_URL != '' }}
+          HAS_STAGING_DB: ${{ secrets.STAGING_DATABASE_URL != '' }}
         run: |
           if [ "$HAS_DB" = "true" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::No DEMO_DATABASE_URL secret: demo reset skipped."
+          fi
+          if [ "$HAS_STAGING_DB" = "true" ]; then
+            echo "staging=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No STAGING_DATABASE_URL secret: staging fixtures skipped."
           fi
 
   reset:
@@ -54,3 +66,27 @@ jobs:
           DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
           DEMO_MODE: "true"
         run: npx tsx scripts/seed-demo.ts
+
+  staging-fixtures:
+    needs: configured
+    if: needs.configured.outputs.staging == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Keep staging test cycles ready
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_FIXTURES: "true"
+        run: npx tsx scripts/staging-fixtures.ts

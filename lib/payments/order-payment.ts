@@ -292,7 +292,7 @@ export function checkoutLineItems(
 // amount of the unconfirmed edits (orderPaymentAmount on the draft), null
 // without a draft.
 export type HomeOrderStatus = {
-  kind: "draft" | "paid" | "changes" | "changes_no_pay";
+  kind: "draft" | "paid" | "changes" | "changes_no_pay" | "awaiting";
   amountCents: number;
 } | null;
 
@@ -300,8 +300,12 @@ export function homeOrderStatus(input: {
   hasConfirmedOrder: boolean;
   draft: { chargeCents: number } | null;
   coveredCents: number;
+  /** A payment of the member that waits for its bank (SEPA), in cents. */
+  awaitingCents?: number | null;
 }): HomeOrderStatus {
-  const { hasConfirmedOrder, draft, coveredCents } = input;
+  const { hasConfirmedOrder, draft, coveredCents, awaitingCents } = input;
+  // Paid and waiting for the bank: nothing to confirm or pay meanwhile.
+  if (awaitingCents != null) return { kind: "awaiting", amountCents: awaitingCents };
   if (!hasConfirmedOrder) return draft ? { kind: "draft", amountCents: draft.chargeCents } : null;
   if (!draft) return { kind: "paid", amountCents: coveredCents };
   return draft.chargeCents > 0 ? { kind: "changes", amountCents: draft.chargeCents } : { kind: "changes_no_pay", amountCents: 0 };

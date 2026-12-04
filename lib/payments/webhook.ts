@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db/client";
 import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
 import { applyBalanceCredit, type BalanceCreditAction } from "./balance-due";
+import { markAwaitingBank } from "./delayed-store";
 import { audit, genId, notifyMember } from "./effects";
 import { applyOrderCredit, type OrderCreditAction } from "./order-credit";
 import { syncChargeRefunds, upsertStripeRefund } from "./refund-store";
@@ -23,6 +24,7 @@ export type WebhookAction =
   | OrderCreditAction
   | BalanceCreditAction
   | { kind: "close"; paymentId: string; sessionId: string; status: "failed" | "expired" }
+  | { kind: "awaiting"; paymentId: string; sessionId: string; paymentIntentId: string }
   | { kind: "refund"; refund: StripeRefundInput }
   | { kind: "refund_sync"; paymentIntentId: string }
   | { kind: "ignore" };
@@ -41,7 +43,16 @@ export function planWebhookAction(event: Stripe.Event): WebhookAction {
       // Sessions this app did not create (Dashboard, payment links) carry no
       // paymentId: nothing to credit. An unpaid "completed" session is a
       // delayed method (SEPA, bank transfer): the async event follows.
-      if (!paymentId || session.payment_status !== "paid") return { kind: "ignore" };
+      if (!paymentId) return { kind: "ignore" };
+      if (session.payment_status !== "paid") {
+        // The bank answers in days: remember the PaymentIntent, so the order
+        // page can say the payment is waiting for the bank
+        // (lib/payments/delayed-methods.ts).
+        const paymentIntentId = idOf(session.payment_intent);
+        return event.type === "checkout.session.completed" && session.payment_status === "unpaid" && paymentIntentId
+          ? { kind: "awaiting", paymentId, sessionId: session.id, paymentIntentId }
+          : { kind: "ignore" };
+      }
       if (session.amount_total == null || !session.currency) return { kind: "ignore" };
       // An order payment (pay-per-order) becomes the member's order on its
       // cycle, a balance payment settles what the member owes; anything else
@@ -123,6 +134,11 @@ export async function applyWebhookAction(action: WebhookAction): Promise<void> {
   if (action.kind === "order_credit") return applyOrderCredit(action);
   if (action.kind === "balance_credit") return applyBalanceCredit(action);
   const db = getDb();
+
+  if (action.kind === "awaiting") {
+    await markAwaitingBank(db, action.paymentId, action.sessionId, action.paymentIntentId);
+    return;
+  }
 
   if (action.kind === "credit") {
     const entryId = genId("led");

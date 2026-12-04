@@ -32,7 +32,8 @@ export async function startBalancePayment(): Promise<BalancePaymentResult> {
     if (!stripe) return refuse(t.order.pay.unavailable);
 
     const db = getDb();
-    if ((await expireOpenCheckouts(db, stripe, memberId, null, "balance")) === "paid") {
+    // "awaiting": a balance payment still waiting for its bank (SEPA) is in progress too.
+    if ((await expireOpenCheckouts(db, stripe, memberId, null, "balance")) !== "clear") {
       return refuse(t.balance.inProgress);
     }
     const dueCents = -(await getConsolidatedBalanceCents(db, memberId));

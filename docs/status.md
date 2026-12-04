@@ -2,22 +2,22 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-11-29 (1.55.1 prepared: order bar and iOS status bar).
+Last updated: 2026-12-04 (1.56.0 prepared: SEPA on order payments, confirm dialogs).
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.55.0 (2026-11-27) | up to `0057` |
-| Public demo (`main`) | 1.55.0 | up to `0057` |
-| Example brand installation | 1.52.1 | up to `0056` (migrates on build) |
-| Staging (`staging`) | 1.55.1 prepared | up to `0057` (Neon branch `staging`) |
+| Production (`main`) | 1.55.1 (2026-11-30) | up to `0057` |
+| Public demo (`main`) | 1.55.1 | up to `0057` |
+| Example brand installation | 1.55.1 | up to `0057` (migrates on build) |
+| Staging (`staging`) | 1.56.0 prepared | up to `0057` (Neon branch `staging`) |
 
-FlyLabs Kit 0.25, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
+FlyLabs Kit 0.25.1, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
 ## Waiting on `staging` for the next release
 
-- Version 1.55.1 (prepared): the order page's sticky bar no longer covers the last product (PR #491), the header of the installed iPhone app leaves room for the fade iOS 26 draws under its status bar (PR #491 and the follow-up; `black-translucent` was tried on staging and changed nothing), and signed-out app launches are no longer logged as errors (PR #490). No migration or configuration change.
+- Version 1.56.0 (prepared). SEPA Direct Debit on order payments (PR #499, #502): the order Checkout leaves `sepa_debit` out when the cycle closes in fewer than 5 business days (TARGET2 calendar), has no close date, or replaces a waiting payment (`lib/payments/delayed-methods.ts`). A completed, unpaid Checkout is remembered (`payment_intent_id` on the pending row, `lib/payments/delayed-store.ts`) and shown as "Pagamento in attesa di conferma" on Home and the order page; "Paga subito con carta" closes the waiting row as `failed` (audit `order_payment_superseded`), and if the bank pays it later the existing closed-but-paid path refunds its order part. Draft reminders skip members with a pending order payment. Top-ups keep every method. A pending row reads as waiting only once its PaymentIntent is recorded. Confirm dialogs no longer push the confirm button out on tablets and desktops (PR #500, Kit 0.25.1). No migration or configuration change.
 
 ## In 1.55.0
 
@@ -35,6 +35,7 @@ FlyLabs Kit 0.25, profile `white-label` (`flylabs-kit.json`): modules auth, chan
 
 ## Recent releases
 
+- **1.55.1** (2026-11-30): order bar no longer covers the last product, sharp header in the installed iPhone app, "Review and pay" on Home.
 - **1.55.0** (2026-11-27): PWA and Web Push groundwork (W1 to W7), sign-in returns to the page asked for.
 - **1.54.0** (2026-11-26): the deadline reads the same everywhere, and moving the close of an open cycle notifies members (PR #475).
 - **1.53.0** (2026-11-23): Treasury records manual credits and charges with a reason and a balance preview (PR #473).
