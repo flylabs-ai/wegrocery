@@ -217,7 +217,7 @@ export const en: Strings = {
       deposit: "Weighing deposit",
       depositLine: (pct: string) => `Weighing deposit (${pct}), the unused part given back`,
       depositHint: "The weighing deposit covers the supplier's weighing: once the accounts are settled we refund the unused part to your card.",
-      feeHint: "The order preparation fee stays with the group. Shipping and weighing are settled when the cycle is closed.",
+      feeHint: "Shipping and weighing are settled when the cycle is closed.",
       refundDifference: (amount: string) =>
         `You paid ${amount} more than the order costs now: we refund it to your card when the cycle is settled.`,
       dueDifference: (amount: string) => `${amount} still to pay: settled when the cycle closes its accounts.`,
@@ -264,7 +264,7 @@ export const en: Strings = {
       awaitingTitle: "Payment awaiting confirmation",
       awaitingBody: (amount: string, date: string) =>
         `You paid ${amount} on ${date} by bank debit (SEPA): the bank usually confirms it within 3-4 business days. When it does, your order is confirmed by itself.`,
-      awaitingLate: "If the order closes before the confirmation, the order part comes back to you by itself.",
+      awaitingLate: "If the bank confirms after the order closes, the order is not placed: the order amount is refunded automatically and goes back to your account, usually within a week. Any previous balance included in the payment stays settled.",
       awaitingRefused: "A payment of yours for this order is waiting for the bank to confirm it, usually 3-4 business days. If you do not want to wait, you can pay now by card.",
       payNowByCard: "Pay now by card",
       payNowTitle: "Pay now by card?",

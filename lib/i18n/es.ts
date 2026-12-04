@@ -217,7 +217,7 @@ export const es: Strings = {
       deposit: "Depósito por pesaje",
       depositLine: (pct: string) => `Depósito por pesaje (${pct}), se devuelve la parte no usada`,
       depositHint: "El depósito cubre el pesaje del proveedor: al cerrar las cuentas te devolvemos a la tarjeta la parte no usada.",
-      feeHint: "La cuota de preparación del pedido se queda en el grupo. El envío y los pesos se ajustan al cerrar el ciclo.",
+      feeHint: "El envío y los pesos se ajustan al cerrar el ciclo.",
       refundDifference: (amount: string) =>
         `Has pagado ${amount} más de lo que cuesta ahora el pedido: te lo devolvemos a la tarjeta cuando se liquide el ciclo.`,
       dueDifference: (amount: string) => `${amount} pendientes de pago: se ajustan cuando el ciclo cierre sus cuentas.`,
@@ -264,7 +264,7 @@ export const es: Strings = {
       awaitingTitle: "Pago pendiente de confirmación",
       awaitingBody: (amount: string, date: string) =>
         `Pagaste ${amount} el ${date} con adeudo bancario (SEPA): el banco suele confirmarlo en 3-4 días hábiles. Cuando llegue, tu pedido se confirma solo.`,
-      awaitingLate: "Si el pedido cierra antes de la confirmación, la parte del pedido se te devuelve sola.",
+      awaitingLate: "Si el banco confirma después del cierre del pedido, el pedido no se registra: el importe del pedido se te devuelve automáticamente y vuelve a tu cuenta, normalmente en una semana. El saldo anterior incluido en el pago queda saldado.",
       awaitingRefused: "Hay un pago tuyo para este pedido pendiente de confirmación del banco, normalmente 3-4 días hábiles. Si no quieres esperar, puedes pagar ahora con tarjeta.",
       payNowByCard: "Pagar ahora con tarjeta",
       payNowTitle: "¿Pagar ahora con tarjeta?",

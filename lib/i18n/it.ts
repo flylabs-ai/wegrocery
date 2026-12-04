@@ -217,7 +217,7 @@ export const it = {
       deposit: "Quota preventiva pesate",
       depositLine: (pct: string) => `Quota preventiva pesate (${pct}), restituita per la parte non usata`,
       depositHint: "La quota preventiva copre le pesate del fornitore: a conti chiusi ti restituiamo sulla carta la parte non usata.",
-      feeHint: "Le spese di preparazione restano all'associazione. Spedizione e pesate si regolano a conti chiusi.",
+      feeHint: "Spedizione e pesate si regolano a conti chiusi.",
       refundDifference: (amount: string) =>
         `Hai pagato ${amount} in più di quanto costa ora l'ordine: te li rimborsiamo sulla carta a conti chiusi.`,
       dueDifference: (amount: string) => `Mancano ${amount}: si regolano a conti chiusi.`,
@@ -264,7 +264,7 @@ export const it = {
       awaitingTitle: "Pagamento in attesa di conferma",
       awaitingBody: (amount: string, date: string) =>
         `Hai pagato ${amount} ${date} con addebito bancario (SEPA): la banca lo conferma di solito in 3-4 giorni lavorativi. Quando arriva, il tuo ordine si conferma da solo.`,
-      awaitingLate: "Se l'ordine chiude prima della conferma, la parte dell'ordine ti torna indietro da sola.",
+      awaitingLate: "Se la banca conferma dopo la chiusura dell'ordine, l'ordine non viene registrato: l'importo dell'ordine ti viene stornato in automatico e torna sul tuo conto, di solito entro una settimana. L'eventuale saldo precedente incluso nel pagamento resta saldato.",
       awaitingRefused: "Un tuo pagamento per questo ordine è in attesa di conferma della banca, di solito 3-4 giorni lavorativi. Se non vuoi aspettare, puoi pagare subito con carta.",
       payNowByCard: "Paga subito con carta",
       payNowTitle: "Pagare subito con carta?",

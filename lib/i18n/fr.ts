@@ -217,7 +217,7 @@ export const fr: Strings = {
       deposit: "Provision pour pesée",
       depositLine: (pct: string) => `Provision pour pesée (${pct}), la part non utilisée est rendue`,
       depositHint: "La provision couvre la pesée du fournisseur : à la clôture des comptes, nous remboursons sur votre carte la part non utilisée.",
-      feeHint: "Les frais de préparation de la commande restent au groupe. La livraison et les pesées sont régularisées à la clôture du cycle.",
+      feeHint: "La livraison et les pesées sont régularisées à la clôture du cycle.",
       refundDifference: (amount: string) =>
         `Vous avez payé ${amount} de plus que le coût actuel de la commande : nous vous le remboursons sur votre carte au solde du cycle.`,
       dueDifference: (amount: string) => `${amount} restant à payer : régularisé quand le cycle solde ses comptes.`,
@@ -264,7 +264,7 @@ export const fr: Strings = {
       awaitingTitle: "Paiement en attente de confirmation",
       awaitingBody: (amount: string, date: string) =>
         `Vous avez payé ${amount} le ${date} par prélèvement bancaire (SEPA) : la banque le confirme en général sous 3 à 4 jours ouvrés. Dès sa confirmation, votre commande est confirmée automatiquement.`,
-      awaitingLate: "Si la commande ferme avant la confirmation, la part de la commande vous est remboursée automatiquement.",
+      awaitingLate: "Si la banque confirme après la clôture de la commande, la commande n'est pas enregistrée : son montant vous est remboursé automatiquement et revient sur votre compte, en général sous une semaine. L'éventuel solde précédent inclus dans le paiement reste réglé.",
       awaitingRefused: "Un de vos paiements pour cette commande attend la confirmation de la banque, en général 3 à 4 jours ouvrés. Si vous ne voulez pas attendre, vous pouvez payer maintenant par carte.",
       payNowByCard: "Payer maintenant par carte",
       payNowTitle: "Payer maintenant par carte ?",
