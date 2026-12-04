@@ -567,33 +567,21 @@ export const it = {
       saved: "Preferenze aggiornate",
       error: "Impossibile salvare le preferenze",
       categories: {
-        cycle_opened: {
-          label: "Nuovo ciclo aperto",
-          hint: "Quando si apre un ciclo d'ordine a cui puoi partecipare, o ne cambia la chiusura.",
-        },
-        order_charge: {
-          label: "Addebiti e pagamenti",
-          hint: "Addebito dell'ordine alla chiusura del ciclo (spesa, spedizione, spese di preparazione), conguaglio da saldare, quota associativa e addebiti della cassa, conferma dei pagamenti online.",
-        },
-        order_updates: {
-          label: "Modifiche all'ordine",
-          hint: "Quando l'admin corregge il tuo ordine, le quantità consegnate o la spedizione, o annulla il ciclo.",
-        },
-        wallet_topup: {
-          label: "Saldo e rimborsi",
-          hint: "Ricariche, saldo restituito e rimborsi con carta, anche quelli non riusciti.",
-        },
-        pickup: {
-          label: "Data di ritiro",
-          hint: "Quando l'admin fissa o cambia la data o l'orario di ritiro di un ciclo in cui hai ordinato.",
+        payments: {
+          label: "Pagamenti e saldo",
+          hint: "Ordini pagati e addebitati, conguagli da saldare, ricariche, rimborsi, quota associativa e movimenti della cassa, correzioni dell'ordine che ne cambiano l'importo.",
         },
         draft_reminder: {
           label: "Ordine da confermare",
           hint: "Il giorno prima della chiusura, se hai un ordine o delle modifiche non confermate.",
         },
-        picked_up: {
-          label: "Ordine ritirato",
-          hint: "Quando viene segnato che hai ritirato il tuo ordine. Lo trovi comunque nello Storico.",
+        cycles: {
+          label: "Cicli d'ordine",
+          hint: "Quando si apre un ciclo a cui puoi partecipare, ne cambia la chiusura o viene annullato.",
+        },
+        pickup: {
+          label: "Ritiro",
+          hint: "Quando la data o l'orario di ritiro di un tuo ordine cambiano, e quando l'ordine viene segnato come ritirato.",
         },
       },
     },

@@ -1,4 +1,4 @@
-import { isNotificationCategory, type NotificationCategory } from "@/lib/notifications/categories";
+import { currentCategory, type NotificationCategory } from "@/lib/notifications/categories";
 import {
   signUnsubscribeToken,
   unsubscribeHeaders,
@@ -25,7 +25,8 @@ export function unsubscribeConfig(secret: string): UnsubscribeConfig<"memberId" 
     context: "wegrocery/email-unsubscribe/v2",
     fields: ["memberId", "category"],
     categoryField: "category",
-    isCategory: isNotificationCategory,
+    // Old group names (emails sent before 1.57) still verify, mapped to their group.
+    isCategory: (value: string) => currentCategory(value) !== null,
     legacy: { format: "base64-dot", context: "wegrocery-unsubscribe-v1", idField: "memberId" },
   };
 }
@@ -39,8 +40,9 @@ export function verifyMemberUnsubscribeToken(
   secret: string,
 ): { memberId: string; category: NotificationCategory } | null {
   const claims = verifyUnsubscribeToken(token, unsubscribeConfig(secret));
-  if (!claims || !isNotificationCategory(claims.category)) return null;
-  return { memberId: claims.memberId, category: claims.category };
+  const category = claims ? currentCategory(claims.category) : null;
+  if (!claims || !category) return null;
+  return { memberId: claims.memberId, category };
 }
 
 /**

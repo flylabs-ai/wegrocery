@@ -6,7 +6,7 @@ import { requireUserSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import { notificationOwners } from "@/lib/db/queries";
 import { notificationPreferences, notifications } from "@/lib/db/schema";
-import { isNotificationCategory } from "@/lib/notifications/categories";
+import { isNotificationCategory, legacyCategoriesOf } from "@/lib/notifications/categories";
 import { t } from "@/lib/i18n";
 import { actionErrorMessage } from "@/lib/action-error";
 
@@ -60,19 +60,31 @@ export async function updateNotificationPreference(input: {
 
     const db = getDb();
     const now = new Date();
-    await db
-      .insert(notificationPreferences)
-      .values({
-        memberId,
-        category: input.category,
-        appEnabled: input.appEnabled,
-        emailEnabled: input.emailEnabled,
-        updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: [notificationPreferences.memberId, notificationPreferences.category],
-        set: { appEnabled: input.appEnabled, emailEnabled: input.emailEnabled, updatedAt: now },
-      });
+    const legacy = legacyCategoriesOf(input.category);
+    await db.batch([
+      db
+        .insert(notificationPreferences)
+        .values({
+          memberId,
+          category: input.category,
+          appEnabled: input.appEnabled,
+          emailEnabled: input.emailEnabled,
+          updatedAt: now,
+        })
+        .onConflictDoUpdate({
+          target: [notificationPreferences.memberId, notificationPreferences.category],
+          set: { appEnabled: input.appEnabled, emailEnabled: input.emailEnabled, updatedAt: now },
+        }),
+      // The old groups this one gathers (before 1.57) stop counting once it is saved.
+      db
+        .delete(notificationPreferences)
+        .where(
+          and(
+            eq(notificationPreferences.memberId, memberId),
+            inArray(notificationPreferences.category, legacy.length > 0 ? legacy : ["-"]),
+          ),
+        ),
+    ]);
 
     revalidatePath("/profilo", "layout");
     return { ok: true };

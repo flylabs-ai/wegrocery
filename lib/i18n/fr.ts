@@ -567,33 +567,21 @@ export const fr: Strings = {
       saved: "Préférences mises à jour",
       error: "Impossible d'enregistrer les préférences",
       categories: {
-        cycle_opened: {
-          label: "Nouveau cycle ouvert",
-          hint: "Quand un cycle de commande auquel vous pouvez participer s'ouvre, ou que sa clôture change.",
-        },
-        order_charge: {
-          label: "Débits et paiements",
-          hint: "Le débit de votre commande à la clôture du cycle (courses, livraison, frais de préparation), une régularisation à payer, la cotisation et les débits saisis par la trésorerie, la confirmation des paiements en ligne.",
-        },
-        order_updates: {
-          label: "Modifications de commande",
-          hint: "Quand l'admin corrige votre commande, les quantités livrées ou la livraison, ou annule le cycle.",
-        },
-        wallet_topup: {
-          label: "Solde et remboursements",
-          hint: "Recharges, solde qui vous est restitué et remboursements sur carte, y compris ceux qui ont échoué.",
-        },
-        pickup: {
-          label: "Date de retrait",
-          hint: "Quand l'admin fixe ou change la date ou l'heure de retrait d'un cycle où vous avez commandé.",
+        payments: {
+          label: "Paiements et solde",
+          hint: "Commandes payées et débitées, régularisations à payer, recharges, remboursements, cotisation et mouvements de caisse, corrections de la commande qui en changent le montant.",
         },
         draft_reminder: {
           label: "Commande à confirmer",
           hint: "La veille de la clôture, si vous avez une commande ou des modifications non confirmées.",
         },
-        picked_up: {
-          label: "Commande retirée",
-          hint: "Quand votre commande est marquée comme retirée. Vous la retrouvez de toute façon dans l'Historique.",
+        cycles: {
+          label: "Cycles de commande",
+          hint: "Quand un cycle auquel vous pouvez participer s'ouvre, que sa clôture change ou qu'il est annulé.",
+        },
+        pickup: {
+          label: "Retrait",
+          hint: "Quand la date ou l'horaire de retrait d'une de vos commandes change, et quand votre commande est marquée comme retirée.",
         },
       },
     },

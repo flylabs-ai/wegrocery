@@ -41,7 +41,7 @@ async function checkTarget(db: Db, { cycleId, memberId }: Target) {
 /**
  * Marks the member's order as collected, or saves the changes to a pickup
  * already marked. With no time the pickup is now. The first mark tells the
- * member (category "Ordine ritirato", off unless they turned it on).
+ * member (group "Ritiro": in the app, by email only if they turned it on).
  */
 export async function adminMarkPickup(input: Target & PickupForm): Promise<{ error?: string }> {
   try {
