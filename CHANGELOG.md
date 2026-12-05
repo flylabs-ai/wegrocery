@@ -24,6 +24,9 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Fixed
+- 📅 **The calendar opens on the cycle you tapped.** On Home, a cycle under "Coming up" now opens the order calendar on that cycle, in its month, instead of always on the first one.
+
 ## [1.57.1] - 2026-12-05
 
 *Limited products wait for a bank debit, and Home shows the real order total.*

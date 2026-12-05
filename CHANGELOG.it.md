@@ -25,6 +25,9 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Risolto
+- 📅 **Il calendario si apre sul ciclo toccato.** In Home, un ciclo sotto "In arrivo" apre il calendario ordini proprio su quel ciclo, nel suo mese, invece che sempre sul primo.
+
 ## [1.57.1] - 2026-12-05
 
 *I prodotti a quantità limitata aspettano l'addebito bancario, e la Home mostra il totale vero dell'ordine.*

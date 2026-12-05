@@ -53,6 +53,26 @@ export function defaultCycleId(entries: ReadonlyArray<CalendarEntry>, month: str
   return inMonth[0]?.cycleId ?? null;
 }
 
+/**
+ * Where the page opens: on the cycle asked for (a link from Home carries its
+ * id), in today's month when the cycle touches it, else in the cycle's first
+ * month; without a known id, today's month and its default cycle.
+ */
+export function initialView(
+  entries: ReadonlyArray<CalendarEntry>,
+  today: string,
+  cycleId?: string | null,
+): { month: string; selected: string } {
+  const asked = cycleId ? entries.find((e) => e.cycleId === cycleId) : undefined;
+  const todayMonth = monthOf(today);
+  if (asked) {
+    const span = spanOf(asked);
+    const touchesToday = monthOf(span.first) <= todayMonth && todayMonth <= monthOf(span.last);
+    return { month: touchesToday ? todayMonth : monthOf(span.first), selected: asked.cycleId };
+  }
+  return { month: todayMonth, selected: defaultCycleId(entries, todayMonth) ?? "all" };
+}
+
 /** What a day is for one cycle. */
 export type DayRole = {
   /** Between opening and last day to order, both included. */
