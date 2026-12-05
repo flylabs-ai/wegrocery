@@ -47,7 +47,8 @@ type Props = {
 // a fresh node, whose old rectangle WebKit does invalidate.
 export function OrderTotals({ orderTotal, payAmount, afterBalance, walletFeeCents, hasOrder, isPending, error, onConfirm, awaiting = false, variant = "footer" }: Props) {
   const [details, setDetails] = useState(false);
-  const shown = payAmount ? payAmount.requiredCents / 100 : orderTotal;
+  // The order's total: with the fee estimate in a wallet, as on Home and the recap.
+  const shown = payAmount ? payAmount.requiredCents / 100 : orderTotal + walletFeeCents / 100;
   const hasDetails = hasOrder && (payAmount !== null || walletFeeCents > 0);
 
   const label = isPending

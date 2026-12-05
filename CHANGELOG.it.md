@@ -27,6 +27,7 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ### Corretto
 - 🍫 **I prodotti a quantità limitata aspettano la banca.** Se un socio paga con addebito SEPA, i pezzi di un prodotto limitato restano suoi finché la banca risponde, non più solo 32 minuti: nessun altro può prenderli nel frattempo e l'ordine non viene rimborsato all'arrivo dell'addebito.
+- 🧾 **Il totale vero dell'ordine in Home**: la scheda del ciclo aperto mostra quanto costa l'ordine, spese di preparazione e spedizione fissa comprese, come nella pagina ordine; aprendola si vede di cosa è fatto il totale. Anche l'intestazione del riepilogo ordine mostra lo stesso totale.
 
 ## [1.57.0] - 2026-12-04
 
