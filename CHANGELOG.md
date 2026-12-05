@@ -24,6 +24,9 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Fixed
+- 🍫 **Limited products wait for the bank.** When a member pays by SEPA direct debit, the units of a limited product stay theirs until the bank answers, instead of 32 minutes: nobody else can take them meanwhile, so the order is not refunded when the debit arrives.
+
 ## [1.57.0] - 2026-12-04
 
 *Fewer, clearer notification settings, and admins see who already paid by bank debit.*
