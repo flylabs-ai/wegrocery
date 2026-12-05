@@ -260,7 +260,7 @@ export default async function HomePage({
           return (
             <CycleRow
               key={e.cycleId}
-              href="/calendario"
+              href={`/calendario?cycleId=${encodeURIComponent(e.cycleId)}`}
               day={opens?.day ?? null}
               tone="neutral"
               title={e.title}

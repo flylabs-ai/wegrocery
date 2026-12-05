@@ -17,6 +17,7 @@ FlyLabs Kit 0.25.1, profile `white-label` (`flylabs-kit.json`): modules auth, ch
 
 ## Waiting on `staging` for the next release
 
+- Home "In arrivo" rows link to `/calendario?cycleId=<id>`; the page opens on that cycle (`initialView` in `lib/calendar-view.ts`: today's month when the cycle touches it, else its first month) and scrolls its chip into view on a phone. No migration.
 - Version 1.57.1 (prepared). Limited quantities: a pending order payment with a PaymentIntent (SEPA waiting for the bank) holds its units until the bank answers, not only the 32 minutes of its Checkout (`lib/products/stock.ts`, PR #510). Home shows the real order total: the open cycle's card and the order recap's header use `orderTotalBreakdown` (`lib/payments/order-payment.ts`, on `orderPaymentAmount` and `handlingFeeCents`): products plus fee, fixed shipping and weighing deposit on a card cycle, plus the fee estimate on a wallet cycle; the folded card lists the parts. Display only, no migration. (PR #511)
 
 ## In 1.57.0

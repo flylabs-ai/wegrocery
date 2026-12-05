@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCalendar, type CalendarCycleRow } from "./calendar";
-import { cyclesInMonth, cyclesOnDay, dayMarks, dayRole, defaultCycleId, spanOf, weekSegment } from "./calendar-view";
+import { cyclesInMonth, cyclesOnDay, dayMarks, dayRole, defaultCycleId, initialView, spanOf, weekSegment } from "./calendar-view";
 
 const NOW = new Date("2026-11-04T10:00:00Z");
 
@@ -94,6 +94,26 @@ describe("the month's cycles", () => {
     // In October the only open cycle touching it is the long one.
     expect(defaultCycleId(entries, "2026-10")).toBe("long");
     expect(defaultCycleId(entries, "2027-03")).toBeNull();
+  });
+
+  it("opens on the cycle a Home link asks for, not on the default", () => {
+    // The planned cycle touches today's month: it is chosen there.
+    expect(initialView(entries, "2026-11-04", "planned")).toEqual({ month: "2026-11", selected: "planned" });
+    expect(initialView(entries, "2026-11-04", "collect")).toEqual({ month: "2026-11", selected: "collect" });
+  });
+
+  it("opens in the asked cycle's first month when it does not touch today's", () => {
+    const later = buildCalendar(
+      [row({ cycleId: "january", status: "planned", orderOpenAt: new Date("2027-01-10T08:00:00Z"), orderCloseAt: new Date("2027-01-17T20:00:00Z"), pickupDate: new Date("2027-01-22T16:00:00Z") })],
+      NOW,
+    );
+    expect(initialView([...entries, ...later], "2026-11-04", "january")).toEqual({ month: "2027-01", selected: "january" });
+  });
+
+  it("falls back to today's month and its default without a known id", () => {
+    expect(initialView(entries, "2026-11-04")).toEqual({ month: "2026-11", selected: "open" });
+    expect(initialView(entries, "2026-11-04", "missing")).toEqual({ month: "2026-11", selected: "open" });
+    expect(initialView([], "2026-11-04", null)).toEqual({ month: "2026-11", selected: "all" });
   });
 
   it("finds every cycle with something on a day, inside its window too", () => {
