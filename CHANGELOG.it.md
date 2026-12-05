@@ -25,6 +25,9 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Corretto
+- 🍫 **I prodotti a quantità limitata aspettano la banca.** Se un socio paga con addebito SEPA, i pezzi di un prodotto limitato restano suoi finché la banca risponde, non più solo 32 minuti: nessun altro può prenderli nel frattempo e l'ordine non viene rimborsato all'arrivo dell'addebito.
+
 ## [1.57.0] - 2026-12-04
 
 *Preferenze notifiche più semplici, e l'admin vede chi ha già pagato con addebito bancario.*
