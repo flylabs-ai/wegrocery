@@ -85,7 +85,14 @@ updates:
     directory: /
     target-branch: staging
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Rome
+    groups:
+      # One PR a week for every action bump (Actions minutes, 2026-12-05).
+      github-actions:
+        patterns: ["*"]
     labels: ["dependencies"]
     commit-message:
       prefix: chore

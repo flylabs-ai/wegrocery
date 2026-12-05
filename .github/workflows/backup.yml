@@ -34,6 +34,10 @@ on:
     - cron: '0 3 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   # A copy of the repository that never set up backups (a new installation, a
   # fork) has no DATABASE_URL secret: both jobs are skipped with a warning
