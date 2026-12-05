@@ -26,6 +26,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ### Fixed
 - 🍫 **Limited products wait for the bank.** When a member pays by SEPA direct debit, the units of a limited product stay theirs until the bank answers, instead of 32 minutes: nobody else can take them meanwhile, so the order is not refunded when the debit arrives.
+- 🧾 **The real order total on Home**: the open cycle's card shows what the order costs, preparation fee and fixed shipping included, as on the order page; opening it lists what the total is made of. The order recap's header shows the same total.
 
 ## [1.57.0] - 2026-12-04
 
