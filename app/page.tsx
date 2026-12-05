@@ -36,7 +36,7 @@ import { getCycleCoverageCents } from "@/lib/payments/order-confirm";
 import {
   cycleHandlingFee,
   cycleWeighingDeposit,
-  handlingFeeCents,
+  orderTotalBreakdown,
   homeOrderStatus,
   orderPaymentAmount,
   type HomeOrderStatus,
@@ -101,9 +101,27 @@ export default async function HomePage({
         getMemberOrderLines(memberId, cycle.cycleId),
       ]);
       const orderTotal = myLines.reduce((s, l) => s + parseFloat(l.lineTotal), 0);
-      // The order preparation fee a wallet member will be charged at the close (estimate).
-      const feeCents = paidByCard(cycle) ? 0 : handlingFeeCents(Math.round(orderTotal * 100), cycleHandlingFee(cycle));
-      return { cycle, cycleProducts, myLines, orderTotal, feeCents, payStatus: await payStatusOf(cycle, cycleProducts, myLines.length > 0) };
+      // The order's total as the order page shows it: a card cycle's shipping,
+      // fee and deposit, or the fee a wallet member will be charged at the
+      // close (estimate). One rule for both pages: orderTotalBreakdown.
+      const cycleFee = cycleHandlingFee(cycle);
+      const breakdown = orderTotalBreakdown({
+        productsCents: Math.round(orderTotal * 100),
+        card:
+          paidByCard(cycle) && cycleFee
+            ? {
+                shipping: {
+                  mode: cycle.shippingMode,
+                  fixedCents: cycle.shippingCostPerMember === null ? null : Math.round(Number(cycle.shippingCostPerMember) * 100),
+                },
+                fee: cycleFee,
+                depositPct: cycleWeighingDeposit(cycle),
+              }
+            : null,
+        walletFee: paidByCard(cycle) ? null : cycleFee,
+      });
+      const feeCents = breakdown.rows.find((r) => r.kind === "feeEstimate")?.cents ?? 0;
+      return { cycle, cycleProducts, myLines, orderTotal, feeCents, breakdown, payStatus: await payStatusOf(cycle, cycleProducts, myLines.length > 0) };
     })
   );
 
@@ -173,7 +191,7 @@ export default async function HomePage({
         </div>
       ) : (
         <div className="space-y-3">
-          {cycleDataList.map(({ cycle, cycleProducts, myLines, orderTotal, payStatus }) => {
+          {cycleDataList.map(({ cycle, cycleProducts, myLines, breakdown, payStatus }) => {
             const productMap = new Map(cycleProducts.map((p) => [p.productId, p]));
             return (
               <OpenCycleCard
@@ -203,7 +221,7 @@ export default async function HomePage({
                     total: parseFloat(line.lineTotal),
                   };
                 })}
-                orderTotal={orderTotal}
+                breakdown={breakdown}
               />
             );
           })}

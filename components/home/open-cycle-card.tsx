@@ -3,7 +3,8 @@ import { AlarmClock, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n";
 import { formatDeadlineLong, formatPickupsLong } from "@/lib/i18n/deadline";
-import type { HomeOrderStatus } from "@/lib/payments/order-payment";
+import type { HomeOrderStatus, OrderTotalBreakdown } from "@/lib/payments/order-payment";
+import { OrderTotalLines } from "@/components/order-total-lines";
 import { daysFrom, deadlineDay, relativeDay } from "@/lib/home";
 import { cn, formatEur } from "@/lib/utils";
 import { DateTile } from "./date-tile";
@@ -44,14 +45,15 @@ export function OpenCycleCard({
   today,
   payStatus,
   lines,
-  orderTotal,
+  breakdown,
 }: {
   cycle: OpenCycleCardCycle;
   /** "YYYY-MM-DD" in the group's time zone, from the server. */
   today: string;
   payStatus: HomeOrderStatus;
   lines: OpenCycleCardLine[];
-  orderTotal: number;
+  /** The order's total and what it is made of, as the order page shows it. */
+  breakdown: OrderTotalBreakdown;
 }) {
   const h = t.home;
   const orderHref = `/ordine?cycleId=${encodeURIComponent(cycle.cycleId)}`;
@@ -114,7 +116,7 @@ export function OpenCycleCard({
               )}
             >
               <ChevronDown aria-hidden className="size-5 shrink-0 text-primary-text transition-transform group-open:rotate-180" />
-              <span className="min-w-0 tabular-nums">{h.ordered(lines.length, formatEur(orderTotal))}</span>
+              <span className="min-w-0 tabular-nums">{h.ordered(lines.length, formatEur(breakdown.totalCents / 100))}</span>
               {paid && <Badge variant="accent">{h.paidBadge}</Badge>}
             </summary>
             <ul className="divide-y divide-border border-t border-border bg-tint/[0.03]">
@@ -135,6 +137,10 @@ export function OpenCycleCard({
                 </li>
               ))}
             </ul>
+            {/* Only when something besides the products is in the total. */}
+            {breakdown.rows.length > 1 && (
+              <OrderTotalLines breakdown={breakdown} className="border-t border-border bg-tint/[0.03] px-4 py-2.5" />
+            )}
           </details>
           {/* Beside the summary, not inside it: a link in a <summary> would toggle it too. */}
           {!toPay && (

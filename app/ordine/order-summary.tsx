@@ -46,6 +46,9 @@ export function OrderSummary({
   onEdit,
   onCancel,
 }: Props) {
+  // The same total in the header and the footer: what the Checkout charges
+  // (orderPaymentAmount), or the products plus the fee estimate in a wallet.
+  const totalCents = payment ? payment.amount.requiredCents : Math.round(total * 100) + feeEstimateCents;
   return (
     <>
       <div className="mt-4 overflow-hidden rounded-card border border-accent/25 bg-card shadow-card">
@@ -56,7 +59,7 @@ export function OrderSummary({
           <div className="min-w-0">
             <div className="text-[15px] font-bold text-accent-text">{t.order.confirmed}</div>
             <div className="mt-0.25 tabular-nums text-label text-accent-text">
-              {t.order.confirmedSummary(lines.length, formatEur(total))}
+              {t.order.confirmedSummary(lines.length, formatEur(totalCents / 100))}
             </div>
           </div>
         </header>
@@ -94,7 +97,7 @@ export function OrderSummary({
                 {t.order.totalOrder}
               </div>
               <div className="mt-0.5 text-title font-black tabular-nums text-foreground">
-                {formatEur(payment ? payment.amount.requiredCents / 100 : total)}
+                {formatEur(totalCents / 100)}
               </div>
             </div>
             {payment ? (

@@ -169,6 +169,38 @@ export function orderPaymentAmount(input: {
   };
 }
 
+// What an order costs, line by line, for the summaries a member reads (Home
+// and the order page). No new money rule: a card cycle takes the amounts of
+// orderPaymentAmount (what the Checkout charges, before anything already paid
+// or the wallet), a wallet cycle the products plus the fee estimate the close
+// will charge. Rows at 0 are left out; totalCents is their sum.
+export type OrderTotalRow = { kind: "products" | "shipping" | "fee" | "feeEstimate" | "deposit"; cents: number };
+export type OrderTotalBreakdown = { totalCents: number; rows: OrderTotalRow[] };
+
+export function orderTotalBreakdown(input: {
+  productsCents: number;
+  /** A cycle paid by card: its shipping, fee and deposit. */
+  card?: { shipping: { mode: string; fixedCents: number | null }; fee: HandlingFee; depositPct?: number | null } | null;
+  /** A wallet cycle: its fee, charged at the close (an estimate until then). */
+  walletFee?: HandlingFee | null;
+}): OrderTotalBreakdown {
+  const { productsCents, card } = input;
+  const rows: OrderTotalRow[] = [];
+  if (card) {
+    const a = orderPaymentAmount({ productsCents, shipping: card.shipping, fee: card.fee, coveredCents: 0, depositPct: card.depositPct });
+    rows.push(
+      { kind: "products", cents: a.productsCents },
+      { kind: "shipping", cents: a.shippingCents },
+      { kind: "fee", cents: a.feeCents },
+      { kind: "deposit", cents: a.depositCents ?? 0 },
+    );
+  } else {
+    rows.push({ kind: "products", cents: productsCents }, { kind: "feeEstimate", cents: handlingFeeCents(productsCents, input.walletFee ?? null) });
+  }
+  const shown = rows.filter((r) => r.cents !== 0);
+  return { totalCents: shown.reduce((sum, r) => sum + r.cents, 0), rows: shown };
+}
+
 // Whether Stripe's minimum raised the order's part of the charge above what
 // was left to pay.
 export function raisedToMinimum(amount: OrderAmount): boolean {

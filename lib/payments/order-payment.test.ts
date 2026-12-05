@@ -14,6 +14,7 @@ import {
   ORDER_PAYMENT_MAX_CENTS,
   orderPartCents,
   orderPaymentAmount,
+  orderTotalBreakdown,
   parseHandlingFee,
   raisedToMinimum,
   walletOffset,
@@ -489,5 +490,38 @@ describe("weighing deposit", () => {
     expect(cycleWeighingDeposit({ weighingDepositPct: "3.00" })).toBe(3);
     expect(cycleWeighingDeposit({ weighingDepositPct: null })).toBeNull();
     expect(cycleWeighingDeposit({})).toBeNull();
+  });
+});
+
+describe("orderTotalBreakdown", () => {
+  const shipping = { mode: "fixed_per_member", fixedCents: 150 };
+  const fee = { type: "percent" as const, value: 2 };
+
+  it("takes a card cycle's amounts from orderPaymentAmount", () => {
+    const card = { shipping, fee, depositPct: 5 };
+    const b = orderTotalBreakdown({ productsCents: 2700, card });
+    const a = orderPaymentAmount({ productsCents: 2700, shipping, fee, coveredCents: 0, depositPct: 5 });
+    expect(b.totalCents).toBe(a.requiredCents);
+    expect(b.rows).toEqual([
+      { kind: "products", cents: 2700 },
+      { kind: "shipping", cents: 150 },
+      { kind: "fee", cents: 54 },
+      { kind: "deposit", cents: 135 },
+    ]);
+  });
+
+  it("leaves out the rows at 0", () => {
+    const b = orderTotalBreakdown({ productsCents: 2700, card: { shipping: { mode: "proportional", fixedCents: null }, fee } });
+    expect(b).toEqual({ totalCents: 2754, rows: [{ kind: "products", cents: 2700 }, { kind: "fee", cents: 54 }] });
+  });
+
+  it("adds a wallet cycle's fee as an estimate", () => {
+    const b = orderTotalBreakdown({ productsCents: 2700, walletFee: { type: "fixed", value: 0.5 } });
+    expect(b).toEqual({ totalCents: 2750, rows: [{ kind: "products", cents: 2700 }, { kind: "feeEstimate", cents: 50 }] });
+  });
+
+  it("is the products alone without a fee, and nothing for an empty order", () => {
+    expect(orderTotalBreakdown({ productsCents: 1234 })).toEqual({ totalCents: 1234, rows: [{ kind: "products", cents: 1234 }] });
+    expect(orderTotalBreakdown({ productsCents: 0, card: { shipping, fee } })).toEqual({ totalCents: 0, rows: [] });
   });
 });
