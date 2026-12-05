@@ -2,22 +2,26 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-04 (1.57.0 prepared: notifications in four groups, SEPA drafts in Admin).
+Last updated: 2026-12-05 (1.57.1 prepared).
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.56.0 (2026-12-04) | up to `0057` |
-| Public demo (`main`) | 1.56.0 | up to `0057` |
-| Example brand installation | 1.56.0 | up to `0057` (migrates on build) |
-| Staging (`staging`) | 1.57.0 prepared | up to `0057` (Neon branch `staging`) |
+| Production (`main`) | 1.57.0 (2026-12-04) | up to `0057` |
+| Public demo (`main`) | 1.57.0 | up to `0057` |
+| Example brand installation | 1.57.0 | up to `0057` (migrates on build) |
+| Staging (`staging`) | 1.57.1 prepared | up to `0057` (Neon branch `staging`) |
 
 FlyLabs Kit 0.25.1, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
 ## Waiting on `staging` for the next release
 
-- Version 1.57.0 (prepared). Notification preferences in four groups (PR #505): `payments` (all money types, email on by default), `draft_reminder`, `cycles`, `pickup` (`lib/notifications/categories.ts`). Legacy rows are folded in code (OR of the old effective values) and deleted when a member saves the new group; old unsubscribe links map to the new group. Admin cycle drafts show a pending SEPA order payment with amount and time (PR #507). No migration or configuration change.
+- Version 1.57.1 (prepared). Limited quantities: a pending order payment with a PaymentIntent (SEPA waiting for the bank) holds its units until the bank answers, not only the 32 minutes of its Checkout (`lib/products/stock.ts`, PR #510). Home shows the real order total: the open cycle's card and the order recap's header use `orderTotalBreakdown` (`lib/payments/order-payment.ts`, on `orderPaymentAmount` and `handlingFeeCents`): products plus fee, fixed shipping and weighing deposit on a card cycle, plus the fee estimate on a wallet cycle; the folded card lists the parts. Display only, no migration. (PR #511)
+
+## In 1.57.0
+
+- Notification preferences in four groups (PR #505): `payments` (all money types, email on by default), `draft_reminder`, `cycles`, `pickup` (`lib/notifications/categories.ts`). Legacy rows are folded in code (OR of the old effective values) and deleted when a member saves the new group; old unsubscribe links map to the new group. Admin cycle drafts show a pending SEPA order payment with amount and time (PR #507). No migration or configuration change.
 
 ## In 1.56.0
 

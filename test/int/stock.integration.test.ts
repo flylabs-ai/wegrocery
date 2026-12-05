@@ -135,6 +135,32 @@ describeDb("limited quantities (migration 0054)", () => {
     expect(await confirmOther()).toBe("confirmed");
   });
 
+  it("keeps the units of a payment that waits for its bank (SEPA) past the Checkout", async () => {
+    const { cycleId, productIds } = await scope.createCycle("sepa-hold", {
+      paymentMode: "per_order",
+      products: [{ name: "Chocolate", unitPrice: 4 }],
+    });
+    const product = productIds[0];
+    await sql`UPDATE products SET max_quantity = 2 WHERE product_id = ${product}`;
+    const pay = await scope.createPendingOrderPayment("sepa-hold", cycleId, 880, [
+      { productId: product, quantity: 2, unitPriceCents: 400 },
+    ]);
+    await sql`UPDATE payments SET created_at = now() - interval '3 days', payment_intent_id = 'pi_sepa_hold'
+      WHERE payment_id = ${pay.paymentId}`;
+    const confirmOther = () =>
+      confirmOrderWithoutPayment(db(), {
+        memberId: other,
+        cycleId,
+        lines: [{ productId: product, quantity: 1, unitPrice: "4.00" }],
+        expectedCoveredCents: 0,
+      });
+    expect((await readCycleStock(db(), cycleId, other)).get(product)?.usedByOthers).toBe(2);
+    expect(await confirmOther()).toBe("changed");
+    // The bank says no: the units are free again.
+    await sql`UPDATE payments SET status = 'failed' WHERE payment_id = ${pay.paymentId}`;
+    expect(await confirmOther()).toBe("confirmed");
+  });
+
   it("refunds a payment that arrives after its reservation, for a product gone meanwhile", async () => {
     const { cycleId, productIds } = await scope.createCycle("late", {
       paymentMode: "per_order",
