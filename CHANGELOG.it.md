@@ -25,7 +25,11 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
-### Corretto
+## [1.57.1] - 2026-12-05
+
+*I prodotti a quantità limitata aspettano l'addebito bancario, e la Home mostra il totale vero dell'ordine.*
+
+### Risolto
 - 🍫 **I prodotti a quantità limitata aspettano la banca.** Se un socio paga con addebito SEPA, i pezzi di un prodotto limitato restano suoi finché la banca risponde, non più solo 32 minuti: nessun altro può prenderli nel frattempo e l'ordine non viene rimborsato all'arrivo dell'addebito.
 - 🧾 **Il totale vero dell'ordine in Home**: la scheda del ciclo aperto mostra quanto costa l'ordine, spese di preparazione e spedizione fissa comprese, come nella pagina ordine; aprendola si vede di cosa è fatto il totale. Anche l'intestazione del riepilogo ordine mostra lo stesso totale.
 
@@ -1070,6 +1074,9 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ---
 
+[1.57.1]: https://github.com/flylabs-ai/wegrocery/compare/v1.57.0...v1.57.1
+[1.57.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.56.0...v1.57.0
+[1.56.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.55.1...v1.56.0
 [1.55.1]: https://github.com/flylabs-ai/wegrocery/compare/v1.55.0...v1.55.1
 [1.55.0]: https://github.com/flylabs-ai/wegrocery/releases/tag/v1.55.0
 [1.54.0]: https://github.com/flylabs-ai/wegrocery/releases/tag/v1.54.0
