@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.57.1] - 2026-12-05
+
+*Limited products wait for a bank debit, and Home shows the real order total.*
+
 ### Fixed
 - 🍫 **Limited products wait for the bank.** When a member pays by SEPA direct debit, the units of a limited product stay theirs until the bank answers, instead of 32 minutes: nobody else can take them meanwhile, so the order is not refunded when the debit arrives.
 - 🧾 **The real order total on Home**: the open cycle's card shows what the order costs, preparation fee and fixed shipping included, as on the order page; opening it lists what the total is made of. The order recap's header shows the same total.
@@ -1068,6 +1072,9 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ---
 
+[1.57.1]: https://github.com/flylabs-ai/wegrocery/compare/v1.57.0...v1.57.1
+[1.57.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.56.0...v1.57.0
+[1.56.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.55.1...v1.56.0
 [1.55.1]: https://github.com/flylabs-ai/wegrocery/compare/v1.55.0...v1.55.1
 [1.55.0]: https://github.com/flylabs-ai/wegrocery/releases/tag/v1.55.0
 [1.54.0]: https://github.com/flylabs-ai/wegrocery/releases/tag/v1.54.0
