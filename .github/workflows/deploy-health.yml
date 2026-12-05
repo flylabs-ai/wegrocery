@@ -18,6 +18,10 @@ on: deployment_status
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-health-${{ github.event.deployment.environment }}
+  cancel-in-progress: true
+
 jobs:
   health:
     if: ${{ github.event.deployment_status.state == 'success' }}

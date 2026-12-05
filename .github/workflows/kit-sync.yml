@@ -19,6 +19,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       KIT_TOKEN: ${{ secrets.FLYLABS_KIT_TOKEN }}
       GH_TOKEN: ${{ github.token }}
