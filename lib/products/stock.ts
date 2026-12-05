@@ -22,7 +22,8 @@ type Db = ReturnType<typeof getDb>;
 export const RESERVATION_MINUTES = 32;
 
 // What a member holds of a product: the larger of their confirmed quantity
-// and what an open card Checkout of theirs reserves. The larger, not the sum:
+// and what an open card Checkout of theirs reserves, or a payment of theirs
+// that waits for its bank. The larger, not the sum:
 // a Checkout replaces the order when paid.
 function heldSql(cycleId: string): SQL {
   return sql`(
@@ -35,7 +36,10 @@ function heldSql(cycleId: string): SQL {
       FROM payments p
       CROSS JOIN LATERAL jsonb_to_recordset(p.order_snapshot -> 'lines') AS l("productId" text, quantity integer)
       WHERE p.cycle_id = ${cycleId} AND p.kind = 'order' AND p.status = 'pending'
-        AND p.created_at > now() - make_interval(mins => ${RESERVATION_MINUTES})
+        AND (p.created_at > now() - make_interval(mins => ${RESERVATION_MINUTES})
+          -- Paid with a delayed method (SEPA): the bank takes days, the
+          -- units stay held until it answers (lib/payments/delayed-store.ts).
+          OR p.payment_intent_id IS NOT NULL)
     ) m
     GROUP BY m.member_id, m.product_id
   )`;
