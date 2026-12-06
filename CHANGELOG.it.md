@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.58.0] - 2026-12-06
+
+*La pagina Ordine mostra le date del ciclo e il conto alla rovescia, con il link al produttore.*
+
 ### Aggiunte
 - ⏱️ **La pagina Ordine dice quando e quanto manca.** In alto una scheda con le tre date del ciclo in fila (aperto, chiude, ritiro) e il conto alla rovescia alla chiusura: l'ultimo giorno conta i minuti e diventa rosso, come la scheda in Home. Se il tempo scade con la pagina aperta, la conferma si spegne.
 - 🌐 **Il link al sito del produttore.** Gli admin aggiungono il sito di un fornitore in Catalogo → Fornitori (solo https); i soci trovano "Sito del produttore" nella pagina Ordine.
@@ -34,6 +38,7 @@ dettagli tecnici", la release su GitHub la tiene.
 - 🏷️ **"Altro" non compare più due volte.** I prodotti senza categoria e quelli in "Altro" sono ora una sezione sola, nei pulsanti e nella lista.
 - 🧺 **Il nome del fornitore non si ripete** sotto il titolo di un ciclo che lo contiene già, nella pagina Ordine, in Home e nel calendario; i pulsanti dei cicli nella pagina Ordine tagliano bene i titoli lunghi e dicono quando chiude ogni ciclo.
 - 📅 **Il calendario si apre sul ciclo toccato.** In Home, un ciclo sotto "In arrivo" apre il calendario ordini proprio su quel ciclo, nel suo mese, invece che sempre sul primo.
+- ⚙️ [tecnico] **CI più veloce e stabile**: gruppi di concorrenza, tempi massimi per job, browser Playwright in cache e aggiornamenti settimanali delle action raggruppati.
 
 ## [1.57.1] - 2026-12-05
 
