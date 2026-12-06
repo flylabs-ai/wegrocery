@@ -65,7 +65,7 @@ export const guideEn: GuideContent = {
       title: "Placing an order",
       steps: [
         "On Home check that an order is open and until when.",
-        "Tap **Order** and pick products with the + and − buttons. At the bottom you see the total and your balance after the order.",
+        "Tap **Order**: at the top you find the cycle's dates, how long until it closes and, if there is one, the producer's website. Pick products with the + and − buttons. At the bottom you see the total and your balance after the order.",
         "Tap **Confirm order**. You can still change it while the cycle is open.",
       ],
       link: { href: "/ordine", label: "Open Order" },
@@ -78,7 +78,7 @@ export const guideEn: GuideContent = {
       title: "Placing an order",
       steps: [
         "On Home check that an order is open and until when.",
-        "Tap **Order** and pick products with the + and − buttons. Under the total you see products, shipping and the order preparation fee.",
+        "Tap **Order**: at the top you find the cycle's dates, how long until it closes and, if there is one, the producer's website. Pick products with the + and − buttons. Under the total you see products, shipping and the order preparation fee.",
         "Tap **Confirm and pay** and pay by card. The order is confirmed as soon as the payment goes through.",
       ],
       link: { href: "/ordine", label: "Open Order" },

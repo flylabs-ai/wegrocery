@@ -27,7 +27,8 @@ import { CategoryBar, categoryAnchor } from "./category-bar";
 import { ORDER_SEARCH_MIN_PRODUCTS, filterOrderProducts } from "@/lib/order-filter";
 import { CycleNotes } from "@/components/cycle-notes";
 import { HelpLink } from "@/components/guide/help-link";
-import { formatDeadlineLong, formatLongDay } from "@/lib/i18n/deadline";
+import { formatLongDay } from "@/lib/i18n/deadline";
+import { CycleHeader } from "./cycle-header";
 import { Input } from "@/components/ui/input";
 
 type Product = {
@@ -56,7 +57,13 @@ type Props = {
   cycleId: string;
   cycleTitle: string;
   supplierName: string | null;
+  supplierWebsite: string | null;
   orderCloseAt: string | null;
+  // The cycle card (CycleHeader): when orders opened, the pickups, the server's clock.
+  openedAt: string;
+  pickups: { date: string; endTime: string | null }[];
+  pickupTentative: boolean;
+  serverNow: string;
   // The admin's notes on the cycle, shown above the products.
   cycleNotes: string | null;
   products: Product[];
@@ -107,7 +114,12 @@ export function OrderForm({
   cycleId,
   cycleTitle,
   supplierName,
+  supplierWebsite,
   orderCloseAt,
+  openedAt,
+  pickups,
+  pickupTentative,
+  serverNow,
   cycleNotes,
   products,
   productOrder,
@@ -492,7 +504,16 @@ export function OrderForm({
     });
   }
 
+  // The deadline passed with the page open: the confirm goes off (the server
+  // refuses a late order anyway).
+  const [deadlinePassed, setDeadlinePassed] = useState(false);
+  const handleDeadlinePassed = useCallback(() => setDeadlinePassed(true), []);
+
   function handleSave() {
+    if (deadlinePassed) {
+      toast.error(t.order.header.closedNow);
+      return;
+    }
     // Emptying the cart of an order that was already confirmed is a deletion,
     // not a save — it goes through the same confirmation as the recap button.
     if (!hasOrder && hasSavedOrder) {
@@ -547,6 +568,7 @@ export function OrderForm({
     error: saveError?.key === draftKey ? saveError.message : null,
     onConfirm: handleSave,
     awaiting: Boolean(payPerOrder?.awaiting),
+    closed: deadlinePassed,
   };
 
   return (
@@ -562,15 +584,25 @@ export function OrderForm({
             </h1>
             <HelpLink href="/guida/ordinare" />
           </div>
-          <Badge variant="accent" dot>
-            {t.cycle.open}
-          </Badge>
+          {deadlinePassed ? (
+            <Badge>{t.order.header.closed}</Badge>
+          ) : (
+            <Badge variant="accent" dot>
+              {t.cycle.open}
+            </Badge>
+          )}
         </div>
-        <p className="tabular-nums text-label text-secondary-foreground mt-0.75">
-          {cycleTitle}
-          {supplierName ? ` · ${supplierName}` : ""}
-          {orderCloseAt ? ` · ${t.cycle.closes(formatDeadlineLong(orderCloseAt))}` : ""}
-        </p>
+        <CycleHeader
+          title={cycleTitle}
+          supplierName={supplierName}
+          supplierWebsite={supplierWebsite}
+          openedAt={openedAt}
+          orderCloseAt={orderCloseAt}
+          pickups={pickups}
+          pickupTentative={pickupTentative}
+          serverNow={serverNow}
+          onClosed={handleDeadlinePassed}
+        />
       </div>
 
       <CycleNotes notes={cycleNotes} className="mt-3" />

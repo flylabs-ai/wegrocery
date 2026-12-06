@@ -4,6 +4,7 @@ import { EmptyIcon } from "@/components/ui-icon";
 import { OrderForm } from "./order-form";
 import { CycleChooser } from "./cycle-chooser";
 import { t } from "@/lib/i18n";
+import { formatDeadlineDay } from "@/lib/i18n/deadline";
 import { getUserRole, requireUserSession } from "@/lib/auth/session";
 import {
   getCycleProducts,
@@ -147,13 +148,17 @@ export default async function OrdinePage({
             <Link
               key={c.cycleId}
               href={`/ordine?cycleId=${c.cycleId}`}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-[12px] font-bold transition-colors ${
+              aria-current={c.cycleId === openCycle!.cycleId ? "page" : undefined}
+              className={`flex max-w-[240px] shrink-0 flex-col rounded-card px-4 py-1.5 leading-tight transition-colors lg:max-w-[360px] ${
                 c.cycleId === openCycle!.cycleId
                   ? "bg-accent text-accent-foreground shadow-sm"
                   : "bg-card text-secondary-foreground border border-border hover:bg-background"
               }`}
             >
-              {c.title}
+              <span className="truncate text-[12px] font-bold">{c.title}</span>
+              {c.orderCloseAt && (
+                <span className="text-label font-medium">{t.order.header.chooserCloses(formatDeadlineDay(c.orderCloseAt))}</span>
+              )}
             </Link>
           ))}
         </div>
@@ -168,7 +173,17 @@ export default async function OrdinePage({
         cycleId={openCycle!.cycleId}
         cycleTitle={openCycle!.title}
         supplierName={openCycle!.supplierName}
+        supplierWebsite={openCycle.supplierWebsite}
         orderCloseAt={openCycle!.orderCloseAt?.toISOString() ?? null}
+        openedAt={(openCycle.orderOpenAt ?? openCycle.createdAt).toISOString()}
+        pickups={[
+          ...(openCycle.pickupDate ? [{ date: openCycle.pickupDate.toISOString(), endTime: openCycle.pickupEndTime }] : []),
+          ...(openCycle.pickupDate && openCycle.pickup2Date
+            ? [{ date: openCycle.pickup2Date.toISOString(), endTime: openCycle.pickup2EndTime }]
+            : []),
+        ]}
+        pickupTentative={openCycle.pickupTentative}
+        serverNow={new Date().toISOString()}
         cycleNotes={openCycle.notes}
         productOrder={normalizeProductOrder(openCycle.productOrder)}
         products={cycleProducts.map((p) => ({

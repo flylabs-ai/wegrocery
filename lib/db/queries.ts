@@ -216,8 +216,12 @@ export async function getOpenCycles(includeExpired = false) {
           ),
     )
     .orderBy(asc(orderCycles.orderCloseAt));
-  // The supplier's name rides along for the /ordine header and cycle picker.
-  return rows.map((r) => ({ ...r.order_cycles, supplierName: r.suppliers?.name ?? null }));
+  // The supplier's name and website ride along for the /ordine header and cycle picker.
+  return rows.map((r) => ({
+    ...r.order_cycles,
+    supplierName: r.suppliers?.name ?? null,
+    supplierWebsite: r.suppliers?.website ?? null,
+  }));
 }
 
 // Where the member's order payment for a cycle stands, for the notice on the
@@ -1066,6 +1070,7 @@ export async function getAllSuppliersAdmin() {
       contactName: suppliers.contactName,
       phone: suppliers.phone,
       email: suppliers.email,
+      website: suppliers.website,
       address: suppliers.address,
       notes: suppliers.notes,
       active: suppliers.active,

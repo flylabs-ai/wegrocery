@@ -8,6 +8,7 @@ import { OrderTotalLines } from "@/components/order-total-lines";
 import { daysFrom, deadlineDay, relativeDay } from "@/lib/home";
 import { cn, formatEur } from "@/lib/utils";
 import { DateTile } from "./date-tile";
+import { supplierBesideTitle } from "@/lib/cycles/supplier-in-title";
 
 export type OpenCycleCardLine = {
   id: string;
@@ -62,6 +63,8 @@ export function OpenCycleCard({
   const days = daysFrom(today, day);
   const lastDay = days <= 0;
   const notes = cycle.notes?.trim();
+  // Not again when the title already names the supplier.
+  const supplier = supplierBesideTitle(cycle.title, cycle.supplierName);
   const toPay = payStatus && payStatus.kind !== "paid" ? payStatus : null;
   const paid = payStatus?.kind === "paid";
 
@@ -71,7 +74,7 @@ export function OpenCycleCard({
         <DateTile day={day} tone={lastDay ? "urgent" : "open"} />
         <div className="min-w-0 flex-1">
           <h3 className="text-[16px] font-extrabold leading-snug tracking-[-0.01em] text-foreground">{cycle.title}</h3>
-          {cycle.supplierName && <p className="text-[14px] text-secondary-foreground">{cycle.supplierName}</p>}
+          {supplier && <p className="text-[14px] text-secondary-foreground">{supplier}</p>}
           <p className={cn("mt-1 text-[15px]", lastDay ? "font-bold text-destructive" : "text-foreground")}>
             {h.orderBy(formatDeadlineLong(closeAt))}
           </p>

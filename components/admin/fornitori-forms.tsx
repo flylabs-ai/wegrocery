@@ -17,6 +17,7 @@ import { useCloseCreate } from "./create-toggle";
 import { Input } from "@/components/ui/input";
 import { labelClass } from "@/components/app-ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { websiteHost } from "@/lib/suppliers/website";
 
 type Supplier = {
   supplierId: string;
@@ -25,6 +26,7 @@ type Supplier = {
   contactName: string | null;
   phone: string | null;
   email: string | null;
+  website: string | null;
   address: string | null;
   notes: string | null;
   active: boolean;
@@ -55,6 +57,7 @@ export function FornitoriForm({
       contactName: (fd.get("contactName") as string) || undefined,
       phone: (fd.get("phone") as string) || undefined,
       email: (fd.get("email") as string) || undefined,
+      website: (fd.get("website") as string) || undefined,
       address: (fd.get("address") as string) || undefined,
       notes: (fd.get("notes") as string) || undefined,
       active: true,
@@ -141,6 +144,22 @@ export function FornitoriForm({
                 name="email"
                 type="email"
                 defaultValue={supplier?.email ?? ""}
+              />
+            </label>
+          </div>
+          <div className="col-span-2">
+            <label className="block">
+              <span className={labelClass}>{t.admin.suppliers.websiteLabel}
+              </span>
+              <Input
+                name="website"
+                type="text"
+                inputMode="url"
+                autoComplete="url"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder={t.admin.suppliers.websitePlaceholder}
+                defaultValue={supplier?.website ?? ""}
               />
             </label>
           </div>
@@ -306,10 +325,18 @@ export function FornitoriList({
                   {/* Contact details + products */}
                   {expandedId === s.supplierId && (
                     <div className="bg-tint/[0.01] px-4 py-3">
-                      {(s.phone || s.email || s.address) && (
+                      {(s.phone || s.email || s.website || s.address) && (
                         <div className="mb-3 space-y-0.5 tabular-nums text-label text-secondary-foreground">
                           {s.phone && <div>📞 {s.phone}</div>}
                           {s.email && <div>✉ {s.email}</div>}
+                          {s.website && (
+                            <div>
+                              🌐{" "}
+                              <a href={s.website} target="_blank" rel="noopener noreferrer nofollow" className="text-primary-text underline">
+                                {websiteHost(s.website)}
+                              </a>
+                            </div>
+                          )}
                           {s.address && <div>📍 {s.address}</div>}
                           {s.notes && <div className="mt-1 italic text-muted-foreground">{s.notes}</div>}
                         </div>

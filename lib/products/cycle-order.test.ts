@@ -35,6 +35,19 @@ describe("normalizeProductOrder", () => {
 describe("groupCycleProducts", () => {
   const rows = [p("a", "Arance", "Frutta"), p("b", "Bietole", "verdura"), p("c", "Cacio", "Formaggi"), p("d", "Dolce", null), p("e", "Erbette", "Verdura"), p("f", "Farina", "Dispensa")];
 
+  it("custom: products with no category join a category typed as Altro, one section", () => {
+    const honey = [p("t1", "Tris classico", null), p("t2", "Tris specialità", null), p("d1", "Torrone", "Dolci"), p("x1", "Pensieri", "Altro")];
+    const groups = groupCycleProducts(honey, "custom");
+    expect(labels(groups)).toEqual(["Altro", "Dolci"]);
+    expect(groups[0].products.map((x) => x.productId)).toEqual(["t1", "t2", "x1"]);
+  });
+
+  it("alpha: the merged Altro section stays last, whatever its spelling", () => {
+    const groups = groupCycleProducts([p("a", "Arance", "Frutta"), p("b", "Borsa", "altro "), p("c", "Candela", null)], "alpha");
+    expect(labels(groups)).toEqual(["Frutta", "altro"]);
+    expect(groups[1].products.map((x) => x.productId)).toEqual(["b", "c"]);
+  });
+
   it("alpha: the usual categories first, the others alphabetical, no category last", () => {
     expect(labels(groupCycleProducts(rows, "alpha"))).toEqual(["Frutta", "verdura", "Dispensa", "Formaggi", "Altro"]);
   });

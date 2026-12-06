@@ -39,6 +39,7 @@ import {
 } from "@/lib/cycle-close-store";
 import type { DistintaImportPreview, DistintaShippingChange } from "@/lib/csv/distinta-parser";
 import { supplierOrderReady } from "@/lib/admin/cycle-views";
+import { normalizeWebsite } from "@/lib/suppliers/website";
 import {
   normalizeShippingMode,
   planShippingRecompute,
@@ -2659,6 +2660,8 @@ export type UpsertSupplierInput = {
   contactName?: string;
   phone?: string;
   email?: string;
+  /** Typed by the admin; normalized and checked by normalizeWebsite. */
+  website?: string;
   address?: string;
   notes?: string;
   active?: boolean;
@@ -2668,6 +2671,8 @@ export async function adminUpsertSupplier(data: UpsertSupplierInput): Promise<{ 
   try {
     const admin = await requireOrderManager();
     if (!data.name?.trim()) return { error: t.errors.fieldRequired(t.fields.name) };
+    const site = normalizeWebsite(data.website);
+    if (!site.ok) return { error: site.reason === "http" ? t.admin.suppliers.websiteHttp : t.admin.suppliers.websiteInvalid };
 
     const db = getDb();
     const now = new Date();
@@ -2682,6 +2687,7 @@ export async function adminUpsertSupplier(data: UpsertSupplierInput): Promise<{ 
           contactName: trim(data.contactName),
           phone: trim(data.phone),
           email: trim(data.email),
+          website: site.value,
           address: trim(data.address),
           notes: trim(data.notes),
           active: data.active ?? true,
@@ -2697,6 +2703,7 @@ export async function adminUpsertSupplier(data: UpsertSupplierInput): Promise<{ 
         contactName: trim(data.contactName),
         phone: trim(data.phone),
         email: trim(data.email),
+        website: site.value,
         address: trim(data.address),
         notes: trim(data.notes),
         active: data.active ?? true,

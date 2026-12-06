@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { deadlineParts, formatDeadline, formatDeadlineLong, formatPickupLong, formatPickupSlot, formatPickups, formatPickupsLong } from "./deadline";
+import { deadlineParts, deadlineShortParts, formatDeadline, formatDeadlineLong, formatPickupLong, formatPickupSlot, formatPickups, formatPickupsLong, formatShortDay, formatTimeLeft, pickupShortParts } from "./deadline";
 
 // Rome is UTC+2 until the last Sunday of October 2026.
 const MONDAY_MIDNIGHT = "2026-10-12T22:00:00.000Z"; // Tue 13 Oct 00:00 in Rome
@@ -84,5 +84,47 @@ describe("the same words everywhere a member reads them", () => {
     expect(formatPickupsLong({ date: "2026-10-14T16:00:00.000Z", endTime: "20:00" }, { date: "2026-10-15T07:00:00.000Z", endTime: "11:00" }))
       .toHaveLength(2);
     expect(formatPickupsLong(null, null)).toEqual([]);
+  });
+});
+
+describe("short parts for the cycle card", () => {
+  test("the deadline day and time apart, midnight as 23:59 the day before", () => {
+    expect(deadlineShortParts(MONDAY_MIDNIGHT)).toEqual({ day: "Mon 12 Oct", time: "23:59" });
+    expect(deadlineShortParts("2026-10-12T16:00:00.000Z")).toEqual({ day: "Mon 12 Oct", time: "18:00" });
+  });
+
+  test("a pickup with and without hours", () => {
+    expect(pickupShortParts("2026-10-14T16:00:00.000Z", "20:00")).toEqual({ day: "Wed 14 Oct", time: "18:00–20:00" });
+    expect(pickupShortParts("2026-10-14T16:00:00.000Z", null)).toEqual({ day: "Wed 14 Oct", time: "18:00" });
+    expect(pickupShortParts("2026-10-14T22:00:00.000Z", null)).toEqual({ day: "Thu 15 Oct", time: null });
+  });
+
+  test("a day in short", () => {
+    expect(formatShortDay("2026-10-12T08:00:00.000Z")).toBe("Mon 12 Oct");
+  });
+});
+
+describe("formatTimeLeft", () => {
+  const MIN = 60_000;
+  const HOUR = 60 * MIN;
+  const DAY = 24 * HOUR;
+  test("days alone from a week, days and hours under it", () => {
+    expect(formatTimeLeft(15 * DAY + 3 * HOUR)).toBe("Closes in 15 days");
+    expect(formatTimeLeft(3 * DAY + 4 * HOUR)).toBe("Closes in 3 days and 4 hours");
+    expect(formatTimeLeft(1 * DAY + 1 * HOUR)).toBe("Closes in 1 day and 1 hour");
+    expect(formatTimeLeft(2 * DAY)).toBe("Closes in 2 days");
+  });
+
+  test("hours and minutes under a day, minutes under an hour", () => {
+    expect(formatTimeLeft(5 * HOUR + 12 * MIN)).toBe("Closes in 5 h 12 min");
+    expect(formatTimeLeft(5 * HOUR)).toBe("Closes in 5 h");
+    expect(formatTimeLeft(42 * MIN)).toBe("Closes in 42 min");
+    expect(formatTimeLeft(41 * MIN + 1)).toBe("Closes in 42 min");
+  });
+
+  test("the last minute, then nothing", () => {
+    expect(formatTimeLeft(59_000)).toBe("Closes in less than a minute");
+    expect(formatTimeLeft(0)).toBeNull();
+    expect(formatTimeLeft(-5)).toBeNull();
   });
 });
