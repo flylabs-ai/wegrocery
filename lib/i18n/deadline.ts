@@ -119,3 +119,52 @@ export function formatPickupsLong(
 export function formatLongDay(value: Date | string): string {
   return formatDate(typeof value === "string" ? new Date(value) : value, LONG_DAY);
 }
+
+const SHORT_DAY: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
+
+/** "lun 1 dic": a day in short, for the steps of the order page's cycle card. */
+export function formatShortDay(value: Date | string): string {
+  return formatDate(typeof value === "string" ? new Date(value) : value, SHORT_DAY);
+}
+
+/** The deadline in two short parts for the cycle card: "gio 10 dic" and "18:00" (00:00 reads 23:59 the day before). */
+export function deadlineShortParts(value: Date | string): { day: string; time: string } {
+  const shown = shownDeadline(value);
+  return { day: formatDate(shown, SHORT_DAY), time: formatTime(shown) };
+}
+
+/** A pickup in two short parts: "sab 13 dic" and "10:00–12:00", no time for a pickup at midnight. */
+export function pickupShortParts(value: Date | string, endTime: string | null): { day: string; time: string | null } {
+  const d = typeof value === "string" ? new Date(value) : value;
+  const day = formatDate(d, SHORT_DAY);
+  if (isZonedMidnight(d)) return { day, time: null };
+  const start = formatTime(d);
+  return { day, time: endTime ? `${start}–${endTime}` : start };
+}
+
+/**
+ * The time left before a deadline, more precise as it nears: "15 giorni",
+ * "3 giorni e 4 ore" (hours only under a week), "5 h 12 min", "42 min".
+ * Null once the time is up. Minutes round up, so the last minute is "1 min"
+ * until `lastMinute` takes over under 60 seconds.
+ */
+export function formatTimeLeft(ms: number): string | null {
+  const h = t.order.header;
+  if (ms <= 0) return null;
+  if (ms < MINUTE_MS) return h.lastMinute;
+  const totalMinutes = Math.ceil(ms / MINUTE_MS);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  let left: string;
+  if (days >= 7) left = h.days(days);
+  else if (days >= 1) left = hours === 0 ? h.days(days) : h.and(h.days(days), h.hours(hours));
+  else if (hours >= 1) left = h.hoursMinutes(hours, minutes);
+  else left = h.minutes(minutes);
+  return h.timeLeft(left);
+}
+
+/** The day a deadline falls on, short and without the month: "gio 10" (00:00 reads as the day before). */
+export function formatDeadlineDay(value: Date | string): string {
+  return formatDate(shownDeadline(value), { weekday: "short", day: "numeric" });
+}

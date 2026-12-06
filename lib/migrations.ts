@@ -60,4 +60,5 @@ export const MIGRATIONS = [
   "0055_draft_reminders.sql",
   "0056_stripe_events.sql",
   "0057_push_subscriptions.sql",
+  "0058_supplier_website.sql",
 ] as const;

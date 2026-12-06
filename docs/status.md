@@ -2,21 +2,22 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-05 (1.57.1 prepared).
+Last updated: 2026-12-06 (order page cycle card, migration 0058 on staging).
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.57.0 (2026-12-04) | up to `0057` |
-| Public demo (`main`) | 1.57.0 | up to `0057` |
-| Example brand installation | 1.57.0 | up to `0057` (migrates on build) |
-| Staging (`staging`) | 1.57.1 prepared | up to `0057` (Neon branch `staging`) |
+| Production (`main`) | 1.57.1 (2026-12-05) | up to `0057` |
+| Public demo (`main`) | 1.57.1 | up to `0057` |
+| Example brand installation | 1.57.1 | up to `0057` (migrates on build) |
+| Staging (`staging`) | 1.57.1 + unreleased | up to `0058` (Neon branch `staging`) |
 
 FlyLabs Kit 0.25.1, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
 ## Waiting on `staging` for the next release
 
+- Order page cycle card (`app/ordine/cycle-header.tsx`): title, supplier (not repeated when the title names it, `lib/cycles/supplier-in-title.ts`, also on Home, the cycle chooser and the calendar), the producer's website, three steps (opened, closes, pickup) and a countdown to the close (`formatTimeLeft` in `lib/i18n/deadline.ts`, ticks once a minute on the server's clock, red on the last day, turns the confirm off at the close). Migration **`0058_supplier_website`** (`suppliers.website`, https only, `lib/suppliers/website.ts`), edited in Catalogo → Fornitori: apply it to demo and production before the release merge. "Altro" no longer shows twice: products with no category join a category typed as "Altro" (`groupCycleProducts`).
 - Home "In arrivo" rows link to `/calendario?cycleId=<id>`; the page opens on that cycle (`initialView` in `lib/calendar-view.ts`: today's month when the cycle touches it, else its first month) and scrolls its chip into view on a phone. No migration.
 - Version 1.57.1 (prepared). Limited quantities: a pending order payment with a PaymentIntent (SEPA waiting for the bank) holds its units until the bank answers, not only the 32 minutes of its Checkout (`lib/products/stock.ts`, PR #510). Home shows the real order total: the open cycle's card and the order recap's header use `orderTotalBreakdown` (`lib/payments/order-payment.ts`, on `orderPaymentAmount` and `handlingFeeCents`): products plus fee, fixed shipping and weighing deposit on a card cycle, plus the fee estimate on a wallet cycle; the folded card lists the parts. Display only, no migration. (PR #511)
 

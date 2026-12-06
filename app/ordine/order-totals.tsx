@@ -23,6 +23,8 @@ type Props = {
   onConfirm: () => void;
   /** A payment waits for its bank: the action pays again now by card. */
   awaiting?: boolean;
+  /** The deadline passed with the page open: the action is off. */
+  closed?: boolean;
   /**
    * "footer" (phones and tablets): the sticky bar at the bottom, hidden from
    * lg. "panel" (from lg): the same amounts in the cart beside the catalogue,
@@ -39,13 +41,13 @@ type Props = {
 // It rides above the (sticky) bottom nav on a phone and at the bottom of the
 // screen on a tablet (no bottom nav from md); from lg it is hidden and the cart
 // beside the catalogue mounts the "panel" variant instead. In-flow sticky inherits the card width at
-// every breakpoint; -mx-5 (-mx-8 from md) bleeds it across main's padding.
+// every breakpoint; -mx-4 (-mx-6 from md) bleeds it across main's padding.
 // iOS WebKit skips repainting a text change inside this sticky layer and
 // leaves the old digits under the new ones: the layer is promoted to its own
 // compositing layer (translateZ), the background is opaque (no
 // backdrop-filter), and each amount is keyed on its value so a change mounts
 // a fresh node, whose old rectangle WebKit does invalidate.
-export function OrderTotals({ orderTotal, payAmount, afterBalance, walletFeeCents, hasOrder, isPending, error, onConfirm, awaiting = false, variant = "footer" }: Props) {
+export function OrderTotals({ orderTotal, payAmount, afterBalance, walletFeeCents, hasOrder, isPending, error, onConfirm, awaiting = false, closed = false, variant = "footer" }: Props) {
   const [details, setDetails] = useState(false);
   // The order's total: with the fee estimate in a wallet, as on Home and the recap.
   const shown = payAmount ? payAmount.requiredCents / 100 : orderTotal + walletFeeCents / 100;
@@ -122,7 +124,7 @@ export function OrderTotals({ orderTotal, payAmount, afterBalance, walletFeeCent
         </div>
         {hasOrder && <div className="mt-2">{breakdown}</div>}
         {error && <p className="mt-2 text-[13px] leading-[1.4] text-destructive">{error}</p>}
-        <Button variant={hasOrder ? "brand" : "destructive"} onClick={onConfirm} disabled={isPending} className="mt-3 min-h-12 w-full px-5">
+        <Button variant={hasOrder ? "brand" : "destructive"} onClick={onConfirm} disabled={isPending || closed} className="mt-3 min-h-12 w-full px-5">
           {label}
         </Button>
       </div>
@@ -180,7 +182,7 @@ export function OrderTotals({ orderTotal, payAmount, afterBalance, walletFeeCent
           <Button
             variant={hasOrder ? "brand" : "destructive"}
             onClick={onConfirm}
-            disabled={isPending}
+            disabled={isPending || closed}
             className="min-h-12 shrink-0 px-5"
           >
             {label}
