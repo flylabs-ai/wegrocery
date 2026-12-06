@@ -65,7 +65,7 @@ export const guideFr: GuideContent = {
       title: "Passer une commande",
       steps: [
         "Sur l'Accueil, vérifiez qu'une commande est ouverte et jusqu'à quand.",
-        "Touchez **Commande** et choisissez les produits avec les boutons + et −. En bas, vous voyez le total et votre solde après la commande.",
+        "Touchez **Commande** : en haut, vous voyez les dates du cycle, le temps restant avant la fermeture et, s'il existe, le site du producteur. Choisissez les produits avec les boutons + et −. En bas, vous voyez le total et votre solde après la commande.",
         "Touchez **Confirmer la commande**. Vous pouvez encore la modifier tant que le cycle est ouvert.",
       ],
       link: { href: "/ordine", label: "Ouvrir Commande" },
@@ -78,7 +78,7 @@ export const guideFr: GuideContent = {
       title: "Passer une commande",
       steps: [
         "Sur l'Accueil, vérifiez qu'une commande est ouverte et jusqu'à quand.",
-        "Touchez **Commande** et choisissez les produits avec les boutons + et −. Sous le total, vous voyez produits, livraison et frais de préparation de la commande.",
+        "Touchez **Commande** : en haut, vous voyez les dates du cycle, le temps restant avant la fermeture et, s'il existe, le site du producteur. Choisissez les produits avec les boutons + et −. Sous le total, vous voyez produits, livraison et frais de préparation de la commande.",
         "Touchez **Confirmer et payer** et payez par carte. La commande est confirmée dès que le paiement aboutit.",
       ],
       link: { href: "/ordine", label: "Ouvrir Commande" },

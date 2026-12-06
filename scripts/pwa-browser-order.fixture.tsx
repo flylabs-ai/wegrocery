@@ -9,7 +9,12 @@ export default function BrowserOrderFixture() {
       cycleId="synthetic-cycle"
       cycleTitle="Synthetic cycle"
       supplierName={null}
+      supplierWebsite={null}
       orderCloseAt={null}
+      openedAt="2026-01-01T08:00:00.000Z"
+      pickups={[]}
+      pickupTentative={false}
+      serverNow="2026-01-01T09:00:00.000Z"
       cycleNotes={null}
       products={[{
         productId: "synthetic-product",

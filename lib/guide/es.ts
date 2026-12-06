@@ -65,7 +65,7 @@ export const guideEs: GuideContent = {
       title: "Hacer un pedido",
       steps: [
         "En Inicio comprueba que hay un pedido abierto y hasta cuándo.",
-        "Toca **Pedido** y elige los productos con los botones + y −. Abajo ves el total y tu saldo después del pedido.",
+        "Toca **Pedido**: arriba ves las fechas del ciclo, cuánto falta para el cierre y, si lo hay, la web del productor. Elige los productos con los botones + y −. Abajo ves el total y tu saldo después del pedido.",
         "Toca **Confirmar pedido**. Puedes cambiarlo mientras el ciclo siga abierto.",
       ],
       link: { href: "/ordine", label: "Abrir Pedido" },
@@ -78,7 +78,7 @@ export const guideEs: GuideContent = {
       title: "Hacer un pedido",
       steps: [
         "En Inicio comprueba que hay un pedido abierto y hasta cuándo.",
-        "Toca **Pedido** y elige los productos con los botones + y −. Bajo el total ves productos, envío y cuota de preparación del pedido.",
+        "Toca **Pedido**: arriba ves las fechas del ciclo, cuánto falta para el cierre y, si lo hay, la web del productor. Elige los productos con los botones + y −. Bajo el total ves productos, envío y cuota de preparación del pedido.",
         "Toca **Confirmar y pagar** y paga con tarjeta. El pedido queda confirmado en cuanto el pago se completa.",
       ],
       link: { href: "/ordine", label: "Abrir Pedido" },

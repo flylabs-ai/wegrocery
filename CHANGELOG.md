@@ -24,6 +24,21 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.58.0] - 2026-12-06
+
+*The order page shows the cycle's dates and a countdown, with a link to the producer.*
+
+### Added
+- ⏱️ **The order page says when and how long.** At the top, a card with the cycle's three dates in a row (opened, closes, pickup) and a countdown to the close: it counts the minutes on the last day and turns red, like the Home card. When time runs out with the page open, the confirm goes off.
+- 🌐 **A link to the producer's website.** Admins add a supplier's website in Catalogue → Suppliers (https only); members find "Producer's website" on the order page.
+- 🗄️ [tech] **Migration 0058**: `suppliers.website` (text, null by default, CHECK on https and 300 characters).
+
+### Fixed
+- 🏷️ **"Other" no longer appears twice.** Products with no category and those filed under "Other" are now one section, in the chips and in the list.
+- 🧺 **The supplier's name is not repeated** under a cycle title that already contains it, on the order page, on Home and in the calendar; the cycle chips on the order page cut long titles cleanly and say when each cycle closes.
+- 📅 **The calendar opens on the cycle you tapped.** On Home, a cycle under "Coming up" now opens the order calendar on that cycle, in its month, instead of always on the first one.
+- ⚙️ [tech] **Faster, steadier CI**: concurrency groups, job timeouts, cached Playwright browsers and grouped weekly action updates.
+
 ## [1.57.1] - 2026-12-05
 
 *Limited products wait for a bank debit, and Home shows the real order total.*

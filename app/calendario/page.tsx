@@ -13,8 +13,11 @@ export const metadata: Metadata = { title: t.calendar.title };
 
 // The order calendar: the cycles the member can see, by day (lib/calendar.ts);
 // a planned one with its products as a preview.
-// Reached from Home and from Ordine when nothing is open.
-export default async function CalendarioPage() {
+// Reached from Home and from Ordine when nothing is open. A row of Home's
+// "In arrivo" links with ?cycleId= so the page opens on that cycle.
+export default async function CalendarioPage({ searchParams }: { searchParams: Promise<{ cycleId?: string | string[] }> }) {
+  const { cycleId: asked } = await searchParams;
+  const cycleId = typeof asked === "string" ? asked : null;
   const session = await requireUserSession();
   const memberId = session.user.memberId!;
   // A family's account counts the orders its people placed too, as in Storico.
@@ -32,7 +35,7 @@ export default async function CalendarioPage() {
       <BackLink href="/">{t.nav.home}</BackLink>
       <h1 className="mt-1 text-title font-black text-foreground">{t.calendar.title}</h1>
       <p className="mb-4 mt-1 max-w-prose text-[14px] text-secondary-foreground">{t.calendar.intro}</p>
-      <CycleCalendar entries={buildCalendar(rows, now, previews)} today={dayOf(now)} alerts={alerts} />
+      <CycleCalendar key={cycleId ?? ""} entries={buildCalendar(rows, now, previews)} today={dayOf(now)} alerts={alerts} cycleId={cycleId} />
     </AppShell>
   );
 }

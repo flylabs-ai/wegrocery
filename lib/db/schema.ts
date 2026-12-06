@@ -125,6 +125,9 @@ export const suppliers = pgTable("suppliers", {
   email: text("email"),
   address: text("address"),
   notes: text("notes"),
+  // The supplier's website, https only (drizzle/0058_supplier_website.sql,
+  // lib/suppliers/website.ts): a link for members on the order page.
+  website: text("website"),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
 });

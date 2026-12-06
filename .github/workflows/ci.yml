@@ -44,12 +44,22 @@ jobs:
       - name: Unit tests
         run: npx vitest run
 
+      # The browser is cached per Playwright version: on a hit only the system
+      # libraries are installed (Actions minutes, 2026-12-05).
+      - name: Playwright browsers cache
+        id: browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-1.61.1-chromium
+
       - name: Chromium PWA and Web Push checks
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+          BROWSERS_CACHED: ${{ steps.browsers.outputs.cache-hit }}
         run: |
           npm install --no-save --package-lock=false --no-audit playwright@1.61.1
-          npx playwright install --with-deps chromium
+          if [ "$BROWSERS_CACHED" = "true" ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
           mkdir app/login/w7-browser-order
           cp scripts/pwa-browser-order.fixture.tsx app/login/w7-browser-order/page.tsx
           NODE_OPTIONS="--import=./scripts/pwa-browser-fixtures.mjs" npm run dev -- --hostname 127.0.0.1 --port 3847 > "$RUNNER_TEMP/pwa-next.log" 2>&1 &

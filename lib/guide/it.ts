@@ -67,7 +67,7 @@ export const guideIt: GuideContent = {
       title: "Fare un ordine",
       steps: [
         "In Home controlla che ci sia un ordine aperto e fino a quando resta aperto.",
-        "Tocca **Ordine** e scegli i prodotti con i pulsanti + e −. In basso vedi il totale e il saldo dopo l'ordine.",
+        "Tocca **Ordine**: in alto trovi le date del ciclo, quanto manca alla chiusura e, se c'è, il sito del produttore. Scegli i prodotti con i pulsanti + e −. In basso vedi il totale e il saldo dopo l'ordine.",
         "Tocca **Conferma ordine**. L'ordine resta modificabile finché il ciclo è aperto.",
       ],
       link: { href: "/ordine", label: "Apri Ordine" },
@@ -80,7 +80,7 @@ export const guideIt: GuideContent = {
       title: "Fare un ordine",
       steps: [
         "In Home controlla che ci sia un ordine aperto e fino a quando resta aperto.",
-        "Tocca **Ordine** e scegli i prodotti con i pulsanti + e −. Sotto il totale vedi prodotti, spedizione e spese di preparazione.",
+        "Tocca **Ordine**: in alto trovi le date del ciclo, quanto manca alla chiusura e, se c'è, il sito del produttore. Scegli i prodotti con i pulsanti + e −. Sotto il totale vedi prodotti, spedizione e spese di preparazione.",
         "Tocca **Conferma e paga** e completa il pagamento con la carta. L'ordine è confermato appena il pagamento va a buon fine.",
       ],
       link: { href: "/ordine", label: "Apri Ordine" },

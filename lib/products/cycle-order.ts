@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { normalizeCategory } from "@/lib/utils";
 
 // How the members see the products of a cycle (order_cycles.product_order,
@@ -32,13 +33,22 @@ export function groupCycleProducts<T extends { category: string | null }>(
   products: readonly T[],
   mode: ProductOrderMode,
 ): ProductGroup<T>[] {
+  // A category typed as "Altro" (or the group's word for it) and the products
+  // with no category would be two sections with the same header: the second
+  // joins the first.
+  const otherKeys = new Set([normalizeCategory(OTHER_CATEGORY), normalizeCategory(t.order.otherCategory)]);
+  const otherKey = products.map((p) => normalizeCategory(p.category)).find((k) => otherKeys.has(k));
   const groups = new Map<string, { label: string; products: T[] }>();
   for (const p of products) {
     const label = p.category?.trim() || "";
-    const key = normalizeCategory(label);
+    const own = normalizeCategory(label);
+    const key = own === "" && otherKey ? otherKey : own;
     const group = groups.get(key);
-    if (group) group.products.push(p);
-    else groups.set(key, { label, products: [p] });
+    if (group) {
+      group.products.push(p);
+      // The header is the typed spelling, also when a product with none came first.
+      if (!group.label) group.label = label;
+    } else groups.set(key, { label, products: [p] });
   }
   const keys = Array.from(groups.keys());
   if (mode === "alpha") {

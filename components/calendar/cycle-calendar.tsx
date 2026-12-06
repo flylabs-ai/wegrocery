@@ -1,7 +1,8 @@
 "use client";
 
+import { supplierBesideTitle } from "@/lib/cycles/supplier-in-title";
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Bell, BellOff, CalendarPlus, ChevronDown, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { DAY_ICONS, KIND_ICON } from "@/components/calendar/kind-icon";
 import { toast } from "@/components/app-ui/toast";
@@ -15,6 +16,7 @@ import {
   dayMarks,
   dayRole,
   defaultCycleId,
+  initialView,
   spanOf,
   weekSegment,
   type CycleSpan,
@@ -81,17 +83,31 @@ export function CycleCalendar({
   entries,
   today,
   alerts = [],
+  cycleId = null,
 }: {
   entries: CalendarEntry[];
   today: string;
+  /** The cycle to open on (from a link on Home); null for the default. */
+  cycleId?: string | null;
   /** The planned cycles this person asked to be told about. */
   alerts?: string[];
 }) {
   const c = t.calendar;
   const range = useMemo(() => monthRange(entries, today), [entries, today]);
-  const [month, setMonth] = useState(monthOf(today));
-  const [selected, setSelected] = useState<string>(() => defaultCycleId(entries, monthOf(today)) ?? "all");
+  const [start] = useState(() => initialView(entries, today, cycleId));
+  const [month, setMonth] = useState(start.month);
+  const [selected, setSelected] = useState<string>(start.selected);
   const [dayList, setDayList] = useState<string | null>(null);
+  const chipRow = useRef<HTMLDivElement>(null);
+
+  // Opened on a cycle from Home: bring its chip into the sideways row on a
+  // phone, moving the row only (scrollIntoView would move the page too).
+  useEffect(() => {
+    const row = chipRow.current;
+    const chip = row?.querySelector<HTMLElement>("label:has(input:checked)");
+    if (!cycleId || !row || !chip || row.scrollWidth <= row.clientWidth) return;
+    row.scrollLeft += chip.getBoundingClientRect().left - row.getBoundingClientRect().left - parseFloat(getComputedStyle(row).paddingLeft);
+  }, [cycleId]);
 
   const inMonth = useMemo(() => cyclesInMonth(entries, month), [entries, month]);
   const spans = useMemo(() => new Map(inMonth.map((e) => [e.cycleId, spanOf(e)])), [inMonth]);
@@ -176,7 +192,7 @@ export function CycleCalendar({
           <fieldset className="mb-3 min-w-0">
             <legend className="sr-only">{c.chooseLabel}</legend>
             {/* One row that scrolls sideways on a phone (the grid stays near the top); wrapped from lg. */}
-            <div className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+            <div ref={chipRow} className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:-mx-6 md:scroll-px-6 md:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
               {inMonth.length > 1 && (
                 <Chip name="calendar-cycle" checked={selected === "all"} onChange={() => choose("all")}>
                   {c.all}
@@ -507,7 +523,9 @@ function CycleDetail({ entry, span, today, alerted }: { entry: CalendarEntry; sp
         <div className="mb-3 flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <h2 className="text-[18px] font-extrabold leading-snug text-foreground">{entry.title}</h2>
-            {entry.supplierName && <p className="text-[14px] text-secondary-foreground">{entry.supplierName}</p>}
+            {supplierBesideTitle(entry.title, entry.supplierName) && (
+              <p className="text-[14px] text-secondary-foreground">{entry.supplierName}</p>
+            )}
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               <Badge variant={entry.state === "open" && !entry.hasOrder ? "brand" : entry.pickedUp ? "accent" : "default"}>{statusWord(entry)}</Badge>
               {entry.tentative && <Badge>{c.tentative}</Badge>}
