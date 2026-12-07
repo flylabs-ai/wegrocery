@@ -24,6 +24,14 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.59.0] - 2026-12-07
+
+*What's new arrives as one summary a month.*
+
+### Changed
+- 📰 **What's new once a month.** The What's new page shows one summary a month: up to three highlights, a few more lines and the fixes folded. Full releases stay under "Technical details and versions". A dot on Profile → What's new stays on until you open the new summary, and the Guide shows the month's highlights.
+- 📚 [tech] **FlyLabs Kit 0.26, changelog module 2.0**: `lib/news.ts` and test, `components/news-view.tsx` and `news-seen.tsx` (`news_seen` cookie), digests in `NOVITA.md` and `NEWS.md` (October and November 2026, linted in the test), `changelog-digest` skill.
+
 ## [1.58.0] - 2026-12-06
 
 *The order page shows the cycle's dates and a countdown, with a link to the producer.*
