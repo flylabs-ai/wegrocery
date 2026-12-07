@@ -2,25 +2,28 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-06 (version 1.58.0 prepared).
+Last updated: 2026-12-07 (version 1.59.0 prepared).
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.57.1 (2026-12-05) | up to `0057` |
-| Public demo (`main`) | 1.57.1 | up to `0057` |
-| Example brand installation | 1.57.1 | up to `0057` (migrates on build) |
-| Staging (`staging`) | 1.57.1 + unreleased | up to `0058` (Neon branch `staging`) |
+| Production (`main`) | 1.58.0 (2026-12-06) | up to `0058` |
+| Public demo (`main`) | 1.58.0 | up to `0058` |
+| Example brand installation | 1.58.0 | up to `0058` (migrates on build) |
+| Staging (`staging`) | 1.59.0 prepared | up to `0058` (Neon branch `staging`) |
 
 FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
 ## Waiting on `staging` for the next release
 
 - What's new once a month (FlyLabs Kit `changelog` 2.0, Playbook 4.7): `/changelog` renders the digests in `NOVITA.md` / `NEWS.md` (October and November 2026) with `components/news-view.tsx`, every release of the period folded under "Technical details and versions"; falls back to the 1.0 view without digest files. A dot on Profile → What's new until the member opens the latest digest (`news_seen` cookie, `hasUnseenNews`, 45-day window for people who never opened it). The Guide's teaser shows the digest's highlights. Next digest (December) in the first days of January, skill `changelog-digest`. No migration.
-- Order page cycle card (`app/ordine/cycle-header.tsx`): title, supplier (not repeated when the title names it, `lib/cycles/supplier-in-title.ts`, also on Home, the cycle chooser and the calendar), the producer's website, three steps (opened, closes, pickup) and a countdown to the close (`formatTimeLeft` in `lib/i18n/deadline.ts`, ticks once a minute on the server's clock, red on the last day, turns the confirm off at the close). Migration **`0058_supplier_website`** (`suppliers.website`, https only, `lib/suppliers/website.ts`), edited in Catalogo → Fornitori: apply it to demo and production before the release merge. "Altro" no longer shows twice: products with no category join a category typed as "Altro" (`groupCycleProducts`).
+- Version 1.59.0 (prepared): the item above.
+
+## In 1.58.0
+
+- Order page cycle card (`app/ordine/cycle-header.tsx`): title, supplier (not repeated when the title names it, `lib/cycles/supplier-in-title.ts`, also on Home, the cycle chooser and the calendar), the producer's website, three steps (opened, closes, pickup) and a countdown to the close (`formatTimeLeft` in `lib/i18n/deadline.ts`, ticks once a minute on the server's clock, red on the last day, turns the confirm off at the close). Migration `0058_supplier_website` (`suppliers.website`, https only, `lib/suppliers/website.ts`), edited in Catalogo → Fornitori, applied to demo and production. "Altro" no longer shows twice: products with no category join a category typed as "Altro" (`groupCycleProducts`).
 - Home "In arrivo" rows link to `/calendario?cycleId=<id>`; the page opens on that cycle (`initialView` in `lib/calendar-view.ts`: today's month when the cycle touches it, else its first month) and scrolls its chip into view on a phone. No migration.
-- Version 1.58.0 (prepared): the two items above.
 
 ## In 1.57.1
 
