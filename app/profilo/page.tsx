@@ -28,6 +28,7 @@ import { getPaymentSettings } from "@/lib/payments/get-settings";
 import { countChannels, familyState, initials } from "@/lib/profile/summary";
 import { DEFAULT_ROLE, getRoleLabel } from "@/lib/roles";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
+import { hasUnseenNews, loadNews, NEWS_SEEN_COOKIE } from "@/lib/news";
 import packageJson from "@/package.json";
 import type { Metadata } from "next";
 
@@ -44,14 +45,19 @@ export default async function ProfilePage() {
   const personId = session.user.personId ?? memberId;
   const inFamily = personId !== memberId;
 
-  const [person, account, settings, prefRows, people, received] = await Promise.all([
+  const [person, account, settings, prefRows, people, received, digests] = await Promise.all([
     getMemberById(personId),
     inFamily ? getMemberById(memberId) : Promise.resolve(null),
     getPaymentSettings(),
     getNotificationPreferences(memberId),
     getFamilyPeople(memberId),
     inFamily ? Promise.resolve([]) : getPendingFamilyInvites({ toMemberId: personId }),
+    // Same language rule as /changelog: es and fr deploys read the English digests.
+    loadNews(brand.locale === "it" ? "it" : "en"),
   ]);
+  const cookieStore = await cookies();
+  // A dot on "What's new" until the member opens the latest monthly digest (Playbook 4.7).
+  const unseenNews = hasUnseenNews(digests, cookieStore.get(NEWS_SEEN_COOKIE)?.value);
 
   // The wallet view (balance, top-up) unless the group pays per order and
   // this member pays in the app; the same rule as Home and /ricarica.
@@ -174,7 +180,7 @@ export default async function ProfilePage() {
         <ThemeRow initial={parseTheme((await cookies()).get(THEME_COOKIE)?.value)} />
         <InstallRow />
         <SettingsRow href="/guida" title={t.nav.guide} detail={t.profile.guideDetail} />
-        <SettingsRow href="/changelog" title={t.profile.news} detail={t.profile.newsDetail} />
+        <SettingsRow href="/changelog" title={t.profile.news} detail={t.profile.newsDetail} badge={unseenNews} />
         <SettingsRow href={`mailto:${brand.supportEmail}`} title={t.profile.contact} detail={brand.supportEmail} />
       </SettingsSection>
 

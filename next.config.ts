@@ -24,11 +24,13 @@ const nextConfig: NextConfig = {
   },
   // Next.js does not automatically include arbitrary fs.readFileSync targets
   // in the serverless build artifact. The /changelog and /guida pages read
-  // CHANGELOG.md and CHANGELOG.it.md at runtime, so we explicitly list them
+  // CHANGELOG.md, CHANGELOG.it.md, NOVITA.md and NEWS.md at runtime (the
+  // profile reads the digests for the "new" dot), so we explicitly list them
   // here to make sure Vercel ships them inside the lambda bundle.
   outputFileTracingIncludes: {
-    "/changelog": ["./CHANGELOG.md", "./CHANGELOG.it.md"],
-    "/guida": ["./CHANGELOG.md", "./CHANGELOG.it.md"],
+    "/changelog": ["./CHANGELOG.md", "./CHANGELOG.it.md", "./NOVITA.md", "./NEWS.md"],
+    "/guida": ["./CHANGELOG.md", "./CHANGELOG.it.md", "./NOVITA.md", "./NEWS.md"],
+    "/profilo": ["./NOVITA.md", "./NEWS.md"],
   },
 };
 

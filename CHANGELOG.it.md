@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Modificato
+- 📰 **Novità una volta al mese.** La pagina Novità mostra un riepilogo al mese: fino a tre cose in evidenza, poche righe in più e le correzioni chiuse. Le versioni complete restano sotto "Dettagli tecnici e versioni". Un pallino su Profilo → Novità resta acceso finché non apri il riepilogo nuovo, e la Guida mostra le cose in evidenza del mese.
+- 📚 [tecnico] **Modulo changelog 2.0 del FlyLabs Kit 0.26**: `lib/news.ts` e test, `components/news-view.tsx` e `news-seen.tsx` (cookie `news_seen`), riepiloghi in `NOVITA.md` e `NEWS.md` (ottobre e novembre 2026, lint nel test), skill `changelog-digest`.
+
 ## [1.58.0] - 2026-12-06
 
 *La pagina Ordine mostra le date del ciclo e il conto alla rovescia, con il link al produttore.*

@@ -3016,5 +3016,11 @@ ${input.orgName}
     unreleased: "À venir",
     older: "Versions précédentes",
     backToGuide: "Retour au guide",
+    newsSubtitle: "Chaque mois, les nouveautés que vous pouvez utiliser.",
+    highlights: "À la une",
+    also: "Aussi",
+    fixes: (n: number) => (n === 1 ? "1 problème résolu" : `${n} problèmes résolus`),
+    details: (n: number) => (n === 1 ? "Détails techniques et version (1)" : `Détails techniques et versions (${n})`),
+    olderNews: "Nouveautés précédentes",
   },
 };
