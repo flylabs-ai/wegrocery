@@ -12,6 +12,7 @@ import { RichText } from "@/components/guide/rich-text";
 import { GuideTopicGrid } from "@/components/guide/topic-grid";
 import { requireUserSession } from "@/lib/auth/session";
 import { loadChangelog, visibleChangelog } from "@/lib/changelog";
+import { loadNews } from "@/lib/news";
 import { guideContent } from "@/lib/guide";
 import { adminGuideFor } from "@/lib/guide/admin";
 import { GROUP_INFO_SLUG } from "@/lib/guide/group-info";
@@ -38,13 +39,34 @@ export default async function GuidaPage() {
   // users can still switch language explicitly. Spanish and French deploys
   // read the English changelog (there is no es/fr one).
   const changelogLang = staticBrand.locale === "it" ? "it" : "en";
-  const [versions, settings] = await Promise.all([loadChangelog(changelogLang), getPaymentSettings()]);
+  const [versions, digests, settings] = await Promise.all([
+    loadChangelog(changelogLang),
+    loadNews(changelogLang),
+    getPaymentSettings(),
+  ]);
   const ctx = guideContext(settings);
   const guide = visibleGuide(guideContent, ctx);
   const adminGuideContent = adminGuideFor(session.user);
   const adminGuide = adminGuideContent && visibleGuide(adminGuideContent, ctx);
-  // Changes for members only (Playbook 4.6): the latest release that has any.
-  const latest = visibleChangelog(versions, false).find((v) => v.date !== null && v.sections.length > 0) ?? null;
+  // The teaser shows the latest monthly digest's highlights (Playbook 4.7);
+  // without digests, the latest release with changes for members (4.6).
+  const digest = digests[0];
+  const release = visibleChangelog(versions, false).find((v) => v.date !== null && v.sections.length > 0);
+  const latest = digest
+    ? {
+        label: digest.title,
+        date: null,
+        tagline: digest.tagline,
+        sections: [
+          {
+            heading: t.changelog.highlights,
+            items: digest.highlights.map((h) => ({ text: `${h.emoji ? `${h.emoji} ` : ""}**${h.title}.** ${h.body}` })),
+          },
+        ],
+      }
+    : release
+      ? { label: `v${release.version}`, date: release.date, tagline: release.tagline, sections: release.sections }
+      : null;
   const topicTitles: Record<string, string> = Object.fromEntries(
     guide.topics.map((topic) => [topic.id, topic.title]),
   );
@@ -89,7 +111,7 @@ export default async function GuidaPage() {
             <div className="flex items-baseline justify-between gap-2 border-b border-primary-mid/40 px-4.5 py-3">
               <div>
                 <div className="font-mono text-label uppercase tracking-[0.13em] text-primary-text">
-                  {t.guide.newsTitle} · v{latest.version}
+                  {t.guide.newsTitle} · {latest.label}
                 </div>
                 <h2 className="mt-0.5 text-[15px] font-black tracking-[-0.01em] text-foreground">
                   {t.guide.newsSubtitle}

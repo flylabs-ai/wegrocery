@@ -1,13 +1,13 @@
 {
   "app": "wegrocery",
   "profile": "white-label",
-  "kit": "0.25.1",
+  "kit": "0.26",
   "modules": {
     "auth": {
       "version": "1.0.1",
       "path": "lib/auth/kit"
     },
-    "changelog": "1.0",
+    "changelog": "2.0",
     "console": "1.1",
     "email": {
       "version": "2.0",
@@ -62,6 +62,8 @@
     "vercel": "vercel.json"
   },
   "localChanges": {
+    "changelog/news-view.tsx": "Adattato come changelog-view.tsx: testi in lib/i18n (chiavi changelog.*), token dell'app (scostamento 2.2), icone UiIcon ed emoji al posto di lucide (scostamento 2.7), interruttore IT/EN",
+    "changelog/badge": "Il pallino Novità sta sulla riga Novità del Profilo (SettingsRow badge), non nel menu: nel menu la voce Novità non c'è",
     "email/send.ts": "sendMailBatch non usa sendEmail: trasporto batch di Resend a blocchi di 100 con resolveOutboundBatch, come previsto dal modulo",
     "email/unsubscribe.ts": "Confronto della firma con timingSafeEqualString del modulo sicurezza (lib/security/secrets.ts) invece di timingSafeEqual di Node, come in tutta l'app; stesso comportamento",
     "pagamenti/events.test.ts": "Non copiato: la prova usa pg e PostgreSQL 17 locale; il registro è provato su Neon da lib/payments/webhook-receive.integration.test.ts e test/int/migration-0056",

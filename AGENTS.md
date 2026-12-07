@@ -310,6 +310,19 @@ bug fix, etc.) you must update **both** changelog files:
      change; collapse micro-fixes instead of listing them. Migration names and
      env vars are fine, longer implementation detail belongs in the PR.
 
+### Monthly digest (What's new)
+
+What members read on `/changelog` is one digest a month, not the releases
+(Playbook 4.7, FlyLabs Kit `changelog` 2.0): `NOVITA.md` (Italian) and
+`NEWS.md` (English) at the repo root, newest first, written in the first days
+of the next month with the `changelog-digest` skill
+(`.claude/skills/changelog-digest`). Up to 3 highlights, 6 "also" lines and 6
+fixes, bold title max 8 words, text max 20, no internal terms:
+`lib/news.test.ts` lints both files and compares their shape. The releases of
+the period stay under "Technical details and versions" on the page, so keep
+updating both CHANGELOGs as above. The Profile row "What's new" shows a dot
+until the member opens the latest digest (`news_seen` cookie).
+
 When cutting a release, move the `[Unreleased]` block to a new
 `## [x.y.z] - YYYY-MM-DD` heading in both files, with a plain hyphen (Italian
 dates are written out: `20 luglio 2026`), add the matching link reference at
