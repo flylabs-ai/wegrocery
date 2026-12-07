@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.60.0] - 2026-12-07
+
+*What's new shows each person what concerns them.*
+
 ### Changed
 - 📰 **What's new by role.** Members see only the news that concerns them; admins see everything, with the admin items marked "Admin".
 
