@@ -3021,5 +3021,7 @@ ${input.orgName}
     fixes: (n: number) => (n === 1 ? "1 problema resuelto" : `${n} problemas resueltos`),
     details: (n: number) => (n === 1 ? "Detalles técnicos y versión (1)" : `Detalles técnicos y versiones (${n})`),
     olderNews: "Novedades anteriores",
+    adminBadge: "Admin",
+    adminLegend: "Los puntos marcados Admin son para quien gestiona el grupo: los socios no los ven.",
   },
 };

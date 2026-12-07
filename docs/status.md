@@ -17,6 +17,7 @@ FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, chan
 
 ## Waiting on `staging` for the next release
 
+- What's new by role (unreleased): digest items tagged `[admin]` (same tag in `NOVITA.md` and `NEWS.md`) are hidden from members by `newsFor` (`lib/news.ts`); admins and order referents see them with an "Admin" chip and a legend. Members no longer get the "Technical details and versions" fold; the Profile dot and the Guide teaser count only what the reader sees. October and November digests tagged. A WeGrocery extension of kit `changelog` 2.0, to propose upstream. No migration.
 - What's new once a month (FlyLabs Kit `changelog` 2.0, Playbook 4.7): `/changelog` renders the digests in `NOVITA.md` / `NEWS.md` (October and November 2026) with `components/news-view.tsx`, every release of the period folded under "Technical details and versions"; falls back to the 1.0 view without digest files. A dot on Profile → What's new until the member opens the latest digest (`news_seen` cookie, `hasUnseenNews`, 45-day window for people who never opened it). The Guide's teaser shows the digest's highlights. Next digest (December) in the first days of January, skill `changelog-digest`. No migration.
 - Version 1.59.0 (prepared): the item above.
 

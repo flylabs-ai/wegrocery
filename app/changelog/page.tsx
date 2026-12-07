@@ -9,7 +9,7 @@ import { requireUserSession } from "@/lib/auth/session";
 import { loadChangelog, readShowTechnical, type ChangelogLanguage } from "@/lib/changelog";
 import { en } from "@/lib/i18n/en";
 import { it } from "@/lib/i18n/it";
-import { loadNews } from "@/lib/news";
+import { loadNews, newsFor } from "@/lib/news";
 
 type SearchParams = Promise<{ lang?: string; tech?: string | string[] }>;
 
@@ -24,21 +24,26 @@ export default async function ChangelogPage({ searchParams }: { searchParams: Se
   // The changelogs exist in Italian and English: a Spanish or French deploy reads the English one.
   const lang: ChangelogLanguage =
     langParam === "en" || langParam === "it" ? langParam : brand.locale === "it" ? "it" : "en";
-  const [digests, versions] = await Promise.all([loadNews(lang), loadChangelog(lang)]);
+  const admin = adminAccess(session.user);
+  // Admins and order referents see every item, the admin ones marked; members
+  // only what is for them (items tagged [admin] in NOVITA.md / NEWS.md).
+  const viewer = admin ? "admin" : "member";
+  const [allDigests, versions] = await Promise.all([loadNews(lang), loadChangelog(lang)]);
+  const digests = newsFor(allDigests, viewer);
   const t = (lang === "it" ? it : en).changelog;
 
   return (
     <AppShell
       email={session.user.email}
       name={session.user.fullName}
-      admin={adminAccess(session.user)}
+      admin={admin}
       memberId={session.user.memberId!}
       personId={session.user.personId}
     >
-      {digests.length > 0 ? (
+      {allDigests.length > 0 ? (
         <>
-          <NewsSeen latest={digests[0].date} />
-          <NewsView digests={digests} versions={versions} lang={lang} />
+          <NewsSeen latest={digests[0]?.date} />
+          <NewsView digests={digests} versions={versions} lang={lang} viewer={viewer} />
         </>
       ) : (
         <ChangelogView versions={versions} lang={lang} showTechnical={readShowTechnical(tech)} />

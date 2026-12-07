@@ -4,7 +4,7 @@ import { UiIcon } from "@/components/ui-icon";
 import { en } from "@/lib/i18n/en";
 import { it } from "@/lib/i18n/it";
 import { splitInlineBold, type ChangelogLanguage, type ChangelogVersion } from "@/lib/changelog";
-import { versionsOf, type NewsDigest, type NewsItem } from "@/lib/news";
+import { hasAdminItems, versionsOf, type NewsDigest, type NewsItem, type NewsViewer } from "@/lib/news";
 
 // The /changelog page body from changelog 2.0 (Playbook 4.6 and 4.7): one
 // digest a month, the newest open, up to three highlights as cards, the
@@ -17,6 +17,12 @@ import { versionsOf, type NewsDigest, type NewsItem } from "@/lib/news";
 // switches language on its own), the app's token names (Playbook 2.2
 // deviation), hand-drawn icons and emoji instead of lucide (Playbook 2.7
 // deviation).
+//
+// WeGrocery extension (to be proposed to the kit): items tagged `[admin]` are
+// for whoever runs the group. The page receives digests already filtered by
+// `newsFor`; an admin sees the admin items with an "Admin" chip and a legend,
+// a member never gets them, nor the releases fold (the CHANGELOG mixes admin
+// and technical changes in).
 
 const STRINGS: Record<ChangelogLanguage, typeof it.changelog> = { it: it.changelog, en: en.changelog };
 
@@ -24,11 +30,14 @@ export function NewsView({
   digests,
   versions,
   lang,
+  viewer,
 }: {
+  /** Already filtered for the viewer (`newsFor`). */
   digests: NewsDigest[];
   /** The full CHANGELOG of the same language, technical bullets included. */
   versions: ChangelogVersion[];
   lang: ChangelogLanguage;
+  viewer: NewsViewer;
 }) {
   const t = STRINGS[lang];
   const [latest, ...older] = digests;
@@ -42,7 +51,14 @@ export function NewsView({
         <LanguageToggle current={lang} />
       </div>
 
-      {latest && <Digest digest={latest} versions={versions} lang={lang} />}
+      {viewer === "admin" && digests.some(hasAdminItems) && (
+        <p className="mb-4 flex items-start gap-2 text-label leading-[1.45] text-secondary-foreground">
+          <AdminChip label={t.adminBadge} />
+          <span>{t.adminLegend}</span>
+        </p>
+      )}
+
+      {latest && <Digest digest={latest} versions={versions} lang={lang} viewer={viewer} />}
 
       {older.length > 0 && (
         <section aria-labelledby="older-news" className="mt-8">
@@ -59,7 +75,7 @@ export function NewsView({
                   </span>
                 </summary>
                 <div className="px-4 py-4">
-                  <Digest digest={d} versions={versions} lang={lang} bare />
+                  <Digest digest={d} versions={versions} lang={lang} viewer={viewer} bare />
                 </div>
               </details>
             ))}
@@ -74,16 +90,20 @@ function Digest({
   digest,
   versions,
   lang,
+  viewer,
   bare = false,
 }: {
   digest: NewsDigest;
   versions: ChangelogVersion[];
   lang: ChangelogLanguage;
+  viewer: NewsViewer;
   /** Inside an older digest's <details>: no outer card and heading. */
   bare?: boolean;
 }) {
   const t = STRINGS[lang];
-  const releases = versionsOf(digest, versions);
+  // Members get the digest only: the releases of the period carry admin and
+  // technical changes.
+  const releases = viewer === "admin" ? versionsOf(digest, versions) : [];
   const content = (
     <div className="space-y-5">
       {digest.tagline && <p className="text-label italic leading-[1.45] text-muted-foreground">{digest.tagline}</p>}
@@ -91,10 +111,16 @@ function Digest({
       <section aria-label={t.highlights}>
         <ul className="grid gap-3 sm:grid-cols-3">
           {digest.highlights.map((item, i) => (
-            <li key={i} className="rounded-card border border-primary-mid bg-primary-bg p-4">
-              <span aria-hidden="true" className="text-2xl leading-none">
-                {item.emoji ?? "✨"}
-              </span>
+            <li
+              key={i}
+              className={`rounded-card border p-4 ${item.audience === "admin" ? "border-border bg-card" : "border-primary-mid bg-primary-bg"}`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <span aria-hidden="true" className="text-2xl leading-none">
+                  {item.emoji ?? "✨"}
+                </span>
+                {item.audience === "admin" && <AdminChip label={t.adminBadge} />}
+              </div>
               <p className="mt-2 text-[14px] font-bold text-foreground">{item.title}</p>
               {item.body && <p className="mt-1 text-[13px] leading-[1.45] text-secondary-foreground">{item.body}</p>}
             </li>
@@ -110,7 +136,7 @@ function Digest({
           </h3>
           <ul className="space-y-2">
             {digest.also.map((item, i) => (
-              <OneLiner key={i} item={item} />
+              <OneLiner key={i} item={item} adminLabel={t.adminBadge} />
             ))}
           </ul>
         </section>
@@ -120,7 +146,7 @@ function Digest({
         <Fold icon={<span aria-hidden="true">🐛</span>} label={t.fixes(digest.fixes.length)}>
           <ul className="space-y-1.5">
             {digest.fixes.map((item, i) => (
-              <OneLiner key={i} item={item} />
+              <OneLiner key={i} item={item} adminLabel={t.adminBadge} />
             ))}
           </ul>
         </Fold>
@@ -149,9 +175,14 @@ function Digest({
   );
 }
 
-function OneLiner({ item }: { item: NewsItem }) {
+function OneLiner({ item, adminLabel }: { item: NewsItem; adminLabel: string }) {
   return (
     <li className="text-[14px] leading-[1.5] text-foreground">
+      {item.audience === "admin" && (
+        <>
+          <AdminChip label={adminLabel} />{" "}
+        </>
+      )}
       {item.emoji && (
         <span aria-hidden="true" className="mr-1.5">
           {item.emoji}
@@ -159,6 +190,17 @@ function OneLiner({ item }: { item: NewsItem }) {
       )}
       {item.title && <strong className="font-bold">{item.title}.</strong>} {item.body}
     </li>
+  );
+}
+
+// Marks what only admins (and order referents) see. Text, not colour alone,
+// so it reads the same for everyone (WCAG 1.4.1).
+function AdminChip({ label }: { label: string }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-inverse px-2 py-0.5 align-middle font-mono text-label font-bold uppercase tracking-wide text-inverse-foreground">
+      <UiIcon name="shield" className="size-3" />
+      {label}
+    </span>
   );
 }
 

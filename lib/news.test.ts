@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseChangelog } from "./changelog";
-import { NEWS_FILES, compareVersions, hasUnseenNews, lintNews, newsShape, parseNews, versionsOf } from "./news";
+import { NEWS_FILES, compareVersions, hasAdminItems, hasUnseenNews, lintNews, newsFor, newsShape, parseNews, versionsOf } from "./news";
 
 const SAMPLE = `# Novità
 
@@ -43,9 +43,9 @@ describe("parseNews", () => {
   });
 
   it("splits items into emoji, bold title and body, by section", () => {
-    expect(digests[0].highlights[0]).toEqual({ emoji: "📊", title: "Nuova Panoramica", body: "Tutte le piattaforme mese per mese." });
+    expect(digests[0].highlights[0]).toEqual({ emoji: "📊", title: "Nuova Panoramica", body: "Tutte le piattaforme mese per mese.", audience: "all" });
     expect(digests[0].also).toHaveLength(1);
-    expect(digests[0].fixes[0]).toEqual({ emoji: null, title: "", body: "Le date restano aperte." });
+    expect(digests[0].fixes[0]).toEqual({ emoji: null, title: "", body: "Le date restano aperte.", audience: "all" });
     expect(digests[1].highlights[0].title).toBe("Tema scuro");
   });
 
@@ -92,6 +92,63 @@ describe("lintNews", () => {
   it("matches internal terms as whole words only", () => {
     const md = "## [2026-11-01] A\nVersioni: 1.0.0 - 1.0.0\n\n### In evidenza\n- **Rapido.** Kitchen e repository.\n";
     expect(lintNews(parseNews(md))).toEqual(['[2026-11-01] uses the internal term "repository"']);
+  });
+});
+
+describe("newsFor", () => {
+  const md = `## [2026-12-01] Novembre
+Versioni: 1.0.0 - 1.2.0
+
+### In evidenza
+- 📅 **Calendario.** Vedi quando ordinare.
+- [admin] 📦 **Registro dei ritiri.** Spunta chi ha ritirato.
+
+### Anche
+- [ADMIN] 👥 **Referente ordini.** Un socio gestisce i cicli.
+
+### Correzioni
+- [admin] La distinta non azzera la spedizione.
+- Il carrello non perde le modifiche.
+
+## [2026-11-01] Ottobre
+Versioni: 0.9.0 - 0.9.9
+
+### In evidenza
+- [admin] 🧭 **Guida admin.** I passi di ogni ciclo.
+`;
+  const digests = parseNews(md);
+
+  it("reads the [admin] tag, in any case, and strips it from the text", () => {
+    expect(digests[0].highlights[1]).toEqual({ emoji: "📦", title: "Registro dei ritiri", body: "Spunta chi ha ritirato.", audience: "admin" });
+    expect(digests[0].also[0].audience).toBe("admin");
+    expect(digests[0].fixes[0]).toEqual({ emoji: null, title: "", body: "La distinta non azzera la spedizione.", audience: "admin" });
+    expect(hasAdminItems(digests[0])).toBe(true);
+  });
+
+  it("gives admins everything", () => {
+    expect(newsFor(digests, "admin")).toBe(digests);
+  });
+
+  it("gives members only their items, and drops a digest left empty", () => {
+    const member = newsFor(digests, "member");
+    expect(member).toHaveLength(1);
+    expect(member[0].highlights.map((i) => i.title)).toEqual(["Calendario"]);
+    expect(member[0].also).toEqual([]);
+    expect(member[0].fixes.map((i) => i.body)).toEqual(["Il carrello non perde le modifiche."]);
+    expect(member.some(hasAdminItems)).toBe(false);
+  });
+
+  it("keeps the badge off for members when the newest digest is admin only", () => {
+    const adminOnly = parseNews(`## [2026-12-01] Dicembre\nVersioni: 1.3.0 - 1.3.0\n\n### In evidenza\n- [admin] **Cassa.** x\n\n${md.split("\n").slice(14).join("\n")}`);
+    const today = new Date("2026-12-03T10:00:00Z");
+    expect(hasUnseenNews(newsFor(adminOnly, "member"), "2026-11-01", today)).toBe(false);
+    expect(hasUnseenNews(newsFor(adminOnly, "admin"), "2026-11-01", today)).toBe(true);
+  });
+
+  it("compares the admin tags across languages", () => {
+    const en = parseNews(md.replace("- 📅 **Calendario.**", "- [admin] 📅 **Calendario.**"));
+    expect(newsShape(en)).not.toEqual(newsShape(digests));
+    expect(newsShape(digests)[0]).toBe("2026-12-01 1.0.0-1.2.0 2/1/2 admin -a/a/a-");
   });
 });
 

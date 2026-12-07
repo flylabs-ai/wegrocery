@@ -25,6 +25,9 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Modificato
+- 📰 **Novità per ruolo.** I soci vedono solo le novità che li riguardano; gli admin vedono tutto, con le voci per gli admin segnate "Admin".
+
 ## [1.59.0] - 2026-12-07
 
 *Le novità arrivano in un riepilogo al mese.*
