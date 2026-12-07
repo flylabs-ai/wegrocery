@@ -318,7 +318,13 @@ What members read on `/changelog` is one digest a month, not the releases
 of the next month with the `changelog-digest` skill
 (`.claude/skills/changelog-digest`). Up to 3 highlights, 6 "also" lines and 6
 fixes, bold title max 8 words, text max 20, no internal terms:
-`lib/news.test.ts` lints both files and compares their shape. The releases of
+`lib/news.test.ts` lints both files and compares their shape. An item that only
+whoever runs the group needs starts with `[admin]` (same tag in both files,
+before the emoji): `newsFor` (`lib/news.ts`) hides it from members, and
+admins and order referents see it with an "Admin" chip and a legend. Members
+also do not get the "Technical details and versions" fold, and the Profile
+dot and the Guide teaser count only the items they can see. This tag is a
+WeGrocery extension of the kit's `changelog` 2.0, to be proposed upstream. The releases of
 the period stay under "Technical details and versions" on the page, so keep
 updating both CHANGELOGs as above. The Profile row "What's new" shows a dot
 until the member opens the latest digest (`news_seen` cookie).

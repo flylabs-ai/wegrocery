@@ -8,8 +8,10 @@ import type { ChangelogLanguage, ChangelogVersion } from "./changelog";
 // the range of releases it sums up, so the full CHANGELOG (technical bullets
 // included) stays one tap away under "Technical details and versions".
 //
-// FlyLabs Kit registry module `changelog` 2.0, copied as is; the page body is
-// components/news-view.tsx.
+// FlyLabs Kit registry module `changelog` 2.0, plus a WeGrocery extension to
+// propose to the kit: an item may start with `[admin]` (same tag in both
+// languages) when only whoever runs the group needs it; `newsFor` hides those
+// from members. The page body is components/news-view.tsx.
 
 export const NEWS_FILES: Record<ChangelogLanguage, string> = {
   it: "NOVITA.md",
@@ -28,6 +30,10 @@ const KIND_BY_HEADING: Record<string, NewsKind> = {
   fixes: "fixes",
 };
 
+/** Who an item is for: everyone, or only whoever runs the group
+ * (admins and order referents). Written as a leading `[admin]` tag. */
+export type NewsAudience = "all" | "admin";
+
 export type NewsItem = {
   /** The bold part: what the person gains, at most 8 words. */
   title: string;
@@ -35,6 +41,8 @@ export type NewsItem = {
   body: string;
   /** Leading emoji, if any. */
   emoji: string | null;
+  /** "admin" when the line starts with `[admin]`: members never see it. */
+  audience: NewsAudience;
 };
 
 export type NewsDigest = {
@@ -69,6 +77,8 @@ const VERSIONS_LINE = /^(?:Versioni|Versions):\s*([\w.]+)\s+-\s+([\w.]+)\s*$/i;
 const TAGLINE = /^(?:\*([^*].*[^*])\*|_([^_].*[^_])_)$/;
 const EMOJI = /^(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)\s*/u;
 const BOLD_TITLE = /^\*\*(.+?)\*\*\s*(.*)$/;
+/** Same tag in both languages, like `[tech]` / `[tecnico]` in the CHANGELOG. */
+const ADMIN_TAG = /^\[admin\]\s*/i;
 
 /** Pure parser, exposed for testing. Digests are "## [YYYY-MM-DD] Title". */
 export function parseNews(md: string): NewsDigest[] {
@@ -118,13 +128,36 @@ export function parseNews(md: string): NewsDigest[] {
   return digests;
 }
 
-function parseItem(text: string): NewsItem {
+function parseItem(raw: string): NewsItem {
+  const audience: NewsAudience = ADMIN_TAG.test(raw) ? "admin" : "all";
+  const text = raw.replace(ADMIN_TAG, "");
   const emojiMatch = text.match(EMOJI);
   const emoji = emojiMatch ? emojiMatch[1] : null;
   const rest = emojiMatch ? text.slice(emojiMatch[0].length) : text;
   const bold = rest.match(BOLD_TITLE);
-  if (!bold) return { emoji, title: "", body: rest.trim() };
-  return { emoji, title: bold[1].trim().replace(/[.:]$/, ""), body: bold[2].trim() };
+  if (!bold) return { emoji, title: "", body: rest.trim(), audience };
+  return { emoji, title: bold[1].trim().replace(/[.:]$/, ""), body: bold[2].trim(), audience };
+}
+
+// ---------------------------------------------------------------------------
+// Who reads what.
+
+/** "admin" sees every item, admin ones marked; "member" only the items for
+ * everyone. A digest left with nothing for the reader is dropped, so its
+ * date never lights the "new" badge for them. */
+export type NewsViewer = "admin" | "member";
+
+export function newsFor(digests: NewsDigest[], viewer: NewsViewer): NewsDigest[] {
+  if (viewer === "admin") return digests;
+  const keep = (items: NewsItem[]) => items.filter((i) => i.audience !== "admin");
+  return digests
+    .map((d) => ({ ...d, highlights: keep(d.highlights), also: keep(d.also), fixes: keep(d.fixes) }))
+    .filter((d) => d.highlights.length + d.also.length + d.fixes.length > 0);
+}
+
+/** True when the digest has at least one item only admins see. */
+export function hasAdminItems(digest: NewsDigest): boolean {
+  return [...digest.highlights, ...digest.also, ...digest.fixes].some((i) => i.audience === "admin");
 }
 
 // ---------------------------------------------------------------------------
@@ -219,11 +252,14 @@ export function lintNews(digests: NewsDigest[], bannedTerms: readonly string[] =
   return problems;
 }
 
-/** Same digests and the same number of items per section in both languages. */
+/** Same digests, the same number of items per section and the same admin
+ * tags in both languages. */
 export function newsShape(digests: NewsDigest[]): string[] {
-  return digests.map(
-    (d) => `${d.date} ${d.fromVersion}-${d.toVersion} ${d.highlights.length}/${d.also.length}/${d.fixes.length}`,
-  );
+  const tags = (items: NewsItem[]) => items.map((i) => (i.audience === "admin" ? "a" : "-")).join("");
+  return digests.map((d) => {
+    const base = `${d.date} ${d.fromVersion}-${d.toVersion} ${d.highlights.length}/${d.also.length}/${d.fixes.length}`;
+    return hasAdminItems(d) ? `${base} admin ${tags(d.highlights)}/${tags(d.also)}/${tags(d.fixes)}` : base;
+  });
 }
 
 // ---------------------------------------------------------------------------

@@ -10,20 +10,20 @@ Versioni: 1.43.0 - 1.55.1
 ### In evidenza
 - 📅 **Calendario ordini e cicli in programma.** Vedi quando potrai ordinare e ritirare, e chiedi un avviso quando si apre.
 - 🔔 **Un promemoria per le bozze.** Se hai una bozza prima della chiusura, notifica ed email ti ricordano di confermarla.
-- 🚪 **I nuovi soci entrano da soli.** Su richiesta o aperto a tutti, con termini da accettare e una pagina pubblica del gruppo.
+- [admin] 🚪 **I nuovi soci entrano da soli.** Su richiesta o aperto a tutti, con termini da accettare e una pagina pubblica del gruppo.
 
 ### Anche
-- 📦 **Registro dei ritiri.** Spunta chi ha ritirato e ricorda a chi manca ancora.
-- 👥 **Referente ordini.** Un socio può gestire i cicli senza essere amministratore.
-- ⏰ **I cicli si aprono da soli.** La mattina del giorno previsto gli ordini si aprono e i soci ricevono l'avviso.
-- 💶 **Accrediti e addebiti in Cassa.** Correggi il saldo di un socio con una causale e vedi il risultato prima.
-- 🧺 **Quantità limitate.** Indica quante unità ci sono e quante ne può prendere ogni socio.
+- [admin] 📦 **Registro dei ritiri.** Spunta chi ha ritirato e ricorda a chi manca ancora.
+- [admin] 👥 **Referente ordini.** Un socio può gestire i cicli senza essere amministratore.
+- [admin] ⏰ **I cicli si aprono da soli.** La mattina del giorno previsto gli ordini si aprono e i soci ricevono l'avviso.
+- [admin] 💶 **Accrediti e addebiti in Cassa.** Correggi il saldo di un socio con una causale e vedi il risultato prima.
+- [admin] 🧺 **Quantità limitate.** Indica quante unità ci sono e quante ne può prendere ogni socio.
 - 📱 **Notifiche sui tuoi dispositivi.** Collega questo dispositivo e scegli se ricevere i promemoria delle bozze.
 
 ### Correzioni
 - Se cambia la chiusura di un ciclo aperto, i soci ricevono l'avviso con il nuovo orario.
-- Aggiungere prodotti all'ordine di un socio non cancella più quelli che aveva già.
-- Le icone dei prodotti restano quelle scelte anche dopo un nuovo listino.
+- [admin] Aggiungere prodotti all'ordine di un socio non cancella più quelli che aveva già.
+- [admin] Le icone dei prodotti restano quelle scelte anche dopo un nuovo listino.
 - Su telefono la barra del totale non copre più l'ultimo prodotto.
 - Dopo l'accesso torni alla pagina che avevi aperto, non alla Home.
 
@@ -33,7 +33,7 @@ Versioni: 1.18.0 - 1.42.0
 *Un'app più tua: nel tuo stile, nella tua lingua, anche al buio.*
 
 ### In evidenza
-- 🎨 **Nome, logo e colori dall'app.** Gli admin personalizzano il gruppo da soli, con una configurazione guidata.
+- [admin] 🎨 **Nome, logo e colori dall'app.** Gli admin personalizzano il gruppo da soli, con una configurazione guidata.
 - 💳 **Pagamento con carta per ciclo.** Ogni ciclo può chiedere la carta, usando anche il saldo del borsellino.
 - 📱 **Entra con un codice e installa l'app.** Accesso più semplice e l'app sulla schermata del telefono.
 
@@ -42,12 +42,12 @@ Versioni: 1.18.0 - 1.42.0
 - 🌍 **Spagnolo e francese.** L'app parla quattro lingue.
 - 👨‍👩‍👧 **Ordinare in famiglia.** Più persone di casa sullo stesso conto.
 - 👤 **Il tuo Profilo e la guida con ricerca.** Le tue impostazioni in un posto, risposte più facili da trovare.
-- 🧭 **Una guida per gli admin.** I passi di ogni ciclo spiegati, dal primo ordine ai conti.
+- [admin] 🧭 **Una guida per gli admin.** I passi di ogni ciclo spiegati, dal primo ordine ai conti.
 - ⚖️ **Pesate più semplici.** Una quota preventiva e le differenze passano al pagamento successivo.
 
 ### Correzioni
 - Il carrello non perde più le modifiche.
 - Il totale dell'ordine si legge bene su iPhone.
-- La distinta scaricata prima della chiusura non azzera più la spedizione.
-- I prodotti di un ciclo si possono di nuovo modificare.
-- Il prezzo al kg del listino importato è corretto.
+- [admin] La distinta scaricata prima della chiusura non azzera più la spedizione.
+- [admin] I prodotti di un ciclo si possono di nuovo modificare.
+- [admin] Il prezzo al kg del listino importato è corretto.

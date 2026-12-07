@@ -2,23 +2,27 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-07 (version 1.59.0 prepared).
+Last updated: 2026-12-07 (version 1.60.0 prepared).
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.58.0 (2026-12-06) | up to `0058` |
-| Public demo (`main`) | 1.58.0 | up to `0058` |
-| Example brand installation | 1.58.0 | up to `0058` (migrates on build) |
-| Staging (`staging`) | 1.59.0 prepared | up to `0058` (Neon branch `staging`) |
+| Production (`main`) | 1.59.0 (2026-12-07) | up to `0058` |
+| Public demo (`main`) | 1.59.0 | up to `0058` |
+| Example brand installation | 1.59.0 | up to `0058` (migrates on build) |
+| Staging (`staging`) | 1.60.0 prepared | up to `0058` (Neon branch `staging`) |
 
 FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
 ## Waiting on `staging` for the next release
 
+- What's new by role: digest items tagged `[admin]` (same tag in `NOVITA.md` and `NEWS.md`) are hidden from members by `newsFor` (`lib/news.ts`); admins and order referents see them with an "Admin" chip and a legend. Members no longer get the "Technical details and versions" fold; the Profile dot and the Guide teaser count only what the reader sees. October and November digests tagged. A WeGrocery extension of kit `changelog` 2.0, to propose upstream. No migration.
+- Version 1.60.0 (prepared): the item above.
+
+## In 1.59.0
+
 - What's new once a month (FlyLabs Kit `changelog` 2.0, Playbook 4.7): `/changelog` renders the digests in `NOVITA.md` / `NEWS.md` (October and November 2026) with `components/news-view.tsx`, every release of the period folded under "Technical details and versions"; falls back to the 1.0 view without digest files. A dot on Profile → What's new until the member opens the latest digest (`news_seen` cookie, `hasUnseenNews`, 45-day window for people who never opened it). The Guide's teaser shows the digest's highlights. Next digest (December) in the first days of January, skill `changelog-digest`. No migration.
-- Version 1.59.0 (prepared): the item above.
 
 ## In 1.58.0
 
