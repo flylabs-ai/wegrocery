@@ -3020,5 +3020,7 @@ ${input.orgName}
     fixes: (n: number) => (n === 1 ? "1 issue fixed" : `${n} issues fixed`),
     details: (n: number) => (n === 1 ? "Technical details and version (1)" : `Technical details and versions (${n})`),
     olderNews: "Earlier updates",
+    adminBadge: "Admin",
+    adminLegend: "Items marked Admin are for whoever runs the group: members do not see them.",
   },
 };

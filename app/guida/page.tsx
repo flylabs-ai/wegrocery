@@ -12,7 +12,7 @@ import { RichText } from "@/components/guide/rich-text";
 import { GuideTopicGrid } from "@/components/guide/topic-grid";
 import { requireUserSession } from "@/lib/auth/session";
 import { loadChangelog, visibleChangelog } from "@/lib/changelog";
-import { loadNews } from "@/lib/news";
+import { loadNews, newsFor } from "@/lib/news";
 import { guideContent } from "@/lib/guide";
 import { adminGuideFor } from "@/lib/guide/admin";
 import { GROUP_INFO_SLUG } from "@/lib/guide/group-info";
@@ -50,7 +50,10 @@ export default async function GuidaPage() {
   const adminGuide = adminGuideContent && visibleGuide(adminGuideContent, ctx);
   // The teaser shows the latest monthly digest's highlights (Playbook 4.7);
   // without digests, the latest release with changes for members (4.6).
-  const digest = digests[0];
+  // Members never see items tagged [admin]; with no highlight left for them,
+  // the teaser shows the digest's other lines.
+  const digest = newsFor(digests, adminAccess(session.user) ? "admin" : "member")[0];
+  const teaserItems = digest ? (digest.highlights.length > 0 ? digest.highlights : digest.also.slice(0, 3)) : [];
   const release = visibleChangelog(versions, false).find((v) => v.date !== null && v.sections.length > 0);
   const latest = digest
     ? {
@@ -60,7 +63,9 @@ export default async function GuidaPage() {
         sections: [
           {
             heading: t.changelog.highlights,
-            items: digest.highlights.map((h) => ({ text: `${h.emoji ? `${h.emoji} ` : ""}**${h.title}.** ${h.body}` })),
+            items: teaserItems.map((h) => ({
+              text: `${h.emoji ? `${h.emoji} ` : ""}**${h.title}.** ${h.body}${h.audience === "admin" ? ` (${t.changelog.adminBadge})` : ""}`,
+            })),
           },
         ],
       }

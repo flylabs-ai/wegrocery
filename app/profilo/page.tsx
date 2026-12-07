@@ -28,7 +28,7 @@ import { getPaymentSettings } from "@/lib/payments/get-settings";
 import { countChannels, familyState, initials } from "@/lib/profile/summary";
 import { DEFAULT_ROLE, getRoleLabel } from "@/lib/roles";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
-import { hasUnseenNews, loadNews, NEWS_SEEN_COOKIE } from "@/lib/news";
+import { hasUnseenNews, loadNews, NEWS_SEEN_COOKIE, newsFor } from "@/lib/news";
 import packageJson from "@/package.json";
 import type { Metadata } from "next";
 
@@ -57,7 +57,9 @@ export default async function ProfilePage() {
   ]);
   const cookieStore = await cookies();
   // A dot on "What's new" until the member opens the latest monthly digest (Playbook 4.7).
-  const unseenNews = hasUnseenNews(digests, cookieStore.get(NEWS_SEEN_COOKIE)?.value);
+  // Only the digests with something for this person count (admin items are hidden from members).
+  const viewer = adminAccess(session.user) ? "admin" : "member";
+  const unseenNews = hasUnseenNews(newsFor(digests, viewer), cookieStore.get(NEWS_SEEN_COOKIE)?.value);
 
   // The wallet view (balance, top-up) unless the group pays per order and
   // this member pays in the app; the same rule as Home and /ricarica.

@@ -10,20 +10,20 @@ Versions: 1.43.0 - 1.55.1
 ### Highlights
 - 📅 **Order calendar and planned cycles.** See when you can order and pick up, and ask for a notice when it opens.
 - 🔔 **A reminder for drafts.** If you still have a draft before closing, a notification and an email remind you to confirm.
-- 🚪 **New members can join on their own.** On request or open to all, with terms to accept and a public group page.
+- [admin] 🚪 **New members can join on their own.** On request or open to all, with terms to accept and a public group page.
 
 ### Also
-- 📦 **Pickup register.** Tick who picked up and remind those who have not yet.
-- 👥 **Orders referent.** A member can run cycles without being an admin.
-- ⏰ **Cycles open by themselves.** On the planned morning orders open and members get the notice.
-- 💶 **Credits and debits in Treasury.** Adjust a member's balance with a reason and see the result first.
-- 🧺 **Limited quantities.** Set how many units there are and how many each member can take.
+- [admin] 📦 **Pickup register.** Tick who picked up and remind those who have not yet.
+- [admin] 👥 **Orders referent.** A member can run cycles without being an admin.
+- [admin] ⏰ **Cycles open by themselves.** On the planned morning orders open and members get the notice.
+- [admin] 💶 **Credits and debits in Treasury.** Adjust a member's balance with a reason and see the result first.
+- [admin] 🧺 **Limited quantities.** Set how many units there are and how many each member can take.
 - 📱 **Notifications on your devices.** Link this device and choose whether to get draft reminders.
 
 ### Fixes
 - When the closing of an open cycle changes, members get a notice with the new time.
-- Adding products to a member's order no longer removes the ones already there.
-- Product icons keep the chosen one even after a new price list.
+- [admin] Adding products to a member's order no longer removes the ones already there.
+- [admin] Product icons keep the chosen one even after a new price list.
 - On phones the total bar no longer covers the last product.
 - After signing in you go back to the page you had opened, not Home.
 
@@ -33,7 +33,7 @@ Versions: 1.18.0 - 1.42.0
 *An app that is more yours: your style, your language, even in the dark.*
 
 ### Highlights
-- 🎨 **Name, logo and colours from the app.** Admins customise the group themselves, with a guided setup.
+- [admin] 🎨 **Name, logo and colours from the app.** Admins customise the group themselves, with a guided setup.
 - 💳 **Card payment per cycle.** Any cycle can ask for a card, also using the wallet balance.
 - 📱 **Sign in with a code, install the app.** Easier access and the app on your phone's home screen.
 
@@ -42,12 +42,12 @@ Versions: 1.18.0 - 1.42.0
 - 🌍 **Spanish and French.** The app now speaks four languages.
 - 👨‍👩‍👧 **Ordering as a family.** Several people at home on the same account.
 - 👤 **Your Profile and a searchable guide.** Your settings in one place, answers easier to find.
-- 🧭 **A guide for admins.** Every step of a cycle explained, from first order to accounts.
+- [admin] 🧭 **A guide for admins.** Every step of a cycle explained, from first order to accounts.
 - ⚖️ **Simpler weighed products.** An upfront fee, and differences move to the next payment.
 
 ### Fixes
 - The cart no longer loses your changes.
 - The order total is readable on iPhone.
-- A packing list downloaded before closing no longer resets shipping.
-- Products of a cycle can be edited again.
-- The price per kg of an imported price list is correct.
+- [admin] A packing list downloaded before closing no longer resets shipping.
+- [admin] Products of a cycle can be edited again.
+- [admin] The price per kg of an imported price list is correct.
