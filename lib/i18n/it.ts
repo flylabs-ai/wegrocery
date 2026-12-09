@@ -1177,7 +1177,11 @@ export const it = {
       tentativeLabel: "Date indicative",
       tentativeHint: "Nel calendario le date risultano provvisorie e il ciclo non si apre da solo.",
     pickupTentativeLabel: "Ritiro da confermare",
-    pickupTentativeHint: "Togli la spunta quando il fornitore conferma: chi ha ordinato riceve un avviso.",
+    pickupTentativeHint: "Togli la spunta quando il fornitore conferma: potrai avvisare chi ha ordinato.",
+    pickupNotifyLabel: "Avvisa chi ha ordinato del cambio di ritiro",
+    pickupNotifyOn: "Ricevono l'avviso, in app e per email, i soci che hanno ordinato.",
+    pickupNotifyOffTentative: "Il ritiro è ancora da confermare: di solito non si avvisa.",
+    pickupNotifyOff: "Nessuno riceve l'avviso.",
       cycleCreatedPlanned: "Ciclo messo in programma",
       openPlannedButton: "Apri gli ordini",
       openPlannedTitle: "Aprire gli ordini adesso?",
@@ -1254,6 +1258,7 @@ export const it = {
       cycleUpdated: "Ciclo aggiornato",
       cycleUpdatedShipping: (n: number) => `Ciclo aggiornato: ricalcolata spedizione per ${n} soci`,
       cycleUpdatedPickup: (n: number) => `Ciclo aggiornato: ${n === 1 ? "1 socio avvisato" : `${n} soci avvisati`} del nuovo ritiro`,
+      cycleUpdatedNoNotice: "Ciclo aggiornato, nessun avviso inviato",
       manageProducts: "Gestisci Prodotti",
       closeProducts: "Chiudi Prodotti",
       importListing: "📥 Importa listino",
@@ -2563,6 +2568,23 @@ export const it = {
     },
   },
   notificationsServer: {
+    /** Labels of the key facts boxed in notification emails ("Label: value"). */
+    facts: {
+      pickup: "Ritiro",
+      newPickup: "Nuovo ritiro",
+      orderBy: "Puoi ordinare fino a",
+      confirmBy: "Conferma entro",
+      charged: "Addebitato",
+      provisional: "Costo provvisorio",
+      paid: "Pagato",
+      cardRefund: "Rimborso sulla carta",
+      credited: "Riaccreditato",
+      topup: "Ricarica",
+      amount: "Importo",
+      newBalance: "Nuovo saldo",
+      due: "Da saldare",
+      shipping: "Nuova quota di spedizione",
+    },
     draftReminderTitle: (title: string) => `Ordine da confermare: ${title}`,
     draftReminderNewWallet: (title: string, deadline: string, action: string) =>
       `Hai un ordine non confermato per "${title}". Premi "${action}" entro ${deadline}. Se non lo confermi, l'ordine non verrà inviato.`,
@@ -2574,7 +2596,7 @@ export const it = {
       `Hai modifiche non confermate per "${title}". Premi "${action}" e completa il pagamento con carta entro ${deadline}. Se non completi il pagamento, resta valido l'ordine già confermato.`,
     openAlertTitle: (title: string) => `Sono aperti gli ordini: ${title}`,
     openAlertBody: (title: string, deadline: string) => `Avevi chiesto di essere avvisato: puoi ordinare "${title}" fino a ${deadline}.`,
-    orderClosedTitle: "Ordine chiuso",
+    orderClosedTitle: (title: string) => `Ordine chiuso: ${title}`,
     orderClosedBody: (title: string, total: string) =>
       `È stato chiuso "${title}". Ti è stato addebitato ${total}.`,
     orderClosedBodyWithShipping: (title: string, total: string, order: string, shipping: string) =>
@@ -2601,7 +2623,7 @@ export const it = {
       `Il rimborso di ${amount} sulla carta non è andato a buon fine e l'importo è tornato sul tuo saldo (ora ${balance}).`,
     refundFailedAdminBody: (amount: string, name: string) =>
       `Il rimborso di ${amount} sulla carta di ${name} non è andato a buon fine e l'importo è tornato sul suo saldo.`,
-    orderPaidTitle: "Ordine confermato e pagato",
+    orderPaidTitle: (title: string) => `Ordine confermato e pagato: ${title}`,
     orderPaidBody: (cycle: string, amount: string, products: string, shipping: string, fee: string) =>
       `Il tuo ordine per "${cycle}" è confermato. Hai pagato ${amount}: prodotti ${products}, spedizione ${shipping}, spese di preparazione ordine ${fee}. A conti chiusi si regola la differenza su prodotti e spedizione.`,
     orderPaidBalanceNote: (amount: string) => `Comprende ${amount} di saldo precedente.`,
@@ -2612,7 +2634,7 @@ export const it = {
       `Il tuo ordine per "${cycle}" è confermato. Hai pagato ${amount}.`,
     balancePaidTitle: "Saldo pagato",
     balancePaidBody: (amount: string) => `Abbiamo ricevuto il tuo pagamento di ${amount}, grazie.`,
-    settlementDueTitle: "Da saldare",
+    settlementDueTitle: (title: string) => `Da saldare: ${title}`,
     settlementDueBody: (cycle: string, amount: string) =>
       `I costi definitivi di "${cycle}" superano quanto hai pagato: mancano ${amount}. Puoi saldarli da Ricarica con "Paga ora".`,
     settlementDueCarriedBody: (cycle: string, amount: string) =>
@@ -2647,18 +2669,18 @@ export const it = {
     openOrderNote: (note: string) => `Motivo: ${note}`,
     orderModifiedShipping: (from: string, to: string) =>
       `La tua quota di spedizione è passata da ${from} a ${to}.`,
-    shippingAdjustedTitle: (title: string) => `Spedizione "${title}" aggiornata`,
+    shippingAdjustedTitle: (title: string) => `Spedizione aggiornata: ${title}`,
     shippingAdjustedBody: (title: string, from: string, to: string) =>
       `Le spese di spedizione del ciclo "${title}" sono state aggiornate: la tua quota è passata da ${from} a ${to}.`,
     pesataRegistrataTitle: "Pesata fornitore registrata",
-    cycleOpenedTitle: "Nuovo ciclo aperto",
+    cycleOpenedTitle: (title: string) => `Nuovo ciclo aperto: ${title}`,
     cycleOpenedBody: (title: string, closeAt: string) =>
       `È aperto un nuovo ciclo d'ordine: "${title}". Puoi ordinare fino a ${closeAt}.`,
     deadlineEarlierTitle: (title: string) => `Chiusura anticipata: ${title}`,
     deadlineLaterTitle: (title: string) => `Chiusura posticipata: ${title}`,
     deadlineChangedBody: (title: string, now: string, before: string) =>
       `È cambiata la chiusura di "${title}": ora puoi ordinare fino a ${now} (prima ${before}).`,
-    orderLineAdjustedTitle: (cycleTitle: string) => `Ordine "${cycleTitle}" rettificato`,
+    orderLineAdjustedTitle: (cycleTitle: string) => `Ordine rettificato: ${cycleTitle}`,
     orderLineAdjustedNoteReceived: (product: string, ordered: string, received: string) =>
       `${product}: ${ordered} ordinati, ${received} ricevuti`,
     orderLineAdjustedNoteCost: (product: string, cost: string) =>
@@ -2680,21 +2702,21 @@ export const it = {
     membershipFeeTitle: "Quota associativa",
     membershipFeeBody: (amount: string, reason: string, balance: string) =>
       `Ti è stata addebitata la quota associativa di ${amount}: ${reason}. Nuovo saldo: ${balance}.`,
-    cycleCancelledTitle: "Ordine annullato",
+    cycleCancelledTitle: (title: string) => `Ordine annullato: ${title}`,
     cycleCancelledBody: (title: string, amount: string, reason: string) =>
       `Il ciclo "${title}" è stato annullato: ${reason}. Ti abbiamo riaccreditato ${amount}.`,
-    pickupAddedTitle: (title: string) => `Ritiro "${title}" fissato`,
+    pickupAddedTitle: (title: string) => `Ritiro fissato: ${title}`,
     pickupAddedBody: (title: string, slots: string) =>
       `Il ritiro del ciclo "${title}" è fissato: ${slots}.`,
-    pickupChangedTitle: (title: string) => `Ritiro "${title}" cambiato`,
+    pickupChangedTitle: (title: string) => `Ritiro cambiato: ${title}`,
     pickupChangedBody: (title: string, slots: string, before: string) =>
-      `Il ritiro del ciclo "${title}" è cambiato: ora ${slots} (prima ${before}).`,
+      `Il ritiro del ciclo "${title}" è cambiato: ora ${slots}. Prima era ${before}.`,
     pickupRemovedBody: (title: string) =>
       `Il ritiro del ciclo "${title}" non ha più una data: ti avviseremo quando sarà fissata.`,
-    pickupConfirmedTitle: (title: string) => `Ritiro "${title}" confermato`,
+    pickupConfirmedTitle: (title: string) => `Ritiro confermato: ${title}`,
     pickupConfirmedBody: (title: string, slots: string) =>
       `Il ritiro del ciclo "${title}" è confermato: ${slots}.`,
-    pickedUpTitle: (title: string) => `Ordine "${title}" ritirato`,
+    pickedUpTitle: (title: string) => `Ordine ritirato: ${title}`,
     pickedUpBody: (title: string, when: string, by: string | null) =>
       `Il ritiro del tuo ordine del ciclo "${title}" è stato registrato il ${when}${by ? ` (ha ritirato ${by})` : ""}.`,
   },

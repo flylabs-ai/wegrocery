@@ -33,6 +33,8 @@ export async function notifyMember(
   title: string,
   body: (balance: string) => string,
   href = "/storico",
+  /** Email only: the key facts, given the new balance (dispatch facts). */
+  facts?: (balance: string) => readonly string[],
 ): Promise<void> {
   const [member] = await db
     .select({ email: members.email })
@@ -47,6 +49,7 @@ export async function notifyMember(
     title,
     body: body(formatMoney(balance)),
     href,
+    facts: facts?.(formatMoney(balance)),
     createdAt: new Date(),
   });
 }

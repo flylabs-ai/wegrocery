@@ -1175,7 +1175,11 @@ export const es: Strings = {
       tentativeLabel: "Fechas orientativas",
       tentativeHint: "En el calendario las fechas aparecen como provisionales y el ciclo no se abre solo.",
     pickupTentativeLabel: "Recogida por confirmar",
-    pickupTentativeHint: "Desmárcalo cuando el proveedor confirme: quien ha pedido recibe un aviso.",
+    pickupTentativeHint: "Desmárcalo cuando el proveedor confirme: podrás avisar a quien ha pedido.",
+    pickupNotifyLabel: "Avisar a quien ha pedido del cambio de recogida",
+    pickupNotifyOn: "Los socios que han pedido reciben el aviso en la app y por email.",
+    pickupNotifyOffTentative: "La recogida aún está por confirmar: normalmente no se avisa.",
+    pickupNotifyOff: "Nadie recibe el aviso.",
       cycleCreatedPlanned: "Ciclo programado",
       openPlannedButton: "Abrir los pedidos",
       openPlannedTitle: "¿Abrir los pedidos ahora?",
@@ -1252,6 +1256,7 @@ export const es: Strings = {
       cycleUpdated: "Ciclo actualizado",
       cycleUpdatedShipping: (n: number) => `Ciclo actualizado: envío recalculado para ${n} socios`,
       cycleUpdatedPickup: (n: number) => `Ciclo actualizado: ${n === 1 ? "1 socio avisado" : `${n} socios avisados`} de la nueva recogida`,
+      cycleUpdatedNoNotice: "Ciclo actualizado, ningún aviso enviado",
       manageProducts: "Gestionar productos",
       closeProducts: "Cerrar productos",
       importListing: "📥 Importar lista de precios",
@@ -2555,6 +2560,22 @@ export const es: Strings = {
     },
   },
   notificationsServer: {
+    facts: {
+      pickup: "Recogida",
+      newPickup: "Nueva recogida",
+      orderBy: "Puedes pedir hasta",
+      confirmBy: "Confirma antes de",
+      charged: "Cargado",
+      provisional: "Coste provisional",
+      paid: "Pagado",
+      cardRefund: "Reembolso en la tarjeta",
+      credited: "Reabonado",
+      topup: "Recarga",
+      amount: "Importe",
+      newBalance: "Nuevo saldo",
+      due: "Pendiente de pago",
+      shipping: "Nueva cuota de envío",
+    },
     draftReminderTitle: (title: string) => `Pedido por confirmar: ${title}`,
     draftReminderNewWallet: (title: string, deadline: string, action: string) =>
       `Tienes un pedido sin confirmar para "${title}". Pulsa "${action}" antes de ${deadline}. Si no lo confirmas, el pedido no se enviará.`,
@@ -2566,7 +2587,7 @@ export const es: Strings = {
       `Tienes cambios sin confirmar para "${title}". Pulsa "${action}" y completa el pago con tarjeta antes de ${deadline}. Si no completas el pago, el pedido ya confirmado sigue siendo válido.`,
     openAlertTitle: (title: string) => `Ya se puede pedir: ${title}`,
     openAlertBody: (title: string, deadline: string) => `Pediste que te avisáramos: puedes pedir "${title}" hasta el ${deadline}.`,
-    orderClosedTitle: "Pedido cerrado",
+    orderClosedTitle: (title: string) => `Pedido cerrado: ${title}`,
     orderClosedBody: (title: string, total: string) =>
       `"${title}" se ha cerrado. Se te han cobrado ${total}.`,
     orderClosedBodyWithShipping: (title: string, total: string, order: string, shipping: string) =>
@@ -2593,7 +2614,7 @@ export const es: Strings = {
       `El reembolso de ${amount} a tu tarjeta no se ha completado, así que el importe vuelve a tu saldo (ahora ${balance}).`,
     refundFailedAdminBody: (amount: string, name: string) =>
       `El reembolso de ${amount} a la tarjeta de ${name} no se ha completado y el importe ha vuelto a su saldo.`,
-    orderPaidTitle: "Pedido confirmado y pagado",
+    orderPaidTitle: (title: string) => `Pedido confirmado y pagado: ${title}`,
     orderPaidBody: (cycle: string, amount: string, products: string, shipping: string, fee: string) =>
       `Tu pedido de "${cycle}" está confirmado. Has pagado ${amount}: productos ${products}, envío ${shipping}, cuota de preparación del pedido ${fee}. Cuando se liquide el ciclo, cualquier diferencia en productos y envío se ajusta.`,
     orderPaidBalanceNote: (amount: string) => `Incluye ${amount} de saldo anterior.`,
@@ -2604,7 +2625,7 @@ export const es: Strings = {
       `Tu pedido de "${cycle}" está confirmado. Has pagado ${amount}.`,
     balancePaidTitle: "Saldo pagado",
     balancePaidBody: (amount: string) => `Hemos recibido tu pago de ${amount}, gracias.`,
-    settlementDueTitle: "Importe pendiente",
+    settlementDueTitle: (title: string) => `Importe pendiente: ${title}`,
     settlementDueBody: (cycle: string, amount: string) =>
       `Los costes finales de "${cycle}" superan lo que pagaste: quedan ${amount} pendientes. Puedes pagarlos desde Recarga con "Pagar ahora".`,
     settlementDueCarriedBody: (cycle: string, amount: string) =>
@@ -2639,18 +2660,18 @@ export const es: Strings = {
     openOrderNote: (note: string) => `Motivo: ${note}`,
     orderModifiedShipping: (from: string, to: string) =>
       `Tu parte del envío ha pasado de ${from} a ${to}.`,
-    shippingAdjustedTitle: (title: string) => `Envío de "${title}" actualizado`,
+    shippingAdjustedTitle: (title: string) => `Envío actualizado: ${title}`,
     shippingAdjustedBody: (title: string, from: string, to: string) =>
       `Los gastos de envío de "${title}" se han actualizado: tu parte ha pasado de ${from} a ${to}.`,
     pesataRegistrataTitle: "Pesaje del proveedor registrado",
-    cycleOpenedTitle: "Nuevo ciclo abierto",
+    cycleOpenedTitle: (title: string) => `Nuevo ciclo abierto: ${title}`,
     cycleOpenedBody: (title: string, closeAt: string) =>
       `Hay un nuevo ciclo de pedidos abierto: "${title}". Puedes pedir hasta el ${closeAt}.`,
     deadlineEarlierTitle: (title: string) => `Cierre adelantado: ${title}`,
     deadlineLaterTitle: (title: string) => `Cierre aplazado: ${title}`,
     deadlineChangedBody: (title: string, now: string, before: string) =>
       `Ha cambiado el cierre de "${title}": ahora puedes pedir hasta el ${now} (antes, ${before}).`,
-    orderLineAdjustedTitle: (cycleTitle: string) => `Pedido "${cycleTitle}" ajustado`,
+    orderLineAdjustedTitle: (cycleTitle: string) => `Pedido ajustado: ${cycleTitle}`,
     orderLineAdjustedNoteReceived: (product: string, ordered: string, received: string) =>
       `${product}: ${ordered} pedidos, ${received} recibidos`,
     orderLineAdjustedNoteCost: (product: string, cost: string) =>
@@ -2672,21 +2693,21 @@ export const es: Strings = {
     membershipFeeTitle: "Cuota de socio",
     membershipFeeBody: (amount: string, reason: string, balance: string) =>
       `Se ha cobrado tu cuota de socio de ${amount}: ${reason}. Nuevo saldo: ${balance}.`,
-    cycleCancelledTitle: "Pedido anulado",
+    cycleCancelledTitle: (title: string) => `Pedido anulado: ${title}`,
     cycleCancelledBody: (title: string, amount: string, reason: string) =>
       `El ciclo "${title}" se ha anulado: ${reason}. Te hemos reembolsado ${amount}.`,
-    pickupAddedTitle: (title: string) => `Recogida de "${title}" fijada`,
+    pickupAddedTitle: (title: string) => `Recogida fijada: ${title}`,
     pickupAddedBody: (title: string, slots: string) =>
       `La recogida del ciclo "${title}" está fijada: ${slots}.`,
-    pickupChangedTitle: (title: string) => `Recogida de "${title}" cambiada`,
+    pickupChangedTitle: (title: string) => `Recogida cambiada: ${title}`,
     pickupChangedBody: (title: string, slots: string, before: string) =>
-      `La recogida del ciclo "${title}" ha cambiado: ahora ${slots} (antes ${before}).`,
+      `La recogida del ciclo "${title}" ha cambiado: ahora ${slots}. Antes era ${before}.`,
     pickupRemovedBody: (title: string) =>
       `La recogida del ciclo "${title}" ya no tiene fecha: te avisaremos cuando se fije.`,
-    pickupConfirmedTitle: (title: string) => `Recogida "${title}" confirmada`,
+    pickupConfirmedTitle: (title: string) => `Recogida confirmada: ${title}`,
     pickupConfirmedBody: (title: string, slots: string) =>
       `La recogida del ciclo "${title}" está confirmada: ${slots}.`,
-    pickedUpTitle: (title: string) => `Pedido "${title}" recogido`,
+    pickedUpTitle: (title: string) => `Pedido recogido: ${title}`,
     pickedUpBody: (title: string, when: string, by: string | null) =>
       `La recogida de tu pedido del ciclo "${title}" se registró el ${when}${by ? ` (lo recogió ${by})` : ""}.`,
   },

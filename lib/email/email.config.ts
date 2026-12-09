@@ -47,8 +47,11 @@ export function emailColors(theme: BrandTheme): EmailColors {
 export const FLYLABS_URL = flylabsProductUrl(brand.locale);
 // Served from public/mail/, which proxy.ts must leave open: a mail client
 // fetches it with no session. A horizontal PNG (SVG does not show in Gmail or
-// Outlook) at three times the size shown, for sharp high-DPI screens.
-export const LOGO = { url: "/mail/logo.png", width: 164, height: 40 } as const;
+// Outlook) at three times the size shown, for sharp high-DPI screens. The
+// basket logo sits on its own rounded white plate inside the image: in dark
+// mode Gmail and Outlook darken the mail but not its pictures, and dark
+// lettering on a transparent PNG disappeared (Playbook 7.7, kit email 2.1).
+export const LOGO = { url: "/mail/logo.png", width: 176, height: 48 } as const;
 
 export const PREFERENCES_PATH = "/profilo/notifiche";
 

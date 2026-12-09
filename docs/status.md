@@ -19,6 +19,8 @@ FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, chan
 
 - What's new by role: digest items tagged `[admin]` (same tag in `NOVITA.md` and `NEWS.md`) are hidden from members by `newsFor` (`lib/news.ts`); admins and order referents see them with an "Admin" chip and a legend. Members no longer get the "Technical details and versions" fold; the Profile dot and the Guide teaser count only what the reader sees. October and November digests tagged. A WeGrocery extension of kit `changelog` 2.0, to propose upstream. No migration.
 - Version 1.60.0 (prepared): the item above.
+- Pickup notice by choice: `adminUpdateCycle` takes `notifyPickup`; without it `shouldNotifyPickup` (`lib/notifications/pickup.ts`) keeps a pickup still "da confermare" quiet and announces a confirmed one. The edit form shows "Avvisa chi ha ordinato del cambio di ritiro" once the pickup fields differ from how they opened (off while "da confermare", on otherwise). No migration.
+- Notification emails: kit `email` 2.1 (key-facts box, a paragraph of `> ` lines); dispatch inputs take email-only `facts` ("Label: value", labels in `notificationsServer.facts`) for pickup, deadline, opening, open alert, draft reminder, close, cancel, payments, refunds, top-ups, settlement and manual movements; titles read "What: cycle" without quotes. `public/mail/logo.png` is now the basket logo on its own white plate (176x48 shown), readable when mail clients darken the message.
 
 ## In 1.59.0
 

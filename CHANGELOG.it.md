@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Modificato
+- 🔕 **Ritiro da confermare senza avvisi automatici.** Se l'admin cambia un ritiro ancora "da confermare", chi ha ordinato non riceve più l'avviso da solo. Nel modulo del ciclo una casella chiede se avvisare: spenta per un ritiro da confermare, accesa per uno confermato.
+- 📧 **Email più chiare, anche in tema scuro.** Il dato che conta (nuovo ritiro, importo, nuovo saldo, scadenza) sta in un riquadro in evidenza, i titoli dicono cosa e di quale ciclo, e il logo in fondo si legge anche con il tema scuro.
+
 ## [1.60.0] - 2026-12-07
 
 *Le novità mostrano a ciascuno quello che lo riguarda.*

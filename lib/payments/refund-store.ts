@@ -223,6 +223,8 @@ async function afterTransition(
   if (plan.movement === "debit" && row.cycle_id === null) {
     await notifyMember(db, row.member_id, "topup_received", t.notificationsServer.onlineRefundTitle, (balance) =>
       t.notificationsServer.onlineRefundBody(amount, balance),
+      undefined,
+      (balance) => [`${t.notificationsServer.facts.cardRefund}: ${amount}`, `${t.notificationsServer.facts.newBalance}: ${balance}`],
     );
   }
   if (plan.movement === "debit" && row.cycle_id !== null) {
@@ -232,11 +234,15 @@ async function afterTransition(
         : row.reason === "late_payment"
           ? t.notificationsServer.orderRefundLateBody(amount)
           : t.notificationsServer.orderRefundBody(amount);
-    await notifyMember(db, row.member_id, "order_refund_sent", t.notificationsServer.orderRefundTitle, () => body);
+    await notifyMember(db, row.member_id, "order_refund_sent", t.notificationsServer.orderRefundTitle, () => body, undefined, () => [
+      `${t.notificationsServer.facts.cardRefund}: ${amount}`,
+    ]);
   }
   if (reversed) {
     await notifyMember(db, row.member_id, "refund_failed", t.notificationsServer.refundFailedTitle, (balance) =>
       t.notificationsServer.refundFailedBody(amount, balance),
+      undefined,
+      (balance) => [`${t.notificationsServer.facts.credited}: ${amount}`, `${t.notificationsServer.facts.newBalance}: ${balance}`],
     );
     await notifyAdminsOfRefund(db, row.member_id, t.notificationsServer.refundFailedTitle, (name) =>
       t.notificationsServer.refundFailedAdminBody(amount, name),

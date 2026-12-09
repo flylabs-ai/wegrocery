@@ -181,6 +181,8 @@ export async function applyWebhookAction(action: WebhookAction): Promise<void> {
     const amount = formatMoney(parseFloat(credited.amount));
     await notifyMember(db, credited.member_id, "topup_received", t.notificationsServer.onlineTopupTitle, (balance) =>
       t.notificationsServer.onlineTopupBody(amount, balance),
+      undefined,
+      (balance) => [`${t.notificationsServer.facts.topup}: ${amount}`, `${t.notificationsServer.facts.newBalance}: ${balance}`],
     );
     return;
   }

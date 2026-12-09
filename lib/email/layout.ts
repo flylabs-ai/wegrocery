@@ -77,6 +77,33 @@ export function buttonLabel(url: string, baseUrl: string, words: string | null, 
 // "https://..." or "Apri nell'app: https://...".
 const LINK_LINE = /^(?:([^\n:]{1,60}):\s*)?(https?:\/\/[^\s<>"]+)$/;
 const CODE_LINE = /^\d{6}$/;
+// A paragraph whose every line starts with "> " is the message's key facts:
+// "> Nuovo ritiro: giovedì 10 dic, 18:00-21:00". The words before the first
+// ": " are a small label, the rest a large bold value; times like 18:00 have
+// no space after the colon, so they stay in the value.
+const FACT_LINE = /^>\s?(.*)$/;
+const FACT_LABEL = /^([^\n]{1,40}?):\s+(\S.*)$/;
+
+function facts(text: string, margin: string, r: Render): string | null {
+  const lines = text.split("\n");
+  if (!lines.every((line) => FACT_LINE.test(line))) return null;
+  const c = r.colors;
+  const config = r.config;
+  const rows = lines
+    .map((line, i) => {
+      const fact = FACT_LINE.exec(line)![1].trim();
+      const pair = FACT_LABEL.exec(fact);
+      const top = i === 0 ? "0" : "10px";
+      const value = `<div style="font-size:18px;line-height:26px;font-weight:700;color:${config.theme.foreground}">${escapeHtml(pair ? pair[2] : fact)}</div>`;
+      const label = pair
+        ? `<div style="font-size:13px;line-height:18px;font-weight:600;color:${c.mutedForeground}">${escapeHtml(pair[1])}</div>`
+        : "";
+      return `<div style="padding-top:${top}">${label}${value}</div>`;
+    })
+    .join("");
+  // A table cell carries the fill and the coloured edge, so Outlook paints them too.
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:${margin}"><tr><td style="padding:14px 16px;background:${c.background};border:1px solid ${config.theme.border};border-left:4px solid ${c.primary};border-radius:12px;font-family:${FONT}">${rows}</td></tr></table>`;
+}
 
 type Render = { baseUrl: string; colors: EmailColors; config: EmailConfig };
 
@@ -91,6 +118,8 @@ function paragraph(text: string, margin: string, r: Render): string {
   if (CODE_LINE.test(text)) {
     return `<div style="margin:${margin};padding:14px 16px;background:${c.background};border:1px solid ${config.theme.border};border-radius:12px;text-align:center;font-family:'SF Mono', Menlo, Consolas, monospace;font-size:30px;line-height:36px;font-weight:700;letter-spacing:8px;color:${config.theme.foreground}">${text}</div>`;
   }
+  const fact = facts(text, margin, r);
+  if (fact) return fact;
   const link = LINK_LINE.exec(text);
   if (link) {
     const url = link[2].replace(TRAILING, "");

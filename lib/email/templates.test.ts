@@ -19,3 +19,16 @@ describe("supplierOrderEmail", () => {
     expect(subject).toContain(baseInput.cycleTitle);
   });
 });
+
+describe("notificationEmail facts", () => {
+  it("puts the key facts as a \"> \" paragraph above the body, which the layout boxes", async () => {
+    const { notificationEmail } = await import("./templates");
+    const { text } = notificationEmail({ title: "T", body: "The sentence.", facts: ["New pickup: Thu 10 Dec, 18:00–21:00", " "] });
+    expect(text.startsWith("> New pickup: Thu 10 Dec, 18:00–21:00\n\nThe sentence.")).toBe(true);
+  });
+
+  it("leaves a notice without facts as it was", async () => {
+    const { notificationEmail } = await import("./templates");
+    expect(notificationEmail({ title: "T", body: "The sentence." }).text.startsWith("The sentence.")).toBe(true);
+  });
+});

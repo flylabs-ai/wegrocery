@@ -219,9 +219,12 @@ export async function notifyCycleClosed(db: Db, cycleId: string, closed: Committ
       return {
         memberId: s.memberId,
         email: emailByMember.get(s.memberId) ?? null,
-        title: t.notificationsServer.orderClosedTitle,
+        title: t.notificationsServer.orderClosedTitle(closed.title),
         body,
         href: `/storico?cycleId=${cycleId}`,
+        facts: [
+          `${closed.paymentMode === "per_order" ? t.notificationsServer.facts.provisional : t.notificationsServer.facts.charged}: ${total}`,
+        ],
       };
     });
     if (items.length > 0) await dispatchWithBodies(db, items, "order_closed", now);
@@ -247,7 +250,8 @@ export async function notifyCycleClosedWithDistinta(
       return {
         memberId,
         email: emailByMember.get(memberId) ?? null,
-        title: t.notificationsServer.orderClosedTitle,
+        title: t.notificationsServer.orderClosedTitle(closed.title),
+        facts: [`${closed.paymentMode === "per_order" ? t.notificationsServer.facts.amount : t.notificationsServer.facts.charged}: ${total}`],
         body:
           closed.paymentMode === "per_order"
             ? t.notificationsServer.orderClosedWithDistintaPerOrderBody(closed.title, total)

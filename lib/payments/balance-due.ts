@@ -169,6 +169,8 @@ export async function applyBalanceCredit(a: BalanceCreditAction): Promise<void> 
     const amount = formatMoney(a.amountCents / 100);
     await notifyMember(db, memberId, "balance_paid", t.notificationsServer.balancePaidTitle, () =>
       t.notificationsServer.balancePaidBody(amount),
+      undefined,
+      (balance) => [`${t.notificationsServer.facts.paid}: ${amount}`, `${t.notificationsServer.facts.newBalance}: ${balance}`],
     );
   } catch (e) {
     // The credit is committed: never answer 500 for a notice.

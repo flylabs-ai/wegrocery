@@ -47,13 +47,18 @@ export function notificationEmail(
     title: string;
     body: string;
     href?: string | null;
+    /** The key facts, "Label: value", boxed above the sentence (kit email 2.1). */
+    facts?: readonly string[] | null;
   },
   identity: Pick<BrandConfig, "appName" | "orgName"> = brand,
 ): { subject: string; text: string; heading: string } {
   const baseUrl = getAppBaseUrl();
   const subject = t.email.notificationSubject(identity.appName, input.title);
 
-  const lines: string[] = [input.body, ""];
+  const facts = (input.facts ?? []).map((f) => f.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const lines: string[] = [];
+  if (facts.length > 0) lines.push(facts.map((f) => `> ${f}`).join("\n"), "");
+  lines.push(input.body, "");
   if (baseUrl && input.href) {
     lines.push(t.email.notificationCta(`${baseUrl}${input.href}`), "");
   }

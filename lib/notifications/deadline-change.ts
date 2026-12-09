@@ -17,7 +17,7 @@ export function deadlineNotice(
   before: Date | null,
   after: Date | null,
   now: Date,
-): { title: string; body: string } | null {
+): { title: string; body: string; facts: string[] } | null {
   if (!before || !after || after.getTime() <= now.getTime()) return null;
   const was = formatDeadlineLong(before);
   const is = formatDeadlineLong(after);
@@ -26,5 +26,6 @@ export function deadlineNotice(
   return {
     title: after.getTime() < before.getTime() ? s.deadlineEarlierTitle(cycleTitle) : s.deadlineLaterTitle(cycleTitle),
     body: s.deadlineChangedBody(cycleTitle, is, was),
+    facts: [`${s.facts.orderBy}: ${is}`],
   };
 }
