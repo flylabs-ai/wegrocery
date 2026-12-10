@@ -3056,6 +3056,11 @@ ${input.orgName}
     olderNews: "Novità precedenti",
     adminBadge: "Admin",
     adminLegend: "Le voci segnate Admin riguardano chi gestisce il gruppo: i soci non le vedono.",
+    currentLabel: "Mese in corso · si aggiorna man mano",
+    currentText: (m: { month: string; next: string } | null) =>
+      m
+        ? `Queste novità sono già disponibili e confluiranno nel riepilogo di ${m.month}, in uscita a inizio ${m.next}.`
+        : "Queste novità sono già disponibili e confluiranno nel riepilogo del mese, in uscita a inizio del mese prossimo.",
   },
 };
 

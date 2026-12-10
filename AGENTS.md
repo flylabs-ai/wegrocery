@@ -313,7 +313,7 @@ bug fix, etc.) you must update **both** changelog files:
 ### Monthly digest (What's new)
 
 What members read on `/changelog` is one digest a month, not the releases
-(Playbook 4.7, FlyLabs Kit `changelog` 2.0): `NOVITA.md` (Italian) and
+(Playbook 4.7, FlyLabs Kit `changelog` 2.2): `NOVITA.md` (Italian) and
 `NEWS.md` (English) at the repo root, newest first, written in the first days
 of the next month with the `changelog-digest` skill
 (`.claude/skills/changelog-digest`). Up to 3 highlights, 6 "also" lines and 6
@@ -328,6 +328,16 @@ WeGrocery extension of the kit's `changelog` 2.0, to be proposed upstream. The r
 the period stay under "Technical details and versions" on the page, so keep
 updating both CHANGELOGs as above. The Profile row "What's new" shows a dot
 until the member opens the latest digest (`news_seen` cookie).
+
+Between digests, the top of `NOVITA.md` / `NEWS.md` holds the month in
+progress (FlyLabs Kit `changelog` 2.2): `## [in-corso] Dicembre 2026` /
+`## [in-progress] December 2026`, an optional `Versioni:` line and one flat
+list of items with the same writing rules and `[admin]` tags. Whoever cuts a
+release with member-facing changes adds or updates its items there in the same
+PR (released versions only, never `[Unreleased]`); `/changelog` shows it above
+the latest digest as "Mese in corso", and it never lights the Profile dot. When
+the monthly digest is written, the `changelog-digest` skill turns it into the
+digest and removes the section. `lib/news.test.ts` lints it in both files.
 
 When cutting a release, move the `[Unreleased]` block to a new
 `## [x.y.z] - YYYY-MM-DD` heading in both files, with a plain hyphen (Italian

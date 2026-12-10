@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Added
+- ⏳ **This month on What's new.** Between one monthly summary and the next, the top of What's new lists what already came out this month and will be part of its summary. It is updated with each release and does not light the dot on Profile → What's new.
+- 📚 [tech] **FlyLabs Kit changelog module 2.2**: `[in-progress]` / `[in-corso]` section in `NEWS.md` and `NOVITA.md` (`parseCurrentNews`, `currentNewsFor`, `lintCurrentNews` in `lib/news.ts`), rendered by `components/news-view.tsx`; December 2026 so far (1.56.0 - 1.61.0) filled in.
+
 ## [1.61.0] - 2026-12-10
 
 *Pickup notices when you choose, clearer emails.*

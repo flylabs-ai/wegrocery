@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Aggiunte
+- ⏳ **Il mese in corso nelle Novità.** Tra un riepilogo mensile e l'altro, in cima alle Novità c'è quello che è già uscito nel mese e finirà nel suo riepilogo. Si aggiorna a ogni versione e non accende il pallino su Profilo → Novità.
+- 📚 [tecnico] **Modulo changelog 2.2 del FlyLabs Kit**: sezione `[in-corso]` / `[in-progress]` in `NOVITA.md` e `NEWS.md` (`parseCurrentNews`, `currentNewsFor`, `lintCurrentNews` in `lib/news.ts`), disegnata da `components/news-view.tsx`; dicembre 2026 finora (1.56.0 - 1.61.0) compilato.
+
 ## [1.61.0] - 2026-12-10
 
 *Avvisi di ritiro quando servono, email più chiare.*

@@ -2,7 +2,22 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseChangelog } from "./changelog";
-import { NEWS_FILES, compareVersions, hasAdminItems, hasUnseenNews, lintNews, newsFor, newsShape, parseNews, versionsOf } from "./news";
+import {
+  NEWS_FILES,
+  compareVersions,
+  currentNewsFor,
+  currentNewsShape,
+  hasAdminItems,
+  hasUnseenNews,
+  lintCurrentNews,
+  lintNews,
+  monthNames,
+  newsFor,
+  newsShape,
+  parseCurrentNews,
+  parseNews,
+  versionsOf,
+} from "./news";
 
 const SAMPLE = `# Novità
 
@@ -184,6 +199,83 @@ describe("hasUnseenNews", () => {
   });
 });
 
+describe("month in progress (2.2)", () => {
+  const md = `# Novità
+
+## [in-corso] Dicembre 2026
+Versioni: 0.37.0 - 0.39.1
+
+- 🔔 **Avvisi più chiari.** Vedi subito cosa è cambiato.
+- [admin] 💳 **Fatture scaricabili.** Le trovi in Account.
+
+${SAMPLE.split("\n").slice(4).join("\n")}`;
+
+  it("is read apart from the digests, which stay the same", () => {
+    expect(parseNews(md).map((d) => d.date)).toEqual(["2026-12-01", "2026-11-02"]);
+    const current = parseCurrentNews(md);
+    expect(current).toMatchObject({ title: "Dicembre 2026", fromVersion: "0.37.0", toVersion: "0.39.1", misplaced: false, count: 1 });
+    expect(current?.items.map((i) => [i.title, i.audience])).toEqual([
+      ["Avvisi più chiari", "all"],
+      ["Fatture scaricabili", "admin"],
+    ]);
+    expect(parseCurrentNews(SAMPLE)).toBeNull();
+  });
+
+  it("reads the English tag too", () => {
+    expect(parseCurrentNews("## [in-progress] December 2026\n\n- **A.** b\n")?.title).toBe("December 2026");
+  });
+
+  it("never lights the badge: the badge reads only digests", () => {
+    const today = new Date("2026-12-10T10:00:00Z");
+    expect(hasUnseenNews(parseNews(md), "2026-12-01", today)).toBe(false);
+  });
+
+  it("filters admin items for members and disappears when empty", () => {
+    const current = parseCurrentNews(md);
+    expect(currentNewsFor(current, "admin")).toBe(current);
+    expect(currentNewsFor(current, "member")?.items.map((i) => i.title)).toEqual(["Avvisi più chiari"]);
+    const adminOnly = parseCurrentNews("## [in-corso] Dicembre 2026\n\n- [admin] **Cassa.** x\n");
+    expect(currentNewsFor(adminOnly, "member")).toBeNull();
+    expect(currentNewsFor(null, "admin")).toBeNull();
+  });
+
+  it("names the month and the next one", () => {
+    expect(monthNames("Dicembre 2026", "it")).toEqual({ month: "dicembre", next: "gennaio" });
+    expect(monthNames("Dicembre 2026", "en")).toEqual({ month: "December", next: "January" });
+    expect(monthNames("May 2027", "it")).toEqual({ month: "maggio", next: "giugno" });
+    expect(monthNames("Novità", "it")).toBeNull();
+  });
+
+  it("accepts a section that follows the rules", () => {
+    expect(lintCurrentNews(parseCurrentNews(md), parseNews(md))).toEqual([]);
+  });
+
+  it("flags a misplaced, sectioned, overlapping or stale section", () => {
+    const bad = `${SAMPLE}\n## [in-corso] Novembre 2026\nVersioni: 0.30.0 - 0.38.0\n\n### In evidenza\n- **Un titolo davvero troppo lungo per essere letto al volo.** x\n- **Script.** Gira ogni notte sul server di deploy.\n`;
+    const problems = lintCurrentNews(parseCurrentNews(bad), parseNews(bad)).join("\n");
+    expect(problems).toMatch(/must come before every digest/);
+    expect(problems).toMatch(/no sections inside, found "In evidenza"/);
+    expect(problems).toMatch(/already in the digest up to 0.36.2/);
+    expect(problems).toMatch(/the digest of Novembre 2026 is out/);
+    expect(problems).toMatch(/title over 8 words/);
+    expect(problems).toMatch(/internal term "deploy"/);
+  });
+
+  it("wants one section, with items and a month", () => {
+    const two = "## [in-corso] Dicembre 2026\n\n- **A.** a\n\n## [in-corso] Dicembre 2026\n\n- **B.** b\n";
+    expect(lintCurrentNews(parseCurrentNews(two)).join("\n")).toMatch(/2 month-in-progress sections/);
+    const empty = parseCurrentNews("## [in-corso] Questo mese\n");
+    expect(lintCurrentNews(empty).join("\n")).toMatch(/must name the month[\s\S]*empty/);
+  });
+
+  it("compares versions, count and admin tags across languages", () => {
+    const en = parseCurrentNews(md.replace("[in-corso] Dicembre", "[in-progress] December"));
+    expect(currentNewsShape(en)).toBe(currentNewsShape(parseCurrentNews(md)));
+    expect(currentNewsShape(parseCurrentNews(md))).toBe("0.37.0-0.39.1 2 -a");
+    expect(currentNewsShape(null)).toBe("none");
+  });
+});
+
 // The app's own digest files (in the kit, the examples): both languages follow
 // the writing rules of Playbook 4.7 and have the same shape. ROOT is the app
 // root, one folder above lib/.
@@ -200,5 +292,13 @@ describe.runIf(existsSync(join(ROOT, NEWS_FILES.it)))("the app's digests", () =>
 
   it("have the same digests and items in both languages", () => {
     expect(newsShape(read(NEWS_FILES.it))).toEqual(newsShape(read(NEWS_FILES.en)));
+  });
+
+  const readCurrent = (file: string) => parseCurrentNews(readFileSync(join(ROOT, file), "utf8"));
+
+  it("keep the month in progress (if any) to the rules, the same in both languages", () => {
+    expect(lintCurrentNews(readCurrent(NEWS_FILES.it), read(NEWS_FILES.it))).toEqual([]);
+    expect(lintCurrentNews(readCurrent(NEWS_FILES.en), read(NEWS_FILES.en))).toEqual([]);
+    expect(currentNewsShape(readCurrent(NEWS_FILES.it))).toBe(currentNewsShape(readCurrent(NEWS_FILES.en)));
   });
 });
