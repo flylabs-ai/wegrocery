@@ -45,7 +45,7 @@
       "path": "lib/brand"
     },
     "ui": {
-      "version": "1.1.1",
+      "version": "1.1.2",
       "path": "components/ui"
     },
     "web-push": {

@@ -740,6 +740,7 @@ export function EditCycleForm({
           message: pickup.tentative ? t.admin.cycle.pickupNotifyTentative : t.admin.cycle.pickupNotifyConfirmed,
           confirmLabel: t.admin.cycle.pickupNotifyYes,
           cancelLabel: t.admin.cycle.pickupNotifyNo,
+          recommended: pickup.tentative ? "cancel" : "confirm",
         })
       : false;
     // On a closed cycle we deliberately skip fields that don't make sense to
