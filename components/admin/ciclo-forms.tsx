@@ -1,7 +1,7 @@
 "use client";
 
 import { confirm } from "@/components/app-ui/confirm";
-import { useState, useTransition, useEffect, useCallback, type ReactNode } from "react";
+import { useState, useTransition, useEffect, useCallback, useRef, type ReactNode } from "react";
 import { toast } from "@/components/app-ui/toast";
 import { Sheet } from "@/components/app-ui/sheet";
 import { formatDeadline, formatLongDay, formatPickupSlot } from "@/lib/i18n/deadline";
@@ -673,6 +673,14 @@ function WeighingDepositFields({ defaultPct, warning }: { defaultPct: number | n
   );
 }
 
+// The pickup fields as one comparable key, and whether it is "da confermare".
+// A second pickup that is not shown has no inputs, so it reads as empty.
+function pickupFormState(fd: FormData): { key: string; tentative: boolean } {
+  const names = ["pickupDateOnly", "pickupStartTime", "pickupEndTime", "pickup2DateOnly", "pickup2StartTime", "pickup2EndTime"];
+  const tentative = fd.get("pickupTentative") === "on";
+  return { key: [...names.map((n) => String(fd.get(n) ?? "")), tentative ? "1" : "0"].join("|"), tentative };
+}
+
 export function EditCycleForm({
   cycle,
   suppliers,
@@ -693,6 +701,14 @@ export function EditCycleForm({
   const closeAtLocal = utcToZonedLocalInput(cycle.orderCloseAt);
   const planned = cycle.status === "planned";
   const [tentative, setTentative] = useState(cycle.datesTentative ?? false);
+  // The pickup as the form opened: a save that changes it asks, in a dialog,
+  // whether who ordered hears about it (adminUpdateCycle's notifyPickup).
+  const formRef = useRef<HTMLFormElement>(null);
+  const [pickupStart, setPickupStart] = useState<string | null>(null);
+  useEffect(() => {
+    const form = formRef.current;
+    if (form) setPickupStart(pickupFormState(new FormData(form)).key);
+  }, []);
   const openAtLocal = utcToZonedLocalInput(cycle.orderOpenAt ?? null).slice(0, 10);
   const pickupLocal = utcToZonedLocalInput(cycle.pickupDate);
   const pickup2Local = utcToZonedLocalInput(cycle.pickup2Date);
@@ -710,9 +726,23 @@ export function EditCycleForm({
       : "fixed_per_member",
   );
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
+    const pickup = pickupFormState(fd);
+    const pickupDirty = pickupStart !== null && pickup.key !== pickupStart;
+    // Asked after the change, so it is not missed: a pickup still "da
+    // confermare" may move again, so the message says members are usually
+    // told once it is confirmed. Closing the dialog saves without a notice.
+    const notifyPickup = pickupDirty
+      ? await confirm({
+          title: t.admin.cycle.pickupNotifyTitle,
+          message: pickup.tentative ? t.admin.cycle.pickupNotifyTentative : t.admin.cycle.pickupNotifyConfirmed,
+          confirmLabel: t.admin.cycle.pickupNotifyYes,
+          cancelLabel: t.admin.cycle.pickupNotifyNo,
+          recommended: pickup.tentative ? "cancel" : "confirm",
+        })
+      : false;
     // On a closed cycle we deliberately skip fields that don't make sense to
     // change post-closure (orderCloseAt, accessLevel). Those inputs are also
     // disabled visually so the user doesn't expect them to apply. supplierId
@@ -726,6 +756,7 @@ export function EditCycleForm({
       pickup2Date: buildDateTime(fd.get("pickup2DateOnly") as string, fd.get("pickup2StartTime") as string),
       pickup2EndTime: fd.get("pickup2EndTime") as string,
       pickupTentative: fd.get("pickupTentative") === "on",
+      notifyPickup,
       notes: fd.get("notes") as string,
       supplierId: fd.get("supplierId") as string,
       // Manual (distinta-imported) shipping has no inputs here: send no
@@ -762,6 +793,8 @@ export function EditCycleForm({
         toast.success(t.admin.cycle.cycleUpdatedShipping(result.adjustedMembers));
       } else if (result.pickupNotified && result.pickupNotified > 0) {
         toast.success(t.admin.cycle.cycleUpdatedPickup(result.pickupNotified));
+      } else if (pickupDirty && !notifyPickup) {
+        toast.success(t.admin.cycle.cycleUpdatedNoNotice);
       } else {
         toast.success(t.admin.cycle.cycleUpdated);
       }
@@ -770,7 +803,7 @@ export function EditCycleForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-3">
       {isClosed && (
         <div className="rounded-lg border border-primary/30 bg-primary-bg px-3 py-2 text-[12px] leading-snug text-foreground">
           {t.admin.cycle.editClosedBanner}

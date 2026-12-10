@@ -75,7 +75,7 @@ import {
 import { notifyCycleAudience, notifyCycleOpened, openPlannedCycle } from "@/lib/cycles/open-planned";
 import { deadlineNotice } from "@/lib/notifications/deadline-change";
 import { reportError } from "@/lib/observability";
-import { pickupNotice, type CyclePickup } from "@/lib/notifications/pickup";
+import { pickupNotice, shouldNotifyPickup, type CyclePickup } from "@/lib/notifications/pickup";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
 import { parseWeighingDeposit, resolveCycleFee, type HandlingFee } from "@/lib/payments/order-payment";
 import { cardCyclesAvailable, resolveNewCycleMode } from "@/lib/payments/cycle-mode";
@@ -535,12 +535,13 @@ export async function adminCancelClosedCycle(
           toRefund.map((r) => ({
             memberId: r.memberId,
             email: emailByMember.get(r.memberId) ?? null,
-            title: t.notificationsServer.cycleCancelledTitle,
+            title: t.notificationsServer.cycleCancelledTitle(cycle.title),
             body:
               cycle.paymentMode === "per_order"
                 ? t.notificationsServer.cycleCancelledPerOrderBody(cycle.title, reason)
                 : t.notificationsServer.cycleCancelledBody(cycle.title, formatMoney(-r.net), reason),
             href: `/storico?cycleId=${cycleId}`,
+            facts: cycle.paymentMode === "per_order" ? [] : [`${t.notificationsServer.facts.credited}: ${formatMoney(-r.net)}`],
           })),
           "cycle_cancelled",
           now,
@@ -773,6 +774,7 @@ async function notifyShippingChanges(
         formatMoney(c.newShare),
       ),
       href: `/storico?cycleId=${cycleId}`,
+      facts: [`${t.notificationsServer.facts.shipping}: ${formatMoney(c.newShare)}`],
     }));
     await dispatchWithBodies(db, items, "order_adjusted", now);
   } catch (notifyError) {
@@ -782,8 +784,8 @@ async function notifyShippingChanges(
 
 // One `pickup_changed` notification per active member with an order on the
 // cycle (the account, for a family), when a save moved the pickup as members
-// read it. Best-effort, after the commit: a failure is logged, never reported
-// as a failed save.
+// read it and the admin chose to tell them (shouldNotifyPickup). Best-effort,
+// after the commit: a failure is logged, never reported as a failed save.
 async function notifyPickupChange(
   db: ReturnType<typeof getDb>,
   cycleId: string,
@@ -791,9 +793,10 @@ async function notifyPickupChange(
   before: CyclePickup,
   after: CyclePickup,
   now: Date,
+  choice?: boolean,
 ): Promise<number> {
   const notice = pickupNotice(cycleTitle, before, after);
-  if (!notice) return 0;
+  if (!notice || !shouldNotifyPickup(after, choice)) return 0;
   try {
     const recipients = await db
       .selectDistinct({ memberId: members.memberId, email: members.email })
@@ -890,6 +893,8 @@ export async function adminUpdateCycle(
     datesTentative?: boolean;
     /** "Ritiro da confermare"; cleared with no pickup date. */
     pickupTentative?: boolean;
+    /** The admin's choice on telling who ordered about a changed pickup; absent = shouldNotifyPickup's default. */
+    notifyPickup?: boolean;
   },
 ): Promise<{ error?: string; adjustedMembers?: number; pickupNotified?: number; deadlineNotified?: number }> {
   try {
@@ -1053,6 +1058,7 @@ export async function adminUpdateCycle(
           pickupTentative,
         },
         new Date(),
+        typeof data.notifyPickup === "boolean" ? data.notifyPickup : undefined,
       );
       if (pickupNotified > 0) revalidatePath("/notifiche");
     }
@@ -1262,30 +1268,33 @@ async function possibleDuplicateWarning(
 function manualMovementNotification(
   plan: ManualMovementPlan,
   newBalance: number,
-): { type: string; title: string; body: string } {
+): { type: string; title: string; body: string; facts: string[] } {
   const n = t.notificationsServer;
   const amount = formatMoney(plan.amountCents / 100);
   const balance = formatMoney(newBalance);
+  const facts = [`${plan.type === "topup" ? n.facts.topup : n.facts.amount}: ${amount}`, `${n.facts.newBalance}: ${balance}`];
   // The causale closes a sentence in the body: drop a period the admin typed.
   const reason = (plan.note ?? "").replace(/[.\s]+$/, "");
   switch (plan.type) {
     case "topup":
-      return { type: "topup_received", title: n.topupReceivedTitle, body: n.topupReceivedBody(amount, balance) };
+      return { type: "topup_received", title: n.topupReceivedTitle, body: n.topupReceivedBody(amount, balance), facts };
     case "payout":
-      return { type: "payout_sent", title: n.payoutSentTitle, body: n.payoutSentBody(amount, reason, balance) };
+      return { type: "payout_sent", title: n.payoutSentTitle, body: n.payoutSentBody(amount, reason, balance), facts };
     case "manual_credit":
-      return { type: "manual_credit_recorded", title: n.manualCreditTitle, body: n.manualCreditBody(amount, reason, balance) };
+      return { type: "manual_credit_recorded", title: n.manualCreditTitle, body: n.manualCreditBody(amount, reason, balance), facts };
     case "manual_charge":
       return {
         type: "manual_charge_recorded",
         title: n.manualChargeTitle,
         body: n.manualChargeBody(amount, reason, balance),
+        facts,
       };
     case "membership_fee":
       return {
         type: "membership_fee_charged",
         title: n.membershipFeeTitle,
         body: n.membershipFeeBody(amount, reason, balance),
+        facts,
       };
   }
 }
@@ -1868,6 +1877,9 @@ async function applyOrderLineActuals(
         title: t.notificationsServer.orderLineAdjustedTitle(line.cycleTitle),
         body: adjustedBody(noteParts.join(" · "), formatMoney(Math.abs(delta))),
         href: "/storico",
+        facts: [
+          `${delta > 0 ? t.notificationsServer.facts.credited : t.notificationsServer.facts.charged}: ${formatMoney(Math.abs(delta))}`,
+        ],
       });
     }
   }
@@ -2145,6 +2157,7 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
       title: t.notificationsServer.orderModifiedTitle,
       body: t.notificationsServer.orderModifiedBody(dirSentence, formatMoney(newBalance)),
       href: `/storico?cycleId=${input.cycleId}`,
+      facts: [`${t.notificationsServer.facts.newBalance}: ${formatMoney(newBalance)}`],
       createdAt: now,
     });
 
@@ -2343,6 +2356,7 @@ export async function adminSaveOpenOrder(input: SaveOpenOrderInput): Promise<Sav
         title: n.orderModifiedTitle,
         body: note ? `${sentence} ${n.openOrderNote(note)}` : sentence,
         href: "/ordine",
+        facts: newCents > 0 ? [`${n.facts.amount}: ${formatMoney(newCents / 100)}`] : [],
         createdAt: now,
       });
     }

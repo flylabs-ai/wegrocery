@@ -10,7 +10,7 @@
     "changelog": "2.0",
     "console": "1.1",
     "email": {
-      "version": "2.0",
+      "version": "2.1",
       "path": "lib/email"
     },
     "firma": "1.1",
@@ -45,7 +45,7 @@
       "path": "lib/brand"
     },
     "ui": {
-      "version": "1.1.1",
+      "version": "1.1.2",
       "path": "components/ui"
     },
     "web-push": {

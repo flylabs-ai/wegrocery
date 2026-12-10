@@ -45,9 +45,10 @@ export async function notifyCycleOpened(
       cycle.accessLevel,
       {
         type: "cycle_opened",
-        title: t.notificationsServer.cycleOpenedTitle,
+        title: t.notificationsServer.cycleOpenedTitle(cycle.title),
         body: t.notificationsServer.cycleOpenedBody(cycle.title, cycle.orderCloseAt ? formatDeadlineLong(cycle.orderCloseAt) : ""),
         href: "/ordine",
+        facts: cycle.orderCloseAt ? [`${t.notificationsServer.facts.orderBy}: ${formatDeadlineLong(cycle.orderCloseAt)}`] : [],
       },
       now,
     );
@@ -63,7 +64,7 @@ export async function notifyCycleOpened(
 export async function notifyCycleAudience(
   db: Db,
   accessLevel: string,
-  notice: { type: string; title: string; body: string; href: string },
+  notice: { type: string; title: string; body: string; href: string; facts?: readonly string[] },
   now: Date,
 ): Promise<number> {
   const allMembers = await db

@@ -1175,7 +1175,12 @@ export const en: Strings = {
       tentativeLabel: "Tentative dates",
       tentativeHint: "In the calendar the dates show as provisional and the cycle does not open by itself.",
     pickupTentativeLabel: "Pickup to be confirmed",
-    pickupTentativeHint: "Untick it when the supplier confirms: whoever ordered gets a notice.",
+    pickupTentativeHint: "Untick it when the supplier confirms: you can then notify whoever ordered.",
+    pickupNotifyTitle: "Notify whoever ordered?",
+    pickupNotifyTentative: "You changed the pickup, but it is still to be confirmed: usually members are told once the supplier confirms it. If you notify now, whoever ordered gets it in the app and by email.",
+    pickupNotifyConfirmed: "You changed the pickup: whoever ordered gets the notice in the app and by email.",
+    pickupNotifyYes: "Notify members",
+    pickupNotifyNo: "Don't notify",
       cycleCreatedPlanned: "Cycle planned",
       openPlannedButton: "Open the orders",
       openPlannedTitle: "Open the orders now?",
@@ -1252,6 +1257,7 @@ export const en: Strings = {
       cycleUpdated: "Cycle updated",
       cycleUpdatedShipping: (n: number) => `Cycle updated: shipping recalculated for ${n} members`,
       cycleUpdatedPickup: (n: number) => `Cycle updated: ${n === 1 ? "1 member" : `${n} members`} told about the new pickup`,
+      cycleUpdatedNoNotice: "Cycle updated, no notice sent",
       manageProducts: "Manage Products",
       closeProducts: "Close Products",
       importListing: "📥 Import listing",
@@ -2555,6 +2561,22 @@ export const en: Strings = {
     },
   },
   notificationsServer: {
+    facts: {
+      pickup: "Pickup",
+      newPickup: "New pickup",
+      orderBy: "You can order until",
+      confirmBy: "Confirm by",
+      charged: "Charged",
+      provisional: "Provisional cost",
+      paid: "Paid",
+      cardRefund: "Refund to your card",
+      credited: "Credited back",
+      topup: "Top-up",
+      amount: "Amount",
+      newBalance: "New balance",
+      due: "Still to pay",
+      shipping: "New shipping share",
+    },
     draftReminderTitle: (title: string) => `Confirm your order: ${title}`,
     draftReminderNewWallet: (title: string, deadline: string, action: string) =>
       `You have an unconfirmed order for "${title}". Select "${action}" by ${deadline}. If you do not confirm it, the order will not be sent.`,
@@ -2566,7 +2588,7 @@ export const en: Strings = {
       `You have unconfirmed changes for "${title}". Select "${action}" and complete the card payment by ${deadline}. If you do not complete the payment, your confirmed order remains valid.`,
     openAlertTitle: (title: string) => `Orders are open: ${title}`,
     openAlertBody: (title: string, deadline: string) => `You asked to be told: you can order "${title}" until ${deadline}.`,
-    orderClosedTitle: "Order closed",
+    orderClosedTitle: (title: string) => `Order closed: ${title}`,
     orderClosedBody: (title: string, total: string) =>
       `"${title}" has been closed. You have been charged ${total}.`,
     orderClosedBodyWithShipping: (title: string, total: string, order: string, shipping: string) =>
@@ -2593,7 +2615,7 @@ export const en: Strings = {
       `The ${amount} refund to your card did not go through, so the amount is back on your balance (now ${balance}).`,
     refundFailedAdminBody: (amount: string, name: string) =>
       `The ${amount} card refund to ${name} did not go through and the amount is back on their balance.`,
-    orderPaidTitle: "Order confirmed and paid",
+    orderPaidTitle: (title: string) => `Order confirmed and paid: ${title}`,
     orderPaidBody: (cycle: string, amount: string, products: string, shipping: string, fee: string) =>
       `Your order for "${cycle}" is confirmed. You paid ${amount}: products ${products}, shipping ${shipping}, order preparation fee ${fee}. When the cycle is settled, any difference on products and shipping is evened out.`,
     orderPaidBalanceNote: (amount: string) => `It includes ${amount} of previous balance.`,
@@ -2604,7 +2626,7 @@ export const en: Strings = {
       `Your order for "${cycle}" is confirmed. You paid ${amount}.`,
     balancePaidTitle: "Balance paid",
     balancePaidBody: (amount: string) => `We received your payment of ${amount}, thank you.`,
-    settlementDueTitle: "Amount due",
+    settlementDueTitle: (title: string) => `Amount due: ${title}`,
     settlementDueBody: (cycle: string, amount: string) =>
       `The final costs of "${cycle}" are more than you paid: ${amount} is due. You can pay it from Top up with "Pay now".`,
     settlementDueCarriedBody: (cycle: string, amount: string) =>
@@ -2639,18 +2661,18 @@ export const en: Strings = {
     openOrderNote: (note: string) => `Reason: ${note}`,
     orderModifiedShipping: (from: string, to: string) =>
       `Your shipping share went from ${from} to ${to}.`,
-    shippingAdjustedTitle: (title: string) => `Shipping for "${title}" updated`,
+    shippingAdjustedTitle: (title: string) => `Shipping updated: ${title}`,
     shippingAdjustedBody: (title: string, from: string, to: string) =>
       `The shipping costs of "${title}" have been updated: your share went from ${from} to ${to}.`,
     pesataRegistrataTitle: "Supplier weighing recorded",
-    cycleOpenedTitle: "New cycle open",
+    cycleOpenedTitle: (title: string) => `New cycle open: ${title}`,
     cycleOpenedBody: (title: string, closeAt: string) =>
       `A new order cycle is open: "${title}". You can order until ${closeAt}.`,
     deadlineEarlierTitle: (title: string) => `Earlier deadline: ${title}`,
     deadlineLaterTitle: (title: string) => `Later deadline: ${title}`,
     deadlineChangedBody: (title: string, now: string, before: string) =>
       `The deadline for "${title}" has changed: you can now order until ${now} (was ${before}).`,
-    orderLineAdjustedTitle: (cycleTitle: string) => `Order "${cycleTitle}" adjusted`,
+    orderLineAdjustedTitle: (cycleTitle: string) => `Order adjusted: ${cycleTitle}`,
     orderLineAdjustedNoteReceived: (product: string, ordered: string, received: string) =>
       `${product}: ${ordered} ordered, ${received} received`,
     orderLineAdjustedNoteCost: (product: string, cost: string) =>
@@ -2672,21 +2694,21 @@ export const en: Strings = {
     membershipFeeTitle: "Membership fee",
     membershipFeeBody: (amount: string, reason: string, balance: string) =>
       `Your membership fee of ${amount} has been charged: ${reason}. New balance: ${balance}.`,
-    cycleCancelledTitle: "Order cancelled",
+    cycleCancelledTitle: (title: string) => `Order cancelled: ${title}`,
     cycleCancelledBody: (title: string, amount: string, reason: string) =>
       `The cycle "${title}" was cancelled: ${reason}. We refunded you ${amount}.`,
-    pickupAddedTitle: (title: string) => `Pickup for "${title}" set`,
+    pickupAddedTitle: (title: string) => `Pickup set: ${title}`,
     pickupAddedBody: (title: string, slots: string) =>
       `The pickup for the cycle "${title}" is set: ${slots}.`,
-    pickupChangedTitle: (title: string) => `Pickup for "${title}" changed`,
+    pickupChangedTitle: (title: string) => `Pickup changed: ${title}`,
     pickupChangedBody: (title: string, slots: string, before: string) =>
-      `The pickup for the cycle "${title}" has changed: now ${slots} (was ${before}).`,
+      `The pickup for "${title}" has changed: now ${slots}. It was ${before}.`,
     pickupRemovedBody: (title: string) =>
       `The pickup for the cycle "${title}" no longer has a date: we will let you know once it is set.`,
-    pickupConfirmedTitle: (title: string) => `Pickup "${title}" confirmed`,
+    pickupConfirmedTitle: (title: string) => `Pickup confirmed: ${title}`,
     pickupConfirmedBody: (title: string, slots: string) =>
       `The pickup of the cycle "${title}" is confirmed: ${slots}.`,
-    pickedUpTitle: (title: string) => `Order "${title}" collected`,
+    pickedUpTitle: (title: string) => `Order collected: ${title}`,
     pickedUpBody: (title: string, when: string, by: string | null) =>
       `The pickup of your order for the cycle "${title}" was recorded on ${when}${by ? ` (collected by ${by})` : ""}.`,
   },
