@@ -25,6 +25,14 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.61.0] - 2026-12-10
+
+*Avvisi di ritiro quando servono, email più chiare.*
+
+### Modificato
+- 🔕 **Ritiro da confermare senza avvisi automatici.** Se l'admin cambia un ritiro ancora "da confermare", chi ha ordinato non riceve più l'avviso da solo. Quando salva un ritiro cambiato, l'app chiede se avvisare i soci.
+- 📧 **Email più chiare, anche in tema scuro.** Il dato che conta (nuovo ritiro, importo, nuovo saldo, scadenza) sta in un riquadro in evidenza, i titoli dicono cosa e di quale ciclo, e il logo in fondo si legge anche con il tema scuro.
+
 ## [1.60.0] - 2026-12-07
 
 *Le novità mostrano a ciascuno quello che lo riguarda.*

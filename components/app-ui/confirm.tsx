@@ -15,6 +15,8 @@ export interface ConfirmOptions {
   confirmLabel?: string;
   cancelLabel?: string;
   danger?: boolean;
+  /** The answer to put forward (filled button, first focus): "cancel" when not going ahead is the usual choice. */
+  recommended?: "confirm" | "cancel";
 }
 
 type Request = ConfirmOptions & { resolve: (value: boolean) => void };
@@ -79,6 +81,7 @@ export function ConfirmDialogProvider() {
       title={request?.title ?? ""}
       message={request?.message}
       danger={request?.danger === true}
+      recommended={request?.recommended ?? "confirm"}
       closeLabel={t.common.close}
       confirmLabel={request?.confirmLabel ?? t.common.confirm}
       cancelLabel={request?.cancelLabel ?? t.common.cancel}

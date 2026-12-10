@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickupChange, pickupNotice, type CyclePickup } from "./pickup";
+import { pickupChange, pickupNotice, shouldNotifyPickup, type CyclePickup } from "./pickup";
 
 // Rome is UTC+2 until the last Sunday of October 2026.
 const WED_18 = new Date("2026-10-14T16:00:00.000Z"); // Wed 14 Oct 18:00 in Rome
@@ -70,5 +70,30 @@ describe("a pickup da confermare", () => {
   it("has nothing to confirm without a date", () => {
     const none = { pickupDate: null, pickupEndTime: null, pickup2Date: null, pickup2EndTime: null };
     expect(pickupChange({ ...none, pickupTentative: true }, none)).toBeNull();
+  });
+});
+
+describe("shouldNotifyPickup", () => {
+  it("stays quiet by default while the pickup is still to be confirmed, and tells a confirmed one", () => {
+    expect(shouldNotifyPickup({ pickupTentative: true })).toBe(false);
+    expect(shouldNotifyPickup({ pickupTentative: false })).toBe(true);
+    expect(shouldNotifyPickup({})).toBe(true);
+  });
+
+  it("follows the admin's choice either way", () => {
+    expect(shouldNotifyPickup({ pickupTentative: true }, true)).toBe(true);
+    expect(shouldNotifyPickup({ pickupTentative: false }, false)).toBe(false);
+  });
+});
+
+describe("pickupNotice facts", () => {
+  it("boxes the new pickup only, the old one stays in the sentence", () => {
+    const notice = pickupNotice("Verdura", wed(), { ...wed(), pickupDate: THU_18 });
+    expect(notice?.facts).toEqual(["New pickup: Thursday 15 Oct, 18:00–20:00"]);
+    expect(notice?.title).toBe("Pickup changed: Verdura");
+  });
+
+  it("has no fact when the pickup lost its date", () => {
+    expect(pickupNotice("Verdura", wed(), NONE)?.facts).toEqual([]);
   });
 });

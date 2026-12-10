@@ -45,27 +45,39 @@ export function pickupChange(before: CyclePickup, after: CyclePickup): PickupCha
   return "changed";
 }
 
-/** Title and body of the notice, or null when the pickup did not change. */
+/**
+ * Whether a save that changed the pickup tells the members who ordered. The
+ * admin's choice in the form wins; without one (any other caller) a pickup
+ * still "da confermare" stays quiet, since it may move again, and a confirmed
+ * one is announced.
+ */
+export function shouldNotifyPickup(after: Pick<CyclePickup, "pickupTentative">, choice?: boolean): boolean {
+  return choice ?? !after.pickupTentative;
+}
+
+/** Title, body and (email only) key facts of the notice, or null when the pickup did not change. */
 export function pickupNotice(
   cycleTitle: string,
   before: CyclePickup,
   after: CyclePickup,
-): { title: string; body: string } | null {
+): { title: string; body: string; facts: string[] } | null {
   const change = pickupChange(before, after);
   if (!change) return null;
   const s = t.notificationsServer;
+  const f = s.facts;
   const now = slots(after).join("; ");
   switch (change) {
     case "added":
-      return { title: s.pickupAddedTitle(cycleTitle), body: s.pickupAddedBody(cycleTitle, now) };
+      return { title: s.pickupAddedTitle(cycleTitle), body: s.pickupAddedBody(cycleTitle, now), facts: [`${f.pickup}: ${now}`] };
     case "removed":
-      return { title: s.pickupChangedTitle(cycleTitle), body: s.pickupRemovedBody(cycleTitle) };
+      return { title: s.pickupChangedTitle(cycleTitle), body: s.pickupRemovedBody(cycleTitle), facts: [] };
     case "confirmed":
-      return { title: s.pickupConfirmedTitle(cycleTitle), body: s.pickupConfirmedBody(cycleTitle, now) };
+      return { title: s.pickupConfirmedTitle(cycleTitle), body: s.pickupConfirmedBody(cycleTitle, now), facts: [`${f.pickup}: ${now}`] };
     case "changed":
       return {
         title: s.pickupChangedTitle(cycleTitle),
         body: s.pickupChangedBody(cycleTitle, now, slots(before).join("; ")),
+        facts: [`${f.newPickup}: ${now}`],
       };
   }
 }

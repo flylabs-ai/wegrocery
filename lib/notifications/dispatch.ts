@@ -86,6 +86,8 @@ export type DispatchInput = {
   title: string;
   body: string;
   href?: string | null;
+  /** Email only: the key facts boxed above the body ("Nuovo saldo: 12,00 €"). */
+  facts?: readonly string[] | null;
   createdAt?: Date;
   // When provided and the member's email channel is on for this type, an email
   // is sent. Omit to skip the email channel (in-app only).
@@ -123,7 +125,7 @@ export async function dispatchNotification(
 
   if (channels.email && input.memberEmail) {
     const { subject, text, heading } = notificationEmail(
-      { title: input.title, body: input.body, href: input.href },
+      { title: input.title, body: input.body, href: input.href, facts: input.facts },
       await getBrand(),
     );
     const headers = memberUnsubscribeHeaders(
@@ -149,6 +151,8 @@ type BodyItem = {
   title: string;
   body: string;
   href?: string | null;
+  /** Email only, see DispatchInput.facts. */
+  facts?: readonly string[] | null;
 };
 
 // Batch dispatch with per-member bodies (e.g. cycle close, where each member's
@@ -182,7 +186,7 @@ export async function dispatchWithBodies(
   const emailItems = items
     .filter((i) => i.email && channelsForType(type, prefsByMember.get(i.memberId)!).email)
     .map((i) => {
-      const { subject, text, heading } = notificationEmail({ title: i.title, body: i.body, href: i.href }, identity);
+      const { subject, text, heading } = notificationEmail({ title: i.title, body: i.body, href: i.href, facts: i.facts }, identity);
       const headers = memberUnsubscribeHeaders(
         { memberId: i.memberId, category: categoryForType(type) },
         getAppBaseUrl(),
@@ -201,7 +205,7 @@ export async function dispatchWithBodies(
 export async function dispatchToMembers(
   db: Db,
   targets: ReadonlyArray<{ memberId: string; email?: string | null }>,
-  message: { type: string; title: string; body: string; href?: string | null },
+  message: { type: string; title: string; body: string; href?: string | null; facts?: readonly string[] | null },
   createdAt: Date = new Date(),
 ): Promise<void> {
   await dispatchWithBodies(
@@ -212,6 +216,7 @@ export async function dispatchToMembers(
       title: message.title,
       body: message.body,
       href: message.href,
+      facts: message.facts,
     })),
     message.type,
     createdAt,

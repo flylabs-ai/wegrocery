@@ -27,6 +27,16 @@ describe("layout", () => {
     expect(html).toContain("Gestisci le notifiche");
     expect(textToHtml("Code: 482913", WG)).not.toContain("letter-spacing");
   });
+  it("turns a paragraph of \"> \" lines into a box of key facts", () => {
+    const html = textToHtml("Il ritiro è cambiato.\n\n> Nuovo ritiro: giovedì 10 dic, 18:00-21:00\n> 2 ordini <ok>", WG);
+    expect(html).toContain("border-left:4px solid #f5a623");
+    expect(html).toContain(">Nuovo ritiro</div>");
+    expect(html).toContain(">giovedì 10 dic, 18:00-21:00</div>");
+    expect(html).toContain(">2 ordini &lt;ok&gt;</div>");
+    expect(html).not.toContain("&gt; Nuovo");
+    expect(textToHtml("> uno\ndue", WG)).not.toContain("border-left");
+    expect(textToHtml("> Nuovo ritiro: 10 dic", STELLAR)).not.toContain("border-left");
+  });
   it("keeps the plain mode's standalone URLs and codes as paragraphs", () => {
     const html = textToHtml(`482913\n\n${BASE}/login`, STELLAR);
     expect(html).not.toContain("letter-spacing");
@@ -45,6 +55,15 @@ describe("layout", () => {
     const identity = { ...WG.identity!, showName: false };
     expect(emailHtml("T", { ...WG, identity }, OPTIONS)).not.toContain(">Gruppo Esempio</span>");
     expect(emailHtml("T", { ...WG, identity: { ...identity, logoUrl: null } }, OPTIONS)).toContain(">Gruppo Esempio</span>");
+  });
+  it("keeps the footer a small line: logo and signature both link to flylabs.ai, the app with the signature off", () => {
+    const on = emailHtml("Example", WG, OPTIONS);
+    const footer = on.slice(on.lastIndexOf("<tr><td style=\"padding:20px"));
+    expect(footer.match(new RegExp(`href="${WG.flylabsUrl}"`, "g"))?.length).toBe(2);
+    expect(footer).toContain("font-size:12px");
+    const off = emailHtml("Example", WG, { ...OPTIONS, signature: false });
+    expect(off.slice(off.lastIndexOf("<tr><td style=\"padding:20px"))).toContain(`href="${BASE}"`);
+    expect(off).not.toContain(WG.flylabsUrl);
   });
   it("replaces the footer logo with the app name without a base URL", () => {
     const html = emailHtml("Example", STELLAR, { ...OPTIONS, baseUrl: "" });

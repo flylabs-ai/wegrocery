@@ -256,19 +256,20 @@ async function notifyDue(
       const body = carried
         ? t.notificationsServer.settlementDueCarriedBody(title, amount)
         : t.notificationsServer.settlementDueBody(title, amount);
-      return { m, body };
+      return { m, body, amount };
     })
     .filter(({ m, body }) => !told.some((r) => r.member_id === m.memberId && r.body === body));
   if (items.length === 0) return;
   const emails = await getMemberEmails(db, items.map(({ m }) => m.memberId));
   await dispatchWithBodies(
     db,
-    items.map(({ m, body }) => ({
+    items.map(({ m, body, amount }) => ({
       memberId: m.memberId,
       email: emails.get(m.memberId) ?? null,
-      title: t.notificationsServer.settlementDueTitle,
+      title: t.notificationsServer.settlementDueTitle(title),
       body,
       href,
+      facts: [`${t.notificationsServer.facts.due}: ${amount}`],
     })),
     "settlement_due",
     new Date(),

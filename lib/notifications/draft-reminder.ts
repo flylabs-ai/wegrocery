@@ -15,7 +15,7 @@ export function draftReminderMessage({ kind, cardPayment, cycleTitle, deadline }
   cardPayment: boolean;
   cycleTitle: string;
   deadline: string;
-}): { title: string; body: string } {
+}): { title: string; body: string; facts: string[] } {
   const s = t.notificationsServer;
   const action = cardPayment ? t.order.pay.payAndConfirm : t.order.confirmOrder;
   const body = kind === "new"
@@ -25,5 +25,5 @@ export function draftReminderMessage({ kind, cardPayment, cycleTitle, deadline }
     : cardPayment
       ? s.draftReminderChangesCard(cycleTitle, deadline, action)
       : s.draftReminderChangesWallet(cycleTitle, deadline, action);
-  return { title: s.draftReminderTitle(cycleTitle), body };
+  return { title: s.draftReminderTitle(cycleTitle), body, facts: [`${s.facts.confirmBy}: ${deadline}`] };
 }
