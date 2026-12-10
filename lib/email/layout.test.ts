@@ -56,6 +56,15 @@ describe("layout", () => {
     expect(emailHtml("T", { ...WG, identity }, OPTIONS)).not.toContain(">Gruppo Esempio</span>");
     expect(emailHtml("T", { ...WG, identity: { ...identity, logoUrl: null } }, OPTIONS)).toContain(">Gruppo Esempio</span>");
   });
+  it("keeps the footer a small line: logo and signature both link to flylabs.ai, the app with the signature off", () => {
+    const on = emailHtml("Example", WG, OPTIONS);
+    const footer = on.slice(on.lastIndexOf("<tr><td style=\"padding:20px"));
+    expect(footer.match(new RegExp(`href="${WG.flylabsUrl}"`, "g"))?.length).toBe(2);
+    expect(footer).toContain("font-size:12px");
+    const off = emailHtml("Example", WG, { ...OPTIONS, signature: false });
+    expect(off.slice(off.lastIndexOf("<tr><td style=\"padding:20px"))).toContain(`href="${BASE}"`);
+    expect(off).not.toContain(WG.flylabsUrl);
+  });
   it("replaces the footer logo with the app name without a base URL", () => {
     const html = emailHtml("Example", STELLAR, { ...OPTIONS, baseUrl: "" });
     expect(html).not.toContain("<img");

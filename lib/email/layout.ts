@@ -174,18 +174,23 @@ function header(baseUrl: string, identity: EmailIdentity, config: EmailConfig): 
 
 function footer(baseUrl: string, signature: boolean, colors: EmailColors, config: EmailConfig): string {
   const logoUrl = /^https?:\/\//i.test(config.logo.url) ? config.logo.url : `${baseUrl}${config.logo.url}`;
-  const flylabs = signature
-    ? `<div style="padding-top:8px;font-family:${FONT};font-size:13px;line-height:20px"><a href="${config.flylabsUrl}" style="color:${colors.mutedForeground};text-decoration:none">by <span style="text-decoration:underline">flylabs.ai</span></a></div>`
-    : "";
+  // A small signature, not the point of the message: the app's logo and
+  // "by flylabs.ai" on one muted line, both linking to the product page on
+  // flylabs.ai. With the signature off the logo links to the app instead.
+  const href = signature ? config.flylabsUrl : baseUrl;
   // Without a base URL there is no address for the logo: the name in text.
-  const logo = baseUrl
-    ? `<a href="${baseUrl}"><img src="${escapeHtml(logoUrl)}" width="${config.logo.width}" height="${config.logo.height}" alt="${escapeHtml(config.appName)}" style="display:block;border:0;width:${config.logo.width}px;height:${config.logo.height}px"></a>`
-    : `<span style="font-weight:600;color:${config.theme.foreground}">${escapeHtml(config.appName)}</span>`;
-  return `<tr><td style="padding:24px 8px 0 8px">${logo}${flylabs}</td></tr>`;
+  const mark = baseUrl
+    ? `<img src="${escapeHtml(logoUrl)}" width="${config.logo.width}" height="${config.logo.height}" alt="${escapeHtml(config.appName)}" style="display:block;border:0;width:${config.logo.width}px;height:${config.logo.height}px">`
+    : `<span style="font-family:${FONT};font-size:13px;font-weight:600;color:${colors.mutedForeground}">${escapeHtml(config.appName)}</span>`;
+  const logo = href ? `<a href="${escapeHtml(href)}" style="text-decoration:none">${mark}</a>` : mark;
+  const by = signature
+    ? `<td style="vertical-align:middle;padding-left:8px;font-family:${FONT};font-size:12px;line-height:16px"><a href="${escapeHtml(config.flylabsUrl)}" style="color:${colors.mutedForeground};text-decoration:none">by <span style="text-decoration:underline">flylabs.ai</span></a></td>`
+    : "";
+  return `<tr><td style="padding:20px 8px 0 8px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="vertical-align:middle">${logo}</td>${by}</tr></table></td></tr>`;
 }
 
 /**
- * `signature`: "by flylabs.ai" under the logo, on unless a white-label app's
+ * `signature`: "by flylabs.ai" next to the small logo, both linking to flylabs.ai, on unless a white-label app's
  * group switched it off (Playbook 2.11). `identity`: the group of a
  * white-label app, none for a FlyLabs product. `heading`: a title on top of
  * the card (a notification's).

@@ -422,7 +422,6 @@ function PickupSection({
   defPickup2End,
   defTentative = false,
   focus = false,
-  onChanged,
 }: {
   defPickup1Date?: string;
   defPickup1Start?: string;
@@ -432,14 +431,8 @@ function PickupSection({
   defPickup2End?: string;
   defTentative?: boolean;
   focus?: boolean;
-  /** Called after a change that fires no input event on the form (the checkbox, the second pickup shown or removed). */
-  onChanged?: () => void;
 }) {
-  const [showPickup2, setShowPickup2Raw] = useState(Boolean(defPickup2Date));
-  const setShowPickup2 = (show: boolean) => {
-    setShowPickup2Raw(show);
-    if (onChanged) requestAnimationFrame(onChanged);
-  };
+  const [showPickup2, setShowPickup2] = useState(Boolean(defPickup2Date));
   // Opened from "Aggiungi il ritiro": bring the pickup into view.
   const sectionRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -485,11 +478,7 @@ function PickupSection({
           </button>
         )}
         <label className="flex min-h-11 items-start gap-2.5 text-[13px] text-foreground">
-          <Checkbox
-            name="pickupTentative"
-            defaultChecked={defTentative}
-            onCheckedChange={() => onChanged && requestAnimationFrame(onChanged)}
-          />
+          <Checkbox name="pickupTentative" defaultChecked={defTentative} />
           <span>
             <span className="font-semibold">{t.admin.cycle.pickupTentativeLabel}</span>
             <span className="block text-label text-secondary-foreground">{t.admin.cycle.pickupTentativeHint}</span>
@@ -712,23 +701,14 @@ export function EditCycleForm({
   const closeAtLocal = utcToZonedLocalInput(cycle.orderCloseAt);
   const planned = cycle.status === "planned";
   const [tentative, setTentative] = useState(cycle.datesTentative ?? false);
-  // The pickup as the form holds it, against how it opened: once it differs,
-  // the admin chooses whether who ordered hears about it (default: yes for a
-  // confirmed pickup, no for one still "da confermare").
+  // The pickup as the form opened: a save that changes it asks, in a dialog,
+  // whether who ordered hears about it (adminUpdateCycle's notifyPickup).
   const formRef = useRef<HTMLFormElement>(null);
   const [pickupStart, setPickupStart] = useState<string | null>(null);
-  const [pickupNow, setPickupNow] = useState<{ key: string; tentative: boolean } | null>(null);
-  const [notifyChoice, setNotifyChoice] = useState<boolean | null>(null);
-  const readPickup = useCallback(() => {
-    const form = formRef.current;
-    return form ? pickupFormState(new FormData(form)) : null;
-  }, []);
   useEffect(() => {
-    setPickupStart(readPickup()?.key ?? null);
-  }, [readPickup]);
-  const recheckPickup = useCallback(() => setPickupNow(readPickup()), [readPickup]);
-  const pickupDirty = pickupStart !== null && pickupNow !== null && pickupNow.key !== pickupStart;
-  const notifyPickup = pickupDirty ? (notifyChoice ?? !pickupNow!.tentative) : false;
+    const form = formRef.current;
+    if (form) setPickupStart(pickupFormState(new FormData(form)).key);
+  }, []);
   const openAtLocal = utcToZonedLocalInput(cycle.orderOpenAt ?? null).slice(0, 10);
   const pickupLocal = utcToZonedLocalInput(cycle.pickupDate);
   const pickup2Local = utcToZonedLocalInput(cycle.pickup2Date);
@@ -746,9 +726,22 @@ export function EditCycleForm({
       : "fixed_per_member",
   );
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
+    const pickup = pickupFormState(fd);
+    const pickupDirty = pickupStart !== null && pickup.key !== pickupStart;
+    // Asked after the change, so it is not missed: a pickup still "da
+    // confermare" may move again, so the message says members are usually
+    // told once it is confirmed. Closing the dialog saves without a notice.
+    const notifyPickup = pickupDirty
+      ? await confirm({
+          title: t.admin.cycle.pickupNotifyTitle,
+          message: pickup.tentative ? t.admin.cycle.pickupNotifyTentative : t.admin.cycle.pickupNotifyConfirmed,
+          confirmLabel: t.admin.cycle.pickupNotifyYes,
+          cancelLabel: t.admin.cycle.pickupNotifyNo,
+        })
+      : false;
     // On a closed cycle we deliberately skip fields that don't make sense to
     // change post-closure (orderCloseAt, accessLevel). Those inputs are also
     // disabled visually so the user doesn't expect them to apply. supplierId
@@ -809,7 +802,7 @@ export function EditCycleForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} onChange={recheckPickup} className="space-y-3">
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-3">
       {isClosed && (
         <div className="rounded-lg border border-primary/30 bg-primary-bg px-3 py-2 text-[12px] leading-snug text-foreground">
           {t.admin.cycle.editClosedBanner}
@@ -847,23 +840,7 @@ export function EditCycleForm({
         defPickup2End={cycle.pickup2EndTime ?? ""}
         defTentative={cycle.pickupTentative ?? false}
         focus={focusPickup}
-        onChanged={recheckPickup}
       />
-      {pickupDirty && (
-        <label className="flex min-h-11 items-start gap-2.5 rounded-lg border border-border bg-tint/[0.03] px-3 py-2 text-[13px] text-foreground">
-          <Checkbox checked={notifyPickup} onCheckedChange={(checked) => setNotifyChoice(checked)} />
-          <span>
-            <span className="font-semibold">{t.admin.cycle.pickupNotifyLabel}</span>
-            <span className="block text-label text-secondary-foreground">
-              {notifyPickup
-                ? t.admin.cycle.pickupNotifyOn
-                : pickupNow!.tentative
-                  ? t.admin.cycle.pickupNotifyOffTentative
-                  : t.admin.cycle.pickupNotifyOff}
-            </span>
-          </span>
-        </label>
-      )}
 
       {shippingMode === "manual" ? (
         <div>

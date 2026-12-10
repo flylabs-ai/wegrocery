@@ -51,7 +51,8 @@ export const FLYLABS_URL = flylabsProductUrl(brand.locale);
 // basket logo sits on its own rounded white plate inside the image: in dark
 // mode Gmail and Outlook darken the mail but not its pictures, and dark
 // lettering on a transparent PNG disappeared (Playbook 7.7, kit email 2.1).
-export const LOGO = { url: "/mail/logo.png", width: 176, height: 48 } as const;
+// Shown small, next to "by flylabs.ai": a detail, not the point of the mail.
+export const LOGO = { url: "/mail/logo.png", width: 116, height: 32 } as const;
 
 export const PREFERENCES_PATH = "/profilo/notifiche";
 

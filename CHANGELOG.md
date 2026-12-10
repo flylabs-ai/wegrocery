@@ -25,7 +25,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 ## [Unreleased]
 
 ### Changed
-- 🔕 **No automatic notice for a pickup still to be confirmed.** When an admin changes a pickup that is still "to be confirmed", whoever ordered is no longer notified on its own. The cycle form asks whether to notify: off for a pickup to be confirmed, on for a confirmed one.
+- 🔕 **No automatic notice for a pickup still to be confirmed.** When an admin changes a pickup that is still "to be confirmed", whoever ordered is no longer notified on its own. Saving a changed pickup asks whether to notify members.
 - 📧 **Clearer emails, dark mode too.** The fact that matters (new pickup, amount, new balance, deadline) sits in a highlighted box, titles say what and which cycle, and the logo at the bottom reads in dark mode as well.
 
 ## [1.60.0] - 2026-12-07
