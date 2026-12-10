@@ -3046,5 +3046,10 @@ ${input.orgName}
     olderNews: "Nouveautés précédentes",
     adminBadge: "Admin",
     adminLegend: "Les points marqués Admin concernent ceux qui gèrent le groupe : les membres ne les voient pas.",
+    currentLabel: "Ce mois-ci · mis à jour au fil de l'eau",
+    currentText: (m: { month: string; next: string } | null) =>
+      m
+        ? `Déjà disponibles, ces nouveautés rejoindront le récapitulatif de ${m.month}, publié début ${m.next}.`
+        : "Déjà disponibles, ces nouveautés rejoindront le récapitulatif du mois, publié début du mois prochain.",
   },
 };

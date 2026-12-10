@@ -8,10 +8,14 @@ import type { ChangelogLanguage, ChangelogVersion } from "./changelog";
 // the range of releases it sums up, so the full CHANGELOG (technical bullets
 // included) stays one tap away under "Technical details and versions".
 //
-// FlyLabs Kit registry module `changelog` 2.0, plus a WeGrocery extension to
-// propose to the kit: an item may start with `[admin]` (same tag in both
-// languages) when only whoever runs the group needs it; `newsFor` hides those
-// from members. The page body is components/news-view.tsx.
+// FlyLabs Kit registry module `changelog` 2.2. Copy it to lib/news.ts.
+// 2.1 (from WeGrocery): an item may start with `[admin]` (same tag in both
+// languages) when only whoever runs the account needs it; `newsFor` hides
+// those from everyone else and drops a digest left empty.
+// 2.2: an optional `## [in-corso] <Month YYYY>` section on top (`[in-progress]`
+// in NEWS.md) lists what already shipped this month and will flow into the
+// next digest. It is updated at each release with user-facing items, never
+// lights the "new" badge, and becomes the digest at month close.
 
 export const NEWS_FILES: Record<ChangelogLanguage, string> = {
   it: "NOVITA.md",
@@ -30,8 +34,8 @@ const KIND_BY_HEADING: Record<string, NewsKind> = {
   fixes: "fixes",
 };
 
-/** Who an item is for: everyone, or only whoever runs the group
- * (admins and order referents). Written as a leading `[admin]` tag. */
+/** Who an item is for: everyone, or only whoever runs the account
+ * (the app decides who: admins in WeGrocery, the owner in Stellar). Written as a leading `[admin]` tag. */
 export type NewsAudience = "all" | "admin";
 
 export type NewsItem = {
@@ -137,6 +141,161 @@ function parseItem(raw: string): NewsItem {
   const bold = rest.match(BOLD_TITLE);
   if (!bold) return { emoji, title: "", body: rest.trim(), audience };
   return { emoji, title: bold[1].trim().replace(/[.:]$/, ""), body: bold[2].trim(), audience };
+}
+
+// ---------------------------------------------------------------------------
+// The month in progress (2.2).
+
+/** `[in-corso]` in NOVITA.md, `[in-progress]` in NEWS.md (either is read). */
+const CURRENT_HEADING = /^\[(?:in-corso|in-progress)\]\s+(.+)$/i;
+
+/** What already shipped this month, before its digest is written. */
+export type NewsCurrent = {
+  /** "Dicembre 2026": the month the items will be summed up in. */
+  title: string;
+  /** Releases so far, inclusive, when the section has a "Versioni:" line. */
+  fromVersion: string | null;
+  toVersion: string | null;
+  /** One flat list: no highlights yet, that choice is made at month close. */
+  items: NewsItem[];
+  /** "### ..." headings found in the section, for the lint (none allowed). */
+  unknownSections: string[];
+  /** True when a dated digest comes before it in the file. */
+  misplaced: boolean;
+  /** How many `[in-corso]` sections the file has (more than one is an error). */
+  count: number;
+};
+
+/** Pure parser for the month-in-progress section. Null when there is none. */
+export function parseCurrentNews(md: string): NewsCurrent | null {
+  const blocks = `\n${md.replace(/\r\n/g, "\n")}`.split(/\n## /).slice(1);
+  let current: NewsCurrent | null = null;
+  let count = 0;
+  let digestSeen = false;
+  for (const block of blocks) {
+    const lines = block.split("\n");
+    const first = lines[0].trim();
+    if (DIGEST_HEADING.test(first)) {
+      digestSeen = true;
+      continue;
+    }
+    const heading = first.match(CURRENT_HEADING);
+    if (!heading) continue;
+    count++;
+    if (current) continue;
+    current = {
+      title: heading[1].trim(),
+      fromVersion: null,
+      toVersion: null,
+      items: [],
+      unknownSections: [],
+      misplaced: digestSeen,
+      count: 0,
+    };
+    for (const raw of lines.slice(1)) {
+      const line = raw.trimEnd();
+      if (line.startsWith("### ")) {
+        current.unknownSections.push(line.slice(4).trim());
+        continue;
+      }
+      const versions = line.trim().match(VERSIONS_LINE);
+      if (versions) {
+        current.fromVersion = versions[1];
+        current.toVersion = versions[2];
+        continue;
+      }
+      if (line.startsWith("- ")) current.items.push(parseItem(line.slice(2).trim()));
+    }
+  }
+  if (current) current.count = count;
+  return current;
+}
+
+export async function loadCurrentNews(lang: ChangelogLanguage): Promise<NewsCurrent | null> {
+  const filePath = path.join(/*turbopackIgnore: true*/ process.cwd(), NEWS_FILES[lang]);
+  try {
+    return parseCurrentNews(await readFile(filePath, "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+/** The month in progress for one reader: members lose `[admin]` items, and
+ * get null when nothing is left for them. */
+export function currentNewsFor(current: NewsCurrent | null, viewer: NewsViewer): NewsCurrent | null {
+  if (!current) return null;
+  if (viewer === "admin") return current.items.length > 0 ? current : null;
+  const items = current.items.filter((i) => i.audience !== "admin");
+  return items.length > 0 ? { ...current, items } : null;
+}
+
+const MONTHS: Record<ChangelogLanguage, string[]> = {
+  it: ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+};
+
+/** The month named in a title ("Dicembre 2026", "December 2026") and the one
+ * after it, written for a sentence; null when the title names no month. */
+export function monthNames(title: string, lang: ChangelogLanguage): { month: string; next: string } | null {
+  const lower = title.toLowerCase();
+  for (const l of ["it", "en"] as const) {
+    const index = MONTHS[l].findIndex((m) => new RegExp(`(^|[^\\p{L}])${m.toLowerCase()}($|[^\\p{L}])`, "u").test(lower));
+    if (index >= 0) return { month: MONTHS[lang][index], next: MONTHS[lang][(index + 1) % 12] };
+  }
+  return null;
+}
+
+/** At most this many lines in the month in progress: past it, it is time to
+ * group them (or to write a mid-month digest for a big change). */
+export const CURRENT_NEWS_MAX_ITEMS = 12;
+
+/** Problems in the month-in-progress section, one readable line each. Same
+ * writing rules as a digest item; one flat list, on top of the file. */
+export function lintCurrentNews(
+  current: NewsCurrent | null,
+  digests: NewsDigest[] = [],
+  bannedTerms: readonly string[] = NEWS_BANNED_TERMS,
+): string[] {
+  if (!current) return [];
+  const at = `[in-corso] ${current.title}`;
+  const problems: string[] = [];
+  if (current.count > 1) problems.push(`${at}: ${current.count} month-in-progress sections, keep one`);
+  if (current.misplaced) problems.push(`${at}: must come before every digest`);
+  for (const s of current.unknownSections) problems.push(`${at}: no sections inside, found "${s}"`);
+  if (!monthNames(current.title, "it")) problems.push(`${at}: the title must name the month, e.g. "Dicembre 2026"`);
+  if (current.items.length === 0) problems.push(`${at}: empty, remove the section until something ships`);
+  if (current.items.length > CURRENT_NEWS_MAX_ITEMS)
+    problems.push(`${at}: ${current.items.length} items, max ${CURRENT_NEWS_MAX_ITEMS}: group them`);
+  const latest = digests[0];
+  if (current.fromVersion && latest?.toVersion && compareVersions(current.fromVersion, latest.toVersion) <= 0)
+    problems.push(`${at}: starts at ${current.fromVersion}, already in the digest up to ${latest.toVersion}`);
+  if (latest && current.title.toLowerCase() === latest.title.toLowerCase())
+    problems.push(`${at}: the digest of ${latest.title} is out, empty this section`);
+  // Same item rules as a digest: reuse lintNews on a one-section stand-in.
+  const standIn: NewsDigest = {
+    date: "0000-00-00",
+    title: current.title,
+    fromVersion: "0",
+    toVersion: "0",
+    tagline: null,
+    highlights: [],
+    also: current.items,
+    fixes: [],
+    unknownSections: [],
+  };
+  for (const p of lintNews([standIn], bannedTerms)) {
+    if (/highlights, expected|"also" items, max/.test(p)) continue;
+    problems.push(p.replace("[0000-00-00] also", at).replace("[0000-00-00]", at));
+  }
+  return problems;
+}
+
+/** Shape of the month in progress, compared across languages. */
+export function currentNewsShape(current: NewsCurrent | null): string {
+  if (!current) return "none";
+  const tags = current.items.map((i) => (i.audience === "admin" ? "a" : "-")).join("");
+  return `${current.fromVersion ?? "?"}-${current.toVersion ?? "?"} ${current.items.length} ${tags}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -278,8 +437,12 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
-/** The released versions a digest sums up, newest first, as in the CHANGELOG. */
-export function versionsOf(digest: NewsDigest, versions: ChangelogVersion[]): ChangelogVersion[] {
+/** The released versions a digest (or the month in progress) sums up,
+ * newest first, as in the CHANGELOG. */
+export function versionsOf(
+  digest: Pick<NewsDigest, "fromVersion" | "toVersion">,
+  versions: ChangelogVersion[],
+): ChangelogVersion[] {
   const { fromVersion, toVersion } = digest;
   if (!fromVersion || !toVersion) return [];
   return versions.filter(

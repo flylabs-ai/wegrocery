@@ -4,7 +4,15 @@ import { UiIcon } from "@/components/ui-icon";
 import { en } from "@/lib/i18n/en";
 import { it } from "@/lib/i18n/it";
 import { splitInlineBold, type ChangelogLanguage, type ChangelogVersion } from "@/lib/changelog";
-import { hasAdminItems, versionsOf, type NewsDigest, type NewsItem, type NewsViewer } from "@/lib/news";
+import {
+  hasAdminItems,
+  monthNames,
+  versionsOf,
+  type NewsCurrent,
+  type NewsDigest,
+  type NewsItem,
+  type NewsViewer,
+} from "@/lib/news";
 
 // The /changelog page body from changelog 2.0 (Playbook 4.6 and 4.7): one
 // digest a month, the newest open, up to three highlights as cards, the
@@ -24,16 +32,23 @@ import { hasAdminItems, versionsOf, type NewsDigest, type NewsItem, type NewsVie
 // a member never gets them, nor the releases fold (the CHANGELOG mixes admin
 // and technical changes in).
 
+// The month in progress (kit changelog 2.2): a lighter block on top with what
+// already shipped this month and will flow into its digest. It never lights
+// the Profile dot, which stays with the digests.
+
 const STRINGS: Record<ChangelogLanguage, typeof it.changelog> = { it: it.changelog, en: en.changelog };
 
 export function NewsView({
   digests,
+  current = null,
   versions,
   lang,
   viewer,
 }: {
   /** Already filtered for the viewer (`newsFor`). */
   digests: NewsDigest[];
+  /** The month in progress, already filtered (`currentNewsFor`). */
+  current?: NewsCurrent | null;
   /** The full CHANGELOG of the same language, technical bullets included. */
   versions: ChangelogVersion[];
   lang: ChangelogLanguage;
@@ -51,12 +66,14 @@ export function NewsView({
         <LanguageToggle current={lang} />
       </div>
 
-      {viewer === "admin" && digests.some(hasAdminItems) && (
+      {viewer === "admin" && (digests.some(hasAdminItems) || current?.items.some((i) => i.audience === "admin")) && (
         <p className="mb-4 flex items-start gap-2 text-label leading-[1.45] text-secondary-foreground">
           <AdminChip label={t.adminBadge} />
           <span>{t.adminLegend}</span>
         </p>
       )}
+
+      {current && <CurrentMonth current={current} versions={versions} lang={lang} viewer={viewer} />}
 
       {latest && <Digest digest={latest} versions={versions} lang={lang} viewer={viewer} />}
 
@@ -172,6 +189,51 @@ function Digest({
       </header>
       <div className="px-4 py-4">{content}</div>
     </article>
+  );
+}
+
+// What already shipped this month: dashed and without cards, so it reads as
+// a draft of the next digest; admins also get the releases so far.
+function CurrentMonth({
+  current,
+  versions,
+  lang,
+  viewer,
+}: {
+  current: NewsCurrent;
+  versions: ChangelogVersion[];
+  lang: ChangelogLanguage;
+  viewer: NewsViewer;
+}) {
+  const t = STRINGS[lang];
+  const releases = viewer === "admin" ? versionsOf(current, versions) : [];
+  return (
+    <section aria-labelledby="current-news" className="mb-6 rounded-card border border-dashed border-primary-mid bg-card px-4 py-4">
+      <p className="inline-flex items-center gap-1 rounded-full bg-primary-bg px-2 py-0.5 font-mono text-label font-bold uppercase tracking-wide text-primary-text">
+        <span aria-hidden="true">⏳</span>
+        {t.currentLabel}
+      </p>
+      <h2 id="current-news" className="mt-2 text-[15px] font-black tracking-[-0.01em] text-foreground">
+        {current.title}
+      </h2>
+      <p className="mt-1 text-label leading-[1.45] text-secondary-foreground">{t.currentText(monthNames(current.title, lang))}</p>
+      <ul className="mt-3 space-y-2">
+        {current.items.map((item, i) => (
+          <OneLiner key={i} item={item} adminLabel={t.adminBadge} />
+        ))}
+      </ul>
+      {releases.length > 0 && (
+        <div className="mt-4">
+          <Fold icon={<UiIcon name="wrench" className="size-4" />} label={t.details(releases.length)}>
+            <div className="space-y-4">
+              {releases.map((v) => (
+                <Release key={v.version} version={v} badge={t.technicalBadge} />
+              ))}
+            </div>
+          </Fold>
+        </div>
+      )}
+    </section>
   );
 }
 

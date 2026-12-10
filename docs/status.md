@@ -2,24 +2,27 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-10 (version 1.61.0 prepared).
+Last updated: 2026-12-10 (1.61.0 released; month in progress on `staging`).
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.60.0 (2026-12-07) | up to `0058` |
-| Public demo (`main`) | 1.60.0 | up to `0058` |
-| Example brand installation | 1.60.0 | up to `0058` (migrates on build) |
-| Staging (`staging`) | 1.61.0 prepared | up to `0058` (Neon branch `staging`) |
+| Production (`main`) | 1.61.0 (2026-12-10) | up to `0058` |
+| Public demo (`main`) | 1.61.0 | up to `0058` |
+| Example brand installation | 1.61.0 | up to `0058` (migrates on build) |
+| Staging (`staging`) | 1.61.0 + unreleased | up to `0058` (Neon branch `staging`) |
 
 FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
 ## Waiting on `staging` for the next release
 
+- Month in progress on What's new (FlyLabs Kit `changelog` 2.2): `## [in-corso] Dicembre 2026` / `## [in-progress] December 2026` on top of `NOVITA.md` / `NEWS.md`, read by `parseCurrentNews` / `currentNewsFor` (`lib/news.ts`, copied from the kit), linted in `lib/news.test.ts`, shown by `components/news-view.tsx` above the latest digest with "Mese in corso · si aggiorna man mano"; admins get the releases so far folded. Never lights the Profile dot. December so far (1.56.0 - 1.61.0) filled in; each release with member-facing changes updates it, the January digest replaces it. No migration.
+
+## In 1.61.0
+
 - Pickup notice by choice: `adminUpdateCycle` takes `notifyPickup`; without it `shouldNotifyPickup` (`lib/notifications/pickup.ts`) keeps a pickup still "da confermare" quiet and announces a confirmed one. Saving the edit form with pickup fields that differ from how they opened asks in a confirm dialog "Avvisare chi ha ordinato?" (the message says a pickup "da confermare" is usually announced once confirmed; closing it saves without a notice; for a pickup "da confermare" the dialog puts "Non avvisare" forward, kit `ui` 1.1.2 `recommended: "cancel"`). No migration.
 - Notification emails: kit `email` 2.1 (key-facts box, a paragraph of `> ` lines); dispatch inputs take email-only `facts` ("Label: value", labels in `notificationsServer.facts`) for pickup, deadline, opening, open alert, draft reminder, close, cancel, payments, refunds, top-ups, settlement and manual movements; titles read "What: cycle" without quotes. `public/mail/logo.png` is now the basket logo on its own white plate (116x32 shown), readable when mail clients darken the message; the footer is a small line (logo and "by flylabs.ai", both to https://www.flylabs.ai/<locale>/wegrocery, `FLYLABS_PRODUCT_SLUG`, which the in-app signatures use too).
-- Version 1.61.0 (prepared): the two items above.
 
 ## In 1.60.0
 

@@ -3044,5 +3044,10 @@ ${input.orgName}
     olderNews: "Earlier updates",
     adminBadge: "Admin",
     adminLegend: "Items marked Admin are for whoever runs the group: members do not see them.",
+    currentLabel: "This month · updated as we go",
+    currentText: (m: { month: string; next: string } | null) =>
+      m
+        ? `These are already available and will be part of the ${m.month} update, out in early ${m.next}.`
+        : "These are already available and will be part of this month's update, out early next month.",
   },
 };

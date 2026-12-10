@@ -9,12 +9,13 @@ import { requireUserSession } from "@/lib/auth/session";
 import { loadChangelog, readShowTechnical, type ChangelogLanguage } from "@/lib/changelog";
 import { en } from "@/lib/i18n/en";
 import { it } from "@/lib/i18n/it";
-import { loadNews, newsFor } from "@/lib/news";
+import { currentNewsFor, loadCurrentNews, loadNews, newsFor } from "@/lib/news";
 
 type SearchParams = Promise<{ lang?: string; tech?: string | string[] }>;
 
 // What's new (Playbook 4.5, 4.6 and 4.7): the FlyLabs Kit `changelog` module
-// 2.0 in the app shell. One digest a month (NOVITA.md / NEWS.md), every
+// 2.2 in the app shell. One digest a month (NOVITA.md / NEWS.md), with the
+// month in progress on top (its `[in-corso]` section), every
 // release of the period under "Technical details". Without digest files the
 // page falls back to the 1.0 view, one block per release.
 export default async function ChangelogPage({ searchParams }: { searchParams: SearchParams }) {
@@ -28,8 +29,10 @@ export default async function ChangelogPage({ searchParams }: { searchParams: Se
   // Admins and order referents see every item, the admin ones marked; members
   // only what is for them (items tagged [admin] in NOVITA.md / NEWS.md).
   const viewer = admin ? "admin" : "member";
-  const [allDigests, versions] = await Promise.all([loadNews(lang), loadChangelog(lang)]);
+  const [allDigests, allCurrent, versions] = await Promise.all([loadNews(lang), loadCurrentNews(lang), loadChangelog(lang)]);
   const digests = newsFor(allDigests, viewer);
+  // The month in progress (kit changelog 2.2): on top, never on the dot.
+  const current = currentNewsFor(allCurrent, viewer);
   const t = (lang === "it" ? it : en).changelog;
 
   return (
@@ -43,7 +46,7 @@ export default async function ChangelogPage({ searchParams }: { searchParams: Se
       {allDigests.length > 0 ? (
         <>
           <NewsSeen latest={digests[0]?.date} />
-          <NewsView digests={digests} versions={versions} lang={lang} viewer={viewer} />
+          <NewsView digests={digests} current={current} versions={versions} lang={lang} viewer={viewer} />
         </>
       ) : (
         <ChangelogView versions={versions} lang={lang} showTechnical={readShowTechnical(tech)} />

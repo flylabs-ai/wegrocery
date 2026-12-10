@@ -2,6 +2,21 @@
 
 Ogni mese, le cose nuove che puoi usare. L'elenco completo delle versioni è in CHANGELOG.it.md.
 
+## [in-corso] Dicembre 2026
+Versioni: 1.56.0 - 1.61.0
+
+- ⏱️ **La pagina Ordine dice quanto manca.** Le date del ciclo in fila e il conto alla rovescia alla chiusura.
+- 🔔 **Preferenze notifiche più semplici.** Quattro gruppi invece di sette; ciò che muove i tuoi soldi arriva anche via email.
+- 🏦 **Addebito bancario senza sorprese.** Si sceglie solo se il ciclo chiude abbastanza tardi, e l'ordine dice che il pagamento è in attesa.
+- 🧾 **Il totale vero dell'ordine in Home.** Spese di preparazione e spedizione comprese, come nella pagina Ordine.
+- 📧 **Email più chiare, anche in tema scuro.** Il dato che conta, come ritiro, importo o saldo, sta in un riquadro in evidenza.
+- 📰 **Novità una volta al mese.** Un riepilogo con le cose in evidenza, e ognuno vede solo quelle che lo riguardano.
+- 🌐 **Il sito del produttore.** Nella pagina Ordine trovi il link al sito del fornitore, se l'admin l'ha aggiunto.
+- 📅 **Il calendario si apre sul ciclo toccato.** Da "In arrivo" in Home arrivi proprio a quel ciclo, nel suo mese.
+- 🗑️ **"Cancella ordine" funziona anche su tablet e computer.** Il pulsante di conferma non esce più dalla finestra.
+- [admin] 🔕 **Ritiro da confermare senza avvisi automatici.** Quando salvi un ritiro cambiato, l'app ti chiede se avvisare i soci.
+- [admin] 🏦 **Bozze pagate con addebito bancario.** In Ordini, Bozze vedi chi ha già pagato e aspetta la banca.
+
 ## [2026-12-01] Novembre 2026
 Versioni: 1.43.0 - 1.55.1
 

@@ -3045,5 +3045,10 @@ ${input.orgName}
     olderNews: "Novedades anteriores",
     adminBadge: "Admin",
     adminLegend: "Los puntos marcados Admin son para quien gestiona el grupo: los socios no los ven.",
+    currentLabel: "Este mes · se actualiza sobre la marcha",
+    currentText: (m: { month: string; next: string } | null) =>
+      m
+        ? `Ya están disponibles y entrarán en el resumen de ${m.month}, que sale a principios de ${m.next}.`
+        : "Ya están disponibles y entrarán en el resumen del mes, que sale a principios del mes siguiente.",
   },
 };
