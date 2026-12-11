@@ -32,6 +32,8 @@ export type LedgerMovement = {
   type: string;
   amount: string | number;
   paymentId: string | null;
+  // payment_mode of the cycle the row belongs to, when known.
+  cyclePaymentMode?: string | null;
 };
 
 // What kind of movement a ledger row is, for its label and its icon. A
@@ -71,6 +73,8 @@ export function movementKind(entry: LedgerMovement): MovementKind {
     case "handling_charge":
       return "handling";
     case "correction":
+      // A price recalculation of a card cycle moves no money: not a refund.
+      if (entry.cyclePaymentMode === "per_order" && !entry.paymentId) return "adjustment";
       if (amount > 0) return "refund";
       return entry.paymentId ? "online_refund" : "adjustment";
     case "refund_failed":
