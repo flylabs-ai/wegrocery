@@ -5,9 +5,9 @@ import { MovementIcon } from "@/components/movement-icon";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/app-ui/sheet";
 import { t, type Strings } from "@/lib/i18n";
-import { formatDateTime, formatSignedMoney } from "@/lib/i18n/format";
+import { formatDateTime, formatMoney, formatSignedMoney } from "@/lib/i18n/format";
 import { MANUAL_PAYMENT_METHODS } from "@/lib/ledger";
-import { memberMovementView } from "@/lib/member-movement";
+import { memberMovementView, type MovementPart } from "@/lib/member-movement";
 import { movementDateHasTime, movementKind, movementLabel, type MovementRecorder } from "@/lib/movement-label";
 
 // A ledger row as the Storico detail shows it (built in app/storico/page.tsx).
@@ -20,6 +20,8 @@ export type MovementDetail = {
   cycleId: string | null;
   cycleTitle: string | null;
   cyclePaymentMode?: string | null;
+  // A folded row (the per-product recalculation of one moment): its lines.
+  parts?: MovementPart[];
   method: string | null;
   externalRef: string | null;
   paymentStatus: string | null;
@@ -85,6 +87,13 @@ function detailRows(entry: MovementDetail, onShowCycle: (cycleId: string) => voi
     rows.push({ label: h.detailReference, value: <span className="tabular-nums">{entry.externalRef}</span> });
   }
   if (entry.paymentId) rows.push({ label: h.detailPaymentStatus, value: paymentStatusLabel(entry.paymentStatus) });
+  if (memberMovementView(entry).accounting) rows.push({ label: h.detailKind, value: h.accountingNote });
+  for (const part of entry.parts ?? []) {
+    rows.push({
+      label: part.note?.trim() || h.otherMovement,
+      value: <span className="tabular-nums">{part.amount < 0 ? formatSignedMoney(part.amount) : formatMoney(part.amount)}</span>,
+    });
+  }
   if (memberMovementView(entry).card) {
     rows.push({ label: h.detailChannel, value: h.channelCard });
     if (entry.type === "order_refund") rows.push({ label: h.detailArrival, value: h.refundArrival });
@@ -97,14 +106,12 @@ export function MovementDetailDialog({
   entry,
   onClose,
   onShowCycle,
-  ledgerSigns = false,
 }: {
-  ledgerSigns?: boolean;
   entry: MovementDetail | null;
   onClose: () => void;
   onShowCycle: (cycleId: string) => void;
 }) {
-  const incoming = entry ? memberMovementView(entry, { ledgerSigns }).amount >= 0 : true;
+  const incoming = entry ? memberMovementView(entry).amount >= 0 : true;
   return (
     <Sheet
       open={entry !== null}
@@ -113,7 +120,7 @@ export function MovementDetailDialog({
       title={
         entry && (
           <span className="flex items-center gap-3">
-            <MovementIcon kind={movementKind(entry)} incoming={incoming} />
+            <MovementIcon kind={movementKind(entry)} incoming={incoming} neutral={memberMovementView(entry).accounting} />
             {movementLabel(entry, t.history)}
           </span>
         )
@@ -124,24 +131,24 @@ export function MovementDetailDialog({
         </Button>
       }
     >
-      {entry && <MovementDetailBody entry={entry} onShowCycle={onShowCycle} ledgerSigns={ledgerSigns} />}
+      {entry && <MovementDetailBody entry={entry} onShowCycle={onShowCycle} />}
     </Sheet>
   );
 }
 
 // The amount and the rows, shared by the sheet (phones, tablets) and the
 // panel beside the list (from lg).
-function MovementDetailBody({ entry, onShowCycle, ledgerSigns }: { entry: MovementDetail; onShowCycle: (cycleId: string) => void; ledgerSigns: boolean }) {
-  const view = memberMovementView(entry, { ledgerSigns });
+function MovementDetailBody({ entry, onShowCycle }: { entry: MovementDetail; onShowCycle: (cycleId: string) => void }) {
+  const view = memberMovementView(entry);
   const incoming = view.amount >= 0;
   return (
     <>
       <p
         className={`tabular-nums text-[26px] font-black tracking-[-0.03em] ${
-          incoming ? "text-accent-text" : "text-destructive"
+          view.accounting ? "text-secondary-foreground" : incoming ? "text-accent-text" : "text-destructive"
         }`}
       >
-        {formatSignedMoney(view.amount)}
+        {view.accounting ? (view.amount < 0 ? formatSignedMoney(view.amount) : formatMoney(view.amount)) : formatSignedMoney(view.amount)}
       </p>
       <dl className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">
         {detailRows(entry, onShowCycle).map((row) => (
@@ -162,21 +169,19 @@ export function MovementDetailPanel({
   entry,
   onClose,
   onShowCycle,
-  ledgerSigns = false,
 }: {
-  ledgerSigns?: boolean;
   entry: MovementDetail;
   onClose: () => void;
   onShowCycle: (cycleId: string) => void;
 }) {
-  const incoming = memberMovementView(entry, { ledgerSigns }).amount >= 0;
+  const incoming = memberMovementView(entry).amount >= 0;
   return (
     <section aria-labelledby="movement-detail-title" className="rounded-card border border-border bg-background p-4 shadow-card">
       <h2 id="movement-detail-title" className="mb-3 flex items-center gap-3 text-[15px] font-bold text-foreground">
-        <MovementIcon kind={movementKind(entry)} incoming={incoming} />
+        <MovementIcon kind={movementKind(entry)} incoming={incoming} neutral={memberMovementView(entry).accounting} />
         {movementLabel(entry, t.history)}
       </h2>
-      <MovementDetailBody entry={entry} onShowCycle={onShowCycle} ledgerSigns={ledgerSigns} />
+      <MovementDetailBody entry={entry} onShowCycle={onShowCycle} />
       <Button variant="outline" block className="mt-4" onClick={onClose}>
         {t.common.close}
       </Button>

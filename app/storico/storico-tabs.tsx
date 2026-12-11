@@ -9,7 +9,7 @@ import { formatDateTime, formatNumber, formatSignedMoney } from "@/lib/i18n/form
 import { formatDate, formatEur, memberProductEmoji } from "@/lib/utils";
 import type { CycleHistoryEntry, HistoryBadge } from "@/lib/cycle-history";
 import { BalanceSummary } from "@/components/balance/balance-summary";
-import { memberMovementView } from "@/lib/member-movement";
+import { foldCardCorrections, memberMovementView } from "@/lib/member-movement";
 import { MovementRow } from "@/components/movement-row";
 import { useWide } from "@/lib/ui/use-wide";
 import { Button } from "@/components/ui/button";
@@ -67,7 +67,9 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
   // Movimenti: the card flows with the member's sign; the accounting view adds
   // the costs of the card cycles and keeps the ledger's signs.
   const [accounting, setAccounting] = useState(false);
-  const shownMovements = accounting ? movements : movements.filter((e) => !memberMovementView(e).accounting);
+  const shownMovements = accounting
+    ? foldCardCorrections(movements)
+    : movements.filter((e) => !memberMovementView(e).accounting);
   // The cycle card to bring into view: the notification deep link on arrival,
   // or the cycle picked from a movement's detail.
   const [scrollTarget, setScrollTarget] = useState<string | null>(deepLinkCycleId);
@@ -232,7 +234,6 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
                 <MovementRow
                   key={e.entryId}
                   entry={e}
-                  ledgerSigns={accounting}
                   inset
                   onSelect={() => setSelected(e)}
                   selected={wide && selected?.entryId === e.entryId}
@@ -244,7 +245,7 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
           {/* From lg: the selected movement, else the balance. */}
           <div className="hidden lg:sticky lg:top-4 lg:block">
             {wide && selected ? (
-              <MovementDetailPanel entry={selected} onClose={() => setSelected(null)} onShowCycle={showCycle} ledgerSigns={accounting} />
+              <MovementDetailPanel entry={selected} onClose={() => setSelected(null)} onShowCycle={showCycle} />
             ) : (
               <BalanceSummary label={t.history.walletBalance} balance={balance} />
             )}
@@ -252,7 +253,7 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
         </div>
       )}
 
-      <MovementDetailDialog entry={wide ? null : selected} onClose={() => setSelected(null)} onShowCycle={showCycle} ledgerSigns={accounting} />
+      <MovementDetailDialog entry={wide ? null : selected} onClose={() => setSelected(null)} onShowCycle={showCycle} />
       <Sheet
         open={sheetCycle !== null}
         onRequestClose={() => setSheetCycleId(null)}
