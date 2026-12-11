@@ -105,6 +105,60 @@ function facts(text: string, margin: string, r: Render): string | null {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:${margin}"><tr><td style="padding:14px 16px;background:${c.background};border:1px solid ${config.theme.border};border-left:4px solid ${c.primary};border-radius:12px;font-family:${FONT}">${rows}</td></tr></table>`;
 }
 
+// 2.2: a paragraph may open with "## Section" (a small label above it), and
+// its lines may be an amounts summary or a list:
+// "| Prodotti: 71,30 €" is a row, label left and value right; "|= Totale: 80,29 €"
+// is the bold total under a rule. "• testo" lines are a list with a hanging indent.
+const SECTION_LINE = /^##\s+(\S.*)$/;
+const ROW_LINE = /^\|(=?)\s?(.*)$/;
+const ROW_PAIR = /^(.{1,60}?):\s+(\S.*)$/;
+const BULLET_LINE = /^•\s+(\S.*)$/;
+
+function rows(lines: string[], margin: string, r: Render): string | null {
+  if (!lines.every((line) => ROW_LINE.test(line))) return null;
+  const fg = r.config.theme.foreground;
+  const cells = lines
+    .map((line) => {
+      const [, total, rest] = ROW_LINE.exec(line)!;
+      const pair = ROW_PAIR.exec(rest.trim());
+      const label = escapeHtml(pair ? pair[1] : rest.trim());
+      const value = pair ? escapeHtml(pair[2]) : "";
+      const style = total
+        ? `padding:8px 0 0 0;border-top:1px solid ${r.config.theme.border};font-weight:700;color:${fg}`
+        : `padding:4px 0;color:${fg}`;
+      return `<tr><td style="${style}">${label}</td><td align="right" style="${style};padding-left:12px;white-space:nowrap">${value}</td></tr>`;
+    })
+    .join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:${margin};font-family:${FONT};font-size:15px;line-height:22px">${cells}</table>`;
+}
+
+function bullets(lines: string[], margin: string, r: Render): string | null {
+  if (!lines.every((line) => BULLET_LINE.test(line))) return null;
+  const items = lines
+    .map((line, i) => {
+      const text = linkify(escapeHtml(BULLET_LINE.exec(line)![1]), r.colors.primaryText);
+      const top = i === 0 ? "0" : "6px";
+      return `<tr><td style="padding:${top} 8px 0 0;vertical-align:top;color:${r.colors.mutedForeground}">•</td><td style="padding:${top} 0 0 0;vertical-align:top">${text}</td></tr>`;
+    })
+    .join("");
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:${margin};font-family:${FONT};font-size:15px;line-height:22px;color:${r.config.theme.foreground}">${items}</table>`;
+}
+
+function section(text: string, margin: string, r: Render): string | null {
+  const lines = text.split("\n");
+  const head = SECTION_LINE.exec(lines[0]);
+  const body = head ? lines.slice(1) : lines;
+  if (body.length === 0) return null;
+  const inner = rows(body, "0", r) ?? bullets(body, "0", r);
+  if (!inner && !head) return null;
+  const content =
+    inner ?? `<p style="margin:0">${body.map((line) => linkify(escapeHtml(line), r.colors.primaryText)).join("<br>")}</p>`;
+  const label = head
+    ? `<div style="margin:0 0 6px 0;font-size:13px;line-height:18px;font-weight:600;color:${r.colors.mutedForeground}">${escapeHtml(head[1])}</div>`
+    : "";
+  return `<div style="margin:${margin}">${label}${content}</div>`;
+}
+
 type Render = { baseUrl: string; colors: EmailColors; config: EmailConfig };
 
 function button(href: string, label: string, c: EmailColors): string {
@@ -120,6 +174,8 @@ function paragraph(text: string, margin: string, r: Render): string {
   }
   const fact = facts(text, margin, r);
   if (fact) return fact;
+  const block = section(text, margin, r);
+  if (block) return block;
   const link = LINK_LINE.exec(text);
   if (link) {
     const url = link[2].replace(TRAILING, "");

@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
 import { formatPickupSlot } from "@/lib/i18n/deadline";
 import { getAppBaseUrl } from "./base-url";
+import { emailSectionsText, type EmailSection } from "@/lib/notifications/email-sections";
 
 type SupplierEmailInput = {
   cycleTitle: string;
@@ -49,6 +50,8 @@ export function notificationEmail(
     href?: string | null;
     /** The key facts, "Label: value", boxed above the sentence (kit email 2.1). */
     facts?: readonly string[] | null;
+    /** Amounts summary and next steps under the sentence (kit email 2.2). */
+    sections?: readonly EmailSection[] | null;
   },
   identity: Pick<BrandConfig, "appName" | "orgName"> = brand,
 ): { subject: string; text: string; heading: string } {
@@ -59,6 +62,7 @@ export function notificationEmail(
   const lines: string[] = [];
   if (facts.length > 0) lines.push(facts.map((f) => `> ${f}`).join("\n"), "");
   lines.push(input.body, "");
+  for (const section of emailSectionsText(input.sections)) lines.push(section, "");
   if (baseUrl && input.href) {
     lines.push(t.email.notificationCta(`${baseUrl}${input.href}`), "");
   }

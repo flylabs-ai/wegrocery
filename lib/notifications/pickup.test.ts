@@ -42,7 +42,7 @@ describe("pickupNotice", () => {
   });
 
   it("says when the pickup no longer has a date", () => {
-    expect(pickupNotice("Verdura", wed(), NONE)?.body).toContain("Verdura");
+    expect(pickupNotice("Verdura", wed(), NONE)?.title).toContain("Verdura");
   });
 
   it("is null when the pickup did not change", () => {
@@ -57,7 +57,7 @@ describe("a pickup da confermare", () => {
     expect(pickupChange({ ...at, pickupTentative: true }, { ...at, pickupTentative: false })).toBe("confirmed");
     const notice = pickupNotice("Formaggi", { ...at, pickupTentative: true }, at);
     expect(notice?.title).toContain("Formaggi");
-    expect(notice?.body).toContain("Formaggi");
+    expect(notice?.body).toContain("confirmed");
   });
 
   it("is a change when the date moves too, and nothing when the mark stays", () => {

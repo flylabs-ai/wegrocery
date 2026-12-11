@@ -10,7 +10,7 @@
     "changelog": "2.2",
     "console": "1.1",
     "email": {
-      "version": "2.1",
+      "version": "2.2",
       "path": "lib/email"
     },
     "firma": "1.1",

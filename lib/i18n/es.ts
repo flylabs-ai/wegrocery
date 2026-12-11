@@ -2577,32 +2577,47 @@ export const es: Strings = {
       due: "Pendiente de pago",
       shipping: "Nueva cuota de envío",
     },
+    /** Email-only labels: amounts summary and next steps (kit email 2.2). */
+    mail: {
+      whatYouPaid: "Lo que has pagado",
+      whatYouWereCharged: "Lo que se te ha cobrado",
+      next: "Qué pasa ahora",
+      products: "Productos",
+      order: "Pedido",
+      shipping: "Envío",
+      fee: "Cuota de preparación",
+      deposit: "Depósito por pesaje",
+      previousBalance: "Saldo anterior",
+      walletCredit: "Crédito del monedero",
+      alreadyPaid: "Ya pagado antes",
+      totalPaid: "Total pagado",
+      totalCharged: "Total cobrado",
+      settleProducts: "Después del pesaje del proveedor, si los productos o el envío cuestan más o menos, se ajusta la diferencia.",
+      depositBack: "La parte no usada del depósito por pesaje vuelve a tu tarjeta.",
+      settleDifference: "Al cerrar las cuentas se ajusta la diferencia con lo que has pagado.",
+      weighing: "El proveedor pesa los productos y envía la hoja: entonces el coste es definitivo.",
+    },
     draftReminderTitle: (title: string) => `Pedido por confirmar: ${title}`,
-    draftReminderNewWallet: (title: string, deadline: string, action: string) =>
-      `Tienes un pedido sin confirmar para "${title}". Pulsa "${action}" antes de ${deadline}. Si no lo confirmas, el pedido no se enviará.`,
-    draftReminderNewCard: (title: string, deadline: string, action: string) =>
-      `Tienes un pedido sin pagar para "${title}". Pulsa "${action}" y completa el pago con tarjeta antes de ${deadline}. Si no completas el pago, el pedido no se enviará.`,
-    draftReminderChangesWallet: (title: string, deadline: string, action: string) =>
-      `Tienes cambios sin confirmar para "${title}". Pulsa "${action}" antes de ${deadline}. Si no los confirmas, el pedido ya confirmado sigue siendo válido.`,
-    draftReminderChangesCard: (title: string, deadline: string, action: string) =>
-      `Tienes cambios sin confirmar para "${title}". Pulsa "${action}" y completa el pago con tarjeta antes de ${deadline}. Si no completas el pago, el pedido ya confirmado sigue siendo válido.`,
+    draftReminderNewWallet: (deadline: string, action: string) =>
+      `Tienes un pedido sin confirmar. Pulsa "${action}" antes de ${deadline}: si no lo confirmas, el pedido no se enviará.`,
+    draftReminderNewCard: (deadline: string, action: string) =>
+      `Tienes un pedido sin pagar. Pulsa "${action}" y completa el pago con tarjeta antes de ${deadline}: si no pagas, el pedido no se enviará.`,
+    draftReminderChangesWallet: (deadline: string, action: string) =>
+      `Tienes cambios sin confirmar en tu pedido. Pulsa "${action}" antes de ${deadline}: si no los confirmas, sigue valiendo el pedido ya confirmado.`,
+    draftReminderChangesCard: (deadline: string, action: string) =>
+      `Tienes cambios sin confirmar en tu pedido. Pulsa "${action}" y completa el pago con tarjeta antes de ${deadline}: si no pagas, sigue valiendo el pedido ya confirmado.`,
     openAlertTitle: (title: string) => `Ya se puede pedir: ${title}`,
-    openAlertBody: (title: string, deadline: string) => `Pediste que te avisáramos: puedes pedir "${title}" hasta el ${deadline}.`,
+    openAlertBody: (deadline: string) => `Pediste que te avisáramos: ya puedes pedir hasta el ${deadline}.`,
     orderClosedTitle: (title: string) => `Pedido cerrado: ${title}`,
-    orderClosedBody: (title: string, total: string) =>
-      `"${title}" se ha cerrado. Se te han cobrado ${total}.`,
-    orderClosedBodyWithShipping: (title: string, total: string, order: string, shipping: string) =>
-      `"${title}" se ha cerrado. Se te han cobrado ${total} (pedido ${order} + envío ${shipping}).`,
-    orderClosedBodyWithFee: (title: string, total: string, order: string, shipping: string | null, fee: string) =>
-      `"${title}" se ha cerrado. Se te han cobrado ${total} (pedido ${order}${shipping ? ` + envío ${shipping}` : ""} + cuota de preparación del pedido ${fee}).`,
-    orderClosedPerOrderBody: (title: string, total: string) =>
-      `"${title}" está cerrado. Tu pedido cuesta ${total} por ahora: es provisional hasta el pesaje y la hoja del proveedor. Cuando se liquide el ciclo, la diferencia con lo que pagaste se ajusta.`,
-    orderClosedWithDistintaBody: (title: string, total: string) =>
-      `"${title}" se ha cerrado. Con los pesos del proveedor se te han cobrado ${total}.`,
-    orderClosedWithDistintaPerOrderBody: (title: string, total: string) =>
-      `"${title}" está cerrado. Con los pesos del proveedor tu pedido cuesta ${total}. Cuando se liquide el ciclo, la diferencia con lo que pagaste se ajusta.`,
-    cycleCancelledPerOrderBody: (title: string, reason: string) =>
-      `El ciclo "${title}" se ha anulado: ${reason}. Lo que pagaste vuelve a tu tarjeta cuando se liquide el ciclo.`,
+    orderClosedBody: (total: string) => `Los pedidos están cerrados: se te han cobrado ${total} del saldo.`,
+    orderClosedPerOrderBody: (total: string) =>
+      `Los pedidos están cerrados. Por ahora tu pedido cuesta ${total}: el coste es provisional hasta el pesaje y la hoja del proveedor.`,
+    orderClosedWithDistintaBody: (total: string) =>
+      `Los pedidos están cerrados y el pesaje del proveedor está registrado: se te han cobrado ${total} del saldo.`,
+    orderClosedWithDistintaPerOrderBody: (total: string) =>
+      `Los pedidos están cerrados y el pesaje del proveedor está registrado: tu pedido cuesta ${total}.`,
+    cycleCancelledPerOrderBody: (reason: string) =>
+      `El pedido se ha cancelado: ${reason}. Lo que has pagado vuelve a tu tarjeta al cerrar las cuentas.`,
     topupReceivedTitle: "Recarga registrada",
     onlineTopupTitle: "Recarga recibida",
     onlineTopupBody: (amount: string, balance: string) =>
@@ -2615,15 +2630,8 @@ export const es: Strings = {
       `El reembolso de ${amount} a tu tarjeta no se ha completado, así que el importe vuelve a tu saldo (ahora ${balance}).`,
     refundFailedAdminBody: (amount: string, name: string) =>
       `El reembolso de ${amount} a la tarjeta de ${name} no se ha completado y el importe ha vuelto a su saldo.`,
-    orderPaidTitle: (title: string) => `Pedido confirmado y pagado: ${title}`,
-    orderPaidBody: (cycle: string, amount: string, products: string, shipping: string, fee: string) =>
-      `Tu pedido de "${cycle}" está confirmado. Has pagado ${amount}: productos ${products}, envío ${shipping}, cuota de preparación del pedido ${fee}. Cuando se liquide el ciclo, cualquier diferencia en productos y envío se ajusta.`,
-    orderPaidBalanceNote: (amount: string) => `Incluye ${amount} de saldo anterior.`,
-    orderPaidCreditNote: (amount: string) => `Usados ${amount} de crédito del monedero.`,
-    orderPaidDepositNote: (amount: string) =>
-      `Incluye ${amount} de depósito por pesaje: al cerrar las cuentas te devolvemos la parte no usada.`,
-    orderPaidShortBody: (cycle: string, amount: string) =>
-      `Tu pedido de "${cycle}" está confirmado. Has pagado ${amount}.`,
+    orderPaidTitle: (title: string) => `Pedido pagado: ${title}`,
+    orderPaidBody: (amount: string) => `Tu pedido está confirmado: has pagado ${amount}.`,
     balancePaidTitle: "Saldo pagado",
     balancePaidBody: (amount: string) => `Hemos recibido tu pago de ${amount}, gracias.`,
     settlementDueTitle: (title: string) => `Importe pendiente: ${title}`,
@@ -2644,34 +2652,30 @@ export const es: Strings = {
     topupReceivedBody: (amount: string, balance: string) =>
       `Se ha registrado una recarga de ${amount} en tu saldo. Nuevo saldo: ${balance}.`,
     orderModifiedTitle: "Pedido actualizado",
-    orderModifiedBodyNoChange: (title: string) =>
-      `Tu pedido de "${title}" se ha actualizado, saldo sin cambios.`,
-    orderModifiedBodyCharge: (title: string, amount: string) =>
-      `Un admin ha modificado tu pedido de "${title}": cargo adicional de ${amount}.`,
-    orderModifiedBodyRefund: (title: string, amount: string) =>
-      `Un admin ha modificado tu pedido de "${title}": reembolso de ${amount}.`,
+    orderModifiedBodyNoChange: () => "Tu pedido se ha actualizado, el saldo no cambia.",
+    orderModifiedBodyCharge: (amount: string) => `Un admin ha modificado tu pedido: cargo adicional de ${amount}.`,
+    orderModifiedBodyRefund: (amount: string) => `Un admin ha modificado tu pedido: reembolso de ${amount}.`,
     orderModifiedBody: (sentence: string, balance: string) =>
       `${sentence} Nuevo saldo: ${balance}.`,
-    orderModifiedBodyUpdated: (title: string) => `Tu pedido de "${title}" se ha actualizado.`,
-    openOrderAddedBody: (title: string, total: string) =>
-      `Un admin ha registrado tu pedido de "${title}": ${total}. Se te cobra cuando se cierre el ciclo.`,
-    openOrderChangedBody: (title: string, total: string) =>
-      `Un admin ha cambiado tu pedido de "${title}": ahora es de ${total}. Se te cobra cuando se cierre el ciclo.`,
-    openOrderRemovedBody: (title: string) => `Un admin ha eliminado tu pedido de "${title}".`,
+    orderModifiedBodyUpdated: () => "Tu pedido se ha actualizado.",
+    openOrderAddedBody: (total: string) =>
+      `Un admin ha introducido tu pedido: ${total}. Se te cobra al cerrar el ciclo.`,
+    openOrderChangedBody: (total: string) =>
+      `Un admin ha modificado tu pedido: ahora es de ${total}. Se te cobra al cerrar el ciclo.`,
+    openOrderRemovedBody: () => "Un admin ha quitado tu pedido.",
     openOrderNote: (note: string) => `Motivo: ${note}`,
     orderModifiedShipping: (from: string, to: string) =>
       `Tu parte del envío ha pasado de ${from} a ${to}.`,
     shippingAdjustedTitle: (title: string) => `Envío actualizado: ${title}`,
-    shippingAdjustedBody: (title: string, from: string, to: string) =>
-      `Los gastos de envío de "${title}" se han actualizado: tu parte ha pasado de ${from} a ${to}.`,
+    shippingAdjustedBody: (from: string, to: string) =>
+      `Los gastos de envío se han actualizado: tu cuota ha pasado de ${from} a ${to}.`,
     pesataRegistrataTitle: "Pesaje del proveedor registrado",
     cycleOpenedTitle: (title: string) => `Nuevo ciclo abierto: ${title}`,
-    cycleOpenedBody: (title: string, closeAt: string) =>
-      `Hay un nuevo ciclo de pedidos abierto: "${title}". Puedes pedir hasta el ${closeAt}.`,
+    cycleOpenedBody: (closeAt: string) => `Hay un nuevo ciclo de pedidos abierto: puedes pedir hasta el ${closeAt}.`,
     deadlineEarlierTitle: (title: string) => `Cierre adelantado: ${title}`,
     deadlineLaterTitle: (title: string) => `Cierre aplazado: ${title}`,
-    deadlineChangedBody: (title: string, now: string, before: string) =>
-      `Ha cambiado el cierre de "${title}": ahora puedes pedir hasta el ${now} (antes, ${before}).`,
+    deadlineChangedBody: (now: string, before: string) =>
+      `Ha cambiado el cierre: ahora puedes pedir hasta el ${now} (antes ${before}).`,
     orderLineAdjustedTitle: (cycleTitle: string) => `Pedido ajustado: ${cycleTitle}`,
     orderLineAdjustedNoteReceived: (product: string, ordered: string, received: string) =>
       `${product}: ${ordered} pedidos, ${received} recibidos`,
@@ -2695,22 +2699,18 @@ export const es: Strings = {
     membershipFeeBody: (amount: string, reason: string, balance: string) =>
       `Se ha cobrado tu cuota de socio de ${amount}: ${reason}. Nuevo saldo: ${balance}.`,
     cycleCancelledTitle: (title: string) => `Pedido anulado: ${title}`,
-    cycleCancelledBody: (title: string, amount: string, reason: string) =>
-      `El ciclo "${title}" se ha anulado: ${reason}. Te hemos reembolsado ${amount}.`,
+    cycleCancelledBody: (amount: string, reason: string) =>
+      `El ciclo se ha cancelado: ${reason}. Te hemos reabonado ${amount}.`,
     pickupAddedTitle: (title: string) => `Recogida fijada: ${title}`,
-    pickupAddedBody: (title: string, slots: string) =>
-      `La recogida del ciclo "${title}" está fijada: ${slots}.`,
+    pickupAddedBody: (slots: string) => `La recogida está fijada: ${slots}.`,
     pickupChangedTitle: (title: string) => `Recogida cambiada: ${title}`,
-    pickupChangedBody: (title: string, slots: string, before: string) =>
-      `La recogida del ciclo "${title}" ha cambiado: ahora ${slots}. Antes era ${before}.`,
-    pickupRemovedBody: (title: string) =>
-      `La recogida del ciclo "${title}" ya no tiene fecha: te avisaremos cuando se fije.`,
+    pickupChangedBody: (slots: string, before: string) => `La recogida ha cambiado: ahora ${slots}. Antes era ${before}.`,
+    pickupRemovedBody: () => "La recogida ya no tiene fecha: te avisaremos cuando se fije.",
     pickupConfirmedTitle: (title: string) => `Recogida confirmada: ${title}`,
-    pickupConfirmedBody: (title: string, slots: string) =>
-      `La recogida del ciclo "${title}" está confirmada: ${slots}.`,
+    pickupConfirmedBody: (slots: string) => `La recogida está confirmada: ${slots}.`,
     pickedUpTitle: (title: string) => `Pedido recogido: ${title}`,
-    pickedUpBody: (title: string, when: string, by: string | null) =>
-      `La recogida de tu pedido del ciclo "${title}" se registró el ${when}${by ? ` (lo recogió ${by})` : ""}.`,
+    pickedUpBody: (when: string, by: string | null) =>
+      `La recogida de tu pedido se registró el ${when}${by ? ` (la hizo ${by})` : ""}.`,
   },
   family: {
     title: "Familia",
@@ -2967,27 +2967,26 @@ export const es: Strings = {
       grandTotal: string;
       productCount: number;
       memberCount: number;
-    }) => {
-      const pickupLine = input.pickupDate
-        ? `Fecha de recogida prevista: ${input.pickupDate}.`
-        : "Fecha de recogida: por acordar.";
-      return `Hola:
+    }) => `Hola:
 
 adjuntamos la hoja de pedido de ${input.appName} para el ciclo "${input.cycleTitle}".
 
-El archivo Excel tiene una fila por producto y una columna por socio. Las celdas amarillas ya vienen rellenadas con la estimación: tras el pesaje, edita solo las celdas en las que el coste real sea distinto (deja las demás como están). La fila "Envío" muestra la parte por socio (también editable si varía). Los totales por socio y por producto se calculan solos.
+## Resumen
+| Presupuesto: ${input.grandTotal}
+| Productos: ${input.productCount}
+| Socios: ${input.memberCount}
+| Recogida: ${input.pickupDate ?? "por acordar"}
 
-Cuando termines, devuélvenos el archivo: lo cargaremos en la app con un clic y los saldos de los socios se actualizarán automáticamente.
+## Qué hacer
+• El archivo Excel tiene una fila por producto y una columna por socio.
+• Las celdas amarillas ya tienen la estimación: tras el pesaje, edita solo las que tengan un coste real distinto.
+• Devuélvenos el archivo respondiendo a este correo: lo cargamos en la app y los saldos de los socios se actualizan solos.
 
-Resumen del presupuesto: ${input.grandTotal} EUR por ${input.productCount} ${input.productCount === 1 ? "producto" : "productos"} para ${input.memberCount} ${input.memberCount === 1 ? "socio" : "socios"}.
-${pickupLine}
-
-El archivo está en formato .xlsx y se abre sin problemas en Excel, LibreOffice y Google Sheets.
+El archivo .xlsx se abre con Excel, LibreOffice y Google Sheets.
 
 Gracias,
 ${input.orgName}
-`;
-    },
+`,
   },
   csv: {
     distintaSheetName: "Hoja de pedido",

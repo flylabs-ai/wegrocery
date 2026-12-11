@@ -79,7 +79,7 @@ export async function adminMarkPickup(input: Target & PickupForm): Promise<{ err
           memberEmail: member.email,
           type: "order_picked_up",
           title: n.pickedUpTitle(cycle.title),
-          body: n.pickedUpBody(cycle.title, formatDateTime(values.pickedUpAt), values.collectedBy),
+          body: n.pickedUpBody(formatDateTime(values.pickedUpAt), values.collectedBy),
           href: `/storico?cycleId=${input.cycleId}`,
           createdAt: now,
         });

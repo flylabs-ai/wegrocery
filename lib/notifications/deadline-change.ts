@@ -25,7 +25,7 @@ export function deadlineNotice(
   const s = t.notificationsServer;
   return {
     title: after.getTime() < before.getTime() ? s.deadlineEarlierTitle(cycleTitle) : s.deadlineLaterTitle(cycleTitle),
-    body: s.deadlineChangedBody(cycleTitle, is, was),
+    body: s.deadlineChangedBody(is, was),
     facts: [`${s.facts.orderBy}: ${is}`],
   };
 }

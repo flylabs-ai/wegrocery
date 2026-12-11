@@ -32,3 +32,21 @@ describe("notificationEmail facts", () => {
     expect(notificationEmail({ title: "T", body: "The sentence." }).text.startsWith("The sentence.")).toBe(true);
   });
 });
+
+describe("notificationEmail sections", () => {
+  it("puts the amounts summary and the next steps under the sentence (kit email 2.2)", async () => {
+    const { notificationEmail } = await import("./templates");
+    const { text } = notificationEmail({
+      title: "T",
+      body: "The sentence.",
+      facts: ["Paid: 10.00"],
+      sections: [
+        { title: "What you paid", rows: [{ label: "Products", value: "8.00" }, { label: "Fee", value: "2.00" }], total: { label: "Total", value: "10.00" } },
+        { title: "Next", bullets: ["One.", null, "Two."] },
+        { title: "Empty", bullets: [] },
+      ],
+    });
+    expect(text).toContain("> Paid: 10.00\n\nThe sentence.\n\n## What you paid\n| Products: 8.00\n| Fee: 2.00\n|= Total: 10.00\n\n## Next\n• One.\n• Two.\n\n");
+    expect(text).not.toContain("Empty");
+  });
+});

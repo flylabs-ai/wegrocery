@@ -3,6 +3,7 @@
 // notifications. Out of the "use server" module so the integration tests can
 // run it; lib/actions/admin.ts calls it after requireAdmin().
 
+import { orderClosedSections, provisionalSections, settleSections } from "@/lib/notifications/money-sections";
 import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { ActionError } from "@/lib/action-error";
@@ -199,28 +200,18 @@ export async function notifyCycleClosed(db: Db, cycleId: string, closed: Committ
     );
     const items = closed.summaries.map((s) => {
       const total = formatMoney(s.orderTotal + s.shippingShare + s.handlingShare);
-      const shipping = s.shippingShare > 0 ? formatMoney(s.shippingShare) : null;
+      const cents = (x: number) => Math.round(x * 100);
       // Pay-per-order: the charge is provisional until the weighing and the
       // supplier's sheet, then settled.
-      const body =
-        closed.paymentMode === "per_order"
-          ? t.notificationsServer.orderClosedPerOrderBody(closed.title, total)
-          : s.handlingShare > 0
-            ? t.notificationsServer.orderClosedBodyWithFee(
-                closed.title,
-                total,
-                formatMoney(s.orderTotal),
-                shipping,
-                formatMoney(s.handlingShare),
-              )
-            : shipping
-              ? t.notificationsServer.orderClosedBodyWithShipping(closed.title, total, formatMoney(s.orderTotal), shipping)
-              : t.notificationsServer.orderClosedBody(closed.title, formatMoney(s.orderTotal));
+      const perOrder = closed.paymentMode === "per_order";
       return {
         memberId: s.memberId,
         email: emailByMember.get(s.memberId) ?? null,
         title: t.notificationsServer.orderClosedTitle(closed.title),
-        body,
+        body: perOrder ? t.notificationsServer.orderClosedPerOrderBody(total) : t.notificationsServer.orderClosedBody(total),
+        sections: perOrder
+          ? provisionalSections()
+          : orderClosedSections(cents(s.orderTotal), cents(s.shippingShare), cents(s.handlingShare)),
         href: `/storico?cycleId=${cycleId}`,
         facts: [
           `${closed.paymentMode === "per_order" ? t.notificationsServer.facts.provisional : t.notificationsServer.facts.charged}: ${total}`,
@@ -254,8 +245,9 @@ export async function notifyCycleClosedWithDistinta(
         facts: [`${closed.paymentMode === "per_order" ? t.notificationsServer.facts.amount : t.notificationsServer.facts.charged}: ${total}`],
         body:
           closed.paymentMode === "per_order"
-            ? t.notificationsServer.orderClosedWithDistintaPerOrderBody(closed.title, total)
-            : t.notificationsServer.orderClosedWithDistintaBody(closed.title, total),
+            ? t.notificationsServer.orderClosedWithDistintaPerOrderBody(total)
+            : t.notificationsServer.orderClosedWithDistintaBody(total),
+        sections: closed.paymentMode === "per_order" ? settleSections() : [],
         href: `/storico?cycleId=${cycleId}`,
       };
     });

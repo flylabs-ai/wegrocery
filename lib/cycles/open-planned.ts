@@ -46,7 +46,7 @@ export async function notifyCycleOpened(
       {
         type: "cycle_opened",
         title: t.notificationsServer.cycleOpenedTitle(cycle.title),
-        body: t.notificationsServer.cycleOpenedBody(cycle.title, cycle.orderCloseAt ? formatDeadlineLong(cycle.orderCloseAt) : ""),
+        body: t.notificationsServer.cycleOpenedBody(cycle.orderCloseAt ? formatDeadlineLong(cycle.orderCloseAt) : ""),
         href: "/ordine",
         facts: cycle.orderCloseAt ? [`${t.notificationsServer.facts.orderBy}: ${formatDeadlineLong(cycle.orderCloseAt)}`] : [],
       },

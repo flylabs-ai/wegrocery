@@ -28,6 +28,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 - ⏳ **This month on What's new.** Between one monthly summary and the next, the top of What's new lists what already came out this month and will be part of its summary. It is updated with each release and does not light the dot on Profile → What's new.
 - 📚 [tech] **FlyLabs Kit changelog module 2.2**: `[in-progress]` / `[in-corso]` section in `NEWS.md` and `NOVITA.md` (`parseCurrentNews`, `currentNewsFor`, `lintCurrentNews` in `lib/news.ts`), rendered by `components/news-view.tsx`; December 2026 so far (1.56.0 - 1.61.0) filled in.
 
+### Changed
+- 🧾 **Emails easier to read.** Payment and order-close emails list what the amount is made of, one line each with the total at the bottom, and what happens next as short points. The sentences no longer repeat the cycle name, already in the title; the supplier email has a summary and the steps to follow.
+- 📚 [tech] **FlyLabs Kit email module 2.2**: `## ` section labels, `| label: value` / `|= total: value` amount rows and `• ` lists in the rich layout; `DispatchInput.sections` (email only, `lib/notifications/email-sections.ts`, `money-sections.ts`, rows shown only when they add up to the total). Notification body functions no longer take the cycle title; `settlementDue*` keep it because their text dedupes the notice.
+
 ## [1.61.0] - 2026-12-10
 
 *Pickup notices when you choose, clearer emails.*
