@@ -43,6 +43,20 @@ describe("toFlyLabsStats", () => {
     });
   });
 
+  it("adds 7-day totals of the installed-app and push counters", () => {
+    const result = toFlyLabsStats({
+      ...legacy,
+      pushLast7Days: { pwa_launch_standalone: 120, pwa_launch_browser: 40, push_device_on: 5, push_simulated: 9 },
+    });
+    const base = toFlyLabsStats(legacy);
+    expect(result.counts).toEqual({
+      ...base.counts,
+      pwaLaunchStandalone7d: 120,
+      pwaLaunchBrowser7d: 40,
+      pushDeviceOn7d: 5,
+    });
+  });
+
   it("keeps every count a finite number", () => {
     expect(Object.values(toFlyLabsStats(legacy).counts).every(Number.isFinite)).toBe(true);
   });

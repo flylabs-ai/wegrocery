@@ -24,12 +24,23 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.63.0] - 2026-12-11
+
+*Notifications for each person of a family, shorter and grouped by day or cycle.*
+
+### Added
+- 👨‍👩‍👧 **Everyone in a family chooses their own notifications.** Each person who joined a family now sets App, Email and Phone for each group in Profile → Notifications, and receives the family's payment, draft reminder, cycle and pickup notices on their own channels. Their bell shows their own notices.
+- 🔔 **Shorter notifications, by day or by cycle.** Each notification is now a short title and one line, with the cycle shown as a small label. A switch at the top of Notifications lets you group them by day (default) or by cycle, with "Mark as read" per cycle.
+- 🧾 **History reads the same in both views.** With the accounting switch on, payments and refunds keep their signs and one row each; the costs it adds are tinted and unsigned, and a price recalculation is one row per cycle.
+- 🗄️ [tech] **Migration `0059_notification_cycle`.** `notifications.cycle_id` (filled from the link, old rows backfilled). Titles are now constant short strings; the cycle goes in the email title and in the new label.
+- 📊 [tech] **7-day totals for the console.** `/api/instance-stats` also sends the last 7 days of installed-app launches, phone-notification devices turned on or off and notifications opened, because the console reads once a day and "today" alone is nearly empty then.
+
 ## [1.62.0] - 2026-12-11
 
 *Phone notifications, clearer History and Treasury, emails in a new format.*
 
 ### Added
-- 🧾 **Clear History for card orders.** Movements now say which order each row belongs to and read from your side: a card payment is minus, a refund to the card is plus. The costs of card orders (products, shipping, fees) leave the movement list and sit in the order detail, or in the "Accounting detail" switch, which keeps the ledger's signs. Orders show what they cost instead of 0.00, with how it is made up, what happened to the money (paid, refunded, amount due paid, with dates) and the estimate against the final cost.
+- 🧾 **Clear History for card orders.** Movements now say which order each row belongs to and read from your side: a card payment is minus, a refund to the card is plus. The costs of card orders (products, shipping, fees) leave the movement list and sit in the order detail, or in the "Accounting detail" switch, which adds them as highlighted, unsigned accounting entries (they move no money; the per-product price recalculation of one moment is one row with its products in the detail), so payments and refunds stay one row each, as at the bank. Orders show what they cost instead of 0.00, with how it is made up, what happened to the money (paid, refunded, amount due paid, with dates) and the estimate against the final cost.
 - 💶 **Treasury shows the real wallets.** The big number is the members' wallets (as Home and History show), card money for orders not yet settled is listed apart as "Cards on open cycles" and under each member, and "Balance < 0" counts real debts. A notice flags cycles whose orders closed 14+ days ago (pickup, if set, over 7 days ago) and are still open, because no refund or settlement goes out until they are closed.
 - 📲 **Gentle invites to install the app and turn on alerts.** The install banner now waits for your second visit and says what you gain; "Not now" hides it for 14 days (it returns at most twice), "Not interested" for good. From the installed app, one card on Home offers phone notifications, and the "Order sent" sheet offers the install too.
 - 🔧 [tech] `NEXT_PUBLIC_INVITE_MEMBERS=false` switches all these invites off for a group.

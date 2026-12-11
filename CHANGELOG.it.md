@@ -25,12 +25,23 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.63.0] - 2026-12-11
+
+*Notifiche per ogni persona della famiglia, più brevi e raggruppate per giorno o per ciclo.*
+
+### Aggiunte
+- 👨‍👩‍👧 **Ognuno in famiglia sceglie le sue notifiche.** Chi è entrato in una famiglia imposta da solo App, Email e Telefono per ogni gruppo in Profilo → Notifiche, e riceve gli avvisi di pagamenti, promemoria bozze, cicli e ritiro della famiglia sui suoi canali. La sua campanella mostra i suoi avvisi.
+- 🔔 **Notifiche più brevi, per giorno o per ciclo.** Ogni notifica ora è un titolo corto e una riga, con il ciclo in una piccola etichetta. Un interruttore in cima a Notifiche le raggruppa per giorno (predefinito) o per ciclo, con "Segna come lette" per ciclo.
+- 🧾 **Lo Storico si legge uguale nelle due viste.** Con l'interruttore contabile acceso, pagamenti e rimborsi tengono i loro segni e una riga ciascuno; i costi che aggiunge sono colorati e senza segno, e il ricalcolo dei prezzi è una riga per ciclo.
+- 🗄️ [tecnico] **Migrazione `0059_notification_cycle`.** `notifications.cycle_id` (ricavato dal link, righe vecchie riempite). I titoli sono ora stringhe corte fisse; il ciclo va nel titolo dell'email e nella nuova etichetta.
+- 📊 [tecnico] **Totali a 7 giorni per la console.** `/api/instance-stats` manda anche gli ultimi 7 giorni di aperture dall'app installata, dispositivi con notifiche attivati o spenti e notifiche aperte, perché la console legge una volta al giorno e "oggi" da solo a quell'ora è quasi vuoto.
+
 ## [1.62.0] - 2026-12-11
 
 *Notifiche sul telefono, Storico e Cassa più chiari, email nel nuovo formato.*
 
 ### Aggiunte
-- 🧾 **Storico chiaro per gli ordini con carta.** I movimenti dicono a quale ordine appartengono e si leggono dalla tua parte: un pagamento con carta è meno, un rimborso sulla carta è più. I costi degli ordini con carta (prodotti, spedizione, spese) escono dall'elenco dei movimenti e stanno nel dettaglio dell'ordine, o nell'interruttore "Dettaglio contabile", che tiene i segni del libro mastro. Gli ordini mostrano quanto sono costati invece di 0,00, con come si compone la spesa, cosa è successo ai soldi (pagato, rimborsato, saldo pagato, con le date) e la stima a confronto col costo definitivo.
+- 🧾 **Storico chiaro per gli ordini con carta.** I movimenti dicono a quale ordine appartengono e si leggono dalla tua parte: un pagamento con carta è meno, un rimborso sulla carta è più. I costi degli ordini con carta (prodotti, spedizione, spese) escono dall'elenco dei movimenti e stanno nel dettaglio dell'ordine, o nell'interruttore "Dettaglio contabile", che li aggiunge come voci contabili evidenziate e senza segno (non muovono denaro; il ricalcolo dei prezzi di un momento è una riga con i prodotti nel dettaglio), così pagamenti e rimborsi restano una riga ciascuno, come in banca. Gli ordini mostrano quanto sono costati invece di 0,00, con come si compone la spesa, cosa è successo ai soldi (pagato, rimborsato, saldo pagato, con le date) e la stima a confronto col costo definitivo.
 - 💶 **Cassa mostra i borsellini veri.** Il numero grande è il borsellino dei soci (come in Home e Storico), i soldi della carta per ordini non ancora conguagliati stanno a parte come "Carte su cicli aperti" e sotto ogni socio, e "Saldo < 0" conta i debiti veri. Un avviso segnala i cicli con ordini chiusi da almeno 14 giorni (e ritiro, se impostato, passato da oltre 7) ancora aperti, perché finché restano aperti non partono rimborsi né conguagli.
 - 📲 **Inviti discreti a installare l'app e attivare gli avvisi.** Il banner per installare l'app aspetta la seconda visita e dice cosa ci guadagni; "Non ora" lo nasconde per 14 giorni (torna al massimo 2 volte), "Non mi interessa" per sempre. Dall'app installata, una scheda in Home propone le notifiche sul telefono, e anche la finestra "Ordine inviato" propone l'installazione.
 - 🔧 [tecnico] `NEXT_PUBLIC_INVITE_MEMBERS=false` spegne tutti questi inviti per un gruppo.

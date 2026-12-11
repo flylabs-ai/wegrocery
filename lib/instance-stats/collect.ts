@@ -3,7 +3,7 @@ import { getConfigStatus } from "@/lib/config-status-server";
 import { getDb } from "@/lib/db/client";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
 import { pushState, type PushState } from "@/lib/push/config";
-import { getPushTotalsToday } from "@/lib/usage/events";
+import { getPushTotalsLastDays, getPushTotalsToday } from "@/lib/usage/events";
 import packageJson from "@/package.json";
 import type { ConfigItemStatus } from "./stats";
 
@@ -29,13 +29,15 @@ export type WeGroceryInstanceStats = {
   setupCompleted: boolean;
   push?: PushState;
   pushToday?: Awaited<ReturnType<typeof getPushTotalsToday>>;
+  // The same counters over the last 7 days, today included: the console reads once a day, so "today" alone is nearly empty at that hour.
+  pushLast7Days?: Awaited<ReturnType<typeof getPushTotalsLastDays>>;
 };
 
 const iso = (v: unknown) => (v == null ? null : new Date(v as string).toISOString());
 
 export async function collectInstanceStats(now: Date): Promise<WeGroceryInstanceStats> {
   const db = getDb();
-  const [counts, config, payments, pushToday] = await Promise.all([
+  const [counts, config, payments, pushToday, pushLast7Days] = await Promise.all([
     db.execute<{
       installed_at: string | null;
       active: number;
@@ -65,6 +67,7 @@ export async function collectInstanceStats(now: Date): Promise<WeGroceryInstance
     getConfigStatus(),
     getPaymentSettings(),
     getPushTotalsToday().catch(() => ({})),
+    getPushTotalsLastDays(7).catch(() => ({})),
   ]);
   const row = counts.rows[0];
   const database = config.find((c) => c.id === "database");
@@ -82,5 +85,6 @@ export async function collectInstanceStats(now: Date): Promise<WeGroceryInstance
     setupCompleted: row.setup_completed,
     push: pushState(),
     pushToday,
+    pushLast7Days,
   };
 }

@@ -84,7 +84,9 @@ describeDb("draft reminder push queue (WGR-03/04/05)", () => {
     expect(first.sent + second.sent).toBe(1);
     expect(await sql`SELECT 1 FROM draft_reminders WHERE cycle_id = ${cycleId}`).toHaveLength(1);
     expect(await jobs(cycleId)).toHaveLength(2);
-    expect(await sql`SELECT 1 FROM notifications WHERE type = 'order_draft_reminder' AND href = ${`/ordine?cycleId=${cycleId}`}`).toHaveLength(1);
+    // One notice for the holder and one for the relative, once (each with their own channels).
+    expect(await sql`SELECT 1 FROM notifications WHERE type = 'order_draft_reminder' AND href = ${`/ordine?cycleId=${cycleId}`} AND member_id = ${scope.memberId}`).toHaveLength(1);
+    expect(await sql`SELECT 1 FROM notifications WHERE type = 'order_draft_reminder' AND href = ${`/ordine?cycleId=${cycleId}`} AND member_id = ${relative}`).toHaveLength(1);
   });
 
   it("WGR-05: a timeout then 201 ends accepted in the same run, with tag and TTL", async () => {
@@ -201,7 +203,7 @@ describeDb("draft reminder push queue (WGR-03/04/05)", () => {
     const { value } = deps([], { send: async () => { throw new Error("boom"); } });
     expect(await processPushQueue(getDb(), now, value)).toMatchObject({ retry: 1 });
     expect((await jobs(cycleId))[0].status).toBe("pending");
-    expect(await sql`SELECT 1 FROM notifications WHERE href = ${`/ordine?cycleId=${cycleId}`}`).toHaveLength(1);
+    expect(await sql`SELECT 1 FROM notifications WHERE href = ${`/ordine?cycleId=${cycleId}`} AND member_id = ${scope.memberId}`).toHaveLength(1);
   });
 
   it("the real wiring records simulated outside a live production deployment", async () => {

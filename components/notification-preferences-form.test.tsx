@@ -31,3 +31,12 @@ it("turns the Telefono choice off, and disabled, where the app channel is off", 
   expect(cycles).toContain("disabled");
   expect(phoneBoxes[NOTIFICATION_CATEGORIES.indexOf("payments")]).toContain('aria-checked="true"');
 });
+
+it("shows only the groups given", () => {
+  const prefs = all<ChannelPrefs>({ app: true, email: false });
+  const shown = ["payments", "pickup"] as const;
+  const html = renderToStaticMarkup(<NotificationPreferencesForm initial={prefs} phone={all(true)} categories={shown} />);
+  expect(html.split(`>${t.notifications.settings.channelPhone}</span>`)).toHaveLength(shown.length + 1);
+  expect(html).not.toContain(t.notifications.settings.categories.cycles.label);
+  expect(html).toContain(t.notifications.settings.categories.pickup.label);
+});

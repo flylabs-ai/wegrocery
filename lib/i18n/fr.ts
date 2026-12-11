@@ -472,7 +472,10 @@ export const fr: Strings = {
     walletBalance: "Solde du porte-monnaie",
     walletBalanceHint: "Les paiements par carte ne font pas partie du solde.",
     accountingView: "Détail comptable",
-    accountingViewHint: "Affiche aussi produits, livraison et frais des cycles par carte, avec le signe du solde.",
+    accountingViewHint: "Les écritures comptables (coûts des cycles par carte) sont surlignées : ce ne sont pas des mouvements d'argent. Paiements et remboursements sont les lignes que vous retrouvez à la banque.",
+    accountingTag: "Comptable",
+    accountingNote: "Écriture comptable : elle montre comment la dépense se compose, ce n'est pas un mouvement d'argent.",
+    detailKind: "Type",
     spent: "Dépense finale",
     spentOpen: "Payé jusqu'ici",
     composition: "De quoi elle se compose",
@@ -612,6 +615,7 @@ export const fr: Strings = {
     yesterday: "Hier",
     newBadge: "Nouveau",
     unreadLabel: "Non lu",
+    view: { label: "Comment les voir", byDate: "Par date", byCycle: "Par cycle", other: "Autres notifications", count: (n: number) => (n === 1 ? "1 notification" : `${n} notifications`), markCycleRead: (cycle: string) => `Marquer comme lues : ${cycle}` },
     unreadCountLabel: (n: number) => `${n} notifications non lues`,
     settings: {
       title: "Préférences de notification",
@@ -2646,7 +2650,7 @@ export const fr: Strings = {
       settleDifference: "À la clôture des comptes, la différence avec ce que vous avez payé est régularisée.",
       weighing: "Le fournisseur pèse les produits et envoie le bon : le coût devient alors définitif.",
     },
-    draftReminderTitle: (title: string) => `Commande à confirmer : ${title}`,
+    draftReminderTitle: "Commande à confirmer",
     draftReminderNewWallet: (deadline: string, action: string) =>
       `Vous avez une commande non confirmée. Choisissez "${action}" avant ${deadline} : sans confirmation, la commande ne sera pas envoyée.`,
     draftReminderNewCard: (deadline: string, action: string) =>
@@ -2655,16 +2659,16 @@ export const fr: Strings = {
       `Vous avez des modifications non confirmées sur votre commande. Choisissez "${action}" avant ${deadline} : sans confirmation, la commande déjà confirmée reste valable.`,
     draftReminderChangesCard: (deadline: string, action: string) =>
       `Vous avez des modifications non confirmées sur votre commande. Choisissez "${action}" et terminez le paiement par carte avant ${deadline} : sans paiement, la commande déjà confirmée reste valable.`,
-    openAlertTitle: (title: string) => `Les commandes sont ouvertes : ${title}`,
-    openAlertBody: (deadline: string) => `Vous aviez demandé à être prévenu : vous pouvez maintenant commander jusqu'au ${deadline}.`,
-    orderClosedTitle: (title: string) => `Commande clôturée : ${title}`,
-    orderClosedBody: (total: string) => `Les commandes sont closes : ${total} ont été débités de votre solde.`,
+    openAlertTitle: "Commandes ouvertes",
+    openAlertBody: (deadline: string) => `Comme demandé : vous pouvez commander jusqu'au ${deadline}.`,
+    orderClosedTitle: "Commande clôturée",
+    orderClosedBody: (total: string) => `${total} débités de votre solde.`,
     orderClosedPerOrderBody: (total: string) =>
-      `Les commandes sont closes. Pour l'instant votre commande coûte ${total} : le coût est provisoire jusqu'à la pesée et au bon du fournisseur.`,
+      `Pour l'instant votre commande coûte ${total} : c'est provisoire jusqu'à la pesée.`,
     orderClosedWithDistintaBody: (total: string) =>
-      `Les commandes sont closes et la pesée du fournisseur est enregistrée : ${total} ont été débités de votre solde.`,
+      `Avec la pesée du fournisseur : ${total} débités de votre solde.`,
     orderClosedWithDistintaPerOrderBody: (total: string) =>
-      `Les commandes sont closes et la pesée du fournisseur est enregistrée : votre commande coûte ${total}.`,
+      `Avec la pesée du fournisseur, votre commande coûte ${total}.`,
     cycleCancelledPerOrderBody: (reason: string) =>
       `La commande a été annulée : ${reason}. Ce que vous avez payé revient sur votre carte à la clôture des comptes.`,
     topupReceivedTitle: "Recharge enregistrée",
@@ -2679,11 +2683,11 @@ export const fr: Strings = {
       `Le remboursement de ${amount} sur votre carte n'a pas abouti, le montant revient donc sur votre solde (désormais ${balance}).`,
     refundFailedAdminBody: (amount: string, name: string) =>
       `Le remboursement de ${amount} sur la carte de ${name} n'a pas abouti et le montant est revenu sur son solde.`,
-    orderPaidTitle: (title: string) => `Commande payée : ${title}`,
-    orderPaidBody: (amount: string) => `Votre commande est confirmée : vous avez payé ${amount}.`,
+    orderPaidTitle: "Commande payée",
+    orderPaidBody: (amount: string) => `Commande confirmée, ${amount} payés.`,
     balancePaidTitle: "Solde réglé",
     balancePaidBody: (amount: string) => `Nous avons reçu votre paiement de ${amount}, merci.`,
-    settlementDueTitle: (title: string) => `Montant dû : ${title}`,
+    settlementDueTitle: "Montant dû",
     settlementDueBody: (cycle: string, amount: string) =>
       `Les coûts définitifs de « ${cycle} » dépassent ce que vous avez payé : ${amount} restent dus. Vous pouvez les régler depuis Recharger avec « Payer maintenant ».`,
     settlementDueCarriedBody: (cycle: string, amount: string) =>
@@ -2715,17 +2719,16 @@ export const fr: Strings = {
     openOrderNote: (note: string) => `Motif : ${note}`,
     orderModifiedShipping: (from: string, to: string) =>
       `Votre part de livraison est passée de ${from} à ${to}.`,
-    shippingAdjustedTitle: (title: string) => `Livraison mise à jour : ${title}`,
+    shippingAdjustedTitle: "Livraison mise à jour",
     shippingAdjustedBody: (from: string, to: string) =>
       `Les frais de livraison ont été mis à jour : votre part est passée de ${from} à ${to}.`,
     pesataRegistrataTitle: "Pesée du fournisseur enregistrée",
-    cycleOpenedTitle: (title: string) => `Nouveau cycle ouvert : ${title}`,
-    cycleOpenedBody: (closeAt: string) => `Un nouveau cycle de commande est ouvert : vous pouvez commander jusqu'au ${closeAt}.`,
-    deadlineEarlierTitle: (title: string) => `Clôture avancée : ${title}`,
-    deadlineLaterTitle: (title: string) => `Clôture repoussée : ${title}`,
-    deadlineChangedBody: (now: string, before: string) =>
-      `La clôture a changé : vous pouvez maintenant commander jusqu'au ${now} (avant ${before}).`,
-    orderLineAdjustedTitle: (cycleTitle: string) => `Commande ajustée : ${cycleTitle}`,
+    cycleOpenedTitle: "Nouveau cycle ouvert",
+    cycleOpenedBody: (closeAt: string) => `Vous pouvez commander jusqu'au ${closeAt}.`,
+    deadlineEarlierTitle: "Clôture avancée",
+    deadlineLaterTitle: "Clôture repoussée",
+    deadlineChangedBody: (now: string, before: string) => `Commandes jusqu'au ${now} (avant ${before}).`,
+    orderLineAdjustedTitle: "Commande ajustée",
     orderLineAdjustedNoteReceived: (product: string, ordered: string, received: string) =>
       `${product} : ${ordered} commandé, ${received} reçu`,
     orderLineAdjustedNoteCost: (product: string, cost: string) =>
@@ -2747,17 +2750,18 @@ export const fr: Strings = {
     membershipFeeTitle: "Cotisation",
     membershipFeeBody: (amount: string, reason: string, balance: string) =>
       `Votre cotisation de ${amount} a été prélevée : ${reason}. Nouveau solde : ${balance}.`,
-    cycleCancelledTitle: (title: string) => `Commande annulée : ${title}`,
+    cycleCancelledTitle: "Commande annulée",
     cycleCancelledBody: (amount: string, reason: string) =>
       `Le cycle a été annulé : ${reason}. Nous vous avons recrédité ${amount}.`,
-    pickupAddedTitle: (title: string) => `Retrait fixé : ${title}`,
+    pickupAddedTitle: "Retrait fixé",
     pickupAddedBody: (slots: string) => `Le retrait est fixé : ${slots}.`,
-    pickupChangedTitle: (title: string) => `Retrait modifié : ${title}`,
-    pickupChangedBody: (_slots: string, before: string) => `La date/heure de retrait a changé, avant c'était ${before}.`,
+    pickupChangedTitle: "Retrait modifié",
+    pickupChangedBody: (slots: string, before: string) => `Maintenant ${slots}. Avant : ${before}.`,
+    pickupChangedEmailBody: (before: string) => `La date/heure de retrait a changé, avant c'était ${before}.`,
     pickupRemovedBody: () => "Le retrait n'a plus de date : nous vous préviendrons dès qu'elle sera fixée.",
-    pickupConfirmedTitle: (title: string) => `Retrait confirmé : ${title}`,
+    pickupConfirmedTitle: "Retrait confirmé",
     pickupConfirmedBody: (slots: string) => `Le retrait est confirmé : ${slots}.`,
-    pickedUpTitle: (title: string) => `Commande retirée : ${title}`,
+    pickedUpTitle: "Commande retirée",
     pickedUpBody: (when: string, by: string | null) =>
       `Le retrait de votre commande a été enregistré le ${when}${by ? ` (retiré par ${by})` : ""}.`,
   },
@@ -2990,6 +2994,8 @@ export const fr: Strings = {
     invalid: "Ce lien n'est pas valide ou a expiré. Vous pouvez modifier les emails depuis Profil, Préférences de notification.",
   },
   email: {
+    /** The email title when the notification is about a cycle: what happened, then which cycle. */
+    titleWithCycle: (title: string, cycle: string) => `${title} : ${cycle}`,
     notificationSubject: (appName: string, title: string) => `${appName} : ${title}`,
     notificationCta: (url: string) => `Ouvrir dans l'app : ${url}`,
     notificationManagePrefs: (url: string) => `Gérez vos préférences de notification : ${url}`,

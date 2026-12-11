@@ -28,16 +28,18 @@ export async function bookNotificationPushes(db: Db, notices: ReadonlyArray<Push
   if (!process.env.VAPID_PUBLIC_KEY?.trim()) return 0;
   const rows = notices.flatMap((notice) => {
     const category = categoryForType(notice.type);
-    return category && notice.type !== DRAFT_REMINDER_EVENT ? [{ ...notice, category }] : [];
+    return category ? [{ ...notice, category }] : [];
   });
   if (rows.length === 0) return 0;
   const booked = await db.execute(sql`
     INSERT INTO push_deliveries (event_key, subscription_id, status, not_before, expires_at, created_at, updated_at)
     SELECT ${NOTIFICATION_PUSH_EVENT} || ':' || v.notification_id, s.subscription_id, 'pending',
       ${now}::timestamptz, ${now}::timestamptz + make_interval(hours => ${NOTIFICATION_PUSH_HOURS}), ${now}::timestamptz, ${now}::timestamptz
-    FROM (VALUES ${sql.join(rows.map((row) => sql`(${row.notificationId}::text, ${row.memberId}::text, ${row.category}::text)`), sql`, `)})
-      AS v(notification_id, member_id, category)
+    FROM (VALUES ${sql.join(rows.map((row) => sql`(${row.notificationId}::text, ${row.memberId}::text, ${row.category}::text, ${row.type}::text)`), sql`, `)})
+      AS v(notification_id, member_id, category, type)
+    -- The holder's draft reminder is booked with its own statement (lib/push/queue.ts); a relative's rides on their notice.
     JOIN members m ON m.member_id = v.member_id AND m.active AND m.merged_into IS NULL
+      AND (v.type <> ${DRAFT_REMINDER_EVENT} OR m.household_of IS NOT NULL)
     JOIN push_subscriptions s ON s.person_id = v.member_id
     JOIN push_consents pc ON pc.person_id = v.member_id AND pc.category = v.category AND pc.enabled
     ON CONFLICT (event_key, subscription_id) DO NOTHING

@@ -31,6 +31,16 @@ const pushCountNames: Record<PushUsageEvent, string> = {
   push_opened: "pushOpenedToday",
 };
 
+// Last 7 days, only the counters that read well as a trend.
+const pushWeekNames: Partial<Record<PushUsageEvent, string>> = {
+  pwa_launch_standalone: "pwaLaunchStandalone7d",
+  pwa_launch_browser: "pwaLaunchBrowser7d",
+  push_device_on: "pushDeviceOn7d",
+  push_device_off: "pushDeviceOff7d",
+  push_accepted: "pushAccepted7d",
+  push_opened: "pushOpened7d",
+};
+
 export function toFlyLabsStats(s: WeGroceryInstanceStats): WeGroceryFlyLabsStats {
   return {
     app: APP_ID,
@@ -47,6 +57,10 @@ export function toFlyLabsStats(s: WeGroceryInstanceStats): WeGroceryFlyLabsStats
       ordersLast30Days: s.ordersLast30Days,
       ...Object.fromEntries(Object.entries(pushCountNames).flatMap(([event, name]) => {
         const count = s.pushToday?.[event as PushUsageEvent];
+        return count === undefined ? [] : [[name, count]];
+      })),
+      ...Object.fromEntries(Object.entries(pushWeekNames).flatMap(([event, name]) => {
+        const count = s.pushLast7Days?.[event as PushUsageEvent];
         return count === undefined ? [] : [[name, count]];
       })),
     },

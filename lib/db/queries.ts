@@ -521,14 +521,18 @@ export type NotificationItem = {
   title: string;
   body: string;
   href: string | null;
+  /** The cycle it is about and its title, when there is one (notifications.cycle_id, migration 0059). */
+  cycleId: string | null;
+  cycleTitle: string | null;
   readAt: Date | null;
   createdAt: Date;
 };
 
-// Whose notifications a session reads: the account's, plus the signed-in
-// person's own when they joined a family (admin notifications are personal).
+// Whose notifications a session reads: the account's for its holder; a person
+// who joined a family reads their own (dispatch writes one per person, each
+// with that person's channels).
 export function notificationOwners(memberId: string, personId?: string | null): string[] {
-  return personId && personId !== memberId ? [memberId, personId] : [memberId];
+  return personId && personId !== memberId ? [personId] : [memberId];
 }
 
 export async function getMemberNotifications(memberIds: string[], limit = 6): Promise<NotificationItem[]> {
@@ -541,10 +545,13 @@ export async function getMemberNotifications(memberIds: string[], limit = 6): Pr
         title: notifications.title,
         body: notifications.body,
         href: notifications.href,
+        cycleId: notifications.cycleId,
+        cycleTitle: orderCycles.title,
         readAt: notifications.readAt,
         createdAt: notifications.createdAt,
       })
       .from(notifications)
+      .leftJoin(orderCycles, eq(orderCycles.cycleId, notifications.cycleId))
       .where(inArray(notifications.memberId, memberIds))
       .orderBy(desc(notifications.createdAt))
       .limit(limit);

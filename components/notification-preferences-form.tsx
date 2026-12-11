@@ -16,13 +16,15 @@ type Props = {
   initial: Record<NotificationCategory, ChannelPrefs>;
   /** The "Telefono" choice per group; absent when this installation has no push channel. */
   phone?: Record<NotificationCategory, boolean> | null;
+  /** The groups to show, in order; all of them by default. */
+  categories?: readonly NotificationCategory[];
 };
 
 // Per-category channel toggles. State is optimistic: we flip the checkbox
 // immediately, persist in the background, and roll back only if the server
 // action reports an error. Each toggle sends the whole (app, email) pair so
 // the upsert writes a complete row.
-export function NotificationPreferencesForm({ initial, phone: initialPhone = null }: Props) {
+export function NotificationPreferencesForm({ initial, phone: initialPhone = null, categories = NOTIFICATION_CATEGORIES }: Props) {
   const [prefs, setPrefs] = useState<Record<NotificationCategory, ChannelPrefs>>(initial);
   const [phone, setPhone] = useState(initialPhone);
   const [isPending, startTransition] = useTransition();
@@ -64,14 +66,14 @@ export function NotificationPreferencesForm({ initial, phone: initialPhone = nul
   return (
     <>
     <div className="overflow-hidden rounded-card border border-border bg-card shadow-card">
-      {NOTIFICATION_CATEGORIES.map((category, i) => {
+      {categories.map((category, i) => {
         const cfg = t.notifications.settings.categories[category];
         const p = prefs[category];
         const hint = "text-[12px] leading-snug text-secondary-foreground";
         return (
           <div
             key={category}
-            className={`px-4 py-3.5 ${i < NOTIFICATION_CATEGORIES.length - 1 ? "border-b border-border" : ""}`}
+            className={`px-4 py-3.5 ${i < categories.length - 1 ? "border-b border-border" : ""}`}
           >
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">

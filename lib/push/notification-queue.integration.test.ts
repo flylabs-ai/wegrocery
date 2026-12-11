@@ -106,6 +106,25 @@ describeDb("notification pushes (Telefono channel)", () => {
     expect(await jobs()).toHaveLength(0);
   });
 
+  it("books a relative's draft reminder with their notice, never the holder's (that one has its own booking)", async () => {
+    await sql`UPDATE members SET household_of = ${scope.memberId} WHERE member_id = ${other}`;
+    try {
+      await device(scope.memberId, "holder");
+      const relativeDevice = await device(other, "relative");
+      await consent(scope.memberId, "draft_reminder", true);
+      await consent(other, "draft_reminder", true);
+      const holderNotice = await notice("draft_h");
+      const relativeNotice = await notice("draft_r", other, "order_draft_reminder");
+      const book = (notificationId: string, memberId: string) =>
+        bookNotificationPushes(getDb(), [{ notificationId, memberId, type: "order_draft_reminder" }], now);
+      expect(await book(holderNotice, scope.memberId)).toBe(0);
+      expect(await book(relativeNotice, other)).toBe(1);
+      expect(await jobs()).toEqual([{ event_key: notificationEventKey(relativeNotice), subscription_id: relativeDevice, status: "pending" }]);
+    } finally {
+      await sql`UPDATE members SET household_of = NULL WHERE member_id = ${other}`;
+    }
+  });
+
   it("books nothing without a push channel (no VAPID public key)", async () => {
     await device(scope.memberId, "a");
     await consent(scope.memberId, "cycles", true);

@@ -16,12 +16,13 @@ export const metadata: Metadata = { title: t.notifications.settings.title };
 export default async function NotificationSettingsPage() {
   const session = await requireUserSession();
   const memberId = session.user.memberId!;
+  // A family member has their own choices (App, Email, Phone) apart from the account's.
+  const personId = session.user.personId ?? memberId;
 
   const publicKey = process.env.VAPID_PUBLIC_KEY?.trim();
   const [rows, phone] = await Promise.all([
-    getNotificationPreferences(memberId),
-    // Notices go to the account holder: a relative's phone has no "Telefono" choices.
-    publicKey && session.user.personId === memberId ? readPushConsentsAction() : null,
+    getNotificationPreferences(personId),
+    publicKey ? readPushConsentsAction() : null,
   ]);
   const initial = resolvePreferences(rows);
 

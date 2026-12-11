@@ -693,11 +693,14 @@ export const notifications = pgTable(
     title: text("title").notNull(),
     body: text("body").notNull(),
     href: text("href"),
+    // The cycle it is about (migration 0059), from the cycleId in its link.
+    cycleId: text("cycle_id"),
     readAt: timestamp("read_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   },
   (table) => [
     index("notifications_member_id_idx").on(table.memberId),
+    index("notifications_cycle_id_idx").on(table.cycleId),
     index("notifications_role_idx").on(table.role),
     index("notifications_created_at_idx").on(table.createdAt),
   ],

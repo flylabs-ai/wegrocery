@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, inArray, isNull } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { requireUserSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
@@ -8,6 +9,7 @@ import { notificationOwners } from "@/lib/db/queries";
 import { notificationPreferences, notifications } from "@/lib/db/schema";
 import { isNotificationCategory, legacyCategoriesOf } from "@/lib/notifications/categories";
 import { t } from "@/lib/i18n";
+import { NOTIFICATION_VIEW_COOKIE, notificationView } from "@/lib/notifications/view-cookie";
 import { actionErrorMessage } from "@/lib/action-error";
 
 export async function markNotificationRead(notificationId: string) {
@@ -54,7 +56,8 @@ export async function updateNotificationPreference(input: {
 }): Promise<{ ok: true } | { error: string }> {
   try {
     const session = await requireUserSession();
-    const memberId = session.user.memberId;
+    // Each person of a family chooses for themselves.
+    const memberId = session.user.personId ?? session.user.memberId;
     if (!memberId) return { error: t.errors.unauthorized };
     if (!isNotificationCategory(input.category)) return { error: t.errors.genericError };
 
@@ -91,4 +94,33 @@ export async function updateNotificationPreference(input: {
   } catch (e) {
     return { error: actionErrorMessage(e, t.errors.genericError, "updateNotificationPreference") };
   }
+}
+
+// "Segna come lette" of one cycle's block in the per-cycle view.
+export async function markCycleNotificationsRead(cycleId: string) {
+  const session = await requireUserSession();
+  const memberId = session.user.memberId;
+  if (!memberId) return;
+  const db = getDb();
+  await db
+    .update(notifications)
+    .set({ readAt: new Date() })
+    .where(
+      and(
+        eq(notifications.cycleId, cycleId),
+        inArray(notifications.memberId, notificationOwners(memberId, session.user.personId)),
+        isNull(notifications.readAt),
+      ),
+    );
+  revalidatePath("/notifiche");
+  revalidatePath("/");
+}
+
+// The notifications page remembers by date or by cycle, for a year.
+export async function rememberNotificationView(view: string) {
+  (await cookies()).set(NOTIFICATION_VIEW_COOKIE, notificationView(view), {
+    path: "/",
+    maxAge: 31_536_000,
+    sameSite: "lax",
+  });
 }
