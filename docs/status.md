@@ -17,6 +17,8 @@ FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, chan
 
 ## Waiting on `staging` for the next release
 
+- Storico and Cassa made clear (no migration): `lib/member-movement.ts` reads card flows with the member's sign and hides the costs of pay-per-order cycles from the movement list (accounting switch keeps ledger signs); `buildCycleHistory` adds `cost` and the card `flows`; Cassa lists the consolidated wallet (`getWalletCentsByMember`, same rules as `getWalletBalance`) with the card money in transit apart, and warns about cycles open 14+ days after the order close (pickup, if set, over 7 days ago; `getStaleOpenCycles`).
+
 - Month in progress on What's new (FlyLabs Kit `changelog` 2.2): `## [in-corso] Dicembre 2026` / `## [in-progress] December 2026` on top of `NOVITA.md` / `NEWS.md`, read by `parseCurrentNews` / `currentNewsFor` (`lib/news.ts`, copied from the kit), linted in `lib/news.test.ts`, shown by `components/news-view.tsx` above the latest digest with "Mese in corso · si aggiorna man mano"; admins get the releases so far folded. Never lights the Profile dot. December so far (1.56.0 - 1.61.0) filled in; each release with member-facing changes updates it, the January digest replaces it. No migration.
 
 ## In 1.61.0

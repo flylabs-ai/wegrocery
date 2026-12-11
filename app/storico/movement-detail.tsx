@@ -7,6 +7,7 @@ import { Sheet } from "@/components/app-ui/sheet";
 import { t, type Strings } from "@/lib/i18n";
 import { formatDateTime, formatSignedMoney } from "@/lib/i18n/format";
 import { MANUAL_PAYMENT_METHODS } from "@/lib/ledger";
+import { memberMovementView } from "@/lib/member-movement";
 import { movementDateHasTime, movementKind, movementLabel, type MovementRecorder } from "@/lib/movement-label";
 
 // A ledger row as the Storico detail shows it (built in app/storico/page.tsx).
@@ -18,6 +19,7 @@ export type MovementDetail = {
   paymentId: string | null;
   cycleId: string | null;
   cycleTitle: string | null;
+  cyclePaymentMode?: string | null;
   method: string | null;
   externalRef: string | null;
   paymentStatus: string | null;
@@ -83,6 +85,10 @@ function detailRows(entry: MovementDetail, onShowCycle: (cycleId: string) => voi
     rows.push({ label: h.detailReference, value: <span className="tabular-nums">{entry.externalRef}</span> });
   }
   if (entry.paymentId) rows.push({ label: h.detailPaymentStatus, value: paymentStatusLabel(entry.paymentStatus) });
+  if (memberMovementView(entry).card) {
+    rows.push({ label: h.detailChannel, value: h.channelCard });
+    if (entry.type === "order_refund") rows.push({ label: h.detailArrival, value: h.refundArrival });
+  }
   rows.push({ label: h.detailRecordedBy, value: recorderLabel(entry.recordedBy) });
   return rows;
 }
@@ -91,12 +97,14 @@ export function MovementDetailDialog({
   entry,
   onClose,
   onShowCycle,
+  ledgerSigns = false,
 }: {
+  ledgerSigns?: boolean;
   entry: MovementDetail | null;
   onClose: () => void;
   onShowCycle: (cycleId: string) => void;
 }) {
-  const incoming = entry ? parseFloat(entry.amount) >= 0 : true;
+  const incoming = entry ? memberMovementView(entry, { ledgerSigns }).amount >= 0 : true;
   return (
     <Sheet
       open={entry !== null}
@@ -116,15 +124,16 @@ export function MovementDetailDialog({
         </Button>
       }
     >
-      {entry && <MovementDetailBody entry={entry} onShowCycle={onShowCycle} />}
+      {entry && <MovementDetailBody entry={entry} onShowCycle={onShowCycle} ledgerSigns={ledgerSigns} />}
     </Sheet>
   );
 }
 
 // The amount and the rows, shared by the sheet (phones, tablets) and the
 // panel beside the list (from lg).
-function MovementDetailBody({ entry, onShowCycle }: { entry: MovementDetail; onShowCycle: (cycleId: string) => void }) {
-  const incoming = parseFloat(entry.amount) >= 0;
+function MovementDetailBody({ entry, onShowCycle, ledgerSigns }: { entry: MovementDetail; onShowCycle: (cycleId: string) => void; ledgerSigns: boolean }) {
+  const view = memberMovementView(entry, { ledgerSigns });
+  const incoming = view.amount >= 0;
   return (
     <>
       <p
@@ -132,7 +141,7 @@ function MovementDetailBody({ entry, onShowCycle }: { entry: MovementDetail; onS
           incoming ? "text-accent-text" : "text-destructive"
         }`}
       >
-        {formatSignedMoney(entry.amount)}
+        {formatSignedMoney(view.amount)}
       </p>
       <dl className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">
         {detailRows(entry, onShowCycle).map((row) => (
@@ -153,19 +162,21 @@ export function MovementDetailPanel({
   entry,
   onClose,
   onShowCycle,
+  ledgerSigns = false,
 }: {
+  ledgerSigns?: boolean;
   entry: MovementDetail;
   onClose: () => void;
   onShowCycle: (cycleId: string) => void;
 }) {
-  const incoming = parseFloat(entry.amount) >= 0;
+  const incoming = memberMovementView(entry, { ledgerSigns }).amount >= 0;
   return (
     <section aria-labelledby="movement-detail-title" className="rounded-card border border-border bg-background p-4 shadow-card">
       <h2 id="movement-detail-title" className="mb-3 flex items-center gap-3 text-[15px] font-bold text-foreground">
         <MovementIcon kind={movementKind(entry)} incoming={incoming} />
         {movementLabel(entry, t.history)}
       </h2>
-      <MovementDetailBody entry={entry} onShowCycle={onShowCycle} />
+      <MovementDetailBody entry={entry} onShowCycle={onShowCycle} ledgerSigns={ledgerSigns} />
       <Button variant="outline" block className="mt-4" onClick={onClose}>
         {t.common.close}
       </Button>

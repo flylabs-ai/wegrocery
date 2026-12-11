@@ -9,6 +9,7 @@ import { formatDateTime, formatNumber, formatSignedMoney } from "@/lib/i18n/form
 import { formatDate, formatEur, memberProductEmoji } from "@/lib/utils";
 import type { CycleHistoryEntry, HistoryBadge } from "@/lib/cycle-history";
 import { BalanceSummary } from "@/components/balance/balance-summary";
+import { memberMovementView } from "@/lib/member-movement";
 import { MovementRow } from "@/components/movement-row";
 import { useWide } from "@/lib/ui/use-wide";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,10 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
   const [sheetCycleId, setSheetCycleId] = useState<string | null>(deepLinkCycleId);
   const sheetCycle = wide ? null : (orderHistory.find((o) => o.cycleId === sheetCycleId) ?? null);
   const [selected, setSelected] = useState<LedgerEntry | null>(null);
+  // Movimenti: the card flows with the member's sign; the accounting view adds
+  // the costs of the card cycles and keeps the ledger's signs.
+  const [accounting, setAccounting] = useState(false);
+  const shownMovements = accounting ? movements : movements.filter((e) => !memberMovementView(e).accounting);
   // The cycle card to bring into view: the notification deep link on arrival,
   // or the cycle picked from a movement's detail.
   const [scrollTarget, setScrollTarget] = useState<string | null>(deepLinkCycleId);
@@ -172,7 +177,9 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
                         {o.title}
                       </div>
                       <div className="mt-0.5 tabular-nums text-label text-muted-foreground">
-                        {pickupDay(o)}
+                        {[pickupDay(o), o.paymentMode === "per_order" ? t.history.channelCard : t.history.channelWallet]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
@@ -183,7 +190,7 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
                           o.charged ? "text-foreground" : "text-muted-foreground"
                         }`}
                       >
-                        {o.charged ? formatSignedMoney(o.net) : formatEur(o.productsTotal)}
+                        {o.charged ? formatEur(o.cost) : formatEur(o.productsTotal)}
                       </span>
                       <Badge variant={o.badge === "cancelled" ? "destructive" : "accent"}>
                         {t.history[o.badge]}
@@ -210,9 +217,10 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
         <div id="panel-movimenti" role="tabpanel" aria-labelledby="tab-movimenti" className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
           <div className="min-w-0">
           <div className="lg:hidden">
-            <BalanceSummary label={t.history.currentBalance} balance={balance} />
+            <BalanceSummary label={t.history.walletBalance} balance={balance} />
           </div>
-          {movements.length === 0 ? (
+          <AccountingSwitch on={accounting} onToggle={() => setAccounting((v) => !v)} />
+          {shownMovements.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <EmptyIcon name="wallet" />
               <h2 className="text-[16px] font-bold text-foreground">{t.history.noMovements}</h2>
@@ -220,10 +228,11 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
             </div>
           ) : (
             <div className="overflow-hidden rounded-card border border-border bg-card shadow-card">
-              {movements.map((e) => (
+              {shownMovements.map((e) => (
                 <MovementRow
                   key={e.entryId}
                   entry={e}
+                  ledgerSigns={accounting}
                   inset
                   onSelect={() => setSelected(e)}
                   selected={wide && selected?.entryId === e.entryId}
@@ -235,15 +244,15 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
           {/* From lg: the selected movement, else the balance. */}
           <div className="hidden lg:sticky lg:top-4 lg:block">
             {wide && selected ? (
-              <MovementDetailPanel entry={selected} onClose={() => setSelected(null)} onShowCycle={showCycle} />
+              <MovementDetailPanel entry={selected} onClose={() => setSelected(null)} onShowCycle={showCycle} ledgerSigns={accounting} />
             ) : (
-              <BalanceSummary label={t.history.currentBalance} balance={balance} />
+              <BalanceSummary label={t.history.walletBalance} balance={balance} />
             )}
           </div>
         </div>
       )}
 
-      <MovementDetailDialog entry={wide ? null : selected} onClose={() => setSelected(null)} onShowCycle={showCycle} />
+      <MovementDetailDialog entry={wide ? null : selected} onClose={() => setSelected(null)} onShowCycle={showCycle} ledgerSigns={accounting} />
       <Sheet
         open={sheetCycle !== null}
         onRequestClose={() => setSheetCycleId(null)}
@@ -324,38 +333,88 @@ function CycleDetail({ entry, bankRefs }: { entry: CycleHistoryEntry; bankRefs: 
   );
 }
 
-// What the cycle moved on the balance, as the ledger sums it. Products and
-// shipping and the preparation fee are costs, so they read negative like the rows they add up to.
+// What the order cost and what happened to the money. For a charged cycle:
+// the final cost first, how it is made of, and for a card cycle the timeline
+// of the card (paid, refunded, amount due paid) with the estimate against the
+// final cost. Costs read positive here: the order's own bill, not ledger rows.
 function CycleTotals({ entry }: { entry: CycleHistoryEntry }) {
   const perOrder = entry.paymentMode === "per_order";
   if (!entry.charged) {
     return (
       <div className="mt-2.5 space-y-0.75 tabular-nums text-label text-secondary-foreground">
-        {perOrder && entry.paid !== 0 && <TotalRow label={t.history.paid} value={formatSignedMoney(entry.paid)} />}
-        <p>{perOrder ? t.history.settledAtClose : t.history.chargedAtClose}</p>
+        {perOrder && entry.paid !== 0 && <TotalRow label={t.history.spentOpen} value={formatEur(entry.paid)} />}
+        <p>{perOrder ? t.history.cardOrderOpenHint : t.history.chargedAtClose}</p>
       </div>
     );
   }
+  const paidNet = entry.paid - entry.refunded;
+  const open = perOrder ? Math.round((entry.cost - paidNet) * 100) / 100 : 0;
   return (
-    <div className="mt-2.5 space-y-0.75 tabular-nums text-label text-secondary-foreground">
-      {perOrder && <TotalRow label={t.history.paid} value={formatSignedMoney(entry.paid)} />}
-      <TotalRow label={t.history.products} value={formatSignedMoney(-entry.productsTotal)} />
-      {entry.shipping !== 0 && (
-        <TotalRow label={t.history.shipping} value={formatSignedMoney(-entry.shipping)} />
-      )}
-      {entry.handling !== 0 && (
-        <TotalRow label={t.history.handlingFee} value={formatSignedMoney(-entry.handling)} />
-      )}
-      {entry.corrections !== 0 && (
-        <TotalRow label={t.history.corrections} value={formatSignedMoney(entry.corrections)} />
-      )}
-      {perOrder && entry.refunded !== 0 && (
-        <TotalRow label={t.history.refunded} value={formatSignedMoney(-entry.refunded)} />
-      )}
-      <div className="flex justify-between border-t border-border pt-1.25 text-[12px] font-bold text-foreground">
-        <span>{perOrder ? t.history.cycleNetPerOrder : t.history.cycleNet}</span>
-        <span className="tabular-nums">{formatSignedMoney(entry.net)}</span>
+    <div className="mt-3 space-y-3">
+      <div className="rounded-xl bg-primary-bg px-3 py-2.5">
+        <div className="text-label text-secondary-foreground">{t.history.spent}</div>
+        <div className="text-[24px] font-black tabular-nums tracking-[-0.02em] text-foreground">{formatEur(entry.cost)}</div>
+        {perOrder && open > 0.004 && <div className="text-label font-semibold text-destructive">{t.history.toSettle(formatEur(open))}</div>}
+        {perOrder && open < -0.004 && <div className="text-label font-semibold text-accent-text">{t.history.toRefund(formatEur(-open))}</div>}
       </div>
+      <div>
+        <div className="mb-1 text-label font-semibold uppercase tracking-wide text-muted-foreground">{t.history.composition}</div>
+        <div className="space-y-0.75 tabular-nums text-label text-secondary-foreground">
+          <TotalRow label={t.history.products} value={formatEur(entry.productsTotal)} />
+          {entry.shipping !== 0 && <TotalRow label={t.history.shipping} value={formatEur(entry.shipping)} />}
+          {entry.handling !== 0 && <TotalRow label={t.history.handlingFee} value={formatEur(entry.handling)} />}
+          {entry.corrections !== 0 && <TotalRow label={t.history.corrections} value={formatSignedMoney(-entry.corrections)} />}
+          <div className="flex justify-between border-t border-border pt-1.25 text-[12px] font-bold text-foreground">
+            <span>{t.history.totalCost}</span>
+            <span>{formatEur(entry.cost)}</span>
+          </div>
+        </div>
+        {entry.handling !== 0 && <p className="mt-1.5 text-label text-muted-foreground">{t.history.feeOnEstimate}</p>}
+      </div>
+      {perOrder && entry.flows.length > 0 && (
+        <div>
+          <div className="mb-1 text-label font-semibold uppercase tracking-wide text-muted-foreground">{t.history.moneyTimeline}</div>
+          <ul className="space-y-1.5 tabular-nums text-label text-secondary-foreground">
+            {entry.flows.map((f, i) => (
+              <li key={i} className="flex justify-between gap-3">
+                <span>
+                  {formatDateTime(f.date, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                  {" · "}
+                  {f.type === "order_refund" ? t.history.orderRefund : f.type === "balance_payment" ? t.history.balancePayment : t.history.orderPayment}
+                  {f.type === "order_refund" && <span className="block text-muted-foreground">{t.history.refundArrival}</span>}
+                </span>
+                <span className={`shrink-0 font-bold ${f.amount >= 0 ? "text-accent-text" : "text-foreground"}`}>{formatSignedMoney(f.amount)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-2 space-y-0.75 tabular-nums text-label text-secondary-foreground">
+            <TotalRow label={t.history.estimatedAtPayment} value={formatEur(entry.flows.filter((f) => f.type === "order_payment").reduce((sum, f) => sum - f.amount, 0))} />
+            <TotalRow label={t.history.finalCost} value={formatEur(entry.cost)} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// "Dettaglio contabile": the costs of the card cycles and the ledger's signs.
+function AccountingSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <div className="mb-3 flex items-start gap-3 rounded-xl border border-border bg-card px-3 py-2.5">
+      <div className="min-w-0 flex-1">
+        <div className="text-[13px] font-semibold text-foreground">{t.history.accountingView}</div>
+        <div className="text-label text-muted-foreground">{on ? t.history.accountingViewHint : t.history.cardFlowsHint}</div>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label={t.history.accountingView}
+        onClick={onToggle}
+        className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full border transition-colors ${on ? "border-primary bg-primary" : "border-border bg-tint/[0.12]"}`}
+      >
+        <span className={`absolute top-0.5 h-5.5 w-5.5 rounded-full bg-card shadow transition-all ${on ? "left-[calc(100%-1.65rem)]" : "left-0.5"}`} />
+      </button>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "./client";
 import { liveLedger } from "./ledger-live";
+import { unsettledForMemberSql } from "@/lib/payments/settlement-sql";
 import { productDisplayOrder } from "./product-order";
 import type { WelcomeFacts } from "@/lib/guide/welcome";
 import type { AdminWelcomeFacts } from "@/lib/admin/welcome";
@@ -381,7 +382,7 @@ export async function getLastMemberOrderForPrefill(
 // recorded the row. created_by holds an admin's email: only the name leaves
 // this function, through a scalar subquery, so an old email/alias clash can
 // never duplicate a movement.
-export async function getMemberLedger(memberId: string | string[], limit = 50) {
+export async function getMemberLedger(memberId: string | string[], limit = 50, includeCardCosts = false) {
   const ids = Array.isArray(memberId) ? memberId : [memberId];
   const db = getDb();
   return db
@@ -398,6 +399,7 @@ export async function getMemberLedger(memberId: string | string[], limit = 50) {
       // Set on a movement that corrects another: when it was corrected.
       correctedAt: sql<Date | null>`case when ${ledgerEntries.replaces} is not null then ${ledgerEntries.createdAt} end`,
       cycleTitle: orderCycles.title,
+      cyclePaymentMode: orderCycles.paymentMode,
       paymentStatus: payments.status,
       recorderName: sql<string | null>`(
         SELECT m.full_name FROM members m
@@ -411,7 +413,19 @@ export async function getMemberLedger(memberId: string | string[], limit = 50) {
     .leftJoin(payments, eq(payments.paymentId, ledgerEntries.paymentId))
     // A corrected movement shows once, as its replacement; a cancelled one
     // and the reversals not at all (their sum is zero).
-    .where(and(inArray(ledgerEntries.memberId, ids), liveLedger))
+    .where(
+      and(
+        inArray(ledgerEntries.memberId, ids),
+        liveLedger,
+        // The costs of a card cycle are allocations of money already paid,
+        // not movements (lib/member-movement.ts): only the accounting view
+        // of Storico asks for them.
+        includeCardCosts
+          ? undefined
+          : sql`NOT (${ledgerEntries.type} IN ('order_charge', 'shipping_charge', 'handling_charge', 'correction')
+              AND coalesce(${orderCycles.paymentMode}, '') = 'per_order')`,
+      ),
+    )
     .orderBy(desc(ledgerEntries.entryDate))
     .limit(limit);
 }
@@ -432,7 +446,7 @@ export async function getMemberStorico(memberId: string | string[]): Promise<Cyc
     cycleCreatedAt: orderCycles.createdAt,
     paymentMode: orderCycles.paymentMode,
   };
-  const [lineRows, ledgerRows] = await Promise.all([
+  const [lineRows, ledgerRows, flowRows] = await Promise.all([
     db
       .select({
         ...cycle,
@@ -480,8 +494,25 @@ export async function getMemberStorico(memberId: string | string[]): Promise<Cyc
         orderCycles.createdAt,
         orderCycles.paymentMode,
       ),
+    // The card's real movements on each cycle, for the order's timeline.
+    db
+      .select({
+        cycleId: sql<string>`${ledgerEntries.cycleId}`,
+        type: ledgerEntries.type,
+        amount: sql<string>`${ledgerEntries.amount}::text`,
+        date: ledgerEntries.entryDate,
+      })
+      .from(ledgerEntries)
+      .where(
+        and(
+          inArray(ledgerEntries.memberId, ids),
+          inArray(ledgerEntries.type, ["order_payment", "balance_payment", "order_refund"]),
+          isNotNull(ledgerEntries.cycleId),
+          liveLedger,
+        ),
+      ),
   ]);
-  return buildCycleHistory(lineRows, ledgerRows);
+  return buildCycleHistory(lineRows, ledgerRows, flowRows);
 }
 
 export type NotificationItem = {
@@ -730,12 +761,37 @@ export type MemberWithBalance = {
   active: boolean;
   // Joined another account as family: its member id.
   householdOf: string | null;
+  // The member's wallet, as Home and Storico show it: the ledger without the
+  // pay-per-order cycles not settled yet, less the refunds asked for. This is
+  // what Cassa lists, filters and totals.
   balance: number;
+  // What the ledger holds beyond the wallet: card payments for cycles still
+  // running or not settled. Money in transit, not a balance.
+  inTransit: number;
 };
+
+// SQL of the wallet in cents per member: balance-due.ts's
+// consolidatedBalanceCentsSql for every member in one pass.
+async function getWalletCentsByMember(): Promise<Map<string, number>> {
+  const db = getDb();
+  const [{ rows: ledger }, { rows: asked }] = await Promise.all([
+    db.execute<{ member_id: string; cents: string }>(sql`
+      SELECT l.member_id, sum(round(l.amount * 100)) AS cents FROM ledger_entries l
+      WHERE NOT ${unsettledForMemberSql(sql`l.member_id`, sql`l.cycle_id`)}
+      GROUP BY l.member_id`),
+    db.execute<{ member_id: string; cents: string }>(sql`
+      SELECT r.member_id, sum(r.amount_cents) AS cents FROM refunds r
+      WHERE r.status = 'requested' AND NOT ${unsettledForMemberSql(sql`r.member_id`, sql`r.cycle_id`)}
+      GROUP BY r.member_id`),
+  ]);
+  const wallet = new Map(ledger.map((r) => [r.member_id, Number(r.cents)]));
+  for (const r of asked) wallet.set(r.member_id, (wallet.get(r.member_id) ?? 0) - Number(r.cents));
+  return wallet;
+}
 
 export async function getAllMembersWithBalances(): Promise<MemberWithBalance[]> {
   const db = getDb();
-  const [memberList, balances] = await Promise.all([
+  const [memberList, balances, walletCents] = await Promise.all([
     db.select().from(members).orderBy(asc(members.fullName)),
     db
       .select({
@@ -744,17 +800,25 @@ export async function getAllMembersWithBalances(): Promise<MemberWithBalance[]> 
       })
       .from(ledgerEntries)
       .groupBy(ledgerEntries.memberId),
+    getWalletCentsByMember(),
   ]);
   const balanceMap = new Map(balances.map((b) => [b.memberId, parseFloat(b.total)]));
-  return memberList.map((m) => ({
-    memberId: m.memberId,
-    fullName: m.fullName,
-    email: m.email,
-    role: m.role,
-    active: m.active,
-    householdOf: m.householdOf,
-    balance: balanceMap.get(m.memberId) ?? 0,
-  }));
+  return memberList.map((m) => {
+    const ledger = balanceMap.get(m.memberId) ?? 0;
+    // A member who pays outside the app has no card money: every movement
+    // is on the wallet (getWalletBalance).
+    const wallet = m.paysOffline ? ledger : (walletCents.get(m.memberId) ?? 0) / 100;
+    return {
+      memberId: m.memberId,
+      fullName: m.fullName,
+      email: m.email,
+      role: m.role,
+      active: m.active,
+      householdOf: m.householdOf,
+      balance: wallet,
+      inTransit: Math.round((ledger - wallet) * 100) / 100,
+    };
+  });
 }
 
 export type CycleSummary = {
@@ -1666,4 +1730,42 @@ export async function getCycleTaskFacts(cycleIds: string[]): Promise<
     out.set(r.cycle_id, { orderMembers: r.order_members, supplierSent: r.supplier_sent, adjusted: r.adjusted, pickedUp: r.picked_up });
   }
   return out;
+}
+
+// Cycles still open long after they stopped taking orders: the order window
+// closed at least STALE_CLOSE_DAYS ago and the pickup, when set, passed more
+// than STALE_PICKUP_DAYS ago. While one stays open no refund or settlement
+// goes out, so Cassa warns (Federico, 2026-12-11).
+export const STALE_CLOSE_DAYS = 14;
+export const STALE_PICKUP_DAYS = 7;
+
+export type StaleOpenCycle = { cycleId: string; title: string; orderCloseAt: string; collected: number; orders: number };
+
+export async function getStaleOpenCycles(): Promise<StaleOpenCycle[]> {
+  const db = getDb();
+  const { rows } = await db.execute<{
+    cycle_id: string;
+    title: string;
+    order_close_at: Date;
+    collected: string;
+    orders: string;
+  }>(sql`
+    SELECT c.cycle_id, c.title, c.order_close_at,
+      coalesce((SELECT sum(l.amount) FROM ledger_entries l
+                WHERE l.cycle_id = c.cycle_id AND l.type IN ('order_payment', 'balance_payment') AND l.reversed_by IS NULL), 0) AS collected,
+      (SELECT count(DISTINCT o.member_id) FROM orders o WHERE o.cycle_id = c.cycle_id) AS orders
+    FROM order_cycles c
+    WHERE c.status = 'open'
+      AND c.order_close_at IS NOT NULL
+      AND c.order_close_at < now() - make_interval(days => ${STALE_CLOSE_DAYS})
+      AND (greatest(c.pickup_date, c.pickup_2_date) IS NULL
+           OR greatest(c.pickup_date, c.pickup_2_date) < now() - make_interval(days => ${STALE_PICKUP_DAYS}))
+    ORDER BY c.order_close_at`);
+  return rows.map((r) => ({
+    cycleId: r.cycle_id,
+    title: r.title,
+    orderCloseAt: new Date(r.order_close_at).toISOString(),
+    collected: Number(r.collected),
+    orders: Number(r.orders),
+  }));
 }
