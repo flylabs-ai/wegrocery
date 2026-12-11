@@ -452,7 +452,7 @@ export const guideIt: GuideContent = {
         "Ci arrivi anche dalla campanella, con l'ingranaggio in alto a destra.",
         "Per ogni gruppo di notifiche scegli se riceverle nell'app, via email o in tutti e due i modi.",
       ],
-      notes: ["All'inizio le notifiche arrivano solo nell'app."],
+      notes: ["All'inizio le notifiche arrivano solo nell'app.", "Se il tuo gruppo ha attivato le notifiche sul telefono, trovi anche la colonna **Telefono** e il riquadro **Sul dispositivo**: su iPhone prima aggiungi l'app alla schermata Home e aprila da lì."],
       link: { href: "/profilo/notifiche", label: "Apri Preferenze notifiche" },
       keywords: ["email", "posta", "avvisi", "disattivare", "preferenze", "impostazioni"],
     },

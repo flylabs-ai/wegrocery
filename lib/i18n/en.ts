@@ -1,7 +1,7 @@
 import type { Strings } from "./it";
 
 export const en: Strings = {
-  pwa: { draftReminder: (deadline: string) => `Confirm your order by ${deadline}.`, notificationReady: "Notification ready to open", openNotification: "Open", offlineTitle: "You are offline", offlineBody: "Reload this page when your connection returns." },
+  pwa: { draftReminder: (deadline: string) => `Confirm your order by ${deadline}.`, notificationReady: "Notification ready to open", openNotification: "Open", offlineTitle: "You are offline", offlineBody: "Reload this page when your connection returns.", paymentNews: "There is news about your balance or your order.", testPush: "Test notification: notifications work on this device." },
   common: {
     save: "Save",
     cancel: "Cancel",
@@ -557,7 +557,13 @@ export const en: Strings = {
       title: "On your device",
       enable: "Enable on this device",
       deviceError: "Could not update the device. Try again.",
-      draftReminder: "Draft reminders",
+      testSend: "Send a test notification",
+      testSending: "Sending…",
+      testSent: "Test notification sent. It should arrive in a few seconds.",
+      testSimulated: "Sending is still simulated on this installation: nothing was sent.",
+      testFailed: "The test notification could not be sent. Try again shortly.",
+      testTooSoon: "You just sent a test notification: try again in a minute.",
+      testNoDevice: "Link this device first.",
       consentError: "Could not save the preference. Try again.",
       devices: "Your devices",
       listError: "Could not load your devices.",
@@ -590,6 +596,8 @@ export const en: Strings = {
       intro: "Choose how you want to be notified for each group of notifications.",
       channelApp: "App",
       channelEmail: "Email",
+      channelPhone: "Phone",
+      phoneHint: "“Phone” only arrives if “App” is on too and you linked a device below. Balance notices show no amounts on the lock screen.",
       saved: "Preferences updated",
       error: "Couldn't save preferences",
       categories: {
