@@ -29,13 +29,17 @@ function httpsOrigin(value: string | undefined): string | null {
 }
 
 function segregatedOriginMatches(env: Env): boolean {
-  // Do not fall back to a production APP_BASE_URL on a Vercel preview.
-  const current = env.VERCEL_URL
-    ? httpsOrigin(`https://${env.VERCEL_URL}`)
-    : env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview"
-      ? null
-      : httpsOrigin(env.APP_BASE_URL);
-  return current !== null && httpsOrigin(env.PUSH_SEGREGATED_ORIGIN) === current;
+  const wanted = httpsOrigin(env.PUSH_SEGREGATED_ORIGIN);
+  if (!wanted) return false;
+  // On Vercel only its own deployment and branch addresses count: they cannot
+  // be inherited from Production, unlike APP_BASE_URL. The branch address is
+  // stable across deploys of a branch (e.g. staging), the deployment one is not.
+  const onVercel = Boolean(env.VERCEL_URL || env.VERCEL_BRANCH_URL)
+    || env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview";
+  const candidates = onVercel
+    ? [env.VERCEL_URL, env.VERCEL_BRANCH_URL].map((host) => (host?.trim() ? httpsOrigin(`https://${host.trim()}`) : null))
+    : [httpsOrigin(env.APP_BASE_URL)];
+  return candidates.some((origin) => origin !== null && origin === wanted);
 }
 
 function allowsLive(env: Env): boolean {

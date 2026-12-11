@@ -18,7 +18,9 @@ contract also exposes daily totals in the Console's standard counters.
 Live delivery requires the exact value `PUSH_TRANSPORT=live` and a
 non-demo Vercel Production deployment, or an explicitly segregated HTTPS
 origin configured in `PUSH_SEGREGATED_ORIGIN`. For a segregated
-installation on Vercel, use the actual deployment origin (`VERCEL_URL`).
+installation on Vercel, use the branch origin (`VERCEL_BRANCH_URL`, for
+example `https://<project>-git-staging-<team>.vercel.app`), which stays the
+same across deploys; the single deployment origin (`VERCEL_URL`) also matches.
 For self-hosting, use the exact origin configured in `APP_BASE_URL`.
 Keep the segregated instance's database and VAPID keys separate.
 

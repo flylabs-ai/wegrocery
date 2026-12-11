@@ -33,6 +33,9 @@ dettagli tecnici", la release su GitHub la tiene.
 - 🧾 **Email più facili da leggere.** Le email di pagamento e di chiusura dell'ordine elencano di cosa è fatto l'importo, una voce per riga con il totale in fondo, e cosa succede dopo in punti brevi. Le frasi non ripetono più il nome del ciclo, che è già nel titolo; l'email al fornitore ha un riepilogo (preventivo, prodotti, soci) e i passi da seguire. L'email di ritiro cambiato scrive "Nuova data/ora ritiro" nel riquadro e, sotto, quale era la data prima.
 - 📚 [tecnico] **Modulo email 2.2 del FlyLabs Kit**: etichette di sezione `## `, righe di importi `| etichetta: valore` / `|= totale: valore` ed elenchi `• ` nel layout rich; `DispatchInput.sections` (solo email, `lib/notifications/email-sections.ts`, `money-sections.ts`, righe mostrate solo se sommano al totale). Le funzioni dei testi delle notifiche non ricevono più il titolo del ciclo; `settlementDue*` lo tengono perché il loro testo evita i doppioni.
 
+### Corretto
+- [tecnico] 🔔 **Push reali su un indirizzo di ramo stabile.** `PUSH_SEGREGATED_ORIGIN` ora combacia anche con l'indirizzo del ramo di Vercel (`VERCEL_BRANCH_URL`), che resta uguale tra un deploy e l'altro di un ramo come `staging`; prima combaciava solo l'indirizzo di un singolo deploy.
+
 ## [1.61.0] - 2026-12-10
 
 *Avvisi di ritiro quando servono, email più chiare.*
