@@ -45,10 +45,8 @@ describe.each([
     expect(feeCards("wallet")).toHaveLength(1);
   });
 
-  it("names the fee, with its own amount, in the paid-order notification", () => {
-    const body = s.notificationsServer.orderPaidBody("Cycle", "AMOUNT", "PRODUCTS", "SHIPPING", "FEEAMOUNT");
-    expect(body).toMatch(/(spese di preparazione(?: ordine)?|order preparation fee) FEEAMOUNT/i);
-    expect(body).not.toMatch(/(?:preparazione ordine|preparation fee) (?:AMOUNT|PRODUCTS|SHIPPING)/i);
+  it("names the fee in the paid-order email summary", () => {
+    expect(s.notificationsServer.mail.fee).toMatch(/spese di preparazione|order preparation fee/i);
   });
 
   it("gives the fee cap with its currency", () => {

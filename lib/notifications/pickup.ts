@@ -68,15 +68,15 @@ export function pickupNotice(
   const now = slots(after).join("; ");
   switch (change) {
     case "added":
-      return { title: s.pickupAddedTitle(cycleTitle), body: s.pickupAddedBody(cycleTitle, now), facts: [`${f.pickup}: ${now}`] };
+      return { title: s.pickupAddedTitle(cycleTitle), body: s.pickupAddedBody(now), facts: [`${f.pickup}: ${now}`] };
     case "removed":
-      return { title: s.pickupChangedTitle(cycleTitle), body: s.pickupRemovedBody(cycleTitle), facts: [] };
+      return { title: s.pickupChangedTitle(cycleTitle), body: s.pickupRemovedBody(), facts: [] };
     case "confirmed":
-      return { title: s.pickupConfirmedTitle(cycleTitle), body: s.pickupConfirmedBody(cycleTitle, now), facts: [`${f.pickup}: ${now}`] };
+      return { title: s.pickupConfirmedTitle(cycleTitle), body: s.pickupConfirmedBody(now), facts: [`${f.pickup}: ${now}`] };
     case "changed":
       return {
         title: s.pickupChangedTitle(cycleTitle),
-        body: s.pickupChangedBody(cycleTitle, now, slots(before).join("; ")),
+        body: s.pickupChangedBody(now, slots(before).join("; ")),
         facts: [`${f.newPickup}: ${now}`],
       };
   }
