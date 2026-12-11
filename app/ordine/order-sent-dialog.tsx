@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { formatEur } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { InstallPrompt } from "@/components/install-prompt";
 import { Sheet } from "@/components/app-ui/sheet";
 import { formatDeadlineLong } from "@/lib/i18n/deadline";
 
@@ -56,6 +57,8 @@ export function OrderSentDialog({
         <p className="mt-3 text-label leading-[1.45] text-muted-foreground">
           {orderCloseAt ? t.order.editableUntil(formatDeadlineLong(orderCloseAt)) : t.order.editableUntilClose}
         </p>
+        {/* Only on a phone in the browser, and only if not refused (see InstallPrompt). */}
+        <InstallPrompt inDialog />
       </div>
     </Sheet>
   );

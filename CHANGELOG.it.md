@@ -26,6 +26,8 @@ dettagli tecnici", la release su GitHub la tiene.
 ## [Unreleased]
 
 ### Aggiunte
+- 📲 **Inviti discreti a installare l'app e attivare gli avvisi.** Il banner per installare l'app aspetta la seconda visita e dice cosa ci guadagni; "Non ora" lo nasconde per 14 giorni (torna al massimo 2 volte), "Non mi interessa" per sempre. Dall'app installata, una scheda in Home propone le notifiche sul telefono, e anche la finestra "Ordine inviato" propone l'installazione.
+- 🔧 [tecnico] `NEXT_PUBLIC_INVITE_MEMBERS=false` spegne tutti questi inviti per un gruppo.
 - ⏳ **Il mese in corso nelle Novità.** Tra un riepilogo mensile e l'altro, in cima alle Novità c'è quello che è già uscito nel mese e finirà nel suo riepilogo. Si aggiorna a ogni versione e non accende il pallino su Profilo → Novità.
 - 📚 [tecnico] **Modulo changelog 2.2 del FlyLabs Kit**: sezione `[in-corso]` / `[in-progress]` in `NOVITA.md` e `NEWS.md` (`parseCurrentNews`, `currentNewsFor`, `lintCurrentNews` in `lib/news.ts`), disegnata da `components/news-view.tsx`; dicembre 2026 finora (1.56.0 - 1.61.0) compilato.
 - 📱 **Notifiche sul telefono.** Se il tuo gruppo ha attivato le notifiche sul telefono, ogni gruppo di notifiche ha la nuova scelta **Telefono** accanto ad App ed Email, e da Profilo → Notifiche puoi inviare una notifica di prova. Gli avvisi su saldo e pagamenti non mostrano importi sullo schermo bloccato.

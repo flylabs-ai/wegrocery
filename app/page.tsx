@@ -7,6 +7,7 @@ import { HomeSection } from "@/components/home/home-section";
 import { OpenCycleCard } from "@/components/home/open-cycle-card";
 import { HomeBalance } from "@/components/home/home-balance";
 import { InstallPrompt } from "@/components/install-prompt";
+import { PushInvite } from "@/components/push-invite";
 import { MovementRow } from "@/components/movement-row";
 import { WelcomeCard } from "@/components/home/welcome-card";
 import { SetupBanner } from "@/components/admin/setup/setup-banner";
@@ -340,6 +341,7 @@ export default async function HomePage({
       </div>
 
       {/* Last, so appearing after hydration moves nothing above it. */}
+      {process.env.VAPID_PUBLIC_KEY?.trim() && <PushInvite publicKey={process.env.VAPID_PUBLIC_KEY.trim()} />}
       <InstallPrompt />
     </AppShell>
   );

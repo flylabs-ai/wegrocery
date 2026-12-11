@@ -25,6 +25,8 @@ A bullet that only matters to whoever hosts, runs or develops the app
 ## [Unreleased]
 
 ### Added
+- 📲 **Gentle invites to install the app and turn on alerts.** The install banner now waits for your second visit and says what you gain; "Not now" hides it for 14 days (it returns at most twice), "Not interested" for good. From the installed app, one card on Home offers phone notifications, and the "Order sent" sheet offers the install too.
+- 🔧 [tech] `NEXT_PUBLIC_INVITE_MEMBERS=false` switches all these invites off for a group.
 - ⏳ **This month on What's new.** Between one monthly summary and the next, the top of What's new lists what already came out this month and will be part of its summary. It is updated with each release and does not light the dot on Profile → What's new.
 - 📚 [tech] **FlyLabs Kit changelog module 2.2**: `[in-progress]` / `[in-corso]` section in `NEWS.md` and `NOVITA.md` (`parseCurrentNews`, `currentNewsFor`, `lintCurrentNews` in `lib/news.ts`), rendered by `components/news-view.tsx`; December 2026 so far (1.56.0 - 1.61.0) filled in.
 - 📱 **Notifications on your phone.** If your group turned on phone notifications, each notification group has a new **Phone** choice next to App and Email, and Profile → Notifications can send a test notification. Balance and payment notices show no amounts on the lock screen.

@@ -730,11 +730,22 @@ export const es: Strings = {
   },
   install: {
     title: "Instala la app en tu móvil",
-    promptBody: "Añádela a la pantalla de inicio: se abre como una app, sin la barra del navegador.",
+    promptBody: "Ábrela desde la pantalla de inicio y recibe un aviso cuando se abra un ciclo: se abre como una app, sin la barra del navegador.",
     iosBody:
-      "Toca Compartir (el cuadrado con la flecha hacia arriba) y luego \"Añadir a pantalla de inicio\". La primera vez que entres desde la app, usa el código que recibes por email.",
+      "Para abrirla desde la pantalla de inicio y recibir un aviso cuando se abra un ciclo: toca Compartir (el cuadrado con la flecha hacia arriba) y luego \"Añadir a pantalla de inicio\". La primera vez que entres desde la app, usa el código que recibes por email.",
     installButton: "Instalar",
     dismiss: "Ahora no",
+    never: "No me interesa",
+  },
+  pushInvite: {
+    title: "Notificaciones en el móvil",
+    body: "¿Quieres activar las notificaciones push para cuando se abra un ciclo o cambie la recogida?",
+    enable: "Activar",
+    later: "Más tarde",
+    never: "No, gracias",
+    done: "Hecho: te avisaremos en el móvil. Puedes elegir qué recibir en",
+    link: "Perfil > Notificaciones",
+    error: "No ha funcionado: inténtalo desde Perfil > Notificaciones.",
   },
   terms: {
     title: "Antes de continuar",

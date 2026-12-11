@@ -730,11 +730,22 @@ export const en: Strings = {
   },
   install: {
     title: "Install the app on your phone",
-    promptBody: "Add it to your home screen: it opens like an app, without the browser bar.",
+    promptBody: "Open it from your home screen and get an alert when a cycle opens: it opens like an app, without the browser bar.",
     iosBody:
-      "Tap Share (the square with the arrow up), then \"Add to Home Screen\". The first time you sign in from the app, use the code you get by email.",
+      "To open it from your home screen and get an alert when a cycle opens: tap Share (the square with the arrow up), then \"Add to Home Screen\". The first time you sign in from the app, use the code you get by email.",
     installButton: "Install",
     dismiss: "Not now",
+    never: "Not interested",
+  },
+  pushInvite: {
+    title: "Phone notifications",
+    body: "Do you want to turn on push notifications for when a cycle opens or the pickup changes?",
+    enable: "Turn on",
+    later: "Later",
+    never: "No thanks",
+    done: "Done: we will alert you on your phone. You can choose what to receive in",
+    link: "Profile > Notifications",
+    error: "It did not work: try again from Profile > Notifications.",
   },
   terms: {
     title: "Before you go on",
