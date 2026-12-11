@@ -442,7 +442,7 @@ export const guideEn: GuideContent = {
         "You also get there from the bell, with the gear at the top right.",
         "For each group of notifications choose whether to get them in the app, by email or both.",
       ],
-      notes: ["At first notifications arrive in the app only."],
+      notes: ["At first notifications arrive in the app only.", "If your group turned on phone notifications, you also see a **Phone** column and an **On your device** box: on iPhone, first add the app to the Home Screen and open it from there."],
       link: { href: "/profilo/notifiche", label: "Open Notification preferences" },
       keywords: ["email", "mail", "alerts", "turn off", "preferences", "settings"],
     },

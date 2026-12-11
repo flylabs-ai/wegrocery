@@ -5,7 +5,7 @@ vi.mock("@/lib/db/client", () => ({ getDb: () => ({}) }));
 vi.mock("@/lib/observability", () => ({ reportError: vi.fn() }));
 vi.mock("@/lib/push/queue", () => ({ processPushQueue, cleanPushQueue: vi.fn() }));
 vi.mock("@/lib/push/transport", () => ({ sendPush: vi.fn(), pushTopic: vi.fn() }));
-vi.mock("@/lib/push/payload", () => ({ draftReminderPayload: vi.fn() }));
+vi.mock("@/lib/push/payload", () => ({ draftReminderPayload: vi.fn(), notificationPushPayload: vi.fn() }));
 vi.mock("@/lib/usage/events", () => ({ recordUsageBatch: vi.fn() }));
 
 const { GET } = await import("./route");

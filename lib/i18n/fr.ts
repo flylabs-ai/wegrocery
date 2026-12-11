@@ -1,7 +1,7 @@
 import type { Strings } from "./it";
 
 export const fr: Strings = {
-  pwa: { draftReminder: (deadline: string) => `Confirmez votre commande avant ${deadline}.`, notificationReady: "Notification prête à ouvrir", openNotification: "Ouvrir", offlineTitle: "Vous êtes hors ligne", offlineBody: "Rechargez la page quand la connexion revient." },
+  pwa: { draftReminder: (deadline: string) => `Confirmez votre commande avant ${deadline}.`, notificationReady: "Notification prête à ouvrir", openNotification: "Ouvrir", offlineTitle: "Vous êtes hors ligne", offlineBody: "Rechargez la page quand la connexion revient.", paymentNews: "Il y a du nouveau sur votre solde ou votre commande.", testPush: "Notification de test : les notifications fonctionnent sur cet appareil." },
   common: {
     save: "Enregistrer",
     cancel: "Annuler",
@@ -557,7 +557,13 @@ export const fr: Strings = {
       title: "Sur l’appareil",
       enable: "Activer sur cet appareil",
       deviceError: "Impossible de mettre à jour l’appareil. Réessayez.",
-      draftReminder: "Rappels de brouillons",
+      testSend: "Envoyer une notification de test",
+      testSending: "Envoi en cours…",
+      testSent: "Notification de test envoyée. Elle devrait arriver dans quelques secondes.",
+      testSimulated: "Sur cette installation les envois sont encore simulés : rien n’a été envoyé.",
+      testFailed: "La notification de test n’a pas pu être envoyée. Réessayez dans un instant.",
+      testTooSoon: "Vous venez d’envoyer une notification de test : réessayez dans une minute.",
+      testNoDevice: "Associez d’abord cet appareil.",
       consentError: "Impossible d’enregistrer la préférence. Réessayez.",
       devices: "Vos appareils",
       listError: "Impossible de charger vos appareils.",
@@ -590,6 +596,8 @@ export const fr: Strings = {
       intro: "Choisissez comment être prévenu pour chaque groupe de notifications.",
       channelApp: "App",
       channelEmail: "Email",
+      channelPhone: "Téléphone",
+      phoneHint: "« Téléphone » n’arrive que si « App » est aussi activé et que vous avez associé un appareil ci-dessous. Les avis sur le solde n’affichent aucun montant sur l’écran verrouillé.",
       saved: "Préférences mises à jour",
       error: "Impossible d'enregistrer les préférences",
       categories: {

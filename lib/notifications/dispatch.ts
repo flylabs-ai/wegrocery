@@ -15,6 +15,7 @@ import { getAppBaseUrl } from "@/lib/email/base-url";
 import { emailIdempotencyKey } from "@/lib/email/idempotency";
 import { sendMail, sendMailBatch } from "@/lib/email/resend";
 import { memberUnsubscribeHeaders } from "@/lib/email/unsubscribe-config";
+import { pushNotices } from "@/lib/push/notification-queue";
 import {
   categoryForType,
   channelsForType,
@@ -121,6 +122,8 @@ export async function dispatchNotification(
       readAt: null,
       createdAt,
     });
+    // The phone channel follows the app one: the push is the same notice.
+    await pushNotices(db, [{ notificationId, memberId: input.memberId, type: input.type }]);
   }
 
   if (channels.email && input.memberEmail) {
@@ -180,7 +183,10 @@ export async function dispatchWithBodies(
       readAt: null,
       createdAt,
     }));
-  if (appRows.length > 0) await db.insert(notifications).values(appRows);
+  if (appRows.length > 0) {
+    await db.insert(notifications).values(appRows);
+    await pushNotices(db, appRows.map((row) => ({ notificationId: row.notificationId, memberId: row.memberId, type })));
+  }
 
   const identity = await getBrand();
   const emailItems = items
