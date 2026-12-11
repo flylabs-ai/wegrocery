@@ -11,7 +11,7 @@ Last updated: 2026-12-11 (version 1.62.0).
 | Production (`main`) | 1.62.0 (2026-12-11) | up to `0058` |
 | Public demo (`main`) | 1.62.0 | up to `0058` |
 | Example brand installation | 1.62.0 | up to `0058` (migrates on build) |
-| Staging (`staging`) | 1.62.0 | up to `0058` (Neon branch `staging`) |
+| Staging (`staging`) | 1.62.0 | up to `0059` (Neon branch `staging`) |
 
 FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 

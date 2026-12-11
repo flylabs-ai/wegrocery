@@ -612,6 +612,7 @@ export const en: Strings = {
     yesterday: "Yesterday",
     newBadge: "New",
     unreadLabel: "Unread",
+    view: { label: "How to show them", byDate: "By date", byCycle: "By cycle", other: "Other notifications", count: (n: number) => (n === 1 ? "1 notification" : `${n} notifications`), markCycleRead: (cycle: string) => `Mark as read: ${cycle}` },
     unreadCountLabel: (n: number) => `${n} unread notifications`,
     settings: {
       title: "Notification preferences",
@@ -2646,7 +2647,7 @@ export const en: Strings = {
       settleDifference: "When the cycle is settled, the difference with what you paid is evened out.",
       weighing: "The supplier weighs the products and sends the sheet: then the cost is final.",
     },
-    draftReminderTitle: (title: string) => `Confirm your order: ${title}`,
+    draftReminderTitle: "Confirm your order",
     draftReminderNewWallet: (deadline: string, action: string) =>
       `You have an unconfirmed order. Select "${action}" by ${deadline}: if you do not confirm it, the order will not be sent.`,
     draftReminderNewCard: (deadline: string, action: string) =>
@@ -2655,16 +2656,16 @@ export const en: Strings = {
       `You have unconfirmed changes to your order. Select "${action}" by ${deadline}: if you do not confirm them, your confirmed order remains valid.`,
     draftReminderChangesCard: (deadline: string, action: string) =>
       `You have unconfirmed changes to your order. Select "${action}" and complete the card payment by ${deadline}: if you do not pay, your confirmed order remains valid.`,
-    openAlertTitle: (title: string) => `Orders are open: ${title}`,
-    openAlertBody: (deadline: string) => `You asked to be told: you can now order until ${deadline}.`,
-    orderClosedTitle: (title: string) => `Order closed: ${title}`,
-    orderClosedBody: (total: string) => `Orders are closed: ${total} has been charged to your balance.`,
+    openAlertTitle: "Orders open",
+    openAlertBody: (deadline: string) => `As you asked: you can order until ${deadline}.`,
+    orderClosedTitle: "Order closed",
+    orderClosedBody: (total: string) => `${total} charged to your balance.`,
     orderClosedPerOrderBody: (total: string) =>
-      `Orders are closed. Your order costs ${total} for now: the cost is provisional until the weighing and the supplier's sheet.`,
+      `Your order costs ${total} for now: it is provisional until the weighing.`,
     orderClosedWithDistintaBody: (total: string) =>
-      `Orders are closed and the supplier's weights are recorded: ${total} has been charged to your balance.`,
+      `With the supplier's weights: ${total} charged to your balance.`,
     orderClosedWithDistintaPerOrderBody: (total: string) =>
-      `Orders are closed and the supplier's weights are recorded: your order costs ${total}.`,
+      `With the supplier's weights your order costs ${total}.`,
     cycleCancelledPerOrderBody: (reason: string) =>
       `The order was cancelled: ${reason}. What you paid comes back to your card when the cycle is settled.`,
     topupReceivedTitle: "Top-up recorded",
@@ -2679,11 +2680,11 @@ export const en: Strings = {
       `The ${amount} refund to your card did not go through, so the amount is back on your balance (now ${balance}).`,
     refundFailedAdminBody: (amount: string, name: string) =>
       `The ${amount} card refund to ${name} did not go through and the amount is back on their balance.`,
-    orderPaidTitle: (title: string) => `Order paid: ${title}`,
-    orderPaidBody: (amount: string) => `Your order is confirmed: you paid ${amount}.`,
+    orderPaidTitle: "Order paid",
+    orderPaidBody: (amount: string) => `Order confirmed, ${amount} paid.`,
     balancePaidTitle: "Balance paid",
     balancePaidBody: (amount: string) => `We received your payment of ${amount}, thank you.`,
-    settlementDueTitle: (title: string) => `Amount due: ${title}`,
+    settlementDueTitle: "Amount due",
     settlementDueBody: (cycle: string, amount: string) =>
       `The final costs of "${cycle}" are more than you paid: ${amount} is due. You can pay it from Top up with "Pay now".`,
     settlementDueCarriedBody: (cycle: string, amount: string) =>
@@ -2715,17 +2716,16 @@ export const en: Strings = {
     openOrderNote: (note: string) => `Reason: ${note}`,
     orderModifiedShipping: (from: string, to: string) =>
       `Your shipping share went from ${from} to ${to}.`,
-    shippingAdjustedTitle: (title: string) => `Shipping updated: ${title}`,
+    shippingAdjustedTitle: "Shipping updated",
     shippingAdjustedBody: (from: string, to: string) =>
       `The shipping costs have been updated: your share went from ${from} to ${to}.`,
     pesataRegistrataTitle: "Supplier weighing recorded",
-    cycleOpenedTitle: (title: string) => `New cycle open: ${title}`,
-    cycleOpenedBody: (closeAt: string) => `A new order cycle is open: you can order until ${closeAt}.`,
-    deadlineEarlierTitle: (title: string) => `Earlier deadline: ${title}`,
-    deadlineLaterTitle: (title: string) => `Later deadline: ${title}`,
-    deadlineChangedBody: (now: string, before: string) =>
-      `The deadline has changed: you can now order until ${now} (was ${before}).`,
-    orderLineAdjustedTitle: (cycleTitle: string) => `Order adjusted: ${cycleTitle}`,
+    cycleOpenedTitle: "New cycle open",
+    cycleOpenedBody: (closeAt: string) => `You can order until ${closeAt}.`,
+    deadlineEarlierTitle: "Earlier deadline",
+    deadlineLaterTitle: "Later deadline",
+    deadlineChangedBody: (now: string, before: string) => `Order until ${now} (was ${before}).`,
+    orderLineAdjustedTitle: "Order adjusted",
     orderLineAdjustedNoteReceived: (product: string, ordered: string, received: string) =>
       `${product}: ${ordered} ordered, ${received} received`,
     orderLineAdjustedNoteCost: (product: string, cost: string) =>
@@ -2747,17 +2747,18 @@ export const en: Strings = {
     membershipFeeTitle: "Membership fee",
     membershipFeeBody: (amount: string, reason: string, balance: string) =>
       `Your membership fee of ${amount} has been charged: ${reason}. New balance: ${balance}.`,
-    cycleCancelledTitle: (title: string) => `Order cancelled: ${title}`,
+    cycleCancelledTitle: "Order cancelled",
     cycleCancelledBody: (amount: string, reason: string) =>
       `The cycle was cancelled: ${reason}. We refunded you ${amount}.`,
-    pickupAddedTitle: (title: string) => `Pickup set: ${title}`,
+    pickupAddedTitle: "Pickup set",
     pickupAddedBody: (slots: string) => `The pickup is set: ${slots}.`,
-    pickupChangedTitle: (title: string) => `Pickup changed: ${title}`,
-    pickupChangedBody: (_slots: string, before: string) => `The pickup date/time has changed, it was ${before}.`,
+    pickupChangedTitle: "Pickup changed",
+    pickupChangedBody: (slots: string, before: string) => `Now ${slots}. Before: ${before}.`,
+    pickupChangedEmailBody: (before: string) => `The pickup date/time has changed, it was ${before}.`,
     pickupRemovedBody: () => "The pickup no longer has a date: we will let you know once it is set.",
-    pickupConfirmedTitle: (title: string) => `Pickup confirmed: ${title}`,
+    pickupConfirmedTitle: "Pickup confirmed",
     pickupConfirmedBody: (slots: string) => `The pickup is confirmed: ${slots}.`,
-    pickedUpTitle: (title: string) => `Order collected: ${title}`,
+    pickedUpTitle: "Order collected",
     pickedUpBody: (when: string, by: string | null) =>
       `The pickup of your order was recorded on ${when}${by ? ` (collected by ${by})` : ""}.`,
   },
@@ -2988,6 +2989,8 @@ export const en: Strings = {
     invalid: "This link is not valid or has expired. You can change emails from Profile, Notification preferences.",
   },
   email: {
+    /** The email title when the notification is about a cycle: what happened, then which cycle. */
+    titleWithCycle: (title: string, cycle: string) => `${title}: ${cycle}`,
     notificationSubject: (appName: string, title: string) => `${appName}: ${title}`,
     notificationCta: (url: string) => `Open in the app: ${url}`,
     notificationManagePrefs: (url: string) => `Manage your notification preferences: ${url}`,

@@ -239,11 +239,12 @@ async function afterCredit(db: Db, a: OrderCreditAction, payment: PaymentRow): P
     db,
     payment.member_id,
     "order_paid",
-    t.notificationsServer.orderPaidTitle(title),
+    t.notificationsServer.orderPaidTitle,
     () => t.notificationsServer.orderPaidBody(amount),
     `/ordine?cycleId=${a.cycleId}`,
     () => [`${t.notificationsServer.facts.paid}: ${amount}`],
     () => sections,
+    title,
   );
 }
 

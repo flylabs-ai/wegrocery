@@ -266,7 +266,8 @@ async function notifyDue(
     items.map(({ m, body, amount }) => ({
       memberId: m.memberId,
       email: emails.get(m.memberId) ?? null,
-      title: t.notificationsServer.settlementDueTitle(title),
+      title: t.notificationsServer.settlementDueTitle,
+      cycleTitle: title,
       body,
       href,
       facts: [`${t.notificationsServer.facts.due}: ${amount}`],

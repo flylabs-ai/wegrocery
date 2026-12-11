@@ -521,6 +521,9 @@ export type NotificationItem = {
   title: string;
   body: string;
   href: string | null;
+  /** The cycle it is about and its title, when there is one (notifications.cycle_id, migration 0059). */
+  cycleId: string | null;
+  cycleTitle: string | null;
   readAt: Date | null;
   createdAt: Date;
 };
@@ -541,10 +544,13 @@ export async function getMemberNotifications(memberIds: string[], limit = 6): Pr
         title: notifications.title,
         body: notifications.body,
         href: notifications.href,
+        cycleId: notifications.cycleId,
+        cycleTitle: orderCycles.title,
         readAt: notifications.readAt,
         createdAt: notifications.createdAt,
       })
       .from(notifications)
+      .leftJoin(orderCycles, eq(orderCycles.cycleId, notifications.cycleId))
       .where(inArray(notifications.memberId, memberIds))
       .orderBy(desc(notifications.createdAt))
       .limit(limit);
