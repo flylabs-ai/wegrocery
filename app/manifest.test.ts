@@ -11,7 +11,7 @@ vi.mock("@/lib/brand/get-brand", () => ({
 }));
 
 describe("web app manifest", () => {
-  it("preserves every field from the installed app's manifest except orientation", async () => {
+  it("preserves every field from the installed app's manifest except orientation and launch_handler", async () => {
     const before = {
       name: "Example Food Co-op",
       short_name: "Example Co-op",
@@ -32,6 +32,9 @@ describe("web app manifest", () => {
     const actual = await manifest();
 
     expect(actual).not.toHaveProperty("orientation");
-    expect({ ...actual, orientation: "portrait" }).toStrictEqual(before);
+    expect(actual.launch_handler).toStrictEqual({ client_mode: ["navigate-existing", "auto"] });
+    const rest = { ...actual };
+    delete rest.launch_handler;
+    expect({ ...rest, orientation: "portrait" }).toStrictEqual(before);
   });
 });
