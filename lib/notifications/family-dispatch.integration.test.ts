@@ -49,11 +49,11 @@ describeDb("family notices", () => {
     expect(await rows(maria)).toHaveLength(1);
   });
 
-  it("keeps the draft reminder and unknown types with the holder", async () => {
+  it("sends the draft reminder to the family too, and keeps unknown types with the holder", async () => {
     await dispatchNotification(getDb(), { memberId: scope.memberId, type: "order_draft_reminder", title: "Conferma", body: "x" });
     await dispatchNotification(getDb(), { memberId: scope.memberId, type: "some_admin_type", title: "Admin", body: "x" });
     expect(await rows(scope.memberId)).toHaveLength(2);
-    expect(await rows(maria)).toHaveLength(0);
+    expect(await rows(maria)).toHaveLength(1);
   });
 
   it("does not fan out a notice addressed to the relative themself", async () => {

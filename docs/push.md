@@ -88,9 +88,10 @@ invite for 14 days and it returns at most twice, "No thanks" for good
 
 ## Families
 
-Notices of payments, cycles and pickup (`FAMILY_CATEGORIES`) are written once
-per person of the account's family (`getFamilyRecipients` in
+Notices of the four groups (payments, draft reminder, cycles, pickup) are
+written once per person of the account's family (`getFamilyRecipients` in
 `lib/notifications/dispatch.ts`), each with that person's own App, Email and
-Phone choices; the draft reminder and admin-only notices stay with the account
-holder. A person who joined a family saves their own preferences and reads only
+Phone choices; admin-only notices (unknown types) stay with the account
+holder. The holder's draft-reminder push keeps its own booking
+(`bookDraftReminderPushes`); a relative's rides on their notice. A person who joined a family saves their own preferences and reads only
 their own notices (`notificationOwners`).

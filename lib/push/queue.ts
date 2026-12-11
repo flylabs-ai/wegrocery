@@ -79,7 +79,7 @@ export type QueueResult = { claimed: number; accepted: number; simulated: number
 type Claimed = { event_key: string; subscription_id: string; attempts: number; expires_at: Date | string };
 type Device = { endpoint: string; p256dh: string; auth: string; person_id: string };
 type DraftEligible = Claimed & Device & { kind: "draft"; cycle_id: string; order_close_at: Date | string };
-type NoticeEligible = Claimed & Device & { kind: "notice"; type: string; title: string; href: string | null };
+type NoticeEligible = Claimed & Device & { kind: "notice"; type: string; title: string; href: string | null; household_of?: string | null };
 type Eligible = DraftEligible | NoticeEligible;
 
 const NOTICE_PREFIX = "notification:";
@@ -156,7 +156,7 @@ export async function processPushQueue(db: Db, now: Date, deps: QueueDeps): Prom
     `)).rows.map((row) => ({ ...row, kind: "draft" as const }));
     const noticeRows: NoticeEligible[] = noticeJobs.length === 0 ? [] : (await db.execute<Omit<NoticeEligible, "kind">>(sql`
       SELECT j.event_key, j.subscription_id, j.attempts, j.expires_at, s.endpoint, s.p256dh, s.auth, s.person_id,
-        n.type, n.title, n.href
+        n.type, n.title, n.href, m.household_of
       FROM (VALUES ${sql.join(noticeJobs.map((job) => sql`(${job.event_key}, ${job.subscription_id}, ${job.attempts}::int,
           ${asDate(job.expires_at)}::timestamptz, ${job.key.notificationId})`), sql`, `)})
         AS j(event_key, subscription_id, attempts, expires_at, notification_id)
@@ -170,7 +170,8 @@ export async function processPushQueue(db: Db, now: Date, deps: QueueDeps): Prom
     `)).rows.map((row) => `${row.person_id}\u0000${row.category}`));
     const noticeEligible = noticeRows.filter((row) => {
       const category = categoryForType(row.type);
-      return category !== null && row.type !== DRAFT_REMINDER_EVENT && consented.has(`${row.person_id}\u0000${category}`);
+      // The holder's draft reminder has its own booking; a relative's rides on their notice.
+      return category !== null && (row.type !== DRAFT_REMINDER_EVENT || row.household_of != null) && consented.has(`${row.person_id}\u0000${category}`);
     });
     const eligible: Eligible[] = [...draftEligible, ...noticeEligible];
     const sendable = new Set(eligible.map((job) => `${job.event_key}\u0000${job.subscription_id}`));

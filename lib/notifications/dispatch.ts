@@ -20,7 +20,6 @@ import { sendMail, sendMailBatch } from "@/lib/email/resend";
 import { memberUnsubscribeHeaders } from "@/lib/email/unsubscribe-config";
 import { pushNotices } from "@/lib/push/notification-queue";
 import {
-  FAMILY_CATEGORIES,
   categoryForType,
   channelsForType,
   resolvePreferences,
@@ -94,8 +93,8 @@ export async function getFamilyRecipients(
 }
 
 function isFamilyType(type: string): boolean {
-  const category = categoryForType(type);
-  return category !== null && (FAMILY_CATEGORIES as readonly string[]).includes(category);
+  // Every group: payments, draft reminder, cycles, pickup. Unknown types (admin-only) stay personal.
+  return categoryForType(type) !== null;
 }
 
 // member_id → email for a set of members. Used by dispatch paths that need to
