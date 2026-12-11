@@ -10,10 +10,6 @@
 
 export const NOTIFICATION_CATEGORIES = ["payments", "draft_reminder", "cycles", "pickup"] as const;
 
-// A person who joined a family gets the account's notices of these groups on
-// their own channels; the draft reminder stays with the account holder.
-export const FAMILY_CATEGORIES = ["payments", "cycles", "pickup"] as const satisfies readonly NotificationCategory[];
-
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 
 export type ChannelPrefs = { app: boolean; email: boolean };

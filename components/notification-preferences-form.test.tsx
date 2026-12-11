@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { t } from "@/lib/i18n";
-import { FAMILY_CATEGORIES, NOTIFICATION_CATEGORIES, type ChannelPrefs, type NotificationCategory } from "@/lib/notifications/categories";
+import { NOTIFICATION_CATEGORIES, type ChannelPrefs, type NotificationCategory } from "@/lib/notifications/categories";
 import { NotificationPreferencesForm } from "./notification-preferences-form";
 
 vi.mock("@/lib/actions/notifications", () => ({}));
@@ -32,10 +32,11 @@ it("turns the Telefono choice off, and disabled, where the app channel is off", 
   expect(phoneBoxes[NOTIFICATION_CATEGORIES.indexOf("payments")]).toContain('aria-checked="true"');
 });
 
-it("shows only the groups given, for a person of a family", () => {
+it("shows only the groups given", () => {
   const prefs = all<ChannelPrefs>({ app: true, email: false });
-  const html = renderToStaticMarkup(<NotificationPreferencesForm initial={prefs} phone={all(true)} categories={FAMILY_CATEGORIES} />);
-  expect(html.split(`>${t.notifications.settings.channelPhone}</span>`)).toHaveLength(FAMILY_CATEGORIES.length + 1);
-  expect(html).not.toContain(t.notifications.settings.categories.draft_reminder.label);
+  const shown = ["payments", "pickup"] as const;
+  const html = renderToStaticMarkup(<NotificationPreferencesForm initial={prefs} phone={all(true)} categories={shown} />);
+  expect(html.split(`>${t.notifications.settings.channelPhone}</span>`)).toHaveLength(shown.length + 1);
+  expect(html).not.toContain(t.notifications.settings.categories.cycles.label);
   expect(html).toContain(t.notifications.settings.categories.pickup.label);
 });
