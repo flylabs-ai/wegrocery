@@ -76,3 +76,12 @@ before restoring live delivery.
 For a worker rollback, set `PWA_SW_ENABLED=false` and redeploy. The app
 unregisters its worker when clients next load it. Restore the last known
 working worker and set `PWA_SW_ENABLED=true` to register it again.
+
+## Invites
+
+Home offers the install in two steps, kept per browser in localStorage (no
+server state): the install banner (from the second visit, also a row in the
+"Order sent" sheet) and, from the installed app only, the phone alerts card
+(`components/push-invite.tsx`, needs `VAPID_PUBLIC_KEY`). "Later" hides an
+invite for 14 days and it returns at most twice, "No thanks" for good
+(`lib/pwa/invite-schedule.ts`). `NEXT_PUBLIC_INVITE_MEMBERS=false` turns them off.

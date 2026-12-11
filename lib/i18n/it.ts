@@ -730,11 +730,22 @@ export const it = {
   },
   install: {
     title: "Installa l'app sul telefono",
-    promptBody: "Aggiungila alla schermata Home: si apre come un'app, senza la barra del browser.",
+    promptBody: "Aprila dalla schermata Home e ricevi un avviso quando si apre un ciclo: si apre come un'app, senza la barra del browser.",
     iosBody:
-      "Tocca Condividi (il quadrato con la freccia in su), poi \"Aggiungi alla schermata Home\". Al primo accesso dall'app usa il codice che ricevi via email.",
+      "Per aprirla dalla schermata Home e ricevere un avviso quando si apre un ciclo: tocca Condividi (il quadrato con la freccia in su), poi \"Aggiungi alla schermata Home\". Al primo accesso dall'app usa il codice che ricevi via email.",
     installButton: "Installa",
     dismiss: "Non ora",
+    never: "Non mi interessa",
+  },
+  pushInvite: {
+    title: "Notifiche sul telefono",
+    body: "Vuoi attivare le notifiche push per quando si apre un ciclo o cambia il ritiro?",
+    enable: "Attiva",
+    later: "Più tardi",
+    never: "No grazie",
+    done: "Fatto: ti avvisiamo sul telefono. Puoi scegliere cosa ricevere in",
+    link: "Profilo > Notifiche",
+    error: "Non è andata: riprova da Profilo > Notifiche.",
   },
   terms: {
     title: "Prima di continuare",

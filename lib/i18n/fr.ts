@@ -730,11 +730,22 @@ export const fr: Strings = {
   },
   install: {
     title: "Installer l'app sur votre téléphone",
-    promptBody: "Ajoutez-la à votre écran d'accueil : elle s'ouvre comme une app, sans la barre du navigateur.",
+    promptBody: "Ouvre-la depuis l'écran d'accueil et reçois une alerte quand un cycle s'ouvre : elle s'ouvre comme une appli, sans la barre du navigateur.",
     iosBody:
-      "Touchez Partager (le carré avec la flèche vers le haut), puis « Sur l'écran d'accueil ». La première fois que vous vous connectez depuis l'app, utilisez le code reçu par email.",
+      "Pour l'ouvrir depuis l'écran d'accueil et recevoir une alerte quand un cycle s'ouvre : touche Partager (le carré avec la flèche vers le haut), puis \"Sur l'écran d'accueil\". À la première connexion depuis l'appli, utilise le code reçu par e-mail.",
     installButton: "Installer",
     dismiss: "Plus tard",
+    never: "Pas intéressé",
+  },
+  pushInvite: {
+    title: "Notifications sur le téléphone",
+    body: "Veux-tu activer les notifications push pour quand un cycle s'ouvre ou que le retrait change ?",
+    enable: "Activer",
+    later: "Plus tard",
+    never: "Non merci",
+    done: "C'est fait : nous t'avertissons sur le téléphone. Tu peux choisir quoi recevoir dans",
+    link: "Profil > Notifications",
+    error: "Ça n’a pas marché : réessaie depuis Profil > Notifications.",
   },
   terms: {
     title: "Avant de continuer",
