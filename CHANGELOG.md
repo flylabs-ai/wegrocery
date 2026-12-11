@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.62.0] - 2026-12-11
+
+*Phone notifications, clearer History and Treasury, emails in a new format.*
+
 ### Added
 - 🧾 **Clear History for card orders.** Movements now say which order each row belongs to and read from your side: a card payment is minus, a refund to the card is plus. The costs of card orders (products, shipping, fees) leave the movement list and sit in the order detail, or in the "Accounting detail" switch, which keeps the ledger's signs. Orders show what they cost instead of 0.00, with how it is made up, what happened to the money (paid, refunded, amount due paid, with dates) and the estimate against the final cost.
 - 💶 **Treasury shows the real wallets.** The big number is the members' wallets (as Home and History show), card money for orders not yet settled is listed apart as "Cards on open cycles" and under each member, and "Balance < 0" counts real debts. A notice flags cycles whose orders closed 14+ days ago (pickup, if set, over 7 days ago) and are still open, because no refund or settlement goes out until they are closed.
@@ -38,6 +42,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 ### Changed
 - 🧾 **Emails easier to read.** Payment and order-close emails list what the amount is made of, one line each with the total at the bottom, and what happens next as short points. The sentences no longer repeat the cycle name, already in the title; the supplier email has a summary (estimate, products, members) and the steps to follow. The pickup-changed email says "New pickup date/time" in the box and, under it, what the date was before.
 - 📚 [tech] **FlyLabs Kit email module 2.2**: `## ` section labels, `| label: value` / `|= total: value` amount rows and `• ` lists in the rich layout; `DispatchInput.sections` (email only, `lib/notifications/email-sections.ts`, `money-sections.ts`, rows shown only when they add up to the total). Notification body functions no longer take the cycle title; `settlementDue*` keep it because their text dedupes the notice.
+- 🔧 [tech] **Manifest `launch_handler`.** On Android and desktop Chrome a link opened from outside (email, chat) reuses the installed app window instead of starting a second one. Other browsers ignore it.
 
 ### Fixed
 - [tech] 🔔 **Live push on a stable branch address.** `PUSH_SEGREGATED_ORIGIN` now also matches Vercel's branch address (`VERCEL_BRANCH_URL`), which stays the same across deploys of a branch such as `staging`; before, only the address of one deploy matched.
