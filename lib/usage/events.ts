@@ -65,6 +65,16 @@ export async function getPushTotalsToday(): Promise<Partial<Record<PushUsageEven
   return Object.fromEntries(rows.map(({ name, count }) => [name, count]));
 }
 
+/** Push and installed-app counters summed over the last `days` days, today included (UTC). */
+export async function getPushTotalsLastDays(days: number): Promise<Partial<Record<PushUsageEvent, number>>> {
+  const rows = await getDb()
+    .select({ name: usageEvents.name, total: sql<number>`sum(${usageEvents.count})::int` })
+    .from(usageEvents)
+    .where(and(gte(usageEvents.day, sql`(now() at time zone 'UTC')::date - ${days - 1}::int`), inArray(usageEvents.name, PUSH_USAGE_EVENTS)))
+    .groupBy(usageEvents.name);
+  return Object.fromEntries(rows.map(({ name, total }) => [name, total]));
+}
+
 /** Counts one occurrence today (UTC). Never throws; a no-op in the demo. */
 export async function recordUsage(name: UsageEvent): Promise<void> {
   if (process.env.DEMO_MODE === "true") return;

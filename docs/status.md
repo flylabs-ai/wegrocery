@@ -11,7 +11,7 @@ Last updated: 2026-12-11 (version 1.62.0).
 | Production (`main`) | 1.62.0 (2026-12-11) | up to `0058` |
 | Public demo (`main`) | 1.62.0 | up to `0058` |
 | Example brand installation | 1.62.0 | up to `0058` (migrates on build) |
-| Staging (`staging`) | 1.62.0 | up to `0058` (Neon branch `staging`) |
+| Staging (`staging`) | 1.62.0 | up to `0059` (Neon branch `staging`) |
 
 FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
@@ -23,7 +23,7 @@ Nothing yet.
 
 - Web manifest `launch_handler: { client_mode: ["navigate-existing", "auto"] }` (Chromium only): a link opened from outside reuses the installed app window. Push is inert on production until `VAPID_*`, `PWA_SW_ENABLED`, `PUSH_TRANSPORT` (and `PUSH_PILOT_MEMBER_IDS` for a pilot) are set there; the one-time "phone alerts" notice waits for that.
 
-- Storico and Cassa made clear (no migration): `lib/member-movement.ts` reads card flows with the member's sign and hides the costs of pay-per-order cycles from the movement list (accounting switch keeps ledger signs); `buildCycleHistory` adds `cost` and the card `flows`; Cassa lists the consolidated wallet (`getWalletCentsByMember`, same rules as `getWalletBalance`) with the card money in transit apart, and warns about cycles open 14+ days after the order close (pickup, if set, over 7 days ago; `getStaleOpenCycles`).
+- Storico and Cassa made clear (no migration): `lib/member-movement.ts` reads card flows with the member's sign and hides the costs of pay-per-order cycles from the movement list (the accounting switch adds them as tinted, unsigned entries; `foldCardCorrections` folds the per-product recalculation of one moment into one row with its parts, so payments and refunds stay one row each); `buildCycleHistory` adds `cost` and the card `flows`; Cassa lists the consolidated wallet (`getWalletCentsByMember`, same rules as `getWalletBalance`) with the card money in transit apart, and warns about cycles open 14+ days after the order close (pickup, if set, over 7 days ago; `getStaleOpenCycles`).
 
 - Month in progress on What's new (FlyLabs Kit `changelog` 2.2): `## [in-corso] Dicembre 2026` / `## [in-progress] December 2026` on top of `NOVITA.md` / `NEWS.md`, read by `parseCurrentNews` / `currentNewsFor` (`lib/news.ts`, copied from the kit), linted in `lib/news.test.ts`, shown by `components/news-view.tsx` above the latest digest with "Mese in corso · si aggiorna man mano"; admins get the releases so far folded. Never lights the Profile dot. December so far (1.56.0 - 1.61.0) filled in; each release with member-facing changes updates it, the January digest replaces it. No migration.
 

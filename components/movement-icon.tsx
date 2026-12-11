@@ -151,11 +151,12 @@ const PATHS: Record<MovementKind, ReactNode> = {
   ),
 };
 
-export function MovementIcon({ kind, incoming }: { kind: MovementKind; incoming: boolean }) {
+// `neutral`: an accounting entry, which moves no money (neither tile colour).
+export function MovementIcon({ kind, incoming, neutral = false }: { kind: MovementKind; incoming: boolean; neutral?: boolean }) {
   return (
     <div
       className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ${
-        incoming ? "bg-accent-bg text-accent-text" : "bg-primary-bg text-primary-text"
+        neutral ? "bg-tint/[0.08] text-secondary-foreground" : incoming ? "bg-accent-bg text-accent-text" : "bg-primary-bg text-primary-text"
       }`}
     >
       <svg

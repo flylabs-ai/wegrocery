@@ -6,7 +6,9 @@
 // Server Actions in lib/actions/* and by the cron route. It never throws for
 // delivery problems — a failed email must not roll back the caller's DB work.
 
+import { t } from "@/lib/i18n";
 import type { EmailSection } from "./email-sections";
+import { cycleIdFromHref } from "./cycle-ref";
 import { inArray } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { members, notificationPreferences, notifications } from "@/lib/db/schema";
@@ -82,6 +84,12 @@ export async function getMemberEmails(
   return new Map(rows.map((r) => [r.memberId, r.email]));
 }
 
+// In the app the title says what happened and the cycle is a label; the email
+// has no label, so its title names the cycle: "Ordine pagato: Verdura dicembre".
+function emailTitle(title: string, cycleTitle: string | null | undefined): string {
+  return cycleTitle ? t.email.titleWithCycle(title, cycleTitle) : title;
+}
+
 export type DispatchInput = {
   memberId: string;
   type: string;
@@ -92,6 +100,10 @@ export type DispatchInput = {
   facts?: readonly string[] | null;
   /** Email only: amounts summary and next steps under the body. */
   sections?: readonly EmailSection[] | null;
+  /** Email only: a sentence for the email when the one in the app would repeat what its box says. */
+  emailBody?: string | null;
+  /** The cycle's title: the email's title becomes "Ordine pagato: <cycle>"; in the app the cycle is a label from `cycleId`. */
+  cycleTitle?: string | null;
   createdAt?: Date;
   // When provided and the member's email channel is on for this type, an email
   // is sent. Omit to skip the email channel (in-app only).
@@ -122,6 +134,7 @@ export async function dispatchNotification(
       title: input.title,
       body: input.body,
       href: input.href ?? null,
+      cycleId: cycleIdFromHref(input.href),
       readAt: null,
       createdAt,
     });
@@ -131,7 +144,7 @@ export async function dispatchNotification(
 
   if (channels.email && input.memberEmail) {
     const { subject, text, heading } = notificationEmail(
-      { title: input.title, body: input.body, href: input.href, facts: input.facts, sections: input.sections },
+      { title: emailTitle(input.title, input.cycleTitle), body: input.emailBody ?? input.body, href: input.href, facts: input.facts, sections: input.sections },
       await getBrand(),
     );
     const headers = memberUnsubscribeHeaders(
@@ -161,6 +174,10 @@ type BodyItem = {
   facts?: readonly string[] | null;
   /** Email only, see DispatchInput.sections. */
   sections?: readonly EmailSection[] | null;
+  /** See DispatchInput.emailBody. */
+  emailBody?: string | null;
+  /** See DispatchInput.cycleTitle. */
+  cycleTitle?: string | null;
 };
 
 // Batch dispatch with per-member bodies (e.g. cycle close, where each member's
@@ -185,6 +202,7 @@ export async function dispatchWithBodies(
       title: i.title,
       body: i.body,
       href: i.href ?? null,
+      cycleId: cycleIdFromHref(i.href),
       readAt: null,
       createdAt,
     }));
@@ -197,7 +215,7 @@ export async function dispatchWithBodies(
   const emailItems = items
     .filter((i) => i.email && channelsForType(type, prefsByMember.get(i.memberId)!).email)
     .map((i) => {
-      const { subject, text, heading } = notificationEmail({ title: i.title, body: i.body, href: i.href, facts: i.facts, sections: i.sections }, identity);
+      const { subject, text, heading } = notificationEmail({ title: emailTitle(i.title, i.cycleTitle), body: i.emailBody ?? i.body, href: i.href, facts: i.facts, sections: i.sections }, identity);
       const headers = memberUnsubscribeHeaders(
         { memberId: i.memberId, category: categoryForType(type) },
         getAppBaseUrl(),
@@ -223,6 +241,8 @@ export async function dispatchToMembers(
     href?: string | null;
     facts?: readonly string[] | null;
     sections?: readonly EmailSection[] | null;
+    emailBody?: string | null;
+    cycleTitle?: string | null;
   },
   createdAt: Date = new Date(),
 ): Promise<void> {
@@ -236,6 +256,8 @@ export async function dispatchToMembers(
       href: message.href,
       facts: message.facts,
       sections: message.sections,
+      cycleTitle: message.cycleTitle,
+      emailBody: message.emailBody,
     })),
     message.type,
     createdAt,

@@ -22,7 +22,8 @@ describe("draftReminderMessage", () => {
 
   it.each([false, true])("explains how to confirm a new order (card: %s)", (cardPayment) => {
     const message = draftReminderMessage({ ...input, kind: "new", cardPayment });
-    expect(message.title).toContain(input.cycleTitle);
+    expect(message.cycleTitle).toBe(input.cycleTitle);
+    expect(message.title).not.toContain(input.cycleTitle);
     expect(message.body).not.toContain(input.cycleTitle);
     expect(message.body).toContain(input.deadline);
     expect(message.body).toContain(cardPayment ? t.order.pay.payAndConfirm : t.order.confirmOrder);
