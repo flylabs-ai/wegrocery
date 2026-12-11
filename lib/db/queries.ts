@@ -528,10 +528,11 @@ export type NotificationItem = {
   createdAt: Date;
 };
 
-// Whose notifications a session reads: the account's, plus the signed-in
-// person's own when they joined a family (admin notifications are personal).
+// Whose notifications a session reads: the account's for its holder; a person
+// who joined a family reads their own (dispatch writes one per person, each
+// with that person's channels).
 export function notificationOwners(memberId: string, personId?: string | null): string[] {
-  return personId && personId !== memberId ? [memberId, personId] : [memberId];
+  return personId && personId !== memberId ? [personId] : [memberId];
 }
 
 export async function getMemberNotifications(memberIds: string[], limit = 6): Promise<NotificationItem[]> {
