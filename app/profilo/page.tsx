@@ -49,7 +49,7 @@ export default async function ProfilePage() {
     getMemberById(personId),
     inFamily ? getMemberById(memberId) : Promise.resolve(null),
     getPaymentSettings(),
-    getNotificationPreferences(memberId),
+    getNotificationPreferences(personId),
     getFamilyPeople(memberId),
     inFamily ? Promise.resolve([]) : getPendingFamilyInvites({ toMemberId: personId }),
     // Same language rule as /changelog: es and fr deploys read the English digests.

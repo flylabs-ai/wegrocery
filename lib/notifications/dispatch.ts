@@ -9,7 +9,7 @@
 import { t } from "@/lib/i18n";
 import type { EmailSection } from "./email-sections";
 import { cycleIdFromHref } from "./cycle-ref";
-import { inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { members, notificationPreferences, notifications } from "@/lib/db/schema";
 import { getBrand } from "@/lib/brand/get-brand";
@@ -20,6 +20,7 @@ import { sendMail, sendMailBatch } from "@/lib/email/resend";
 import { memberUnsubscribeHeaders } from "@/lib/email/unsubscribe-config";
 import { pushNotices } from "@/lib/push/notification-queue";
 import {
+  FAMILY_CATEGORIES,
   categoryForType,
   channelsForType,
   resolvePreferences,
@@ -69,6 +70,34 @@ export async function getResolvedPreferences(
   return result;
 }
 
+// The people who joined these accounts' families (active, not merged), by
+// account. Notices of the family groups go to each of them too, on their own
+// channels: dispatch writes one notice and one email per person.
+export async function getFamilyRecipients(
+  db: Db,
+  accountIds: ReadonlyArray<string>,
+): Promise<Map<string, { memberId: string; email: string | null }[]>> {
+  const unique = [...new Set(accountIds)];
+  const result = new Map<string, { memberId: string; email: string | null }[]>();
+  if (unique.length === 0) return result;
+  const rows = await db
+    .select({ memberId: members.memberId, email: members.email, accountId: members.householdOf })
+    .from(members)
+    .where(and(inArray(members.householdOf, unique), eq(members.active, true), isNull(members.mergedInto)));
+  for (const row of rows) {
+    if (!row.accountId) continue;
+    const list = result.get(row.accountId) ?? [];
+    list.push({ memberId: row.memberId, email: row.email });
+    result.set(row.accountId, list);
+  }
+  return result;
+}
+
+function isFamilyType(type: string): boolean {
+  const category = categoryForType(type);
+  return category !== null && (FAMILY_CATEGORIES as readonly string[]).includes(category);
+}
+
 // member_id → email for a set of members. Used by dispatch paths that need to
 // email opted-in members but only hold their IDs.
 export async function getMemberEmails(
@@ -115,6 +144,19 @@ export type DispatchInput = {
 // given. Pass `prefs` (from getResolvedPreferences) to skip the per-member
 // lookup inside a loop. Email failures are logged, never thrown.
 export async function dispatchNotification(
+  db: Db,
+  input: DispatchInput,
+  prefs?: ResolvedPrefs,
+): Promise<void> {
+  await dispatchOne(db, input, prefs);
+  if (!isFamilyType(input.type)) return;
+  const relatives = (await getFamilyRecipients(db, [input.memberId])).get(input.memberId) ?? [];
+  for (const person of relatives) {
+    await dispatchOne(db, { ...input, memberId: person.memberId, memberEmail: input.memberEmail ? person.email : null });
+  }
+}
+
+async function dispatchOne(
   db: Db,
   input: DispatchInput,
   prefs?: ResolvedPrefs,
@@ -190,6 +232,14 @@ export async function dispatchWithBodies(
   createdAt: Date = new Date(),
 ): Promise<void> {
   if (items.length === 0) return;
+  if (isFamilyType(type)) {
+    // Each person of a family gets the same notice on their own channels.
+    const family = await getFamilyRecipients(db, items.map((i) => i.memberId));
+    items = items.flatMap((item) => [
+      item,
+      ...(family.get(item.memberId) ?? []).map((person) => ({ ...item, memberId: person.memberId, email: item.email ? person.email : null })),
+    ]);
+  }
   const prefsByMember = await getResolvedPreferences(db, items.map((i) => i.memberId));
 
   const appRows = items

@@ -7,7 +7,7 @@ import { readPushConsentsAction } from "@/lib/actions/push-consents";
 import { t } from "@/lib/i18n";
 import { requireUserSession } from "@/lib/auth/session";
 import { getNotificationPreferences } from "@/lib/db/queries";
-import { resolvePreferences } from "@/lib/notifications/categories";
+import { FAMILY_CATEGORIES, resolvePreferences } from "@/lib/notifications/categories";
 import { HelpLink } from "@/components/guide/help-link";
 import type { Metadata } from "next";
 
@@ -16,12 +16,14 @@ export const metadata: Metadata = { title: t.notifications.settings.title };
 export default async function NotificationSettingsPage() {
   const session = await requireUserSession();
   const memberId = session.user.memberId!;
+  // A family member has their own choices (App, Email, Phone) apart from the account's.
+  const personId = session.user.personId ?? memberId;
+  const inFamily = personId !== memberId;
 
   const publicKey = process.env.VAPID_PUBLIC_KEY?.trim();
   const [rows, phone] = await Promise.all([
-    getNotificationPreferences(memberId),
-    // Notices go to the account holder: a relative's phone has no "Telefono" choices.
-    publicKey && session.user.personId === memberId ? readPushConsentsAction() : null,
+    getNotificationPreferences(personId),
+    publicKey ? readPushConsentsAction() : null,
   ]);
   const initial = resolvePreferences(rows);
 
@@ -40,7 +42,7 @@ export default async function NotificationSettingsPage() {
         {t.notifications.settings.intro}
       </p>
 
-      <NotificationPreferencesForm initial={initial} phone={phone} />
+      <NotificationPreferencesForm initial={initial} phone={phone} categories={inFamily ? FAMILY_CATEGORIES : undefined} />
       {publicKey && <PushSettings publicKey={publicKey} />}
     </AppShell>
   );

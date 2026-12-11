@@ -85,3 +85,12 @@ server state): the install banner (from the second visit, also a row in the
 (`components/push-invite.tsx`, needs `VAPID_PUBLIC_KEY`). "Later" hides an
 invite for 14 days and it returns at most twice, "No thanks" for good
 (`lib/pwa/invite-schedule.ts`). `NEXT_PUBLIC_INVITE_MEMBERS=false` turns them off.
+
+## Families
+
+Notices of payments, cycles and pickup (`FAMILY_CATEGORIES`) are written once
+per person of the account's family (`getFamilyRecipients` in
+`lib/notifications/dispatch.ts`), each with that person's own App, Email and
+Phone choices; the draft reminder and admin-only notices stay with the account
+holder. A person who joined a family saves their own preferences and reads only
+their own notices (`notificationOwners`).

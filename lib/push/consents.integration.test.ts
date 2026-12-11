@@ -31,7 +31,7 @@ describeDb("push consent (WGR-02)", () => {
     await scope.cleanup();
   });
 
-  it("keeps a relative's push consent and the account's app/email preferences independent", async () => {
+  it("keeps push consent and app/email preferences per person, a relative's never touching the account's", async () => {
     signInAs(scope.memberId);
     expect(await readPushConsentAction(category)).toBe(false);
     expect(await writePushConsentAction(category, true)).toEqual({ ok: true });
@@ -57,8 +57,11 @@ describeDb("push consent (WGR-02)", () => {
       SELECT app_enabled, email_enabled, updated_at FROM notification_preferences
       WHERE member_id = ${scope.memberId} AND category = ${category}
     `;
+    // The relative saved their own App/Email choice: the account's row does not exist.
+    expect(await prefs()).toEqual([]);
+    expect(await scope.sql`SELECT app_enabled, email_enabled FROM notification_preferences
+      WHERE member_id = ${relativeId} AND category = ${category}`).toEqual([{ app_enabled: true, email_enabled: false }]);
     const priorPrefs = await prefs();
-    expect(priorPrefs).toMatchObject([{ app_enabled: true, email_enabled: false }]);
     expect(await readPushConsentAction(category)).toBe(false);
     signInAs(scope.memberId);
     expect(await readPushConsentAction(category)).toBe(true);

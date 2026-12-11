@@ -56,7 +56,8 @@ export async function updateNotificationPreference(input: {
 }): Promise<{ ok: true } | { error: string }> {
   try {
     const session = await requireUserSession();
-    const memberId = session.user.memberId;
+    // Each person of a family chooses for themselves.
+    const memberId = session.user.personId ?? session.user.memberId;
     if (!memberId) return { error: t.errors.unauthorized };
     if (!isNotificationCategory(input.category)) return { error: t.errors.genericError };
 
