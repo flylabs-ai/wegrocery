@@ -2,22 +2,27 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-11 (version 1.62.0).
+Last updated: 2026-12-11 (version 1.63.0).
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.62.0 (2026-12-11) | up to `0058` |
-| Public demo (`main`) | 1.62.0 | up to `0058` |
-| Example brand installation | 1.62.0 | up to `0058` (migrates on build) |
-| Staging (`staging`) | 1.62.0 | up to `0059` (Neon branch `staging`) |
+| Production (`main`) | 1.63.0 (2026-12-11) | up to `0059` |
+| Public demo (`main`) | 1.63.0 | up to `0059` |
+| Example brand installation | 1.63.0 | up to `0059` (migrates on build) |
+| Staging (`staging`) | 1.63.0 | up to `0059` (Neon branch `staging`) |
 
 FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
 ## Waiting on `staging` for the next release
 
 Nothing yet.
+
+## In 1.63.0
+
+- Notifications per person of a family (no migration): `dispatch` writes one notice and one email per active person of the account's family (`getFamilyRecipients`; every group, unknown/admin types stay with the holder), each on that person's own App/Email/Phone choices; the Notifications page and its saves use `personId`; a relative's bell reads only their own notices (`notificationOwners`). The holder's draft-reminder push keeps `bookDraftReminderPushes`; a relative's rides on their notice. Spec `idee/spec-notifiche-famiglia.md`.
+- Short notifications grouped by day or cycle: migration `0059_notification_cycle` (`notifications.cycle_id`, nullable, backfilled from the link). 7-day totals in `/api/instance-stats`. History accounting view keeps the signs of payments and refunds.
 
 ## In 1.62.0
 
