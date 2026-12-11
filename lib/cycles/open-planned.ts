@@ -36,7 +36,7 @@ export function endOfDay(now: Date): Date {
  */
 export async function notifyCycleOpened(
   db: Db,
-  cycle: { title: string; accessLevel: string; orderCloseAt: Date | null },
+  cycle: { cycleId: string; title: string; accessLevel: string; orderCloseAt: Date | null },
   now: Date,
 ): Promise<void> {
   try {
@@ -45,9 +45,10 @@ export async function notifyCycleOpened(
       cycle.accessLevel,
       {
         type: "cycle_opened",
-        title: t.notificationsServer.cycleOpenedTitle(cycle.title),
+        title: t.notificationsServer.cycleOpenedTitle,
+        cycleTitle: cycle.title,
         body: t.notificationsServer.cycleOpenedBody(cycle.orderCloseAt ? formatDeadlineLong(cycle.orderCloseAt) : ""),
-        href: "/ordine",
+        href: `/ordine?cycleId=${encodeURIComponent(cycle.cycleId)}`,
         facts: cycle.orderCloseAt ? [`${t.notificationsServer.facts.orderBy}: ${formatDeadlineLong(cycle.orderCloseAt)}`] : [],
       },
       now,
@@ -64,7 +65,7 @@ export async function notifyCycleOpened(
 export async function notifyCycleAudience(
   db: Db,
   accessLevel: string,
-  notice: { type: string; title: string; body: string; href: string; facts?: readonly string[] },
+  notice: { type: string; title: string; cycleTitle?: string; body: string; emailBody?: string; href: string; facts?: readonly string[] },
   now: Date,
 ): Promise<number> {
   const allMembers = await db
@@ -126,7 +127,7 @@ export async function openPlannedCycle(
     if (current.status !== "planned") return { error: "not_planned" };
     return { error: auto ? "not_due" : "close_in_past" };
   }
-  await notifyCycleOpened(db, opened, now);
+  await notifyCycleOpened(db, { cycleId, ...opened }, now);
   const alertsEmailed = await sendOpenAlerts(db, { cycleId, title: opened.title, orderCloseAt: opened.orderCloseAt });
   await db.insert(auditLog).values({
     auditId: crypto.randomUUID(),

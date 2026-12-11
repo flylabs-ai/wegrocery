@@ -17,14 +17,15 @@ export function deadlineNotice(
   before: Date | null,
   after: Date | null,
   now: Date,
-): { title: string; body: string; facts: string[] } | null {
+): { title: string; cycleTitle: string; body: string; facts: string[] } | null {
   if (!before || !after || after.getTime() <= now.getTime()) return null;
   const was = formatDeadlineLong(before);
   const is = formatDeadlineLong(after);
   if (was === is) return null;
   const s = t.notificationsServer;
   return {
-    title: after.getTime() < before.getTime() ? s.deadlineEarlierTitle(cycleTitle) : s.deadlineLaterTitle(cycleTitle),
+    title: after.getTime() < before.getTime() ? s.deadlineEarlierTitle : s.deadlineLaterTitle,
+    cycleTitle,
     body: s.deadlineChangedBody(is, was),
     facts: [`${s.facts.orderBy}: ${is}`],
   };

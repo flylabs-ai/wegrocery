@@ -108,7 +108,7 @@ Never read `.env*` files other than `.env.example` (Playbook 8.3).
 │                               #   access.ts: pure checkAccess/sessionClaims (no imports, used by proxy.ts)
 ├── proxy.ts                     # Redirect unauthenticated to /login (Next.js 16's middleware)
 ├── auth.ts                     # Better Auth instance, auth() (session + member), signOut()
-├── drizzle/                    # SQL migrations (0000–0058)
+├── drizzle/                    # SQL migrations (0000–0059)
 └── public/logo.png, public/mail/logo.png (email logo, 3x)
 ```
 

@@ -32,17 +32,18 @@ describe("pickupChange", () => {
 describe("pickupNotice", () => {
   it("names the cycle and the new pickup", () => {
     const notice = pickupNotice("Verdura", NONE, wed());
-    expect(notice?.title).toContain("Verdura");
+    expect(notice?.cycleTitle).toBe("Verdura");
     expect(notice?.body).toContain("Wednesday 14 Oct, 18:00–20:00");
   });
 
   it("tells the old pickup in the sentence when it moved", () => {
     const notice = pickupNotice("Verdura", wed(), { ...wed(), pickupDate: THU_18 });
-    expect(notice?.body).toBe("The pickup date/time has changed, it was Wednesday 14 Oct, 18:00–20:00.");
+    expect(notice?.body).toBe("Now Thursday 15 Oct, 18:00–20:00. Before: Wednesday 14 Oct, 18:00–20:00.");
+    expect(notice?.emailBody).toBe("The pickup date/time has changed, it was Wednesday 14 Oct, 18:00–20:00.");
   });
 
   it("says when the pickup no longer has a date", () => {
-    expect(pickupNotice("Verdura", wed(), NONE)?.title).toContain("Verdura");
+    expect(pickupNotice("Verdura", wed(), NONE)?.cycleTitle).toBe("Verdura");
   });
 
   it("is null when the pickup did not change", () => {
@@ -56,7 +57,7 @@ describe("a pickup da confermare", () => {
   it("is confirmed when the mark goes and the date stays", () => {
     expect(pickupChange({ ...at, pickupTentative: true }, { ...at, pickupTentative: false })).toBe("confirmed");
     const notice = pickupNotice("Formaggi", { ...at, pickupTentative: true }, at);
-    expect(notice?.title).toContain("Formaggi");
+    expect(notice?.cycleTitle).toBe("Formaggi");
     expect(notice?.body).toContain("confirmed");
   });
 
@@ -90,7 +91,8 @@ describe("pickupNotice facts", () => {
   it("boxes the new pickup only, the old one stays in the sentence", () => {
     const notice = pickupNotice("Verdura", wed(), { ...wed(), pickupDate: THU_18 });
     expect(notice?.facts).toEqual(["New pickup date/time: Thursday 15 Oct, 18:00–20:00"]);
-    expect(notice?.title).toBe("Pickup changed: Verdura");
+    expect(notice?.title).toBe("Pickup changed");
+    expect(notice?.cycleTitle).toBe("Verdura");
   });
 
   it("has no fact when the pickup lost its date", () => {

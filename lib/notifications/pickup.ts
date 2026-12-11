@@ -60,7 +60,7 @@ export function pickupNotice(
   cycleTitle: string,
   before: CyclePickup,
   after: CyclePickup,
-): { title: string; body: string; facts: string[] } | null {
+): { title: string; cycleTitle: string; body: string; emailBody?: string; facts: string[] } | null {
   const change = pickupChange(before, after);
   if (!change) return null;
   const s = t.notificationsServer;
@@ -68,15 +68,16 @@ export function pickupNotice(
   const now = slots(after).join("; ");
   switch (change) {
     case "added":
-      return { title: s.pickupAddedTitle(cycleTitle), body: s.pickupAddedBody(now), facts: [`${f.pickup}: ${now}`] };
+      return { title: s.pickupAddedTitle, cycleTitle, body: s.pickupAddedBody(now), facts: [`${f.pickup}: ${now}`] };
     case "removed":
-      return { title: s.pickupChangedTitle(cycleTitle), body: s.pickupRemovedBody(), facts: [] };
+      return { title: s.pickupChangedTitle, cycleTitle, body: s.pickupRemovedBody(), facts: [] };
     case "confirmed":
-      return { title: s.pickupConfirmedTitle(cycleTitle), body: s.pickupConfirmedBody(now), facts: [`${f.pickup}: ${now}`] };
+      return { title: s.pickupConfirmedTitle, cycleTitle, body: s.pickupConfirmedBody(now), facts: [`${f.pickup}: ${now}`] };
     case "changed":
       return {
-        title: s.pickupChangedTitle(cycleTitle),
+        title: s.pickupChangedTitle, cycleTitle,
         body: s.pickupChangedBody(now, slots(before).join("; ")),
+        emailBody: s.pickupChangedEmailBody(slots(before).join("; ")),
         facts: [`${f.newPickup}: ${now}`],
       };
   }

@@ -26,6 +26,8 @@ dettagli tecnici", la release su GitHub la tiene.
 ## [Unreleased]
 
 ### Aggiunte
+- 🔔 **Notifiche più brevi, per giorno o per ciclo.** Ogni notifica ora è un titolo corto e una riga, con il ciclo in una piccola etichetta. Un interruttore in cima a Notifiche le raggruppa per giorno (predefinito) o per ciclo, con "Segna come lette" per ciclo.
+- 🗄️ [tecnico] **Migrazione `0059_notification_cycle`.** `notifications.cycle_id` (ricavato dal link, righe vecchie riempite). I titoli sono ora stringhe corte fisse; il ciclo va nel titolo dell'email e nella nuova etichetta.
 - 📊 [tecnico] **Totali a 7 giorni per la console.** `/api/instance-stats` manda anche gli ultimi 7 giorni di aperture dall'app installata, dispositivi con notifiche attivati o spenti e notifiche aperte, perché la console legge una volta al giorno e "oggi" da solo a quell'ora è quasi vuoto.
 
 ## [1.62.0] - 2026-12-11

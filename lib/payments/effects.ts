@@ -38,6 +38,8 @@ export async function notifyMember(
   facts?: (balance: string) => readonly string[],
   /** Email only: amounts summary and next steps (dispatch sections). */
   sections?: (balance: string) => readonly EmailSection[],
+  /** The cycle's title, for the email's title (dispatch cycleTitle). */
+  cycleTitle?: string,
 ): Promise<void> {
   const [member] = await db
     .select({ email: members.email })
@@ -54,6 +56,7 @@ export async function notifyMember(
     href,
     facts: facts?.(formatMoney(balance)),
     sections: sections?.(formatMoney(balance)),
+    cycleTitle,
     createdAt: new Date(),
   });
 }

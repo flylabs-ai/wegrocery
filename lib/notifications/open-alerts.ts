@@ -39,9 +39,9 @@ export async function sendOpenAlerts(
       const n = t.notificationsServer;
       const { subject, text, heading } = notificationEmail(
         {
-          title: n.openAlertTitle(cycle.title),
+          title: t.email.titleWithCycle(n.openAlertTitle, cycle.title),
           body: n.openAlertBody(cycle.orderCloseAt ? formatDeadlineLong(cycle.orderCloseAt) : ""),
-          href: "/ordine",
+          href: `/ordine?cycleId=${encodeURIComponent(cycle.cycleId)}`,
           facts: cycle.orderCloseAt ? [`${n.facts.orderBy}: ${formatDeadlineLong(cycle.orderCloseAt)}`] : [],
         },
         await getBrand(),

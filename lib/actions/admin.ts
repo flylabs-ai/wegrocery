@@ -283,7 +283,7 @@ export async function adminCreateCycle(data: CreateCycleInput): Promise<{error?:
     await writeAudit(db, admin.email, "create_cycle", "cycle", cycleId, { ...data, accessLevel, paymentMode });
 
     // A planned cycle says nothing yet: members hear about it when its orders open.
-    if (!plannedOpenAt) await notifyCycleOpened(db, { title: data.title.trim(), accessLevel, orderCloseAt }, now);
+    if (!plannedOpenAt) await notifyCycleOpened(db, { cycleId, title: data.title.trim(), accessLevel, orderCloseAt }, now);
 
     revalidatePath("/admin");
     revalidatePath("/");
@@ -535,7 +535,8 @@ export async function adminCancelClosedCycle(
           toRefund.map((r) => ({
             memberId: r.memberId,
             email: emailByMember.get(r.memberId) ?? null,
-            title: t.notificationsServer.cycleCancelledTitle(cycle.title),
+            title: t.notificationsServer.cycleCancelledTitle,
+            cycleTitle: cycle.title,
             body:
               cycle.paymentMode === "per_order"
                 ? t.notificationsServer.cycleCancelledPerOrderBody(reason)
@@ -767,7 +768,8 @@ async function notifyShippingChanges(
     const items = changes.map((c) => ({
       memberId: c.memberId,
       email: emailByMember.get(c.memberId) ?? null,
-      title: t.notificationsServer.shippingAdjustedTitle(cycleTitle),
+      title: t.notificationsServer.shippingAdjustedTitle,
+      cycleTitle,
       body: t.notificationsServer.shippingAdjustedBody(
         formatMoney(c.oldShare),
         formatMoney(c.newShare),
@@ -1873,9 +1875,10 @@ async function applyOrderLineActuals(
         memberId: line.memberId,
         memberEmail: line.memberEmail,
         type: "order_adjusted",
-        title: t.notificationsServer.orderLineAdjustedTitle(line.cycleTitle),
+        title: t.notificationsServer.orderLineAdjustedTitle,
+        cycleTitle: line.cycleTitle,
         body: adjustedBody(noteParts.join(" · "), formatMoney(Math.abs(delta))),
-        href: "/storico",
+        href: `/storico?cycleId=${encodeURIComponent(line.cycleId)}`,
         facts: [
           `${delta > 0 ? t.notificationsServer.facts.credited : t.notificationsServer.facts.charged}: ${formatMoney(Math.abs(delta))}`,
         ],
@@ -2354,7 +2357,7 @@ export async function adminSaveOpenOrder(input: SaveOpenOrderInput): Promise<Sav
         type: "order_corrected",
         title: n.orderModifiedTitle,
         body: note ? `${sentence} ${n.openOrderNote(note)}` : sentence,
-        href: "/ordine",
+        href: `/ordine?cycleId=${encodeURIComponent(input.cycleId)}`,
         facts: newCents > 0 ? [`${n.facts.amount}: ${formatMoney(newCents / 100)}`] : [],
         createdAt: now,
       });
@@ -3226,7 +3229,7 @@ async function applyDistintaPreview(
           type: "order_adjusted",
           title: t.notificationsServer.pesataRegistrataTitle,
           body: bits.join(" "),
-          href: "/storico",
+          href: `/storico?cycleId=${encodeURIComponent(cycleId)}`,
         },
         distintaPrefs.get(memberId),
       );
