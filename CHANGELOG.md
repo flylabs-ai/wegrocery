@@ -30,6 +30,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 - 📱 **Notifications on your phone.** If your group turned on phone notifications, each notification group has a new **Phone** choice next to App and Email, and Profile → Notifications can send a test notification. Balance and payment notices show no amounts on the lock screen.
 - [tech] 🔔 **Phone channel for the four notification groups.** A push follows its in-app notice (so the **App** channel must be on) and goes to the devices of the account holder who left the group on (`push_consents`, per group; linking a device turns the groups on once). It is booked in `push_deliveries` with the notice (`lib/push/notification-queue.ts`, no migration), sent right after the response and retried by the hourly `/api/cron/push-deliveries`; it is skipped once the notice is read in the app. The draft reminder keeps its own booking and now shares its choice with the **Phone** column of its group. No push channel without `VAPID_PUBLIC_KEY`.
 
+### Changed
+- 🧾 **Emails easier to read.** Payment and order-close emails list what the amount is made of, one line each with the total at the bottom, and what happens next as short points. The sentences no longer repeat the cycle name, already in the title; the supplier email has a summary (estimate, products, members) and the steps to follow. The pickup-changed email says "New pickup date/time" in the box and, under it, what the date was before.
+- 📚 [tech] **FlyLabs Kit email module 2.2**: `## ` section labels, `| label: value` / `|= total: value` amount rows and `• ` lists in the rich layout; `DispatchInput.sections` (email only, `lib/notifications/email-sections.ts`, `money-sections.ts`, rows shown only when they add up to the total). Notification body functions no longer take the cycle title; `settlementDue*` keep it because their text dedupes the notice.
+
 ### Fixed
 - [tech] 🔔 **Live push on a stable branch address.** `PUSH_SEGREGATED_ORIGIN` now also matches Vercel's branch address (`VERCEL_BRANCH_URL`), which stays the same across deploys of a branch such as `staging`; before, only the address of one deploy matched.
 

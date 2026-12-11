@@ -1,3 +1,4 @@
+import { orderPaidSections } from "@/lib/notifications/money-sections";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { t } from "@/lib/i18n";
@@ -230,35 +231,19 @@ async function afterCredit(db: Db, a: OrderCreditAction, payment: PaymentRow): P
   const s = payment.order_snapshot;
   const amount = formatMoney(a.amountCents / 100);
   const title = cycles[0]?.title ?? "";
-  const main =
-    s && typeof s.productsCents === "number"
-      ? t.notificationsServer.orderPaidBody(
-          title,
-          amount,
-          formatMoney(s.productsCents / 100),
-          formatMoney(s.shippingCents / 100),
-          formatMoney(s.feeCents / 100),
-        )
-      : t.notificationsServer.orderPaidShortBody(title, amount);
-  // The wallet in the payment: the debt it paid, the credit it used.
-  const wallet = [
-    (s?.depositCents ?? 0) > 0
-      ? t.notificationsServer.orderPaidDepositNote(formatMoney((s?.depositCents ?? 0) / 100))
-      : null,
-    payment.balance_cents > 0 ? t.notificationsServer.orderPaidBalanceNote(formatMoney(payment.balance_cents / 100)) : null,
-    (s?.walletCreditCents ?? 0) > 0
-      ? t.notificationsServer.orderPaidCreditNote(formatMoney((s?.walletCreditCents ?? 0) / 100))
-      : null,
-  ].filter(Boolean);
-  const body = [main, ...wallet].join(" ");
+  // The sentence for the app; the email adds what the amount is made of
+  // and what happens after the supplier's weighing.
+  const sections =
+    s && typeof s.productsCents === "number" ? orderPaidSections(s, a.amountCents, payment.balance_cents) : [];
   await notifyMember(
     db,
     payment.member_id,
     "order_paid",
     t.notificationsServer.orderPaidTitle(title),
-    () => body,
+    () => t.notificationsServer.orderPaidBody(amount),
     `/ordine?cycleId=${a.cycleId}`,
     () => [`${t.notificationsServer.facts.paid}: ${amount}`],
+    () => sections,
   );
 }
 

@@ -40,7 +40,7 @@ export async function sendOpenAlerts(
       const { subject, text, heading } = notificationEmail(
         {
           title: n.openAlertTitle(cycle.title),
-          body: n.openAlertBody(cycle.title, cycle.orderCloseAt ? formatDeadlineLong(cycle.orderCloseAt) : ""),
+          body: n.openAlertBody(cycle.orderCloseAt ? formatDeadlineLong(cycle.orderCloseAt) : ""),
           href: "/ordine",
           facts: cycle.orderCloseAt ? [`${n.facts.orderBy}: ${formatDeadlineLong(cycle.orderCloseAt)}`] : [],
         },

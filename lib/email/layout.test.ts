@@ -37,6 +37,20 @@ describe("layout", () => {
     expect(textToHtml("> uno\ndue", WG)).not.toContain("border-left");
     expect(textToHtml("> Nuovo ritiro: 10 dic", STELLAR)).not.toContain("border-left");
   });
+  it("draws a section label, an amounts summary with a bold total and a list (2.2)", () => {
+    const html = textToHtml("## Cosa hai pagato\n| Prodotti: 71,30 €\n| Saldo <prec>: 0,43 €\n|= Totale pagato: 80,29 €\n\n## Dopo\n• Si regola la differenza.\n• Il resto torna sulla carta.", WG);
+    expect(html).toContain(">Cosa hai pagato</div>");
+    expect(html).toContain('<td style="padding:4px 0;color:#2d2b29">Prodotti</td><td align="right"');
+    expect(html).toContain(">71,30 €</td>");
+    expect(html).toContain("Saldo &lt;prec&gt;</td>");
+    expect(html).toMatch(/border-top:1px solid [^;]+;font-weight:700;color:#2d2b29">Totale pagato<\/td>/);
+    expect(html).toContain(">Si regola la differenza.</td>");
+    expect(html).not.toContain("## ");
+    expect(html).not.toContain("| ");
+    expect(textToHtml("## Solo titolo", WG)).toContain("## Solo titolo");
+    expect(textToHtml("| uno: 1\ndue", WG)).not.toContain("<table");
+    expect(textToHtml("## Dopo\nUna frase.", WG)).toContain('>Dopo</div><p style="margin:0">Una frase.</p>');
+  });
   it("keeps the plain mode's standalone URLs and codes as paragraphs", () => {
     const html = textToHtml(`482913\n\n${BASE}/login`, STELLAR);
     expect(html).not.toContain("letter-spacing");
