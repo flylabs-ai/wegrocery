@@ -25,6 +25,9 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Aggiunte
+- 📊 [tecnico] **Totali a 7 giorni per la console.** `/api/instance-stats` manda anche gli ultimi 7 giorni di aperture dall'app installata, dispositivi con notifiche attivati o spenti e notifiche aperte, perché la console legge una volta al giorno e "oggi" da solo a quell'ora è quasi vuoto.
+
 ## [1.62.0] - 2026-12-11
 
 *Notifiche sul telefono, Storico e Cassa più chiari, email nel nuovo formato.*

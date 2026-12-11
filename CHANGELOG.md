@@ -24,6 +24,9 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Added
+- 📊 [tech] **7-day totals for the console.** `/api/instance-stats` also sends the last 7 days of installed-app launches, phone-notification devices turned on or off and notifications opened, because the console reads once a day and "today" alone is nearly empty then.
+
 ## [1.62.0] - 2026-12-11
 
 *Phone notifications, clearer History and Treasury, emails in a new format.*
