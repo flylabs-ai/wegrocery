@@ -25,6 +25,8 @@ A bullet that only matters to whoever hosts, runs or develops the app
 ## [Unreleased]
 
 ### Added
+- 🧾 **Clear History for card orders.** Movements now say which order each row belongs to and read from your side: a card payment is minus, a refund to the card is plus. The costs of card orders (products, shipping, fees) leave the movement list and sit in the order detail, or in the "Accounting detail" switch, which keeps the ledger's signs. Orders show what they cost instead of 0.00, with how it is made up, what happened to the money (paid, refunded, amount due paid, with dates) and the estimate against the final cost.
+- 💶 **Treasury shows the real wallets.** The big number is the members' wallets (as Home and History show), card money for orders not yet settled is listed apart as "Cards on open cycles" and under each member, and "Balance < 0" counts real debts. A notice flags cycles whose orders closed 14+ days ago (pickup, if set, over 7 days ago) and are still open, because no refund or settlement goes out until they are closed.
 - 📲 **Gentle invites to install the app and turn on alerts.** The install banner now waits for your second visit and says what you gain; "Not now" hides it for 14 days (it returns at most twice), "Not interested" for good. From the installed app, one card on Home offers phone notifications, and the "Order sent" sheet offers the install too.
 - 🔧 [tech] `NEXT_PUBLIC_INVITE_MEMBERS=false` switches all these invites off for a group.
 - ⏳ **This month on What's new.** Between one monthly summary and the next, the top of What's new lists what already came out this month and will be part of its summary. It is updated with each release and does not light the dot on Profile → What's new.

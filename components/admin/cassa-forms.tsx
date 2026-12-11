@@ -34,13 +34,13 @@ export type BalanceFilter = "negative" | "above_max";
 
 export function CassaSummaryCards({
   totalBalance,
-  avgBalance,
+  inTransitTotal,
   negativeCount,
   aboveMaxCount,
   activeFilter,
 }: {
   totalBalance: number;
-  avgBalance: number;
+  inTransitTotal: number;
   negativeCount: number;
   // null when the group has no maximum balance: the card is hidden.
   aboveMaxCount: number | null;
@@ -78,23 +78,21 @@ export function CassaSummaryCards({
     </div>
   );
 
+  // Card payments of cycles not settled yet: money in transit, apart from
+  // the wallets above.
   const avg = (
     <div className="rounded-xl border border-border bg-card p-3">
       <div className="mb-0.5 flex items-center justify-between">
         <span className="font-mono text-label uppercase tracking-wide text-secondary-foreground">
-          {t.admin.treasury.avgBalance}
+          {t.admin.treasury.inTransit}
         </span>
-        <span className="text-[14px] leading-none">📊</span>
+        <span className="text-[14px] leading-none">💳</span>
       </div>
-      <div
-        className={`text-[18px] font-black tabular-nums tracking-[-0.02em] ${
-          avgBalance >= 0 ? "text-foreground" : "text-destructive"
-        }`}
-      >
-        {formatEur(avgBalance)}
+      <div className="text-[18px] font-black tabular-nums tracking-[-0.02em] text-foreground">
+        {formatEur(inTransitTotal)}
       </div>
       <div className="mt-0.5 tabular-nums text-label text-muted-foreground">
-        {t.admin.treasury.perActiveMember}
+        {t.admin.treasury.inTransitHint}
       </div>
     </div>
   );
@@ -473,6 +471,7 @@ export function CassaInlineList({
             <div className="tabular-nums text-label text-muted-foreground">
               {t.admin.treasury.movementsCount(entries.length)}
               {m.active ? "" : ` ${t.admin.treasury.inactiveHint}`}
+              {Math.abs(m.inTransit) >= 0.005 && ` · ${t.admin.treasury.inTransitRow(formatMoney(m.inTransit))}`}
             </div>
           </div>
           <div className="flex items-center gap-2">

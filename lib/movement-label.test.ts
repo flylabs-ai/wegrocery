@@ -177,14 +177,14 @@ describe("failed card refunds", () => {
 
 describe("pay-per-order movements", () => {
   it("names an order payment and a refund to the card", () => {
-    expect(movementLabel({ type: "order_payment", amount: 25, paymentId: "pay_1" }, labels)).toBe("Pagamento ordine");
+    expect(movementLabel({ type: "order_payment", amount: 25, paymentId: "pay_1" }, labels)).toBe("Pagamento con carta");
     expect(movementLabel({ type: "order_refund", amount: -7, paymentId: "pay_1" }, labels)).toBe("Rimborso sulla carta");
     expect(movementKind({ type: "order_payment", amount: 25, paymentId: "pay_1" })).toBe("order_payment");
     expect(movementKind({ type: "order_refund", amount: -7, paymentId: "pay_1" })).toBe("order_refund");
   });
 
   it("names the payment of an amount due", () => {
-    expect(movementLabel({ type: "balance_payment", amount: 4, paymentId: "pay_1" }, labels)).toBe("Saldo pagato");
+    expect(movementLabel({ type: "balance_payment", amount: 4, paymentId: "pay_1" }, labels)).toBe("Saldo pagato con carta");
     expect(movementKind({ type: "balance_payment", amount: 4, paymentId: "pay_1" })).toBe("balance_payment");
   });
 });
