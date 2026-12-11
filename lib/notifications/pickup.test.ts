@@ -36,9 +36,9 @@ describe("pickupNotice", () => {
     expect(notice?.body).toContain("Wednesday 14 Oct, 18:00–20:00");
   });
 
-  it("shows the new pickup and the old one when it moved", () => {
+  it("tells the old pickup in the sentence when it moved", () => {
     const notice = pickupNotice("Verdura", wed(), { ...wed(), pickupDate: THU_18 });
-    expect(notice?.body).toMatch(/Thursday 15 Oct, 18:00–20:00.*Wednesday 14 Oct, 18:00–20:00/);
+    expect(notice?.body).toBe("The pickup date/time has changed, it was Wednesday 14 Oct, 18:00–20:00.");
   });
 
   it("says when the pickup no longer has a date", () => {
@@ -89,7 +89,7 @@ describe("shouldNotifyPickup", () => {
 describe("pickupNotice facts", () => {
   it("boxes the new pickup only, the old one stays in the sentence", () => {
     const notice = pickupNotice("Verdura", wed(), { ...wed(), pickupDate: THU_18 });
-    expect(notice?.facts).toEqual(["New pickup: Thursday 15 Oct, 18:00–20:00"]);
+    expect(notice?.facts).toEqual(["New pickup date/time: Thursday 15 Oct, 18:00–20:00"]);
     expect(notice?.title).toBe("Pickup changed: Verdura");
   });
 

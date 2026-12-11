@@ -2563,7 +2563,7 @@ export const en: Strings = {
   notificationsServer: {
     facts: {
       pickup: "Pickup",
-      newPickup: "New pickup",
+      newPickup: "New pickup date/time",
       orderBy: "You can order until",
       confirmBy: "Confirm by",
       charged: "Charged",
@@ -2704,7 +2704,7 @@ export const en: Strings = {
     pickupAddedTitle: (title: string) => `Pickup set: ${title}`,
     pickupAddedBody: (slots: string) => `The pickup is set: ${slots}.`,
     pickupChangedTitle: (title: string) => `Pickup changed: ${title}`,
-    pickupChangedBody: (slots: string, before: string) => `The pickup has changed: now ${slots}. It was ${before}.`,
+    pickupChangedBody: (_slots: string, before: string) => `The pickup date/time has changed, it was ${before}.`,
     pickupRemovedBody: () => "The pickup no longer has a date: we will let you know once it is set.",
     pickupConfirmedTitle: (title: string) => `Pickup confirmed: ${title}`,
     pickupConfirmedBody: (slots: string) => `The pickup is confirmed: ${slots}.`,
@@ -2974,7 +2974,6 @@ please find attached the order sheet for ${input.appName} for the cycle "${input
 | Estimate: ${input.grandTotal}
 | Products: ${input.productCount}
 | Members: ${input.memberCount}
-| Pickup: ${input.pickupDate ?? "to be agreed"}
 
 ## What to do
 • The Excel file has one row per product and one column per member.

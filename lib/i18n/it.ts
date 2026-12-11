@@ -2572,7 +2572,7 @@ export const it = {
     /** Labels of the key facts boxed in notification emails ("Label: value"). */
     facts: {
       pickup: "Ritiro",
-      newPickup: "Nuovo ritiro",
+      newPickup: "Nuova data/ora ritiro",
       orderBy: "Puoi ordinare fino a",
       confirmBy: "Conferma entro",
       charged: "Addebitato",
@@ -2713,7 +2713,7 @@ export const it = {
     pickupAddedTitle: (title: string) => `Ritiro fissato: ${title}`,
     pickupAddedBody: (slots: string) => `Il ritiro è fissato: ${slots}.`,
     pickupChangedTitle: (title: string) => `Ritiro cambiato: ${title}`,
-    pickupChangedBody: (slots: string, before: string) => `Il ritiro è cambiato: ora ${slots}. Prima era ${before}.`,
+    pickupChangedBody: (_slots: string, before: string) => `La data/ora ritiro è cambiata, prima era ${before}.`,
     pickupRemovedBody: () => "Il ritiro non ha più una data: ti avviseremo quando sarà fissata.",
     pickupConfirmedTitle: (title: string) => `Ritiro confermato: ${title}`,
     pickupConfirmedBody: (slots: string) => `Il ritiro è confermato: ${slots}.`,
@@ -2986,7 +2986,6 @@ in allegato la distinta dell'ordine di ${input.appName} per il ciclo "${input.cy
 | Preventivo: ${input.grandTotal}
 | Prodotti: ${input.productCount}
 | Soci: ${input.memberCount}
-| Ritiro: ${input.pickupDate ?? "da concordare"}
 
 ## Cosa fare
 • Il file Excel ha una riga per ogni prodotto e una colonna per ogni socio.

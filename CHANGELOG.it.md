@@ -30,7 +30,7 @@ dettagli tecnici", la release su GitHub la tiene.
 - 📚 [tecnico] **Modulo changelog 2.2 del FlyLabs Kit**: sezione `[in-corso]` / `[in-progress]` in `NOVITA.md` e `NEWS.md` (`parseCurrentNews`, `currentNewsFor`, `lintCurrentNews` in `lib/news.ts`), disegnata da `components/news-view.tsx`; dicembre 2026 finora (1.56.0 - 1.61.0) compilato.
 
 ### Modificato
-- 🧾 **Email più facili da leggere.** Le email di pagamento e di chiusura dell'ordine elencano di cosa è fatto l'importo, una voce per riga con il totale in fondo, e cosa succede dopo in punti brevi. Le frasi non ripetono più il nome del ciclo, che è già nel titolo; l'email al fornitore ha un riepilogo e i passi da seguire.
+- 🧾 **Email più facili da leggere.** Le email di pagamento e di chiusura dell'ordine elencano di cosa è fatto l'importo, una voce per riga con il totale in fondo, e cosa succede dopo in punti brevi. Le frasi non ripetono più il nome del ciclo, che è già nel titolo; l'email al fornitore ha un riepilogo (preventivo, prodotti, soci) e i passi da seguire. L'email di ritiro cambiato scrive "Nuova data/ora ritiro" nel riquadro e, sotto, quale era la data prima.
 - 📚 [tecnico] **Modulo email 2.2 del FlyLabs Kit**: etichette di sezione `## `, righe di importi `| etichetta: valore` / `|= totale: valore` ed elenchi `• ` nel layout rich; `DispatchInput.sections` (solo email, `lib/notifications/email-sections.ts`, `money-sections.ts`, righe mostrate solo se sommano al totale). Le funzioni dei testi delle notifiche non ricevono più il titolo del ciclo; `settlementDue*` lo tengono perché il loro testo evita i doppioni.
 
 ## [1.61.0] - 2026-12-10

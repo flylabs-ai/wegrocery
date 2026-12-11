@@ -2563,7 +2563,7 @@ export const es: Strings = {
   notificationsServer: {
     facts: {
       pickup: "Recogida",
-      newPickup: "Nueva recogida",
+      newPickup: "Nueva fecha/hora de recogida",
       orderBy: "Puedes pedir hasta",
       confirmBy: "Confirma antes de",
       charged: "Cargado",
@@ -2704,7 +2704,7 @@ export const es: Strings = {
     pickupAddedTitle: (title: string) => `Recogida fijada: ${title}`,
     pickupAddedBody: (slots: string) => `La recogida está fijada: ${slots}.`,
     pickupChangedTitle: (title: string) => `Recogida cambiada: ${title}`,
-    pickupChangedBody: (slots: string, before: string) => `La recogida ha cambiado: ahora ${slots}. Antes era ${before}.`,
+    pickupChangedBody: (_slots: string, before: string) => `La fecha/hora de recogida ha cambiado, antes era ${before}.`,
     pickupRemovedBody: () => "La recogida ya no tiene fecha: te avisaremos cuando se fije.",
     pickupConfirmedTitle: (title: string) => `Recogida confirmada: ${title}`,
     pickupConfirmedBody: (slots: string) => `La recogida está confirmada: ${slots}.`,
@@ -2975,7 +2975,6 @@ adjuntamos la hoja de pedido de ${input.appName} para el ciclo "${input.cycleTit
 | Presupuesto: ${input.grandTotal}
 | Productos: ${input.productCount}
 | Socios: ${input.memberCount}
-| Recogida: ${input.pickupDate ?? "por acordar"}
 
 ## Qué hacer
 • El archivo Excel tiene una fila por producto y una columna por socio.

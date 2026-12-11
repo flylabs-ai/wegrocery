@@ -2563,7 +2563,7 @@ export const fr: Strings = {
   notificationsServer: {
     facts: {
       pickup: "Retrait",
-      newPickup: "Nouveau retrait",
+      newPickup: "Nouvelle date/heure de retrait",
       orderBy: "Vous pouvez commander jusqu'à",
       confirmBy: "Confirmez avant",
       charged: "Débité",
@@ -2704,7 +2704,7 @@ export const fr: Strings = {
     pickupAddedTitle: (title: string) => `Retrait fixé : ${title}`,
     pickupAddedBody: (slots: string) => `Le retrait est fixé : ${slots}.`,
     pickupChangedTitle: (title: string) => `Retrait modifié : ${title}`,
-    pickupChangedBody: (slots: string, before: string) => `Le retrait a changé : désormais ${slots}. Avant, c'était ${before}.`,
+    pickupChangedBody: (_slots: string, before: string) => `La date/heure de retrait a changé, avant c'était ${before}.`,
     pickupRemovedBody: () => "Le retrait n'a plus de date : nous vous préviendrons dès qu'elle sera fixée.",
     pickupConfirmedTitle: (title: string) => `Retrait confirmé : ${title}`,
     pickupConfirmedBody: (slots: string) => `Le retrait est confirmé : ${slots}.`,
@@ -2976,7 +2976,6 @@ veuillez trouver ci-joint le bon de commande de ${input.appName} pour le cycle �
 | Estimation : ${input.grandTotal}
 | Produits : ${input.productCount}
 | Membres : ${input.memberCount}
-| Retrait : ${input.pickupDate ?? "à convenir"}
 
 ## À faire
 • Le fichier Excel comporte une ligne par produit et une colonne par membre.
