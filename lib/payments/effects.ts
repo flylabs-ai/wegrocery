@@ -1,3 +1,4 @@
+import type { EmailSection } from "@/lib/notifications/email-sections";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { auditLog, members } from "@/lib/db/schema";
@@ -35,6 +36,8 @@ export async function notifyMember(
   href = "/storico",
   /** Email only: the key facts, given the new balance (dispatch facts). */
   facts?: (balance: string) => readonly string[],
+  /** Email only: amounts summary and next steps (dispatch sections). */
+  sections?: (balance: string) => readonly EmailSection[],
 ): Promise<void> {
   const [member] = await db
     .select({ email: members.email })
@@ -50,6 +53,7 @@ export async function notifyMember(
     body: body(formatMoney(balance)),
     href,
     facts: facts?.(formatMoney(balance)),
+    sections: sections?.(formatMoney(balance)),
     createdAt: new Date(),
   });
 }

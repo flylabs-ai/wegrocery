@@ -3,7 +3,7 @@ import { adminAccess } from "@/lib/auth/access";
 import { AppShell } from "@/components/app-shell";
 import { NotificationPreferencesForm } from "@/components/notification-preferences-form";
 import { PushSettings } from "@/components/push-settings";
-import { readPushConsentAction } from "@/lib/actions/push-consents";
+import { readPushConsentsAction } from "@/lib/actions/push-consents";
 import { t } from "@/lib/i18n";
 import { requireUserSession } from "@/lib/auth/session";
 import { getNotificationPreferences } from "@/lib/db/queries";
@@ -18,9 +18,10 @@ export default async function NotificationSettingsPage() {
   const memberId = session.user.memberId!;
 
   const publicKey = process.env.VAPID_PUBLIC_KEY?.trim();
-  const [rows, draftReminder] = await Promise.all([
+  const [rows, phone] = await Promise.all([
     getNotificationPreferences(memberId),
-    publicKey ? readPushConsentAction("draft_reminder") : false,
+    // Notices go to the account holder: a relative's phone has no "Telefono" choices.
+    publicKey && session.user.personId === memberId ? readPushConsentsAction() : null,
   ]);
   const initial = resolvePreferences(rows);
 
@@ -39,8 +40,8 @@ export default async function NotificationSettingsPage() {
         {t.notifications.settings.intro}
       </p>
 
-      <NotificationPreferencesForm initial={initial} />
-      {publicKey && <PushSettings publicKey={publicKey} initialDraftReminder={draftReminder} />}
+      <NotificationPreferencesForm initial={initial} phone={phone} />
+      {publicKey && <PushSettings publicKey={publicKey} />}
     </AppShell>
   );
 }

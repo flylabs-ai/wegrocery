@@ -7,6 +7,7 @@
 // card (spec "UI per modalità": pagato, costi, rimborsato, netto):
 //   paid - productsTotal - shipping - handling + corrections - refunded === net
 
+import { memberMovementView } from "@/lib/member-movement";
 import { utcToZonedLocalInput, zonedLocalToUtc } from "@/lib/i18n/zoned-time";
 
 type CycleMeta = {
@@ -54,6 +55,11 @@ export type HistoryLedgerRow = CycleMeta & {
   refunded?: string;
 };
 
+// One real movement of the member's card on a cycle (order payment, amount
+// due paid, refund), for the order's timeline.
+export type HistoryFlowRow = { cycleId: string; type: string; amount: string; date: Date };
+export type CycleHistoryFlow = { type: string; amount: number; date: Date };
+
 export type CycleHistoryLine = {
   productName: string;
   variant: string | null;
@@ -97,6 +103,13 @@ export type CycleHistoryEntry = {
   // and the member's net on the cycle, SUM(amount) WHERE cycle_id.
   corrections: number;
   net: number;
+  // What the order cost in the end, positive: products, shipping and fee
+  // less what the ledger gave back by hand (corrections). For a charged
+  // cycle `paid - refunded - cost === net` and, in wallet mode, `cost === -net`.
+  cost: number;
+  // Pay-per-order timeline, oldest first, signed like the member sees it
+  // (a payment is -, a refund +).
+  flows: CycleHistoryFlow[];
 };
 
 function toCents(value: string): number {
@@ -130,6 +143,7 @@ function toNumberOrNull(value: string | null): number | null {
 export function buildCycleHistory(
   lineRows: ReadonlyArray<HistoryLineRow>,
   ledgerRows: ReadonlyArray<HistoryLedgerRow>,
+  flowRows: ReadonlyArray<HistoryFlowRow> = [],
 ): CycleHistoryEntry[] {
   const cycles = new Map<string, { meta: CycleMeta; lines: CycleHistoryLine[]; productsCents: number }>();
   const cycleOf = (meta: CycleMeta) => {
@@ -164,6 +178,13 @@ export function buildCycleHistory(
     ledgerByCycle.set(row.cycleId, row);
   }
 
+  const flowsByCycle = new Map<string, CycleHistoryFlow[]>();
+  for (const f of flowRows) {
+    const list = flowsByCycle.get(f.cycleId) ?? [];
+    list.push({ type: f.type, amount: memberMovementView({ type: f.type, amount: f.amount }).amount, date: f.date });
+    flowsByCycle.set(f.cycleId, list);
+  }
+
   return Array.from(cycles.values())
     .sort((a, b) => b.meta.cycleCreatedAt.getTime() - a.meta.cycleCreatedAt.getTime())
     .map(({ meta, lines, productsCents }) => {
@@ -174,6 +195,7 @@ export function buildCycleHistory(
       const paymentMode = meta.paymentMode === "per_order" ? "per_order" : "wallet";
       const paidCents = ledger?.paid ? toCents(ledger.paid) : 0;
       const refundedCents = ledger?.refunded ? toCents(ledger.refunded) : 0;
+      const correctionsCents = netCents + productsCents + shippingCents + handlingCents - paidCents + refundedCents;
       const charged =
         paymentMode === "per_order"
           ? meta.cycleStatus !== "open"
@@ -196,10 +218,10 @@ export function buildCycleHistory(
         productsTotal: productsCents / 100,
         shipping: shippingCents / 100,
         handling: handlingCents / 100,
-        corrections: charged
-          ? (netCents + productsCents + shippingCents + handlingCents - paidCents + refundedCents) / 100
-          : 0,
+        corrections: charged ? correctionsCents / 100 : 0,
         net: netCents / 100,
+        cost: charged ? (productsCents + shippingCents + handlingCents - correctionsCents) / 100 : productsCents / 100,
+        flows: (flowsByCycle.get(meta.cycleId) ?? []).sort((a, b) => a.date.getTime() - b.date.getTime()),
       };
     });
 }

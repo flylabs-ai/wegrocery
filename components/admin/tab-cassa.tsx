@@ -1,10 +1,11 @@
-import { getAllMembersLedger, getAllMembersWithBalances, getRequestedRefundCount } from "@/lib/db/queries";
+import { getAllMembersLedger, getAllMembersWithBalances, getRequestedRefundCount, getStaleOpenCycles } from "@/lib/db/queries";
 import { Card, CardHeader } from "@/components/ui/card";
 import { t } from "@/lib/i18n";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
 import { isAboveMaxBalance } from "@/lib/payments/settings";
 import { CassaInlineList, CassaSummaryCards, type BalanceFilter } from "./cassa-forms";
 import { MovementForm } from "./cassa-movement-form";
+import { StaleCyclesNotice } from "./stale-cycles-notice";
 import { PendingRefundsNotice } from "./pending-refunds-notice";
 
 type Props = {
@@ -13,11 +14,12 @@ type Props = {
 };
 
 export async function TabCassa({ balanceFilter, memberId }: Props) {
-  const [allBalances, ledgerByMember, { maxBalance }, requestedRefunds] = await Promise.all([
+  const [allBalances, ledgerByMember, { maxBalance }, requestedRefunds, staleCycles] = await Promise.all([
     getAllMembersWithBalances(),
     getAllMembersLedger(),
     getPaymentSettings(),
     getRequestedRefundCount(),
+    getStaleOpenCycles(),
   ]);
 
   // A person who joined a family has no money of their own (it lives on the
@@ -49,7 +51,7 @@ export async function TabCassa({ balanceFilter, memberId }: Props) {
   // skew the average. Negative-balance count uses the same population.
   const activeBalances = membersWithBalances.filter((m) => m.active);
   const totalBalance = activeBalances.reduce((s, m) => s + m.balance, 0);
-  const avgBalance = activeBalances.length > 0 ? totalBalance / activeBalances.length : 0;
+  const inTransitTotal = activeBalances.reduce((s, m) => s + m.inTransit, 0);
   const negativeCount = activeBalances.filter((m) => m.balance < 0).length;
   // Only with a maximum set: balances above it (a Cassa top-up, or a
   // maximum lowered later).
@@ -63,13 +65,14 @@ export async function TabCassa({ balanceFilter, memberId }: Props) {
     <div className="space-y-4">
       <CassaSummaryCards
         totalBalance={totalBalance}
-        avgBalance={avgBalance}
+        inTransitTotal={inTransitTotal}
         negativeCount={negativeCount}
         aboveMaxCount={aboveMaxCount}
         activeFilter={filter}
       />
 
       {requestedRefunds > 0 && <PendingRefundsNotice count={requestedRefunds} />}
+      {staleCycles.length > 0 && <StaleCyclesNotice cycles={staleCycles} />}
 
       {/* Desktop: movement forms on the left, balances and history on the right. */}
       <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">

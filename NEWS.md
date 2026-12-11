@@ -2,6 +2,21 @@
 
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
+## [in-progress] December 2026
+Versions: 1.56.0 - 1.61.0
+
+- ⏱️ **The Order page shows how long is left.** The cycle's dates in a row and a countdown to the close.
+- 🔔 **Simpler notification settings.** Four groups instead of seven; anything that moves your money also arrives by email.
+- 🏦 **Bank debit without surprises.** Offered only when the cycle closes late enough, and the order says the payment is pending.
+- 🧾 **The real order total on Home.** Preparation and shipping costs included, as on the Order page.
+- 📧 **Clearer emails, in dark mode too.** The fact that matters, like pickup, amount or balance, sits in a highlighted box.
+- 📰 **What's new once a month.** A summary with the highlights, and everyone sees only what concerns them.
+- 🌐 **The producer's website.** On the Order page you find a link to the supplier's site, if an admin added it.
+- 📅 **The calendar opens on the cycle you tapped.** From "Coming up" on Home you land on that cycle, in its month.
+- 🗑️ **"Cancel order" works on tablets and computers too.** The confirm button no longer falls outside the dialog.
+- [admin] 🔕 **No automatic notices for unconfirmed pickups.** When you save a changed pickup, the app asks whether to tell members.
+- [admin] 🏦 **Drafts paid by bank debit.** In Orders, Drafts you see who already paid and is waiting for the bank.
+
 ## [2026-12-01] November 2026
 Versions: 1.43.0 - 1.55.1
 

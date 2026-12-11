@@ -18,9 +18,29 @@ contract also exposes daily totals in the Console's standard counters.
 Live delivery requires the exact value `PUSH_TRANSPORT=live` and a
 non-demo Vercel Production deployment, or an explicitly segregated HTTPS
 origin configured in `PUSH_SEGREGATED_ORIGIN`. For a segregated
-installation on Vercel, use the actual deployment origin (`VERCEL_URL`).
+installation on Vercel, use the branch origin (`VERCEL_BRANCH_URL`, for
+example `https://<project>-git-staging-<team>.vercel.app`), which stays the
+same across deploys; the single deployment origin (`VERCEL_URL`) also matches.
 For self-hosting, use the exact origin configured in `APP_BASE_URL`.
 Keep the segregated instance's database and VAPID keys separate.
+
+## What is sent
+
+Two kinds of push share one queue (`push_deliveries`):
+
+- the draft reminder, booked by the reminder cron;
+- the **Telefono** channel of the four notification groups (payments, order
+  to confirm, cycles, pickup): each in-app notice is followed by a push to the
+  devices of the account holder who left that group on for the phone
+  (`push_consents`, one row per person and group; linking a device writes the
+  missing rows as "on" once). The **App** channel must be on too. The push is
+  booked with the notice (`lib/push/notification-queue.ts`), sent after the
+  response and retried by `/api/cron/push-deliveries`; it is dropped after 12
+  hours or once the notice is read in the app. Money notices carry no
+  amounts on the lock screen.
+
+"Invia una notifica di prova" in Profile → Notifications sends one test push
+to the person's own devices, at most one a minute (`lib/push/test-send.ts`).
 
 ## Production pilot
 
@@ -56,3 +76,12 @@ before restoring live delivery.
 For a worker rollback, set `PWA_SW_ENABLED=false` and redeploy. The app
 unregisters its worker when clients next load it. Restore the last known
 working worker and set `PWA_SW_ENABLED=true` to register it again.
+
+## Invites
+
+Home offers the install in two steps, kept per browser in localStorage (no
+server state): the install banner (from the second visit, also a row in the
+"Order sent" sheet) and, from the installed app only, the phone alerts card
+(`components/push-invite.tsx`, needs `VAPID_PUBLIC_KEY`). "Later" hides an
+invite for 14 days and it returns at most twice, "No thanks" for good
+(`lib/pwa/invite-schedule.ts`). `NEXT_PUBLIC_INVITE_MEMBERS=false` turns them off.

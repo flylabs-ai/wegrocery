@@ -1,7 +1,7 @@
 import type { getDb } from "@/lib/db/client";
 import { reportError } from "@/lib/observability";
 import { recordUsageBatch, type PushUsageEvent } from "@/lib/usage/events";
-import { draftReminderPayload } from "./payload";
+import { draftReminderPayload, notificationPushPayload } from "./payload";
 import { cleanPushQueue, processPushQueue, type QueueDeps, type QueueOutcome, type QueueResult } from "./queue";
 import { pushTopic, sendPush } from "./transport";
 
@@ -26,6 +26,7 @@ export function queueDeps(): QueueDeps {
     send: (target, payload, opts) => sendPush(target, payload, opts),
     topic: pushTopic,
     payload: draftReminderPayload,
+    notificationPayload: notificationPushPayload,
     count: async (outcomes) => {
       const counts = new Map<PushUsageEvent, number>();
       for (const outcome of outcomes) counts.set(EVENTS[outcome], (counts.get(EVENTS[outcome]) ?? 0) + 1);

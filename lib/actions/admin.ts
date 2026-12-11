@@ -538,8 +538,8 @@ export async function adminCancelClosedCycle(
             title: t.notificationsServer.cycleCancelledTitle(cycle.title),
             body:
               cycle.paymentMode === "per_order"
-                ? t.notificationsServer.cycleCancelledPerOrderBody(cycle.title, reason)
-                : t.notificationsServer.cycleCancelledBody(cycle.title, formatMoney(-r.net), reason),
+                ? t.notificationsServer.cycleCancelledPerOrderBody(reason)
+                : t.notificationsServer.cycleCancelledBody(formatMoney(-r.net), reason),
             href: `/storico?cycleId=${cycleId}`,
             facts: cycle.paymentMode === "per_order" ? [] : [`${t.notificationsServer.facts.credited}: ${formatMoney(-r.net)}`],
           })),
@@ -769,7 +769,6 @@ async function notifyShippingChanges(
       email: emailByMember.get(c.memberId) ?? null,
       title: t.notificationsServer.shippingAdjustedTitle(cycleTitle),
       body: t.notificationsServer.shippingAdjustedBody(
-        cycleTitle,
         formatMoney(c.oldShare),
         formatMoney(c.newShare),
       ),
@@ -2131,11 +2130,11 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
     const orderSentence =
       Math.abs(delta) <= epsilon
         ? ownShipping
-          ? t.notificationsServer.orderModifiedBodyUpdated(cycle.title)
-          : t.notificationsServer.orderModifiedBodyNoChange(cycle.title)
+          ? t.notificationsServer.orderModifiedBodyUpdated()
+          : t.notificationsServer.orderModifiedBodyNoChange()
         : delta > 0
-          ? t.notificationsServer.orderModifiedBodyCharge(cycle.title, formatMoney(delta))
-          : t.notificationsServer.orderModifiedBodyRefund(cycle.title, formatMoney(-delta));
+          ? t.notificationsServer.orderModifiedBodyCharge(formatMoney(delta))
+          : t.notificationsServer.orderModifiedBodyRefund(formatMoney(-delta));
     const dirSentence = ownShipping
       ? `${orderSentence} ${t.notificationsServer.orderModifiedShipping(
           formatMoney(ownShipping.oldShare),
@@ -2345,10 +2344,10 @@ export async function adminSaveOpenOrder(input: SaveOpenOrderInput): Promise<Sav
       const note = (input.note ?? "").trim();
       const sentence =
         lines.length === 0
-          ? n.openOrderRemovedBody(cycle.title)
+          ? n.openOrderRemovedBody()
           : previous.length === 0
-            ? n.openOrderAddedBody(cycle.title, formatMoney(newCents / 100))
-            : n.openOrderChangedBody(cycle.title, formatMoney(newCents / 100));
+            ? n.openOrderAddedBody(formatMoney(newCents / 100))
+            : n.openOrderChangedBody(formatMoney(newCents / 100));
       await dispatchNotification(db, {
         memberId: input.memberId,
         memberEmail: member.email,

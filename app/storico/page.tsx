@@ -24,7 +24,7 @@ export default async function StoricoPage() {
   const [member, orderHistory, movements, settings, pickups] = await Promise.all([
     getMemberById(memberId),
     getMemberStorico(historyIds),
-    getMemberLedger(historyIds),
+    getMemberLedger(historyIds, 300, true),
     getPaymentSettings(),
     getMemberPickups(historyIds),
   ]);
@@ -62,6 +62,7 @@ export default async function StoricoPage() {
           paymentId: e.paymentId,
           cycleId: e.cycleId,
           cycleTitle: e.cycleTitle,
+          cyclePaymentMode: e.cyclePaymentMode,
           method: e.method,
           externalRef: e.externalRef,
           correctedAt: e.correctedAt ? new Date(e.correctedAt).toISOString() : null,

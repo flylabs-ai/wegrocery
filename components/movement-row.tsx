@@ -2,10 +2,17 @@ import Link from "next/link";
 import { MovementIcon } from "@/components/movement-icon";
 import { t } from "@/lib/i18n";
 import { formatSignedMoney } from "@/lib/i18n/format";
+import { memberMovementView } from "@/lib/member-movement";
 import { movementKind, movementText, type LedgerMovement } from "@/lib/movement-label";
 import { formatDate, formatDateShort } from "@/lib/utils";
 
-type Entry = LedgerMovement & { note: string | null; entryDate: Date | string; correctedAt?: Date | string | null };
+type Entry = LedgerMovement & {
+  note: string | null;
+  entryDate: Date | string;
+  correctedAt?: Date | string | null;
+  cycleTitle?: string | null;
+  cyclePaymentMode?: string | null;
+};
 
 /** "8 ott" this year, "8 ott 2025" before: the year only when it is not obvious. */
 function movementDay(date: Date | string): string {
@@ -21,6 +28,7 @@ export function MovementRow({
   onSelect,
   selected = false,
   inset = false,
+  ledgerSigns = false,
 }: {
   entry: Entry;
   href?: string;
@@ -29,8 +37,12 @@ export function MovementRow({
   selected?: boolean;
   /** Inside a card: side padding. */
   inset?: boolean;
+  /** The accounting view: the ledger's signs, not the member's. */
+  ledgerSigns?: boolean;
 }) {
-  const incoming = parseFloat(String(entry.amount)) >= 0;
+  // Card flows read with the member's sign (a refund is +, a payment is -).
+  const view = memberMovementView(entry, { ledgerSigns });
+  const incoming = view.amount >= 0;
   const className = `flex w-full items-center justify-between gap-3 border-b border-border py-3 text-left last:border-none ${
     inset ? "px-4" : ""
   } ${selected ? "bg-primary-bg" : "hover:bg-tint/[0.02]"}`;
@@ -41,13 +53,14 @@ export function MovementRow({
         <span className="min-w-0">
           <span className="block truncate text-[14px] font-medium text-foreground">{movementText(entry, t.history)}</span>
           <span className="mt-0.5 block tabular-nums text-label text-muted-foreground">
+            {entry.cycleTitle && `${entry.cycleTitle} · `}
             {movementDay(entry.entryDate)}
             {entry.correctedAt && ` · ${t.ledger.correctedOn(formatDate(entry.correctedAt))}`}
           </span>
         </span>
       </span>
       <span className={`shrink-0 whitespace-nowrap text-[14px] font-bold tabular-nums ${incoming ? "text-accent-text" : "text-destructive"}`}>
-        {formatSignedMoney(entry.amount)}
+        {formatSignedMoney(view.amount)}
       </span>
     </>
   );
