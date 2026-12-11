@@ -25,7 +25,13 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.62.0] - 2026-12-11
+
+*Notifiche sul telefono, Storico e Cassa più chiari, email nel nuovo formato.*
+
 ### Aggiunte
+- 🧾 **Storico chiaro per gli ordini con carta.** I movimenti dicono a quale ordine appartengono e si leggono dalla tua parte: un pagamento con carta è meno, un rimborso sulla carta è più. I costi degli ordini con carta (prodotti, spedizione, spese) escono dall'elenco dei movimenti e stanno nel dettaglio dell'ordine, o nell'interruttore "Dettaglio contabile", che tiene i segni del libro mastro. Gli ordini mostrano quanto sono costati invece di 0,00, con come si compone la spesa, cosa è successo ai soldi (pagato, rimborsato, saldo pagato, con le date) e la stima a confronto col costo definitivo.
+- 💶 **Cassa mostra i borsellini veri.** Il numero grande è il borsellino dei soci (come in Home e Storico), i soldi della carta per ordini non ancora conguagliati stanno a parte come "Carte su cicli aperti" e sotto ogni socio, e "Saldo < 0" conta i debiti veri. Un avviso segnala i cicli con ordini chiusi da almeno 14 giorni (e ritiro, se impostato, passato da oltre 7) ancora aperti, perché finché restano aperti non partono rimborsi né conguagli.
 - 📲 **Inviti discreti a installare l'app e attivare gli avvisi.** Il banner per installare l'app aspetta la seconda visita e dice cosa ci guadagni; "Non ora" lo nasconde per 14 giorni (torna al massimo 2 volte), "Non mi interessa" per sempre. Dall'app installata, una scheda in Home propone le notifiche sul telefono, e anche la finestra "Ordine inviato" propone l'installazione.
 - 🔧 [tecnico] `NEXT_PUBLIC_INVITE_MEMBERS=false` spegne tutti questi inviti per un gruppo.
 - ⏳ **Il mese in corso nelle Novità.** Tra un riepilogo mensile e l'altro, in cima alle Novità c'è quello che è già uscito nel mese e finirà nel suo riepilogo. Si aggiorna a ogni versione e non accende il pallino su Profilo → Novità.
@@ -37,6 +43,8 @@ dettagli tecnici", la release su GitHub la tiene.
 ### Modificato
 - 🧾 **Email più facili da leggere.** Le email di pagamento e di chiusura dell'ordine elencano di cosa è fatto l'importo, una voce per riga con il totale in fondo, e cosa succede dopo in punti brevi. Le frasi non ripetono più il nome del ciclo, che è già nel titolo; l'email al fornitore ha un riepilogo (preventivo, prodotti, soci) e i passi da seguire. L'email di ritiro cambiato scrive "Nuova data/ora ritiro" nel riquadro e, sotto, quale era la data prima.
 - 📚 [tecnico] **Modulo email 2.2 del FlyLabs Kit**: etichette di sezione `## `, righe di importi `| etichetta: valore` / `|= totale: valore` ed elenchi `• ` nel layout rich; `DispatchInput.sections` (solo email, `lib/notifications/email-sections.ts`, `money-sections.ts`, righe mostrate solo se sommano al totale). Le funzioni dei testi delle notifiche non ricevono più il titolo del ciclo; `settlementDue*` lo tengono perché il loro testo evita i doppioni.
+
+- 🔧 [tecnico] **`launch_handler` nel manifest.** Su Android e Chrome desktop un link aperto da fuori (email, chat) riusa la finestra dell'app installata invece di aprirne una seconda. Gli altri browser lo ignorano.
 
 ### Corretto
 - [tecnico] 🔔 **Push reali su un indirizzo di ramo stabile.** `PUSH_SEGREGATED_ORIGIN` ora combacia anche con l'indirizzo del ramo di Vercel (`VERCEL_BRANCH_URL`), che resta uguale tra un deploy e l'altro di un ramo come `staging`; prima combaciava solo l'indirizzo di un singolo deploy.

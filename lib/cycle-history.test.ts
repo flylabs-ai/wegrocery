@@ -267,3 +267,49 @@ describe("historyBadge", () => {
     expect(historyBadge(entry({ pickupDate: null }), at("2026-10-22T10:00:00Z"))).toBe("closed");
   });
 });
+
+describe("buildCycleHistory: cost and card timeline", () => {
+  // The 02/12 verdure order: paid 10,19 + 5,38 by card, final products 14,50
+  // (13,90 ordered, weighed up), shipping 0,60, fee 0,28, refunded 0,19.
+  const c = { ...cycle("cyc_card"), paymentMode: "per_order" };
+  const ledger: HistoryLedgerRow = {
+    ...c,
+    net: "0.00",
+    shipping: "0.60",
+    handling: "0.28",
+    paid: "15.57",
+    refunded: "0.19",
+  };
+
+  it("works out the final cost and the card's timeline, oldest first", () => {
+    const lines = [line(c, "zucca", "13.90", { actualLineTotal: "14.50" })];
+    const [entry] = buildCycleHistory(lines, [ledger], [
+      { cycleId: "cyc_card", type: "order_refund", amount: "-0.19", date: new Date("2026-12-04T07:09:00Z") },
+      { cycleId: "cyc_card", type: "order_payment", amount: "10.19", date: new Date("2026-11-30T08:12:00Z") },
+      { cycleId: "cyc_card", type: "order_payment", amount: "5.38", date: new Date("2026-11-30T14:22:00Z") },
+    ]);
+    expect(entry.cost).toBe(15.38);
+    expect(entry.paid - entry.refunded - entry.cost).toBeCloseTo(entry.net, 2);
+    expect(entry.flows.map((f) => f.amount)).toEqual([-10.19, -5.38, 0.19]);
+  });
+
+  it("a wallet cycle costs what the ledger charged", () => {
+    const w = cycle("cyc_wallet");
+    const [entry] = buildCycleHistory(
+      [line(w, "mela", "9.00")],
+      [{ ...w, net: "-9.60", shipping: "0.60" }],
+    );
+    expect(entry.cost).toBe(9.6);
+    expect(entry.flows).toEqual([]);
+  });
+
+  it("counts a manual correction in the cost", () => {
+    // 5,00 of products, paid 5,00, then an admin charged 1,00 by hand.
+    const [entry] = buildCycleHistory(
+      [line(c, "pane", "5.00")],
+      [{ ...c, net: "-1.00", shipping: "0", handling: "0", paid: "5.00", refunded: "0" }],
+    );
+    expect(entry.cost).toBe(6);
+    expect(entry.paid - entry.refunded - entry.cost).toBeCloseTo(entry.net, 2);
+  });
+});
