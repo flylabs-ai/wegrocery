@@ -24,9 +24,14 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.63.0] - 2026-12-11
+
+*Notifications for each person of a family, shorter and grouped by day or cycle.*
+
 ### Added
 - 👨‍👩‍👧 **Everyone in a family chooses their own notifications.** Each person who joined a family now sets App, Email and Phone for each group in Profile → Notifications, and receives the family's payment, draft reminder, cycle and pickup notices on their own channels. Their bell shows their own notices.
 - 🔔 **Shorter notifications, by day or by cycle.** Each notification is now a short title and one line, with the cycle shown as a small label. A switch at the top of Notifications lets you group them by day (default) or by cycle, with "Mark as read" per cycle.
+- 🧾 **History reads the same in both views.** With the accounting switch on, payments and refunds keep their signs and one row each; the costs it adds are tinted and unsigned, and a price recalculation is one row per cycle.
 - 🗄️ [tech] **Migration `0059_notification_cycle`.** `notifications.cycle_id` (filled from the link, old rows backfilled). Titles are now constant short strings; the cycle goes in the email title and in the new label.
 - 📊 [tech] **7-day totals for the console.** `/api/instance-stats` also sends the last 7 days of installed-app launches, phone-notification devices turned on or off and notifications opened, because the console reads once a day and "today" alone is nearly empty then.
 
