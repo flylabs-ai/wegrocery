@@ -1,7 +1,7 @@
 import type { Strings } from "./it";
 
 export const es: Strings = {
-  pwa: { draftReminder: (deadline: string) => `Confirma el pedido antes de ${deadline}.`, notificationReady: "Notificación lista para abrir", openNotification: "Abrir", offlineTitle: "Estás sin conexión", offlineBody: "Recarga la página cuando vuelva la conexión." },
+  pwa: { draftReminder: (deadline: string) => `Confirma el pedido antes de ${deadline}.`, notificationReady: "Notificación lista para abrir", openNotification: "Abrir", offlineTitle: "Estás sin conexión", offlineBody: "Recarga la página cuando vuelva la conexión.", paymentNews: "Hay novedades sobre tu saldo o tu pedido.", testPush: "Notificación de prueba: las notificaciones funcionan en este dispositivo." },
   common: {
     save: "Guardar",
     cancel: "Cancelar",
@@ -557,7 +557,13 @@ export const es: Strings = {
       title: "En el dispositivo",
       enable: "Activar en este dispositivo",
       deviceError: "No se pudo actualizar el dispositivo. Inténtalo de nuevo.",
-      draftReminder: "Recordatorios de borradores",
+      testSend: "Enviar una notificación de prueba",
+      testSending: "Enviando…",
+      testSent: "Notificación de prueba enviada. Debería llegar en unos segundos.",
+      testSimulated: "En esta instalación los envíos aún son simulados: no se ha enviado nada.",
+      testFailed: "No se pudo enviar la notificación de prueba. Inténtalo de nuevo en un momento.",
+      testTooSoon: "Acabas de enviar una notificación de prueba: inténtalo de nuevo en un minuto.",
+      testNoDevice: "Primero vincula este dispositivo.",
       consentError: "No se pudo guardar la preferencia. Inténtalo de nuevo.",
       devices: "Tus dispositivos",
       listError: "No se pudieron cargar tus dispositivos.",
@@ -590,6 +596,8 @@ export const es: Strings = {
       intro: "Elige cómo quieres recibir cada grupo de avisos.",
       channelApp: "App",
       channelEmail: "Email",
+      channelPhone: "Teléfono",
+      phoneHint: "«Teléfono» solo llega si «App» también está activa y has vinculado un dispositivo abajo. Los avisos de saldo no muestran importes en la pantalla bloqueada.",
       saved: "Preferencias actualizadas",
       error: "No se han podido guardar las preferencias",
       categories: {

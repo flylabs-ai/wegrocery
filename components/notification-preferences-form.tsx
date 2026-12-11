@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "@/components/app-ui/toast";
 import { t } from "@/lib/i18n";
 import { updateNotificationPreference } from "@/lib/actions/notifications";
+import { writePushConsentAction } from "@/lib/actions/push-consents";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   NOTIFICATION_CATEGORIES,
@@ -13,15 +14,33 @@ import {
 
 type Props = {
   initial: Record<NotificationCategory, ChannelPrefs>;
+  /** The "Telefono" choice per group; absent when this installation has no push channel. */
+  phone?: Record<NotificationCategory, boolean> | null;
 };
 
 // Per-category channel toggles. State is optimistic: we flip the checkbox
 // immediately, persist in the background, and roll back only if the server
 // action reports an error. Each toggle sends the whole (app, email) pair so
 // the upsert writes a complete row.
-export function NotificationPreferencesForm({ initial }: Props) {
+export function NotificationPreferencesForm({ initial, phone: initialPhone = null }: Props) {
   const [prefs, setPrefs] = useState<Record<NotificationCategory, ChannelPrefs>>(initial);
+  const [phone, setPhone] = useState(initialPhone);
   const [isPending, startTransition] = useTransition();
+
+  function togglePhone(category: NotificationCategory, value: boolean) {
+    if (!phone) return;
+    const previous = phone[category];
+    setPhone({ ...phone, [category]: value });
+    startTransition(async () => {
+      const result = await writePushConsentAction(category, value).catch(() => ({ ok: false }));
+      if (!result.ok) {
+        setPhone((p) => (p ? { ...p, [category]: previous } : p));
+        toast.error(t.notifications.push.consentError);
+      } else {
+        toast.success(t.notifications.settings.saved);
+      }
+    });
+  }
 
   function toggle(category: NotificationCategory, channel: "app" | "email", value: boolean) {
     const previous = prefs[category];
@@ -43,39 +62,53 @@ export function NotificationPreferencesForm({ initial }: Props) {
   }
 
   return (
+    <>
     <div className="overflow-hidden rounded-card border border-border bg-card shadow-card">
       {NOTIFICATION_CATEGORIES.map((category, i) => {
         const cfg = t.notifications.settings.categories[category];
         const p = prefs[category];
+        const hint = "text-[12px] leading-snug text-secondary-foreground";
         return (
           <div
             key={category}
-            className={`flex items-start gap-3 px-4 py-3.5 ${
-              i < NOTIFICATION_CATEGORIES.length - 1 ? "border-b border-border" : ""
-            }`}
+            className={`px-4 py-3.5 ${i < NOTIFICATION_CATEGORIES.length - 1 ? "border-b border-border" : ""}`}
           >
-            <div className="min-w-0 flex-1">
-              <div className="text-[14px] font-bold text-foreground">{cfg.label}</div>
-              <div className="mt-0.75 text-[12px] leading-snug text-secondary-foreground">{cfg.hint}</div>
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="text-[14px] font-bold text-foreground">{cfg.label}</div>
+                {/* With three columns the text is too narrow on a phone: it goes below, full width. */}
+                <div className={`mt-0.75 ${hint} ${phone ? "hidden sm:block" : ""}`}>{cfg.hint}</div>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <ChannelToggle
+                  label={t.notifications.settings.channelApp}
+                  checked={p.app}
+                  disabled={isPending}
+                  onChange={(v) => toggle(category, "app", v)}
+                />
+                <ChannelToggle
+                  label={t.notifications.settings.channelEmail}
+                  checked={p.email}
+                  disabled={isPending}
+                  onChange={(v) => toggle(category, "email", v)}
+                />
+                {phone && (
+                  <ChannelToggle
+                    label={t.notifications.settings.channelPhone}
+                    checked={phone[category] && p.app}
+                    disabled={isPending || !p.app}
+                    onChange={(v) => togglePhone(category, v)}
+                  />
+                )}
+              </div>
             </div>
-            <div className="flex shrink-0 gap-1">
-              <ChannelToggle
-                label={t.notifications.settings.channelApp}
-                checked={p.app}
-                disabled={isPending}
-                onChange={(v) => toggle(category, "app", v)}
-              />
-              <ChannelToggle
-                label={t.notifications.settings.channelEmail}
-                checked={p.email}
-                disabled={isPending}
-                onChange={(v) => toggle(category, "email", v)}
-              />
-            </div>
+            {phone && <div className={`mt-1 sm:hidden ${hint}`}>{cfg.hint}</div>}
           </div>
         );
       })}
     </div>
+    {phone && <p className="mt-2 text-[12px] leading-snug text-secondary-foreground">{t.notifications.settings.phoneHint}</p>}
+    </>
   );
 }
 
@@ -91,7 +124,7 @@ function ChannelToggle({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <label className="flex w-[52px] cursor-pointer flex-col items-center gap-1 py-1">
+    <label className="flex min-w-[52px] cursor-pointer flex-col items-center gap-1 py-1">
       <span className="font-mono text-label font-bold uppercase tracking-wider text-muted-foreground">
         {label}
       </span>

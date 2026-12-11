@@ -442,7 +442,7 @@ export const guideFr: GuideContent = {
         "Vous y arrivez aussi depuis la cloche, avec la roue dentée en haut à droite.",
         "Pour chaque groupe de notifications, choisissez de les recevoir dans l'app, par email ou les deux.",
       ],
-      notes: ["Au début, les notifications n'arrivent que dans l'app."],
+      notes: ["Au début, les notifications n'arrivent que dans l'app.", "Si votre groupe a activé les notifications sur le téléphone, vous voyez aussi la colonne **Téléphone** et le cadre **Sur l’appareil** : sur iPhone, ajoutez d'abord l'app à l'écran d'accueil et ouvrez-la depuis là."],
       link: { href: "/profilo/notifiche", label: "Ouvrir Préférences de notification" },
       keywords: ["email", "mail", "alertes", "désactiver", "préférences", "réglages"],
     },

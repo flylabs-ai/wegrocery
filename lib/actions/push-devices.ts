@@ -14,6 +14,7 @@ import {
   type DeviceOwner,
   type DeviceRow,
 } from "@/lib/push/devices";
+import { seedPushConsents } from "@/lib/push/consents";
 import { deviceLabel, isEndpoint, parseSubscription } from "@/lib/push/subscription";
 
 // Server side of "Sul dispositivo" for WeGrocery (PWA spec v1.2, DEV-01..06).
@@ -32,7 +33,9 @@ export async function savePushDeviceAction(input: unknown): Promise<{ ok: true }
   if (!channelExists()) return { ok: false, error: "unavailable" };
   const subscription = parseSubscription(input);
   if (!subscription) return { ok: false, error: "invalid" };
-  await saveDevice(getDb(), personId, subscription, deviceLabel((await headers()).get("user-agent")));
+  const db = getDb();
+  await saveDevice(db, personId, subscription, deviceLabel((await headers()).get("user-agent")));
+  await seedPushConsents(db, personId);
   await recordUsage("push_device_on");
   return { ok: true };
 }

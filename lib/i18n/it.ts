@@ -1,7 +1,7 @@
 // Italian language pack: the source of truth for the Strings type.
 // Group keys by route/feature. Values needing params are functions.
 export const it = {
-  pwa: { draftReminder: (deadline: string) => `Conferma l’ordine entro ${deadline}.`, notificationReady: "Notifica pronta da aprire", openNotification: "Apri", offlineTitle: "Sei offline", offlineBody: "Ricarica la pagina quando torna la connessione." },
+  pwa: { draftReminder: (deadline: string) => `Conferma l’ordine entro ${deadline}.`, notificationReady: "Notifica pronta da aprire", openNotification: "Apri", offlineTitle: "Sei offline", offlineBody: "Ricarica la pagina quando torna la connessione.", paymentNews: "Ci sono novità sul tuo saldo o sul tuo ordine.", testPush: "Notifica di prova: le notifiche funzionano su questo dispositivo." },
   common: {
     save: "Salva",
     cancel: "Annulla",
@@ -557,7 +557,13 @@ export const it = {
       title: "Sul dispositivo",
       enable: "Attiva su questo dispositivo",
       deviceError: "Non è stato possibile aggiornare il dispositivo. Riprova.",
-      draftReminder: "Promemoria delle bozze",
+      testSend: "Invia una notifica di prova",
+      testSending: "Invio in corso…",
+      testSent: "Notifica di prova inviata. Dovrebbe arrivare tra pochi secondi.",
+      testSimulated: "Su questa installazione gli invii sono ancora simulati: nessuna notifica è partita.",
+      testFailed: "Non è stato possibile inviare la notifica di prova. Riprova tra poco.",
+      testTooSoon: "Hai appena inviato una notifica di prova: riprova tra un minuto.",
+      testNoDevice: "Prima collega questo dispositivo.",
       consentError: "Non è stato possibile salvare la preferenza. Riprova.",
       devices: "I tuoi dispositivi",
       listError: "Non è stato possibile caricare i dispositivi.",
@@ -590,6 +596,8 @@ export const it = {
       intro: "Scegli come vuoi essere avvisato per ogni gruppo di notifiche.",
       channelApp: "App",
       channelEmail: "Email",
+      channelPhone: "Telefono",
+      phoneHint: "«Telefono» arriva solo se anche «App» è attiva e hai collegato un dispositivo qui sotto. Gli avvisi sul saldo non mostrano importi sullo schermo bloccato.",
       saved: "Preferenze aggiornate",
       error: "Impossibile salvare le preferenze",
       categories: {

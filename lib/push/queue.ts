@@ -1,5 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { getDb } from "@/lib/db/client";
+import { categoryForType } from "@/lib/notifications/categories";
 
 // The push queue of the draft reminder (PWA spec v1.2, WGR-03..WGR-05,
 // WGR-08). Jobs live in push_deliveries, one per (event, device). They are
@@ -55,12 +56,16 @@ export type QueueTarget = { subscriptionId: string; endpoint: string; p256dh: st
 
 export type QueuePayload = { title: string; body: string; url: string; tag?: string; schemaVersion: 1; eventId?: string };
 
+export type NotificationPushInput = { eventKey: string; type: string; title: string; href: string | null };
+
 export type QueueDeps = {
   /** lib/push/transport.ts sendPush: resolves the transport, never throws for provider errors. */
   send: (target: QueueTarget, payload: QueuePayload, opts: { ttl: number; topic: string }) =>
     Promise<{ outcome: QueueOutcome; code: number | null }>;
   topic: (key: string) => string;
   payload: (input: { cycleId: string; closeAt: Date; eventKey: string }) => QueuePayload | Promise<QueuePayload>;
+  /** The payload of a notification push (the "Telefono" channel); without it those jobs are skipped. */
+  notificationPayload?: (input: NotificationPushInput) => QueuePayload | Promise<QueuePayload>;
   /** Called once per run with every final outcome (OPS-02 counters). */
   count?: (outcomes: Array<QueueOutcome | "skipped">) => Promise<void>;
   budgetMs?: number;
@@ -72,14 +77,26 @@ export type QueueDeps = {
 export type QueueResult = { claimed: number; accepted: number; simulated: number; skipped: number; retry: number; failed: number; left: number };
 
 type Claimed = { event_key: string; subscription_id: string; attempts: number; expires_at: Date | string };
-type Eligible = Claimed & { endpoint: string; p256dh: string; auth: string; person_id: string; cycle_id: string; order_close_at: Date | string };
+type Device = { endpoint: string; p256dh: string; auth: string; person_id: string };
+type DraftEligible = Claimed & Device & { kind: "draft"; cycle_id: string; order_close_at: Date | string };
+type NoticeEligible = Claimed & Device & { kind: "notice"; type: string; title: string; href: string | null };
+type Eligible = DraftEligible | NoticeEligible;
 
-function parseKey(key: string): { cycleId: string; memberId: string } | null {
+const NOTICE_PREFIX = "notification:";
+
+function parseKey(key: string):
+  | { kind: "draft"; cycleId: string; memberId: string }
+  | { kind: "notice"; notificationId: string }
+  | null {
+  if (key.startsWith(NOTICE_PREFIX)) {
+    const notificationId = key.slice(NOTICE_PREFIX.length);
+    return notificationId ? { kind: "notice", notificationId } : null;
+  }
   if (!key.startsWith(`${DRAFT_REMINDER_EVENT}:`)) return null;
   const rest = key.slice(DRAFT_REMINDER_EVENT.length + 1);
   const cut = rest.lastIndexOf(":");
   if (cut <= 0 || cut === rest.length - 1) return null;
-  return { cycleId: rest.slice(0, cut), memberId: rest.slice(cut + 1) };
+  return { kind: "draft", cycleId: rest.slice(0, cut), memberId: rest.slice(cut + 1) };
 }
 
 const asDate = (value: Date | string) => (value instanceof Date ? value : new Date(value));
@@ -114,17 +131,21 @@ export async function processPushQueue(db: Db, now: Date, deps: QueueDeps): Prom
   result.claimed = claimed.length;
 
   if (claimed.length > 0) {
-    // 2. Recheck in SQL: cycle open, deadline more than the margin away,
-    // draft still there, person still eligible (WGR-03), consent on.
+    // 2. Recheck in SQL: for a draft reminder the cycle is open, the deadline
+    // more than the margin away, the draft still there, the person eligible
+    // (WGR-03) and the consent on; for a notification push the notice is still
+    // unread, the person active and the consent of its group on.
     const parsed = claimed.flatMap((job) => {
       const key = parseKey(job.event_key);
-      return key ? [{ ...job, ...key }] : [];
+      return key ? [{ ...job, key }] : [];
     });
-    const eligible = parsed.length === 0 ? [] : (await db.execute<Eligible>(sql`
+    const draftJobs = parsed.flatMap((job) => (job.key.kind === "draft" ? [{ ...job, key: job.key }] : []));
+    const noticeJobs = parsed.flatMap((job) => (job.key.kind === "notice" && deps.notificationPayload ? [{ ...job, key: job.key }] : []));
+    const draftEligible: DraftEligible[] = draftJobs.length === 0 ? [] : (await db.execute<Omit<DraftEligible, "kind">>(sql`
       SELECT j.event_key, j.subscription_id, j.attempts, j.expires_at, s.endpoint, s.p256dh, s.auth, s.person_id,
         c.cycle_id, c.order_close_at
-      FROM (VALUES ${sql.join(parsed.map((job) => sql`(${job.event_key}, ${job.subscription_id}, ${job.attempts}::int,
-          ${asDate(job.expires_at)}::timestamptz, ${job.cycleId}, ${job.memberId})`), sql`, `)})
+      FROM (VALUES ${sql.join(draftJobs.map((job) => sql`(${job.event_key}, ${job.subscription_id}, ${job.attempts}::int,
+          ${asDate(job.expires_at)}::timestamptz, ${job.key.cycleId}, ${job.key.memberId})`), sql`, `)})
         AS j(event_key, subscription_id, attempts, expires_at, cycle_id, member_id)
       JOIN push_subscriptions s ON s.subscription_id = j.subscription_id AND s.person_id = j.member_id
       JOIN members m ON m.member_id = j.member_id AND m.active AND m.merged_into IS NULL AND m.household_of IS NULL
@@ -132,7 +153,26 @@ export async function processPushQueue(db: Db, now: Date, deps: QueueDeps): Prom
       JOIN order_cycles c ON c.cycle_id = j.cycle_id AND c.status = 'open'
         AND c.order_close_at > ${now}::timestamptz + make_interval(mins => ${PUSH_DEADLINE_MARGIN_MINUTES})
       WHERE EXISTS (SELECT 1 FROM order_drafts d WHERE d.cycle_id = j.cycle_id AND d.member_id = j.member_id)
-    `)).rows;
+    `)).rows.map((row) => ({ ...row, kind: "draft" as const }));
+    const noticeRows: NoticeEligible[] = noticeJobs.length === 0 ? [] : (await db.execute<Omit<NoticeEligible, "kind">>(sql`
+      SELECT j.event_key, j.subscription_id, j.attempts, j.expires_at, s.endpoint, s.p256dh, s.auth, s.person_id,
+        n.type, n.title, n.href
+      FROM (VALUES ${sql.join(noticeJobs.map((job) => sql`(${job.event_key}, ${job.subscription_id}, ${job.attempts}::int,
+          ${asDate(job.expires_at)}::timestamptz, ${job.key.notificationId})`), sql`, `)})
+        AS j(event_key, subscription_id, attempts, expires_at, notification_id)
+      JOIN push_subscriptions s ON s.subscription_id = j.subscription_id
+      JOIN notifications n ON n.notification_id = j.notification_id AND n.member_id = s.person_id AND n.read_at IS NULL
+      JOIN members m ON m.member_id = s.person_id AND m.active AND m.merged_into IS NULL
+    `)).rows.map((row) => ({ ...row, kind: "notice" as const }));
+    const consented = noticeRows.length === 0 ? new Set<string>() : new Set((await db.execute<{ person_id: string; category: string }>(sql`
+      SELECT person_id, category FROM push_consents
+      WHERE enabled AND person_id IN (${sql.join([...new Set(noticeRows.map((row) => row.person_id))].map((id) => sql`${id}`), sql`, `)})
+    `)).rows.map((row) => `${row.person_id}\u0000${row.category}`));
+    const noticeEligible = noticeRows.filter((row) => {
+      const category = categoryForType(row.type);
+      return category !== null && row.type !== DRAFT_REMINDER_EVENT && consented.has(`${row.person_id}\u0000${category}`);
+    });
+    const eligible: Eligible[] = [...draftEligible, ...noticeEligible];
     const sendable = new Set(eligible.map((job) => `${job.event_key}\u0000${job.subscription_id}`));
     const skipped = claimed.filter((job) => !sendable.has(`${job.event_key}\u0000${job.subscription_id}`));
     if (skipped.length > 0) {
@@ -158,8 +198,9 @@ export async function processPushQueue(db: Db, now: Date, deps: QueueDeps): Prom
     };
 
     const deliver = async (job: Eligible) => {
-      const closeAt = asDate(job.order_close_at);
-      const payload = await deps.payload({ cycleId: job.cycle_id, closeAt, eventKey: job.event_key });
+      const payload = job.kind === "draft"
+        ? await deps.payload({ cycleId: job.cycle_id, closeAt: asDate(job.order_close_at), eventKey: job.event_key })
+        : await deps.notificationPayload!({ eventKey: job.event_key, type: job.type, title: job.title, href: job.href });
       const target = { subscriptionId: job.subscription_id, endpoint: job.endpoint, p256dh: job.p256dh, auth: job.auth, personId: job.person_id };
       const topic = deps.topic(job.event_key);
       let last: { outcome: QueueOutcome; code: number | null } = { outcome: "transient", code: null };

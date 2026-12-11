@@ -3,13 +3,12 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { BellRing } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { writePushConsentAction } from "@/lib/actions/push-consents";
 import {
   listPushDevicesAction,
   removePushDeviceByIdAction,
   savePushDeviceAction,
 } from "@/lib/actions/push-devices";
+import { sendTestPushAction } from "@/lib/actions/push-test";
 import { t } from "@/lib/i18n";
 import {
   existingSubscription,
@@ -42,16 +41,15 @@ export function PushDeviceStatus({ state, busy, onEnable }: {
   );
 }
 
-export function PushSettings({ publicKey, initialDraftReminder }: { publicKey: string; initialDraftReminder: boolean }) {
+export function PushSettings({ publicKey }: { publicKey: string }) {
   const [state, setState] = useState<DeviceState>("checking");
   const [list, setList] = useState<DeviceList | null>(null);
   const listReadVersion = useRef(0);
-  const [enabled, setEnabled] = useState(initialDraftReminder);
   const [deviceBusy, setDeviceBusy] = useState(false);
   const [deviceError, setDeviceError] = useState(false);
   const [listError, setListError] = useState(false);
-  const [consentError, setConsentError] = useState(false);
-  const [consentPending, startConsentTransition] = useTransition();
+  const [testPending, startTestTransition] = useTransition();
+  const [testMessage, setTestMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -124,15 +122,15 @@ export function PushSettings({ publicKey, initialDraftReminder }: { publicKey: s
     }
   }
 
-  function toggleConsent(next: boolean) {
-    setConsentError(false);
-    startConsentTransition(async () => {
+  function sendTest() {
+    setTestMessage(null);
+    startTestTransition(async () => {
       try {
-        const result = await writePushConsentAction("draft_reminder", next);
-        if (result.ok) setEnabled(next);
-        else setConsentError(true);
+        const result = await sendTestPushAction();
+        if (!result.ok) setTestMessage(result.error === "too_soon" ? s.testTooSoon : result.error === "no_device" ? s.testNoDevice : s.testFailed);
+        else setTestMessage(result.outcome === "sent" ? s.testSent : result.outcome === "simulated" ? s.testSimulated : s.testFailed);
       } catch {
-        setConsentError(true);
+        setTestMessage(s.testFailed);
       }
     });
   }
@@ -145,11 +143,14 @@ export function PushSettings({ publicKey, initialDraftReminder }: { publicKey: s
       <PushDeviceStatus state={state} busy={deviceBusy} onEnable={enableDevice} />
       {deviceError && <p role="alert" className="text-sm text-destructive">{s.deviceError}</p>}
 
-      <label className="flex cursor-pointer items-center justify-between gap-3 border-t border-border pt-3 text-sm">
-        <span>{s.draftReminder}</span>
-        <Checkbox checked={enabled} disabled={consentPending} onCheckedChange={toggleConsent} />
-      </label>
-      {consentError && <p role="alert" className="text-sm text-destructive">{s.consentError}</p>}
+      {state === "on" && (
+        <div className="flex flex-col items-start gap-2">
+          <Button type="button" variant="outline" disabled={testPending || deviceBusy} onClick={sendTest}>
+            {testPending ? s.testSending : s.testSend}
+          </Button>
+          {testMessage && <p role="status" className="text-sm text-secondary-foreground">{testMessage}</p>}
+        </div>
+      )}
 
       <div className="border-t border-border pt-3">
         <h3 className="text-sm font-bold">{s.devices}</h3>
