@@ -1321,6 +1321,7 @@ import {
 import type { ProductOrderSource } from "@/lib/db/cycle-product-order";
 import { EditCycleProductForm } from "./prodotti-forms";
 import type { ProductOrderMode } from "@/lib/products/cycle-order";
+import { applyCycleProductStock } from "@/lib/products/cycle-product-stock";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   ProductOrderSwitch,
@@ -1364,9 +1365,7 @@ export function CycleProductPicker({
         toast.error(data.error);
         return;
       }
-      setCurrentProducts(
-        data.stock.enabled ? data.products.map((p) => ({ ...p, sold: data.stock.sold[p.productId] ?? 0 })) : data.products,
-      );
+      setCurrentProducts(applyCycleProductStock(data.products, data.stock));
       setStockEnabled(data.stock.enabled);
       setProductOrder(data.productOrder);
       setCopySource(data.copySource);
@@ -1387,7 +1386,13 @@ export function CycleProductPicker({
   }, [cycleId, selectedSupplierId]);
 
   useEffect(() => {
-    refresh();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void refresh();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [refresh]);
 
   function handleAdd(catalogProductId: string) {
