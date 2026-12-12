@@ -16,6 +16,7 @@ import { t } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/app-ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { supplierEmailFormValues } from "@/lib/admin/supplier-email-form";
 
 // Admin → Ciclo → Fornitore: every supplier action on a closed cycle (steps 1
 // and 2 also on an open cycle past its order deadline), as three
@@ -58,18 +59,27 @@ export function SupplierSteps({ cycleId, cycleOpen = false }: { cycleId: string;
   const [applying, startApply] = useTransition();
 
   useEffect(() => {
-    setDefaultsLoading(true);
-    adminGetSupplierEmailDefaults(cycleId).then((r) => {
-      setDefaultsLoading(false);
-      if ("error" in r) {
-        toast.error(r.error);
-        return;
-      }
-      setTo(r.to);
-      setFrom(r.from);
-      setCc(r.cc.join(", "));
-      setSubject(r.subject);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setDefaultsLoading(true);
+      adminGetSupplierEmailDefaults(cycleId).then((r) => {
+        if (cancelled) return;
+        setDefaultsLoading(false);
+        if ("error" in r) {
+          toast.error(r.error);
+          return;
+        }
+        const values = supplierEmailFormValues(r);
+        setTo(values.to);
+        setFrom(values.from);
+        setCc(values.cc);
+        setSubject(values.subject);
+      });
     });
+    return () => {
+      cancelled = true;
+    };
   }, [cycleId]);
 
   // ── Handlers ───────────────────────────────────────────────────────────
