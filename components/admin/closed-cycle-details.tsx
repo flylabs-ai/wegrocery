@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { EditClosedOrderModal } from "./edit-closed-order-modal";
 import { t } from "@/lib/i18n";
 import { closedCycleMemberRows, closedCycleMemberTotal } from "@/lib/closed-cycle-totals";
+import { normalizeCycleOrderDetails } from "@/lib/admin/closed-cycle-orders";
 import { Input } from "@/components/ui/input";
 
 type OrderDetail = {
@@ -81,9 +82,10 @@ export function CycleOrdersByMember({
       if (result.error) {
         toast.error(result.error);
       } else {
-        setOrderDetails(result.orders || []);
-        setShipping(result.shipping || []);
-        setHandling(result.handling || []);
+        const details = normalizeCycleOrderDetails(result);
+        setOrderDetails(details.orders);
+        setShipping(details.shipping);
+        setHandling(details.handling);
       }
     } catch {
       toast.error(c.errorLoading);
@@ -93,7 +95,13 @@ export function CycleOrdersByMember({
   }, [cycleId, c.errorLoading]);
 
   useEffect(() => {
-    void refetch();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void refetch();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [refetch]);
 
   function toggle(memberId: string) {
