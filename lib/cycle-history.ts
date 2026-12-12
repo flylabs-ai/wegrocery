@@ -233,6 +233,21 @@ export function buildCycleHistory(
 // is closed.
 export type HistoryBadge = "open" | "cancelled" | "toPickUp" | "pickedUp" | "done" | "closed";
 
+export type HistoryBadgeVariant = "default" | "accent" | "destructive" | "success" | "warning";
+
+const HISTORY_BADGE_VARIANT: Record<HistoryBadge, HistoryBadgeVariant> = {
+  open: "success",
+  closed: "destructive",
+  cancelled: "destructive",
+  toPickUp: "warning",
+  pickedUp: "accent",
+  done: "default",
+};
+
+export function historyBadgeVariant(badge: HistoryBadge): HistoryBadgeVariant {
+  return HISTORY_BADGE_VARIANT[badge];
+}
+
 export function historyBadge(
   entry: Pick<CycleHistoryEntry, "status" | "pickupEndsAt"> & { pickedUpAt?: Date | string | null },
   now: Date,

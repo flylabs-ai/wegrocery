@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { t } from "@/lib/i18n";
 import { formatDateTime, formatNumber, formatSignedMoney } from "@/lib/i18n/format";
 import { formatDate, formatEur, memberProductEmoji } from "@/lib/utils";
-import type { CycleHistoryEntry, HistoryBadge } from "@/lib/cycle-history";
+import { historyBadgeVariant, type CycleHistoryEntry, type HistoryBadge } from "@/lib/cycle-history";
 import { BalanceSummary } from "@/components/balance/balance-summary";
 import { foldCardCorrections, memberMovementView } from "@/lib/member-movement";
 import { MovementRow } from "@/components/movement-row";
@@ -194,7 +194,7 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
                       >
                         {o.charged ? formatEur(o.cost) : formatEur(o.productsTotal)}
                       </span>
-                      <Badge variant={o.badge === "cancelled" ? "destructive" : "accent"}>
+                      <Badge variant={historyBadgeVariant(o.badge)}>
                         {t.history[o.badge]}
                       </Badge>
                     </div>

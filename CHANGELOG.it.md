@@ -25,6 +25,11 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+*Le etichette degli ordini si distinguono meglio nello Storico.*
+
+### Risolto
+- 🏷️ **Gli stati dell'ordine hanno colori più chiari.** Aperto, chiuso, da ritirare e ritirato si distinguono meglio nello Storico.
+
 ## [1.63.0] - 2026-12-11
 
 *Notifiche per ogni persona della famiglia, più brevi e raggruppate per giorno o per ciclo.*
