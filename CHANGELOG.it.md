@@ -25,6 +25,8 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.63.1] - 2026-12-12
+
 *Le etichette degli ordini si distinguono meglio nello Storico.*
 
 ### Risolto
