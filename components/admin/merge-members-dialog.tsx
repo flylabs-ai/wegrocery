@@ -9,6 +9,7 @@ import { toast } from "@/components/app-ui/toast";
 import { t } from "@/lib/i18n";
 import { MemberCombobox, type PickerMember } from "./member-combobox";
 import { labelClass } from "@/components/app-ui/label";
+import { hasMergePreviewSelection } from "@/lib/members/merge-preview-state";
 
 // Admin -> Members -> Merge: one person, two accounts. The admin picks the
 // account that stays; the server shows what will happen (previewMemberMerge)
@@ -40,30 +41,34 @@ export function MergeMembersDialog({
 
   const survivorKey = survivor?.memberId;
   const absorbedKey = absorbed?.memberId;
+  const canLoadPreview = hasMergePreviewSelection(open, survivorKey, absorbedKey);
   useEffect(() => {
-    if (!open || !survivorKey || !absorbedKey) {
-      setPreview(null);
-      setError(null);
-      return;
-    }
     let cancelled = false;
-    setLoading(true);
-    previewMemberMerge(survivorKey, absorbedKey, alias)
-      .then((result) => {
-        if (cancelled) return;
-        setPreview(result.preview ?? null);
-        setError(result.error ?? null);
-      })
-      .catch(() => {
-        if (!cancelled) setError(t.admin.common.error);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    queueMicrotask(() => {
+      if (cancelled) return;
+      if (!canLoadPreview || !survivorKey || !absorbedKey) {
+        setPreview(null);
+        setError(null);
+        return;
+      }
+      setLoading(true);
+      previewMemberMerge(survivorKey, absorbedKey, alias)
+        .then((result) => {
+          if (cancelled) return;
+          setPreview(result.preview ?? null);
+          setError(result.error ?? null);
+        })
+        .catch(() => {
+          if (!cancelled) setError(t.admin.common.error);
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    });
     return () => {
       cancelled = true;
     };
-  }, [open, survivorKey, absorbedKey, alias]);
+  }, [canLoadPreview, survivorKey, absorbedKey, alias]);
 
   function swap() {
     setAlias(undefined);
