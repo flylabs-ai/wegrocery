@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { Sheet, SheetActions } from "@/components/app-ui/sheet";
 import { Button } from "@/components/ui/button";
 import { adminMergeMembers, previewMemberMerge, type MergePreview } from "@/lib/actions/admin-members";
@@ -9,6 +9,7 @@ import { toast } from "@/components/app-ui/toast";
 import { t } from "@/lib/i18n";
 import { MemberCombobox, type PickerMember } from "./member-combobox";
 import { labelClass } from "@/components/app-ui/label";
+import { hasMergePreviewSelection } from "@/lib/members/merge-preview-state";
 
 // Admin -> Members -> Merge: one person, two accounts. The admin picks the
 // account that stays; the server shows what will happen (previewMemberMerge)
@@ -32,38 +33,39 @@ export function MergeMembersDialog({
   const [survivor, setSurvivor] = useState<PickerMember | null>(() => byId(survivorId));
   // undefined = the server's default choice.
   const [alias, setAlias] = useState<string | null | undefined>(undefined);
-  const [preview, setPreview] = useState<MergePreview | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [isPending, startTransition] = useTransition();
   const m = t.admin.members.merge;
 
   const survivorKey = survivor?.memberId;
   const absorbedKey = absorbed?.memberId;
+  const request = useMemo(() => {
+    if (!hasMergePreviewSelection(open, survivorKey, absorbedKey) || !survivorKey || !absorbedKey) return null;
+    return { survivorKey, absorbedKey, alias };
+  }, [open, survivorKey, absorbedKey, alias]);
+  const [response, setResponse] = useState<{
+    request: NonNullable<typeof request>;
+    preview: MergePreview | null;
+    error: string | null;
+  } | null>(null);
+  const current = response?.request === request ? response : null;
+  const loading = !!request && !current;
+  const preview = current?.preview;
+  const error = current?.error;
+
   useEffect(() => {
-    if (!open || !survivorKey || !absorbedKey) {
-      setPreview(null);
-      setError(null);
-      return;
-    }
+    if (!request) return;
     let cancelled = false;
-    setLoading(true);
-    previewMemberMerge(survivorKey, absorbedKey, alias)
+    previewMemberMerge(request.survivorKey, request.absorbedKey, request.alias)
       .then((result) => {
-        if (cancelled) return;
-        setPreview(result.preview ?? null);
-        setError(result.error ?? null);
+        if (!cancelled) setResponse({ request, preview: result.preview ?? null, error: result.error ?? null });
       })
       .catch(() => {
-        if (!cancelled) setError(t.admin.common.error);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setResponse({ request, preview: null, error: t.admin.common.error });
       });
     return () => {
       cancelled = true;
     };
-  }, [open, survivorKey, absorbedKey, alias]);
+  }, [request]);
 
   function swap() {
     setAlias(undefined);

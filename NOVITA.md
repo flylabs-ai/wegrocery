@@ -3,7 +3,7 @@
 Ogni mese, le cose nuove che puoi usare. L'elenco completo delle versioni è in CHANGELOG.it.md.
 
 ## [in-corso] Dicembre 2026
-Versioni: 1.56.0 - 1.63.0
+Versioni: 1.56.0 - 1.63.1
 
 - ⏱️ **La pagina Ordine dice quanto manca.** Le date del ciclo in fila e il conto alla rovescia alla chiusura.
 - 🔔 **Notifiche più semplici, anche sul telefono.** Quattro gruppi: per ognuno scegli app, email e telefono. Ciò che muove i tuoi soldi arriva anche via email.
@@ -12,7 +12,7 @@ Versioni: 1.56.0 - 1.63.0
 - 📬 **Avvisi più brevi, per giorno o per ciclo.** Ogni avviso è un titolo e una riga, con il ciclo a cui si riferisce.
 - 🏦 **Addebito bancario senza sorprese.** Si sceglie solo se il ciclo chiude abbastanza tardi, e l'ordine dice che il pagamento è in attesa.
 - 🧾 **Il totale vero dell'ordine in Home.** Spese di preparazione e spedizione comprese, come nella pagina Ordine.
-- 📒 **Lo Storico è più chiaro.** Ogni movimento dice a quale ordine appartiene e si legge dal tuo lato.
+- 📒 **Lo Storico è più chiaro.** Ogni movimento indica il suo ordine. Gli ordini da ritirare sono color ambra, quelli ritirati blu.
 - 📧 **Email più chiare, anche in tema scuro.** Il dato che conta, come ritiro, importo o saldo, sta in un riquadro in evidenza.
 - 🌐 **Il sito del produttore.** Nella pagina Ordine trovi il link al sito del fornitore, se l'admin l'ha aggiunto.
 - [admin] 🔕 **Ritiro da confermare senza avvisi automatici.** Quando salvi un ritiro cambiato, l'app ti chiede se avvisare i soci.

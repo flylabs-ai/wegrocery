@@ -16,6 +16,7 @@ import { t } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/app-ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { supplierEmailFormValues } from "@/lib/admin/supplier-email-form";
 
 // Admin → Ciclo → Fornitore: every supplier action on a closed cycle (steps 1
 // and 2 also on an open cycle past its order deadline), as three
@@ -34,13 +35,19 @@ function decodeBase64ToBlob(base64: string, mimeType: string): Blob {
   return new Blob([bytes], { type: mimeType });
 }
 
-export function SupplierSteps({ cycleId, cycleOpen = false }: { cycleId: string; cycleOpen?: boolean }) {
+type SupplierStepsProps = { cycleId: string; cycleOpen?: boolean };
+
+export function SupplierSteps(props: SupplierStepsProps) {
+  return <SupplierSession key={props.cycleId} {...props} />;
+}
+
+function SupplierSession({ cycleId, cycleOpen = false }: SupplierStepsProps) {
   const router = useRouter();
   // After a mail is sent or a distinta applied, the server data on the page
   // (totals, Conti) is read again.
   const onChanged = () => router.refresh();
   // ── Email defaults / form state ────────────────────────────────────────
-  const [defaultsLoading, setDefaultsLoading] = useState(false);
+  const [defaultsLoading, setDefaultsLoading] = useState(true);
   const [to, setTo] = useState("");
   const [from, setFrom] = useState("");
   const [cc, setCc] = useState("");
@@ -58,18 +65,23 @@ export function SupplierSteps({ cycleId, cycleOpen = false }: { cycleId: string;
   const [applying, startApply] = useTransition();
 
   useEffect(() => {
-    setDefaultsLoading(true);
+    let cancelled = false;
     adminGetSupplierEmailDefaults(cycleId).then((r) => {
+      if (cancelled) return;
       setDefaultsLoading(false);
       if ("error" in r) {
         toast.error(r.error);
         return;
       }
-      setTo(r.to);
-      setFrom(r.from);
-      setCc(r.cc.join(", "));
-      setSubject(r.subject);
+      const values = supplierEmailFormValues(r);
+      setTo(values.to);
+      setFrom(values.from);
+      setCc(values.cc);
+      setSubject(values.subject);
     });
+    return () => {
+      cancelled = true;
+    };
   }, [cycleId]);
 
   // ── Handlers ───────────────────────────────────────────────────────────

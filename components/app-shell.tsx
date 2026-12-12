@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { cookies } from "next/headers";
 import { getBrand } from "@/lib/brand/get-brand";
 import { t } from "@/lib/i18n";
 import { DemoBanner } from "@/components/demo-banner";
@@ -15,6 +16,7 @@ import { signOut } from "@/auth";
 import { redirect } from "next/navigation";
 import { getUnreadNotificationCount, notificationOwners } from "@/lib/db/queries";
 import { namePromptFor } from "@/lib/members/name-prompt";
+import { hasUnseenNews, loadNews, NEWS_SEEN_COOKIE, newsFor } from "@/lib/news";
 import type { AdminAccess } from "@/lib/roles";
 
 type AppShellProps = {
@@ -33,14 +35,18 @@ type AppShellProps = {
 
 export async function AppShell({ children, email, name, admin, memberId, personId, layout = "reading" }: AppShellProps) {
   const brand = await getBrand();
-  const [unreadCount, namePrompt, mustAccept, settings] = await Promise.all([
+  const [unreadCount, namePrompt, mustAccept, settings, digests, cookieStore] = await Promise.all([
     getUnreadNotificationCount(notificationOwners(memberId, personId)),
     // A member still named after their address answers first (lib/members/name.ts).
     namePromptFor(personId ?? memberId),
     // The group's privacy notice and terms come before anything (lib/members/terms.ts).
     termsPending(personId ?? memberId),
     getPaymentSettings(),
+    // The same role and locale rules as Profile → What's new.
+    loadNews(brand.locale === "it" ? "it" : "en"),
+    cookies(),
   ]);
+  const unseenNews = hasUnseenNews(newsFor(digests, admin ? "admin" : "member"), cookieStore.get(NEWS_SEEN_COOKIE)?.value);
   const signOutAction = async () => {
     "use server";
     await signOut();
@@ -60,6 +66,7 @@ export async function AppShell({ children, email, name, admin, memberId, personI
         appName={brand.appName}
         logoUrl={brand.logoUrl}
         showName={brand.headerShowName}
+        unseenNews={unseenNews}
       >
         {/* Edge to edge at the top of the content, as the header's strip was. */}
         <div className="-mx-4 -mt-4 mb-4 empty:hidden md:-mx-6 md:-mt-6 md:mb-6">

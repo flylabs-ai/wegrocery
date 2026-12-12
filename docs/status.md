@@ -2,22 +2,26 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-11 (version 1.63.0).
+Last updated: 2026-12-12 (version 1.63.1).
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.63.0 (2026-12-11) | up to `0059` |
-| Public demo (`main`) | 1.63.0 | up to `0059` |
-| Example brand installation | 1.63.0 | up to `0059` (migrates on build) |
-| Staging (`staging`) | 1.63.0 | up to `0059` (Neon branch `staging`) |
+| Production (`main`) | 1.63.1 (2026-12-12) | up to `0059` |
+| Public demo (`main`) | 1.63.1 | up to `0059` |
+| Example brand installation | 1.63.1 | up to `0059` (migrates on build) |
+| Staging (`staging`) | 1.63.1 | up to `0059` (Neon branch `staging`) |
 
-FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
+FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.json`): modules auth, changelog 2.2, console, email 2.2, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell 1.2, sicurezza, tema, ui 1.1.2 and web-push adopted. `guardia` remains deferred: it is outside W7, and the existing monitoring workflows stay as configured.
 
 ## Waiting on `staging` for the next release
 
 Nothing yet.
+
+## In 1.63.1
+
+- History and Admin share cycle badges with distinct pickup states (#549, #550). Profile shows the name in the wide sidebar and marks unread digests (Kit 0.30, #552). React Hooks lint checks state updates in effects again (#551). No migration.
 
 ## In 1.63.0
 
@@ -109,7 +113,6 @@ Still to do before a group turns on limited quantities with card payments: a Str
 
 - Issue #383: Dependabot advisories that do not affect the app (tracking).
 - Issue #111: ESLint 10, blocked upstream by `eslint-config-next`.
-- Issue #199: turn `set-state-in-effect` back on.
 
 ## Where the rest of the context lives
 

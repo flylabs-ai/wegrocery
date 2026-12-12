@@ -39,9 +39,9 @@ const STATUS: Record<string, string> = {
 
 const DOT: Record<string, string> = {
   planned: "bg-primary",
-  open: "bg-accent",
-  closed: "bg-neutral",
-  cancelled: "bg-danger",
+  open: "bg-success",
+  closed: "bg-destructive",
+  cancelled: "border border-destructive bg-card",
 };
 
 // Every cycle, newest first, with a status filter, a search and pages of 20:

@@ -6,11 +6,16 @@ import { Button } from "../ui/button";
 import { Sheet } from "../ui/sheet";
 import { cn, focusClass } from "../ui/cn";
 import { activeItem, mobileNavigation, type NavItem } from "./nav";
+import type { AccountNav } from "./account";
+import { AccountFooter, NotificationBell, ProfileAvatar } from "./account-links";
 
 export type ShellLabels = { skip: string; navigation: string; more: string; close: string };
 export type AppShellProps = {
   items: readonly NavItem[]; pathname: string; search?: string; onReselect?: (item: NavItem) => void; labels: ShellLabels; children: ReactNode;
-  brand?: ReactNode; actions?: ReactNode; sidebarHeader?: ReactNode; sidebarFooter?: ReactNode; moreContent?: ReactNode;
+  brand?: ReactNode; actions?: ReactNode;
+  /** Shell 1.2: the bell and the avatar, drawn in the header, the rail and the sidebar foot (Playbook 2.13). */
+  account?: AccountNav;
+  sidebarHeader?: ReactNode; sidebarFooter?: ReactNode; moreContent?: ReactNode;
   mainId?: string; mobileCount?: number; wideFrom?: "lg" | "xl";
   classNames?: { root?: string; header?: string; sidebar?: string; main?: string; link?: string; activeLink?: string; bottom?: string };
 };
@@ -42,7 +47,7 @@ function SidebarItem({ item, current, pathname, search, onReselect, wideFrom, cl
   </div>;
 }
 /** Product guards, session data, refresh, switchers and menus are caller-owned. */
-export function AppShell({ items, pathname, search, onReselect, labels, children, brand, actions, sidebarHeader, sidebarFooter, moreContent, mainId = "main", mobileCount, wideFrom = "xl", classNames }: AppShellProps) {
+export function AppShell({ items, pathname, search, onReselect, labels, children, brand, actions, account, sidebarHeader, sidebarFooter, moreContent, mainId = "main", mobileCount, wideFrom = "xl", classNames }: AppShellProps) {
   const [moreOpen, setMoreOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null); const bottomBar = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -84,10 +89,10 @@ export function AppShell({ items, pathname, search, onReselect, labels, children
       <aside className={cn("sticky top-0 hidden h-dvh w-20 shrink-0 flex-col gap-4 overflow-y-auto border-r border-border bg-card px-2 py-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] md:flex", wideFrom === "xl" ? "xl:w-56 xl:px-4" : "lg:w-56 lg:px-4", classNames?.sidebar)}>
         {sidebarHeader ?? brand}
         <nav aria-label={labels.navigation} className="flex flex-col gap-1">{items.map((item) => <SidebarItem key={item.href} item={item} current={current} pathname={pathname} search={search} onReselect={onReselect} wideFrom={wideFrom} classNames={classNames} />)}</nav>
-        {sidebarFooter ? <div className="mt-auto">{sidebarFooter}</div> : null}
+        {sidebarFooter || account ? <div className="mt-auto flex flex-col gap-2">{sidebarFooter}{account ? <AccountFooter account={account} pathname={pathname} wideFrom={wideFrom} /> : null}</div> : null}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className={cn("flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden", classNames?.header)}><div className="min-w-0">{brand}</div><div className="flex shrink-0 items-center gap-2">{actions}</div></header>
+        <header className={cn("flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden", classNames?.header)}><div className="min-w-0">{brand}</div><div className="flex shrink-0 items-center gap-2">{actions}{account ? <><NotificationBell account={account} pathname={pathname} /><ProfileAvatar account={account} pathname={pathname} /></> : null}</div></header>
         <main id={mainId} tabIndex={-1} className={cn("min-w-0 flex-1 px-4 py-4 pb-[calc(var(--app-bottom)+1rem)] md:px-6 md:py-6", classNames?.main)}>{children}</main>
       </div>
       <nav aria-label={labels.navigation} data-bottom-bar="" ref={bottomBar} className={cn("fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-card px-[max(0.5rem,env(safe-area-inset-left))] pb-[env(safe-area-inset-bottom)] md:hidden", classNames?.bottom)}>
