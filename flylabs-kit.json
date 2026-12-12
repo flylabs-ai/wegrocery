@@ -83,6 +83,7 @@
     "pwa/sw.js": "The app configures the public bootstrap with offline-v1, existing notification fallback, same-origin destinations, icons and opening marker.",
     "pwa/bridge": "The app adapter provides Next.js routing, persistent toast, localized strings and usage counters.",
     "web-push/adapters": "WeGrocery retains device labels and browser lifecycle, environment and pilot policy, app payloads, logging, outcome counters and queue behavior.",
+    "web-push/transport.ts": "Use the named ESM export from web-push 4 for the default sender.",
     "tema/tokens.ts": "Keep the dark-mode FlyLabs signature color #a5a8f7, which the app checks in its token tests for white-label themes.",
     "pwa/sw-core.js": "Canonical module path points to the byte-identical core served from public/sw-core.js."
   },
