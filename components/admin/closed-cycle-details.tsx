@@ -76,9 +76,9 @@ export function CycleOrdersByMember({
   >(null);
   const c = t.admin.closedCycleDetails;
 
-  const refetch = useCallback(async () => {
-    try {
-      const result = await adminGetCycleOrderDetails(cycleId);
+  const loadOrders = useCallback((signal?: AbortSignal) => {
+    return adminGetCycleOrderDetails(cycleId).then((result) => {
+      if (signal?.aborted) return;
       if (result.error) {
         toast.error(result.error);
       } else {
@@ -87,22 +87,23 @@ export function CycleOrdersByMember({
         setShipping(details.shipping);
         setHandling(details.handling);
       }
-    } catch {
+    }).catch(() => {
+      if (signal?.aborted) return;
       toast.error(c.errorLoading);
-    } finally {
-      setLoading(false);
-    }
+    }).finally(() => {
+      if (!signal?.aborted) setLoading(false);
+    });
   }, [cycleId, c.errorLoading]);
 
   useEffect(() => {
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) void refetch();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [refetch]);
+    const controller = new AbortController();
+    void loadOrders(controller.signal);
+    return () => controller.abort();
+  }, [loadOrders]);
+
+  function refetch() {
+    return loadOrders();
+  }
 
   function toggle(memberId: string) {
     setExpanded((prev) => {
