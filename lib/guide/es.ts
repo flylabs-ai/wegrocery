@@ -442,7 +442,7 @@ export const guideEs: GuideContent = {
         "También llegas desde la campana, con el engranaje de arriba a la derecha.",
         "Para cada grupo de avisos elige si recibirlos en la app, por email o de las dos formas.",
       ],
-      notes: ["Al principio los avisos llegan solo a la app.", "Si tu grupo activó las notificaciones en el teléfono, verás también la columna **Teléfono** y el cuadro **En el dispositivo**: en iPhone, primero añade la app a la pantalla de inicio y ábrela desde ahí."],
+      notes: ["Al principio los avisos llegan solo a la app.", "Si tu grupo activó las notificaciones en el teléfono, verás también la columna **Teléfono** y el cuadro **En el dispositivo**: en iPhone, primero añade la app a la pantalla de inicio y ábrela desde ahí.", "Para ocultar importes y otros datos en la pantalla de bloqueo, desmarca **Mostrar detalles en las notificaciones**."],
       link: { href: "/profilo/notifiche", label: "Abrir Preferencias de avisos" },
       keywords: ["email", "correo", "avisos", "desactivar", "preferencias", "ajustes"],
     },

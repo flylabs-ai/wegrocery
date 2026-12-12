@@ -1,7 +1,7 @@
 import type { Strings } from "./it";
 
 export const en: Strings = {
-  pwa: { draftReminder: (deadline: string) => `Confirm your order by ${deadline}.`, notificationReady: "Notification ready to open", openNotification: "Open", offlineTitle: "You are offline", offlineBody: "Reload this page when your connection returns.", paymentNews: "There is news about your balance or your order.", testPush: "Test notification: notifications work on this device." },
+  pwa: { draftReminder: (deadline: string) => `Confirm your order by ${deadline}.`, notificationReady: "Notification ready to open", openNotification: "Open", offlineTitle: "You are offline", offlineBody: "Reload this page when your connection returns.", privatePush: "You have a new notification. Open the app to read it.", testPush: "Test notification: notifications work on this device." },
   common: {
     save: "Save",
     cancel: "Cancel",
@@ -163,7 +163,7 @@ export const en: Strings = {
       close: {
         emoji: "📦",
         title: "Supplier and closing",
-        body: "After the deadline you send the order sheet to the supplier from **Supplier**. The cycle does not close by itself: you close it with **Close cycle…**, also uploading the sheet with real weights and prices.",
+        body: "After the deadline you send the order sheet to the supplier from **Supplier**. The cycle does not close by itself: you close it with **Close orders…**, also uploading the sheet with real weights and prices.",
         link: "How to close one",
       },
       treasury: {
@@ -580,6 +580,8 @@ export const en: Strings = {
   },
   notifications: {
     push: {
+      showDetails: "Show notification details",
+      showDetailsHint: "Show information like amounts, order cycles and pickup times on your devices’ lock screens.",
       title: "On your device",
       enable: "Enable on this device",
       deviceError: "Could not update the device. Try again.",
@@ -1244,7 +1246,7 @@ export const en: Strings = {
       overdueSteps: [
         "In Orders check the orders and add anyone who came in late.",
         "In Supplier send the order to the supplier.",
-        "Close cycle: members are charged. After that, every change becomes a correction.",
+        "Close orders: members are charged. After that, every change becomes a correction.",
       ],
       orderCloseAt: "Order closing",
       orderCloseAtLabel: "Order closing *",
@@ -1334,7 +1336,7 @@ export const en: Strings = {
       allCollected: "All collected",
       intro: "Tap the tick when a member collects: it counts as now. Tap the name to change the time, say who collected or add a note.",
       openTitle: "Pickups are marked once the cycle is closed",
-      openHint: "While the cycle is open the orders can still change. Close it with **Close cycle…** below or at the top, then come back here to mark who collects.",
+      openHint: "While the cycle is open the orders can still change. Close it with **Close orders…** below or at the top, then come back here to mark who collects.",
       cancelledHint: "The cycle is cancelled: there is nothing to collect.",
       empty: "Nobody ordered in this cycle.",
       filters: { todo: "To collect", done: "Collected", all: "All" },
@@ -1959,8 +1961,8 @@ export const en: Strings = {
       memberCyclesLabel: (n: number) => `${n} cycle${n === 1 ? "" : "s"}`,
     },
     cycleReview: {
-      openButton: "Close cycle…",
-      modalTitle: "Close the cycle",
+      openButton: "Close orders…",
+      modalTitle: "Close orders",
       summary: (members: number) =>
         members === 0
           ? "No member has ordered: the cycle closes with no charges."
@@ -1981,7 +1983,7 @@ export const en: Strings = {
       ordersTotalLabel: "Products total",
       variationLabel: "Variation",
       confirmCharge: (members: number) =>
-        members === 0 ? "Close the cycle" : `Close and charge ${members === 1 ? "1 member" : `${members} members`}`,
+        members === 0 ? "Close orders" : `Close and charge ${members === 1 ? "1 member" : `${members} members`}`,
       confirmWithAdjustments: (n: number, delta: string) =>
         `Close with ${n === 1 ? "1 adjustment" : `${n} adjustments`} (${delta})`,
       closing: "Closing…",
@@ -2110,7 +2112,7 @@ export const en: Strings = {
       recipientRequired: "Recipient address required",
       subjectRequired: "Subject required",
       uploadSection: "Upload the completed sheet",
-      uploadAtClose: "The cycle is still open: when the supplier sends back the completed sheet, upload it from Close the cycle, Upload the supplier sheet. The cycle then closes with the real costs.",
+      uploadAtClose: "The cycle is still open: when the supplier sends back the completed sheet, upload it from Close orders, Upload the supplier sheet. The cycle then closes with the real costs.",
       uploadDescription:
         "When the supplier sends back the file with actual weights, upload it here to apply adjustments. Accepts .xlsx, .ods and .csv (with CSV, matching is by member/product name).",
       previewButton: "Preview changes",

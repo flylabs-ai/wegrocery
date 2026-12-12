@@ -192,6 +192,20 @@ export async function dispatchWithBodies(
   createdAt: Date = new Date(),
 ): Promise<void> {
   if (items.length === 0) return;
+  const prepared = await prepareNotificationBatch(db, items, type, createdAt);
+  if (prepared.appRows.length > 0) await db.insert(notifications).values(prepared.appRows);
+  await prepared.deliver();
+}
+
+// A transaction can persist app notices alongside the change they describe.
+// Phone and email delivery start only after that transaction has committed.
+export async function prepareNotificationBatch(
+  db: Db,
+  items: ReadonlyArray<BodyItem>,
+  type: string,
+  createdAt: Date,
+  deliveryKey: string | Date = createdAt,
+) {
   if (isFamilyType(type)) {
     // Each person of a family gets the same notice on their own channels.
     const family = await getFamilyRecipients(db, items.map((i) => i.memberId));
@@ -216,27 +230,31 @@ export async function dispatchWithBodies(
       readAt: null,
       createdAt,
     }));
-  if (appRows.length > 0) {
-    await db.insert(notifications).values(appRows);
-    await pushNotices(db, appRows.map((row) => ({ notificationId: row.notificationId, memberId: row.memberId, type })));
-  }
+  return {
+    appRows,
+    async deliver() {
+      if (appRows.length > 0) {
+        await pushNotices(db, appRows.map((row) => ({ notificationId: row.notificationId, memberId: row.memberId, type })));
+      }
 
-  const identity = await getBrand();
-  const emailItems = items
-    .filter((i) => i.email && channelsForType(type, prefsByMember.get(i.memberId)!).email)
-    .map((i) => {
-      const { subject, text, heading } = notificationEmail({ title: emailTitle(i.title, i.cycleTitle), body: i.emailBody ?? i.body, href: i.href, facts: i.facts, sections: i.sections }, identity);
-      const headers = memberUnsubscribeHeaders(
-        { memberId: i.memberId, category: categoryForType(type) },
-        getAppBaseUrl(),
-        process.env.AUTH_SECRET,
-      );
-      return { to: i.email as string, subject, text, heading, ...(headers ? { headers } : {}) };
-    });
-  if (emailItems.length > 0) {
-    const result = await sendMailBatch(emailItems, undefined, emailIdempotencyKey("notifications", type, createdAt));
-    if ("error" in result) console.error("[notifications] batch email send failed:", result.error);
-  }
+      const identity = await getBrand();
+      const emailItems = items
+        .filter((i) => i.email && channelsForType(type, prefsByMember.get(i.memberId)!).email)
+        .map((i) => {
+          const { subject, text, heading } = notificationEmail({ title: emailTitle(i.title, i.cycleTitle), body: i.emailBody ?? i.body, href: i.href, facts: i.facts, sections: i.sections }, identity);
+          const headers = memberUnsubscribeHeaders(
+            { memberId: i.memberId, category: categoryForType(type) },
+            getAppBaseUrl(),
+            process.env.AUTH_SECRET,
+          );
+          return { to: i.email as string, subject, text, heading, ...(headers ? { headers } : {}) };
+        });
+      if (emailItems.length > 0) {
+        const result = await sendMailBatch(emailItems, undefined, emailIdempotencyKey("notifications", type, deliveryKey));
+        if ("error" in result) console.error("[notifications] batch email send failed:", result.error);
+      }
+    },
+  };
 }
 
 // Batch dispatch with a single shared body for every member (broadcasts:

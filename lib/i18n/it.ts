@@ -1,7 +1,7 @@
 // Italian language pack: the source of truth for the Strings type.
 // Group keys by route/feature. Values needing params are functions.
 export const it = {
-  pwa: { draftReminder: (deadline: string) => `Conferma l’ordine entro ${deadline}.`, notificationReady: "Notifica pronta da aprire", openNotification: "Apri", offlineTitle: "Sei offline", offlineBody: "Ricarica la pagina quando torna la connessione.", paymentNews: "Ci sono novità sul tuo saldo o sul tuo ordine.", testPush: "Notifica di prova: le notifiche funzionano su questo dispositivo." },
+  pwa: { draftReminder: (deadline: string) => `Conferma l’ordine entro ${deadline}.`, notificationReady: "Notifica pronta da aprire", openNotification: "Apri", offlineTitle: "Sei offline", offlineBody: "Ricarica la pagina quando torna la connessione.", privatePush: "Hai una nuova notifica. Apri l’app per leggerla.", testPush: "Notifica di prova: le notifiche funzionano su questo dispositivo." },
   common: {
     save: "Salva",
     cancel: "Annulla",
@@ -163,7 +163,7 @@ export const it = {
       close: {
         emoji: "📦",
         title: "Fornitore e chiusura",
-        body: "Dopo la scadenza mandi la distinta al fornitore da **Fornitore**. Il ciclo non si chiude da solo: lo chiudi tu con **Chiudi ciclo…**, anche caricando la distinta con pesi e prezzi veri.",
+        body: "Dopo la scadenza mandi la distinta al fornitore da **Fornitore**. Il ciclo non si chiude da solo: lo chiudi tu con **Chiudi ordini…**, anche caricando la distinta con pesi e prezzi veri.",
         link: "Come si chiude",
       },
       treasury: {
@@ -580,6 +580,8 @@ export const it = {
   },
   notifications: {
     push: {
+      showDetails: "Mostra dettagli nelle notifiche",
+      showDetailsHint: "Mostra informazioni come importi, cicli e orari di ritiro anche sulla schermata di blocco dei tuoi dispositivi.",
       title: "Sul dispositivo",
       enable: "Attiva su questo dispositivo",
       deviceError: "Non è stato possibile aggiornare il dispositivo. Riprova.",
@@ -1246,7 +1248,7 @@ export const it = {
       overdueSteps: [
         "In Ordini controlla gli ordini e aggiungi chi è arrivato tardi.",
         "In Fornitore manda l'ordine al fornitore.",
-        "Chiudi ciclo: i soci vengono addebitati. Dopo, ogni modifica diventa una correzione.",
+        "Chiudi ordini: i soci vengono addebitati. Dopo, ogni modifica diventa una correzione.",
       ],
       orderCloseAt: "Chiusura ordini",
       orderCloseAtLabel: "Chiusura ordini *",
@@ -1336,7 +1338,7 @@ export const it = {
       allCollected: "Tutti ritirati",
       intro: "Tocca la spunta quando un socio ritira: vale ora. Tocca il nome per cambiare l'orario, dire chi ha ritirato o aggiungere una nota.",
       openTitle: "I ritiri si segnano a ciclo chiuso",
-      openHint: "Finché il ciclo è aperto gli ordini possono ancora cambiare. Chiudilo con **Chiudi ciclo…** qui sotto o in alto, poi torna qui a segnare chi ritira.",
+      openHint: "Finché il ciclo è aperto gli ordini possono ancora cambiare. Chiudilo con **Chiudi ordini…** qui sotto o in alto, poi torna qui a segnare chi ritira.",
       cancelledHint: "Il ciclo è annullato: non c'è niente da ritirare.",
       empty: "Nessun socio ha ordinato in questo ciclo.",
       filters: { todo: "Da ritirare", done: "Ritirati", all: "Tutti" },
@@ -1963,8 +1965,8 @@ export const it = {
       memberCyclesLabel: (n: number) => `${n} cicli`,
     },
     cycleReview: {
-      openButton: "Chiudi ciclo…",
-      modalTitle: "Chiudi il ciclo",
+      openButton: "Chiudi ordini…",
+      modalTitle: "Chiudi ordini",
       summary: (members: number) =>
         members === 0
           ? "Nessun socio ha ordinato: il ciclo si chiude senza addebiti."
@@ -1985,7 +1987,7 @@ export const it = {
       ordersTotalLabel: "Totale prodotti",
       variationLabel: "Variazione",
       confirmCharge: (members: number) =>
-        members === 0 ? "Chiudi il ciclo" : `Chiudi e addebita ${members === 1 ? "1 socio" : `${members} soci`}`,
+        members === 0 ? "Chiudi ordini" : `Chiudi e addebita ${members === 1 ? "1 socio" : `${members} soci`}`,
       confirmWithAdjustments: (n: number, delta: string) =>
         `Chiudi con ${n === 1 ? "1 rettifica" : `${n} rettifiche`} (${delta})`,
       closing: "Chiusura…",
@@ -2114,7 +2116,7 @@ export const it = {
       recipientRequired: "Indirizzo destinatario obbligatorio",
       subjectRequired: "Oggetto obbligatorio",
       uploadSection: "Carica la distinta compilata",
-      uploadAtClose: "Il ciclo è ancora aperto: quando il fornitore ti rimanda la distinta compilata, caricala da Chiudi il ciclo, Carica la distinta. Così il ciclo si chiude già con i costi veri.",
+      uploadAtClose: "Il ciclo è ancora aperto: quando il fornitore ti rimanda la distinta compilata, caricala da Chiudi ordini, Carica la distinta. Così il ciclo si chiude già con i costi veri.",
       uploadDescription:
         "Quando il fornitore ti rimanda il file con le pesate, caricalo qui per applicare le rettifiche. Accetta .xlsx, .ods e .csv (col CSV il riconoscimento è per nome socio/prodotto).",
       previewButton: "Anteprima modifiche",

@@ -31,13 +31,20 @@ Two kinds of push share one queue (`push_deliveries`):
 - the account holder's draft reminder, booked by the reminder cron;
 - the **Telefono** channel of the four notification groups (payments, order
   to confirm, cycles, pickup): each in-app notice is followed by a push to the
-  devices of the person who left that group on for the phone
+  devices of each person who left that group on for the phone
   (`push_consents`, one row per person and group; linking a device writes the
   missing rows as "on" once). The push is
   booked with the notice (`lib/push/notification-queue.ts`), sent after the
   response and retried by `/api/cron/push-deliveries`; it is dropped after 12
-  hours or once the notice is read in the app. Money notices carry no
-  amounts on the lock screen.
+  hours or once the notice is read in the app.
+
+Phone notifications show what happened, the cycle and details like an amount
+or pickup time where available. In Profile → Notifications, turn off **Show
+notification details** to show only a generic alert on all of your devices.
+The queue reads this personal choice when it checks a delivery. It is on by
+default and stored separately from phone channel choices in `push_consents`.
+Showing details never enables delivery. After a delivery adjustment commits,
+booking checks App again before scheduling any phone notifications.
 
 For both kinds, the person's **App** channel must be on at booking and when
 the queue checks the job for delivery. The queue marks ineligible jobs as

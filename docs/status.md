@@ -11,14 +11,16 @@ Last updated: 2026-12-12 (version 1.63.1).
 | Production (`main`) | 1.63.1 (2026-12-12) | up to `0059` |
 | Public demo (`main`) | 1.63.1 | up to `0059` |
 | Example brand installation | 1.63.1 | up to `0059` (migrates on build) |
-| Staging (`staging`) | 1.63.1 | up to `0059` (Neon branch `staging`) |
+| Staging (`staging`) | 1.63.1 | up to `0060` (Neon branch `staging`, 2026-12-12) |
 
 FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.json`): modules auth, changelog 2.2, console, email 2.2, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell 1.2, sicurezza, tema, ui 1.1.2 and web-push adopted. `guardia` remains deferred: it is outside W7, and the existing monitoring workflows stay as configured.
 
 ## Waiting on `staging` for the next release
 
 - Web Push transport uses the named ESM export in web-push 4. No migration or subscription reset.
-- Phone alerts require each recipient’s effective App setting at booking and again when processing the queue. Turning App back on restores the saved Phone choice. The holder’s draft reminder is booked atomically. Queued reminders for the family also stop after confirmation or when payment starts. No migration.
+- Phone alerts require each recipient’s effective App setting at booking and again when processing the queue. Turning App back on restores the saved Phone choice. The holder’s draft reminder is booked atomically. Queued reminders for the family also stop after confirmation or when payment starts. The separate lock-screen detail setting does not enable delivery. No additional migration for phone preferences.
+
+Migration `0060_cycle_completion.sql` is applied on staging. Apply it on the remaining installations before deploying the cycle changes. Closing orders still charges once. Delivery verification, pickup attestation and completion are separate audited actions. The migration keeps previously inactive deliveries available for review without completing them. Product-level batch corrections and undo are for wallet cycles only. Push previews show event details by default, with a personal opt-out.
 
 ## In 1.63.1
 

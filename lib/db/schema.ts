@@ -152,6 +152,10 @@ export const orderCycles = pgTable("order_cycles", {
   createdBy: text("created_by"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   closedAt: timestamp("closed_at", { withTimezone: true }),
+  supplierExternalAt: timestamp("supplier_external_at", { withTimezone: true }),
+  deliveryVerifiedAt: timestamp("delivery_verified_at", { withTimezone: true }),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  deliveryLegacy: boolean("delivery_legacy").notNull().default(false),
   supplierId: text("supplier_id").references(() => suppliers.supplierId),
   // The group's payment mode when the cycle was created, fixed for its life
   // (drizzle/0021_pay_per_order.sql): 'wallet' | 'per_order'.

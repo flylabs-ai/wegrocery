@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db/client";
-import { dispatchNotification, dispatchWithBodies } from "@/lib/notifications/dispatch";
+import { dispatchNotification, dispatchWithBodies, prepareNotificationBatch } from "@/lib/notifications/dispatch";
 import { describeDb, makeScope } from "@/test/int/fixtures";
-import { seedPushConsents } from "./consents";
+import { seedPushConsents, PUSH_DETAILS_PREFERENCE } from "./consents";
 import { bookNotificationPushes, notificationEventKey } from "./notification-queue";
 import { processPushQueue, type QueueDeps } from "./queue";
 import { sendTestPush } from "./test-send";
@@ -172,8 +172,11 @@ describeDb("notification pushes (Telefono channel)", () => {
       };
       const noticeOn = await familyNotice("app_default");
       expect(await bookNotificationPushes(getDb(), [{ notificationId: noticeOn, memberId: other, type }], now)).toBe(1);
+      await consent(scope.memberId, PUSH_DETAILS_PREFERENCE, true);
+      await consent(other, PUSH_DETAILS_PREFERENCE, false);
       const firstPass = deps();
       expect(await processPushQueue(getDb(), now, firstPass.value)).toMatchObject({ accepted: 1 });
+      expect(firstPass.notificationPayload).toHaveBeenCalledWith(expect.objectContaining({ showDetails: false }));
       expect(firstPass.send).toHaveBeenCalledWith(expect.objectContaining({ personId: other }), expect.anything(), expect.anything());
 
       const noticeOff = await familyNotice("app_disabled");
@@ -216,7 +219,10 @@ describeDb("notification pushes (Telefono channel)", () => {
     const { value, send, notificationPayload } = deps();
     expect(await processPushQueue(getDb(), now, value)).toMatchObject({ claimed: 3, accepted: 1, skipped: 2 });
     expect(send).toHaveBeenCalledTimes(1);
-    expect(notificationPayload).toHaveBeenCalledWith({ eventKey: notificationEventKey(fresh), type: "cycle_opened", title: "Nuovo ciclo", href: "/ordine" });
+    expect(notificationPayload).toHaveBeenCalledWith({
+      eventKey: notificationEventKey(fresh), title: "Nuovo ciclo", body: "Dettagli del ciclo",
+      href: "/ordine", cycleTitle: null, showDetails: true,
+    });
     const byKey = Object.fromEntries((await jobs()).map((row) => [row.event_key, row.status]));
     expect(byKey).toEqual({
       [notificationEventKey(fresh)]: "accepted",
@@ -224,6 +230,59 @@ describeDb("notification pushes (Telefono channel)", () => {
       [notificationEventKey(withdrawn)]: "skipped",
     });
     expect(phone).toBeTruthy();
+  });
+
+  it("rechecks App after preparing a delivery adjustment, even with Phone and previews on", async () => {
+    await device(scope.memberId, "adjustment");
+    await consent(scope.memberId, "payments", true);
+    await consent(scope.memberId, PUSH_DETAILS_PREFERENCE, true);
+    const prepared = await prepareNotificationBatch(getDb(), [{
+      memberId: scope.memberId, title: "Rettifica", body: "Saldo aggiornato",
+    }], "order_adjusted", now, "adjustment-test");
+    expect(prepared.appRows).toHaveLength(1);
+    // Persist the notice before the separate delivery phase, as commitDelivery does.
+    const [row] = prepared.appRows;
+    await sql`INSERT INTO notifications (notification_id, member_id, type, title, body, created_at)
+      VALUES (${row.notificationId}, ${row.memberId}, ${row.type}, ${row.title}, ${row.body}, ${row.createdAt})`;
+    await setApp(scope.memberId, "payments", false);
+    await prepared.deliver();
+    expect(await jobs()).toHaveLength(0);
+    await setApp(scope.memberId, "payments", true);
+    await prepared.deliver();
+    expect(await jobs()).toHaveLength(1);
+  });
+
+  it("cannot use lock-screen details as consent for an already queued adjustment", async () => {
+    await device(scope.memberId, "queued_adjustment");
+    await consent(scope.memberId, "payments", true);
+    const type = "order_adjusted";
+    const notificationId = await notice("adjustment", scope.memberId, type);
+    expect(await bookNotificationPushes(getDb(), [{ notificationId, memberId: scope.memberId, type }], now)).toBe(1);
+    await setApp(scope.memberId, "payments", false);
+    await consent(scope.memberId, PUSH_DETAILS_PREFERENCE, true);
+    const { value, notificationPayload, send } = deps();
+    expect(await processPushQueue(getDb(), now, value)).toMatchObject({ skipped: 1 });
+    expect(notificationPayload).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("passes the cycle and the current lock-screen preference when the queue delivers", async () => {
+    await device(scope.memberId, "details");
+    await consent(scope.memberId, "cycles", true);
+    const id = await notice("details");
+    const { cycleId } = await scope.createCycle("detail");
+    const href = `/ordine?cycleId=${cycleId}`;
+    await sql`UPDATE order_cycles SET title = 'Farine' WHERE cycle_id = ${cycleId}`;
+    await sql`UPDATE notifications SET cycle_id = ${cycleId}, href = ${href} WHERE notification_id = ${id}`;
+    expect(await bookNotificationPushes(getDb(), [{ notificationId: id, memberId: scope.memberId, type: "cycle_opened" }], now)).toBe(1);
+    await consent(scope.memberId, PUSH_DETAILS_PREFERENCE, false);
+
+    const { value, notificationPayload } = deps();
+    expect(await processPushQueue(getDb(), now, value)).toMatchObject({ accepted: 1, skipped: 0 });
+    expect(notificationPayload).toHaveBeenCalledWith({
+      eventKey: notificationEventKey(id), title: "Nuovo ciclo", body: "Dettagli del ciclo",
+      href, cycleTitle: "Farine", showDetails: false,
+    });
   });
 
   it("never sends a notice to a device that belongs to someone else", async () => {

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db/client";
 import { describeDb, makeScope } from "@/test/int/fixtures";
 import { sendDraftReminders } from "@/lib/notifications/draft-reminder-store";
+import { PUSH_DETAILS_PREFERENCE } from "./consents";
 import { runPushQueue } from "./queue-runtime";
 import { sendPush } from "./transport";
 import { cleanPushQueue, draftReminderEventKey, processPushQueue, type QueueDeps, type QueueOutcome } from "./queue";
@@ -189,6 +190,19 @@ describeDb("draft reminder push queue (WGR-03/04/05)", () => {
     expect(await jobs(cycleId)).toEqual([expect.objectContaining({ subscription_id: phone, status: "accepted", attempts: 1, last_code: 201 })]);
     // Nothing left: a second pass only runs the claim.
     expect((await processPushQueue(getDb(), now, deps([]).value)).claimed).toBe(0);
+  });
+
+  it("uses the holder's private setting for an already booked draft reminder", async () => {
+    await device(scope.memberId, "private_draft");
+    const cycleId = await cycleWithDraft("private_draft");
+    await sendDraftReminders(getDb(), now);
+    await sql`INSERT INTO push_consents (person_id, category, enabled)
+      VALUES (${scope.memberId}, ${PUSH_DETAILS_PREFERENCE}, false)`;
+    const payload = vi.fn<QueueDeps["payload"]>(() => ({
+      title: "Test", body: "Private", url: "/ordine", schemaVersion: 1,
+    }));
+    expect(await processPushQueue(getDb(), now, deps(["accepted"], { payload }).value)).toMatchObject({ accepted: 1 });
+    expect(payload).toHaveBeenCalledWith(expect.objectContaining({ cycleId, showDetails: false }));
   });
 
   it("WGR-05: transient three times goes back to pending in 5 minutes, then is retried", async () => {

@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { BellRing } from "lucide-react";
+import { toast } from "@/components/app-ui/toast";
+import { Checkbox } from "@/components/ui/checkbox";
+import { writePushDetailsAction } from "@/lib/actions/push-consents";
 import { Button } from "@/components/ui/button";
 import {
   listPushDevicesAction,
@@ -41,7 +44,9 @@ export function PushDeviceStatus({ state, busy, onEnable }: {
   );
 }
 
-export function PushSettings({ publicKey }: { publicKey: string }) {
+export function PushSettings({ publicKey, initialShowDetails }: { publicKey: string; initialShowDetails: boolean }) {
+  const [showDetails, setShowDetails] = useState(initialShowDetails);
+  const [detailsPending, startDetailsTransition] = useTransition();
   const [state, setState] = useState<DeviceState>("checking");
   const [list, setList] = useState<DeviceList | null>(null);
   const listReadVersion = useRef(0);
@@ -122,6 +127,18 @@ export function PushSettings({ publicKey }: { publicKey: string }) {
     }
   }
 
+  function toggleDetails(value: boolean) {
+    startDetailsTransition(async () => {
+      const result = await writePushDetailsAction(value).catch(() => ({ ok: false }));
+      if (result.ok) {
+        setShowDetails(value);
+        toast.success(t.notifications.settings.saved);
+      } else {
+        toast.error(s.consentError);
+      }
+    });
+  }
+
   function sendTest() {
     setTestMessage(null);
     startTestTransition(async () => {
@@ -151,6 +168,20 @@ export function PushSettings({ publicKey }: { publicKey: string }) {
           {testMessage && <p role="status" className="text-sm text-secondary-foreground">{testMessage}</p>}
         </div>
       )}
+
+      <label className="flex items-center justify-between gap-3 border-t border-border pt-3">
+        <span>
+          <span id="push-details-label" className="block text-sm font-bold">{s.showDetails}</span>
+          <span id="push-details-hint" className="block text-sm text-secondary-foreground">{s.showDetailsHint}</span>
+        </span>
+        <Checkbox
+          aria-labelledby="push-details-label"
+          aria-describedby="push-details-hint"
+          checked={showDetails}
+          disabled={detailsPending}
+          onCheckedChange={toggleDetails}
+        />
+      </label>
 
       <div className="border-t border-border pt-3">
         <h3 className="text-sm font-bold">{s.devices}</h3>
