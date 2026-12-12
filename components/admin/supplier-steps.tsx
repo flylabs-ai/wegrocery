@@ -35,13 +35,19 @@ function decodeBase64ToBlob(base64: string, mimeType: string): Blob {
   return new Blob([bytes], { type: mimeType });
 }
 
-export function SupplierSteps({ cycleId, cycleOpen = false }: { cycleId: string; cycleOpen?: boolean }) {
+type SupplierStepsProps = { cycleId: string; cycleOpen?: boolean };
+
+export function SupplierSteps(props: SupplierStepsProps) {
+  return <SupplierSession key={props.cycleId} {...props} />;
+}
+
+function SupplierSession({ cycleId, cycleOpen = false }: SupplierStepsProps) {
   const router = useRouter();
   // After a mail is sent or a distinta applied, the server data on the page
   // (totals, Conti) is read again.
   const onChanged = () => router.refresh();
   // ── Email defaults / form state ────────────────────────────────────────
-  const [defaultsLoading, setDefaultsLoading] = useState(false);
+  const [defaultsLoading, setDefaultsLoading] = useState(true);
   const [to, setTo] = useState("");
   const [from, setFrom] = useState("");
   const [cc, setCc] = useState("");
@@ -60,22 +66,18 @@ export function SupplierSteps({ cycleId, cycleOpen = false }: { cycleId: string;
 
   useEffect(() => {
     let cancelled = false;
-    queueMicrotask(() => {
+    adminGetSupplierEmailDefaults(cycleId).then((r) => {
       if (cancelled) return;
-      setDefaultsLoading(true);
-      adminGetSupplierEmailDefaults(cycleId).then((r) => {
-        if (cancelled) return;
-        setDefaultsLoading(false);
-        if ("error" in r) {
-          toast.error(r.error);
-          return;
-        }
-        const values = supplierEmailFormValues(r);
-        setTo(values.to);
-        setFrom(values.from);
-        setCc(values.cc);
-        setSubject(values.subject);
-      });
+      setDefaultsLoading(false);
+      if ("error" in r) {
+        toast.error(r.error);
+        return;
+      }
+      const values = supplierEmailFormValues(r);
+      setTo(values.to);
+      setFrom(values.from);
+      setCc(values.cc);
+      setSubject(values.subject);
     });
     return () => {
       cancelled = true;
