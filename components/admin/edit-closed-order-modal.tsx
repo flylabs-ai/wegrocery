@@ -1,6 +1,7 @@
 "use client";
 
 import { editedOrderPreview } from "@/lib/closed-order-preview";
+import { initialOrderQuantities } from "@/lib/admin/edit-closed-order-state";
 import { groupCycleProducts, OTHER_CATEGORY } from "@/lib/products/cycle-order";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
@@ -53,20 +54,21 @@ export function EditClosedOrderModal({ cycleId, cycleTitle, mode, cycleOpen = fa
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    const target = mode.kind === "edit" ? mode.memberId : null;
-    adminGetEditClosedOrderBootstrap(cycleId, target).then((res) => {
+    queueMicrotask(() => {
       if (cancelled) return;
-      if (res.error || !res.data) {
-        toast.error(res.error ?? t.admin.editClosedOrder.errorLoading);
-        onClose();
-        return;
-      }
-      setBootstrap(res.data);
-      const initial: Record<string, number> = {};
-      for (const l of res.data.memberLines) initial[l.productId] = l.quantity;
-      setQuantities(initial);
-      setLoading(false);
+      setLoading(true);
+      const target = mode.kind === "edit" ? mode.memberId : null;
+      adminGetEditClosedOrderBootstrap(cycleId, target).then((res) => {
+        if (cancelled) return;
+        if (res.error || !res.data) {
+          toast.error(res.error ?? t.admin.editClosedOrder.errorLoading);
+          onClose();
+          return;
+        }
+        setBootstrap(res.data);
+        setQuantities(initialOrderQuantities(res.data.memberLines));
+        setLoading(false);
+      });
     });
     return () => {
       cancelled = true;
