@@ -626,7 +626,7 @@ export const fr: Strings = {
       channelApp: "App",
       channelEmail: "Email",
       channelPhone: "Téléphone",
-      phoneHint: "« Téléphone » n’arrive que si « App » est aussi activé et que vous avez associé un appareil ci-dessous. Les avis sur le solde n’affichent aucun montant sur l’écran verrouillé.",
+      phoneHint: "Les alertes sur le téléphone nécessitent que l’option App soit activée et qu’un appareil soit associé ci-dessous. Réactiver App rétablit votre choix enregistré pour Téléphone. Les avis sur le solde n’affichent aucun montant sur l’écran verrouillé.",
       saved: "Préférences mises à jour",
       error: "Impossible d'enregistrer les préférences",
       categories: {

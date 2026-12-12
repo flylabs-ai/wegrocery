@@ -17,7 +17,8 @@ FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.
 
 ## Waiting on `staging` for the next release
 
-Web Push transport uses the named ESM export in web-push 4. No migration or subscription reset.
+- Web Push transport uses the named ESM export in web-push 4. No migration or subscription reset.
+- Phone alerts require each recipient’s effective App setting at booking and again when processing the queue. Turning App back on restores the saved Phone choice. The holder’s draft reminder is booked atomically. Queued reminders for the family also stop after confirmation or when payment starts. The separate lock-screen detail setting does not enable delivery. No additional migration for phone preferences.
 
 Migration `0060_cycle_completion.sql` is applied on staging. Apply it on the remaining installations before deploying the cycle changes. Closing orders still charges once. Delivery verification, pickup attestation and completion are separate audited actions. The migration keeps previously inactive deliveries available for review without completing them. Product-level batch corrections and undo are for wallet cycles only. Push previews show event details by default, with a personal opt-out.
 
