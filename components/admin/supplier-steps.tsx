@@ -35,13 +35,13 @@ function decodeBase64ToBlob(base64: string, mimeType: string): Blob {
   return new Blob([bytes], { type: mimeType });
 }
 
-type SupplierStepsProps = { cycleId: string; cycleOpen?: boolean };
+type SupplierStepsProps = { cycleId: string; cycleOpen?: boolean; completed?: boolean };
 
 export function SupplierSteps(props: SupplierStepsProps) {
   return <SupplierSession key={props.cycleId} {...props} />;
 }
 
-function SupplierSession({ cycleId, cycleOpen = false }: SupplierStepsProps) {
+function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStepsProps) {
   const router = useRouter();
   // After a mail is sent or a distinta applied, the server data on the page
   // (totals, Conti) is read again.
@@ -255,7 +255,7 @@ function SupplierSession({ cycleId, cycleOpen = false }: SupplierStepsProps) {
         )}
       </Step>
 
-      {cycleOpen ? (
+      {completed ? null : cycleOpen ? (
         // Open past the deadline: the completed sheet is applied by the close itself.
         <Step n={3} title={sa.uploadSection} description={sa.uploadAtClose} />
       ) : (

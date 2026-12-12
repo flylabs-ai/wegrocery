@@ -1,7 +1,7 @@
 import type { Strings } from "./it";
 
 export const fr: Strings = {
-  pwa: { draftReminder: (deadline: string) => `Confirmez votre commande avant ${deadline}.`, notificationReady: "Notification prête à ouvrir", openNotification: "Ouvrir", offlineTitle: "Vous êtes hors ligne", offlineBody: "Rechargez la page quand la connexion revient.", paymentNews: "Il y a du nouveau sur votre solde ou votre commande.", testPush: "Notification de test : les notifications fonctionnent sur cet appareil." },
+  pwa: { draftReminder: (deadline: string) => `Confirmez votre commande avant ${deadline}.`, notificationReady: "Notification prête à ouvrir", openNotification: "Ouvrir", offlineTitle: "Vous êtes hors ligne", offlineBody: "Rechargez la page quand la connexion revient.", privatePush: "Vous avez une nouvelle notification. Ouvrez l’application pour la lire.", testPush: "Notification de test : les notifications fonctionnent sur cet appareil." },
   common: {
     save: "Enregistrer",
     cancel: "Annuler",
@@ -163,7 +163,7 @@ export const fr: Strings = {
       close: {
         emoji: "📦",
         title: "Fournisseur et clôture",
-        body: "Après la date limite, vous envoyez le bon de commande au fournisseur depuis **Fournisseur**. Le cycle ne se clôture pas tout seul : vous le clôturez avec **Clôturer le cycle…**, en important aussi le fichier avec les poids et prix réels.",
+        body: "Après la date limite, vous envoyez le bon de commande au fournisseur depuis **Fournisseur**. Le cycle ne se clôture pas tout seul : vous le clôturez avec **Clôturer les commandes…**, en important aussi le fichier avec les poids et prix réels.",
         link: "Comment en clôturer un",
       },
       treasury: {
@@ -580,6 +580,8 @@ export const fr: Strings = {
   },
   notifications: {
     push: {
+      showDetails: "Afficher les détails des notifications",
+      showDetailsHint: "Affiche des informations comme les montants, les cycles de commande et les horaires de retrait sur l’écran de verrouillage de vos appareils.",
       title: "Sur l’appareil",
       enable: "Activer sur cet appareil",
       deviceError: "Impossible de mettre à jour l’appareil. Réessayez.",
@@ -1244,7 +1246,7 @@ export const fr: Strings = {
       overdueSteps: [
         "Dans Commandes, vérifiez les commandes et ajoutez les retardataires.",
         "Dans Fournisseur, envoyez la commande au fournisseur.",
-        "Clôturer le cycle : les membres sont débités. Ensuite, chaque modification devient une correction.",
+        "Clôturer les commandes : les membres sont débités. Ensuite, chaque modification devient une correction.",
       ],
       orderCloseAt: "Clôture des commandes",
       orderCloseAtLabel: "Clôture des commandes *",
@@ -1334,7 +1336,7 @@ export const fr: Strings = {
       allCollected: "Toutes retirées",
       intro: "Touchez la coche quand un membre retire : l'heure est maintenant. Touchez le nom pour changer l'heure, indiquer qui a retiré ou ajouter une note.",
       openTitle: "Les retraits se marquent une fois le cycle clôturé",
-      openHint: "Tant que le cycle est ouvert, les commandes peuvent encore changer. Clôturez-le avec **Clôturer le cycle…** ci-dessous ou en haut, puis revenez ici marquer qui retire.",
+      openHint: "Tant que le cycle est ouvert, les commandes peuvent encore changer. Clôturez-le avec **Clôturer les commandes…** ci-dessous ou en haut, puis revenez ici marquer qui retire.",
       cancelledHint: "Le cycle est annulé : il n'y a rien à retirer.",
       empty: "Personne n'a commandé dans ce cycle.",
       filters: { todo: "À retirer", done: "Retirées", all: "Toutes" },
@@ -1959,8 +1961,8 @@ export const fr: Strings = {
       memberCyclesLabel: (n: number) => `${n} cycle${n === 1 ? "" : "s"}`,
     },
     cycleReview: {
-      openButton: "Clôturer le cycle…",
-      modalTitle: "Clôturer le cycle",
+      openButton: "Clôturer les commandes…",
+      modalTitle: "Clôturer les commandes",
       summary: (members: number) =>
         members === 0
           ? "Aucun membre n'a commandé : le cycle se clôture sans prélèvement."
@@ -1981,7 +1983,7 @@ export const fr: Strings = {
       ordersTotalLabel: "Total produits",
       variationLabel: "Variation",
       confirmCharge: (members: number) =>
-        members === 0 ? "Clôturer le cycle" : `Clôturer et prélever ${members === 1 ? "1 membre" : `${members} membres`}`,
+        members === 0 ? "Clôturer les commandes" : `Clôturer et prélever ${members === 1 ? "1 membre" : `${members} membres`}`,
       confirmWithAdjustments: (n: number, delta: string) =>
         `Clôturer avec ${n === 1 ? "1 ajustement" : `${n} ajustements`} (${delta})`,
       closing: "Clôture…",
@@ -2110,7 +2112,7 @@ export const fr: Strings = {
       recipientRequired: "Adresse du destinataire requise",
       subjectRequired: "Objet requis",
       uploadSection: "Importez le fichier complété",
-      uploadAtClose: "Le cycle est encore ouvert : quand le fournisseur renvoie le fichier complété, importez-le depuis Clôturer le cycle, Importer le fichier du fournisseur. Le cycle se clôture alors avec les coûts réels.",
+      uploadAtClose: "Le cycle est encore ouvert : quand le fournisseur renvoie le fichier complété, importez-le depuis Clôturer les commandes, Importer le fichier du fournisseur. Le cycle se clôture alors avec les coûts réels.",
       uploadDescription:
         "Quand le fournisseur renvoie le fichier avec les poids réels, importez-le ici pour appliquer les ajustements. Formats acceptés : .xlsx, .ods et .csv (avec le CSV, la correspondance se fait par nom de membre/produit).",
       previewButton: "Aperçu des modifications",

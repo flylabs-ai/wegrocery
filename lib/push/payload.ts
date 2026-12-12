@@ -1,7 +1,7 @@
-import { categoryForType } from "@/lib/notifications/categories";
 import { getBrand } from "@/lib/brand/get-brand";
 import { t } from "@/lib/i18n";
 import { formatDeadlineLong } from "@/lib/i18n/deadline";
+import { parseInternalPath } from "@/lib/pwa/safe-internal-path";
 
 export type PushPayload = {
   title: string;
@@ -21,44 +21,58 @@ export function serializePushPayload(payload: PushPayload): string {
   return serialized;
 }
 
-export async function draftReminderPayload({ cycleId, closeAt, eventKey }: {
+export type DraftReminderPushInput = {
   cycleId: string;
+  cycleTitle: string;
   closeAt: Date | string;
   eventKey: string;
-}): Promise<PushPayload> {
-  const brand = await getBrand();
-  const payload: PushPayload = {
-    title: brand.shortName,
-    body: t.pwa.draftReminder(formatDeadlineLong(closeAt)),
-    url: `/ordine?${new URLSearchParams({ cycleId })}`,
-    tag: eventKey,
-    schemaVersion: 1,
-  };
-  serializePushPayload(payload);
-  return payload;
-}
+  showDetails: boolean;
+};
 
-// A path of this app, or the notifications page: the worker opens only
-// internal paths and a stored href is never trusted blindly.
-function internalPath(href: string | null): string {
-  return href && href.length <= 500 && href.startsWith("/") && !href.startsWith("//") && !href.includes("\\") ? href : "/notifiche";
-}
-
-// The phone copy of an in-app notice. Everything that moves money stays
-// generic on a locked screen (no amounts, no names): the notice itself is
-// one tap away in the app. The other groups carry the notice title, which
-// has no amounts.
-export async function notificationPushPayload({ eventKey, type, title, href }: {
+export type NotificationPushInput = {
   eventKey: string;
-  type: string;
   title: string;
+  body: string;
+  cycleTitle: string | null;
   href: string | null;
+  showDetails: boolean;
+};
+
+export function draftReminderPayload({ cycleId, cycleTitle, closeAt, eventKey, showDetails }: DraftReminderPushInput): Promise<PushPayload> {
+  const url = `/ordine?${new URLSearchParams({ cycleId })}`;
+  if (!showDetails) return pushPayload(eventKey, url);
+  return pushPayload(eventKey, url, {
+    title: t.notificationsServer.draftReminderTitle,
+    cycleTitle,
+    body: t.pwa.draftReminder(formatDeadlineLong(closeAt)),
+  });
+}
+
+export function notificationPushPayload({ eventKey, title, body, cycleTitle, href, showDetails }: NotificationPushInput): Promise<PushPayload> {
+  const url = (href && href.length <= 500 && !href.startsWith("//") ? parseInternalPath(href) : null) ?? "/notifiche";
+  return pushPayload(eventKey, url, showDetails ? { title, body, cycleTitle } : undefined);
+}
+
+function compactText(text: string, limit: number): string {
+  const compact = text.replace(/[ \t\r\n]+/g, " ").trim();
+  const chars = Array.from(compact);
+  return chars.length <= limit ? compact : chars.slice(0, limit - 1).join("").trimEnd() + "…";
+}
+
+async function pushPayload(eventKey: string, url: string, details?: {
+  title: string;
+  body: string;
+  cycleTitle: string | null;
 }): Promise<PushPayload> {
-  const brand = await getBrand();
+  const eventTitle = details?.title.trim();
+  const cycleTitle = details?.cycleTitle?.trim();
+  const title = eventTitle && cycleTitle && !eventTitle.endsWith(` ${cycleTitle}`)
+    ? t.email.titleWithCycle(eventTitle, cycleTitle)
+    : eventTitle;
   const payload: PushPayload = {
-    title: brand.shortName,
-    body: categoryForType(type) === "payments" ? t.pwa.paymentNews : title.slice(0, 160),
-    url: internalPath(href),
+    title: compactText(title || (await getBrand()).shortName, 125),
+    body: compactText(details?.body || t.pwa.privatePush, 220),
+    url,
     tag: eventKey,
     schemaVersion: 1,
   };

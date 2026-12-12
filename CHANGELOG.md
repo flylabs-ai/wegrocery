@@ -24,6 +24,14 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+*Orders, deliveries and pickups now have distinct steps.*
+
+### Added
+
+- 📦 **Complete a cycle after pickup.** Check the delivery and confirm everyone collected. Sending the order through the app is optional.
+- 🧾 **Correct a product across wallet orders.** Preview missing or partial deliveries and each balance change. Undo the latest unchanged batch.
+- 🔔 **See what happened on your phone.** Push alerts include event details. Hide previews in Profile under Notifications.
+
 ## [1.63.1] - 2026-12-12
 
 *Order status labels are clearer in History.*

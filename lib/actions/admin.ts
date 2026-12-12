@@ -473,12 +473,15 @@ export async function adminCancelClosedCycle(
     if (!reason) return { error: t.errors.cancelReasonRequired };
 
     const [cycle] = await db
-      .select({ status: orderCycles.status, title: orderCycles.title, paymentMode: orderCycles.paymentMode })
+      .select({
+        status: orderCycles.status, title: orderCycles.title, paymentMode: orderCycles.paymentMode,
+        completedAt: orderCycles.completedAt,
+      })
       .from(orderCycles)
       .where(eq(orderCycles.cycleId, cycleId))
       .limit(1);
     if (!cycle) return { error: t.errors.cycleNotFound };
-    if (cycle.status !== "closed") return { error: t.errors.cycleNotClosed };
+    if (cycle.status !== "closed" || cycle.completedAt) return { error: t.errors.cycleNotClosed };
     const reversal = cancelledCycleReversalTypes(cycle.paymentMode, input.refundShipping);
 
     // Atomic compare-and-swap, same guard as performCycleClose: only the
@@ -486,8 +489,8 @@ export async function adminCancelClosedCycle(
     // gets 0 rows back and fails cleanly instead of double-refunding.
     const cancelledRows = await db
       .update(orderCycles)
-      .set({ status: "cancelled" })
-      .where(and(eq(orderCycles.cycleId, cycleId), eq(orderCycles.status, "closed")))
+      .set({ status: "cancelled", deliveryVerifiedAt: null })
+      .where(and(eq(orderCycles.cycleId, cycleId), eq(orderCycles.status, "closed"), isNull(orderCycles.completedAt)))
       .returning({ cycleId: orderCycles.cycleId });
     if (cancelledRows.length === 0) return { error: t.errors.cycleNotClosed };
 
@@ -674,6 +677,7 @@ async function prepareShippingRecompute(
   adminEmail: string,
   now: Date,
   projected?: { memberId: string; total: string },
+  expectedSettings = cycle,
 ) {
   const [totals, rows] = await Promise.all([
     db
@@ -732,9 +736,9 @@ async function prepareShippingRecompute(
     );
   }
 
-  const settings = ["closed", cycle.shippingMode, cycle.shippingCostPerMember, cycle.shippingTotal];
+  const settings = ["closed", expectedSettings.shippingMode, expectedSettings.shippingCostPerMember, expectedSettings.shippingTotal, true];
   const guard = sql`(SELECT jsonb_build_array(status, shipping_mode,
-                            shipping_cost_per_member::text, shipping_total::text)
+                            shipping_cost_per_member::text, shipping_total::text, completed_at IS NULL)
                      FROM order_cycles WHERE cycle_id = ${cycleId})
                     = ${JSON.stringify(settings)}::jsonb
                 AND (SELECT coalesce(jsonb_object_agg(g.member_id, g.total::text), '{}'::jsonb)
@@ -812,61 +816,32 @@ async function notifyPickupChange(
   }
 }
 
-// Re-splits a closed cycle's shipping_charge entries after its shipping
-// settings changed (adminUpdateCycle); adminEditClosedOrder runs the same plan
-// inside its own batch. A changed share is reversed and posted again (the
-// ledger is append-only), members with no row who now owe a share get one, a
-// member left with no effective total is only reversed, and only members whose
-// share moved are notified. A manual
-// (distinta-imported) cycle is left alone. Returns those members' ids.
-//
-// The writes are one guarded batch, planned again from fresh state when a
-// concurrent change trips the guard. adminUpdateCycle saves the new settings
-// before calling this, so if it still fails the settings are saved and the
-// rows keep the previous split: saving any member's order of the cycle again
-// (Modifica in Recap ordini, even unchanged) re-runs the recompute and fixes
-// them.
+// Saves shipping settings and re-splits the closed cycle's shares together.
+// A concurrent order correction can change the split, so re-plan after a stale
+// guard. A completed cycle must be reopened before its shipping can change.
 const SHIPPING_RECOMPUTE_ATTEMPTS = 3;
 
-async function recomputeShippingForClosedCycle(
+async function saveClosedCycleWithShipping(
   db: ReturnType<typeof getDb>,
   cycleId: string,
   adminEmail: string,
-): Promise<{ adjustedMembers: string[] }> {
+  change: { before: ShippingConfig; after: ShippingConfig; title: string; save: BatchItem<"pg"> },
+): Promise<number> {
   for (let attempt = 1; attempt <= SHIPPING_RECOMPUTE_ATTEMPTS; attempt++) {
-    const [cycle] = await db
-      .select({
-        status: orderCycles.status,
-        title: orderCycles.title,
-        shippingMode: orderCycles.shippingMode,
-        shippingCostPerMember: orderCycles.shippingCostPerMember,
-        shippingTotal: orderCycles.shippingTotal,
-      })
-      .from(orderCycles)
-      .where(eq(orderCycles.cycleId, cycleId))
-      .limit(1);
-    if (!cycle || cycle.status !== "closed" || cycle.shippingMode === "manual") {
-      return { adjustedMembers: [] };
-    }
-
     const now = new Date();
-    const shipping = await prepareShippingRecompute(db, cycleId, cycle, adminEmail, now);
-    if (shipping.statements.length === 0) return { adjustedMembers: [] };
-
+    const shipping = await prepareShippingRecompute(db, cycleId, change.after, adminEmail, now, undefined, change.before);
     const lock = db.execute(sql`SELECT 1 FROM order_cycles WHERE cycle_id = ${cycleId} FOR UPDATE`);
     const guard = db.execute(
       sql`SELECT 1 / (CASE WHEN ${shipping.guard} THEN 1 ELSE 0 END) AS shipping_guard`,
     );
     try {
-      await db.batch([lock, guard, ...shipping.statements]);
+      await db.batch([lock, guard, change.save, ...shipping.statements]);
     } catch (e) {
-      // 22012 = division_by_zero, i.e. the guard fired: plan again.
       if (!(e instanceof Error && /22012|division by zero/i.test(e.message))) throw e;
       continue;
     }
-
-    await notifyShippingChanges(db, cycleId, cycle.title, shipping.plan.changes, now);
-    return { adjustedMembers: shipping.plan.changes.map((c) => c.memberId) };
+    await notifyShippingChanges(db, cycleId, change.title, shipping.plan.changes, now);
+    return shipping.plan.changes.length;
   }
   throw new ActionError(t.errors.cycleUpdateError);
 }
@@ -907,6 +882,7 @@ export async function adminUpdateCycle(
     const [before] = await db
       .select({
         status: orderCycles.status,
+        completedAt: orderCycles.completedAt,
         title: orderCycles.title,
         orderOpenAt: orderCycles.orderOpenAt,
         orderCloseAt: orderCycles.orderCloseAt,
@@ -982,6 +958,8 @@ export async function adminUpdateCycle(
     // shipping and notify every member. See resolveShippingUpdate.
     const { patch: shippingPatch, changed: shippingChanged } = resolveShippingUpdate(before, data);
 
+    if (shippingChanged && before.completedAt) return { error: t.errors.closedOrderChanged };
+
     if (fee !== undefined && !(await updateCycleFee(db, cycleId, fee))) {
       return { error: t.errors.handlingFeeLocked };
     }
@@ -994,7 +972,7 @@ export async function adminUpdateCycle(
       if (updated.length === 0) return { error: t.errors.weighingDepositLocked };
     }
 
-    await db
+    const cycleUpdate = db
       .update(orderCycles)
       .set({
         ...(data.title !== undefined && { title: data.title }),
@@ -1014,8 +992,13 @@ export async function adminUpdateCycle(
         ...(data.supplierId !== undefined && { supplierId: data.supplierId || null }),
         ...(accessLevel !== undefined && { accessLevel }),
         ...shippingPatch,
+        ...(isClosed && shippingChanged && { deliveryVerifiedAt: null }),
       })
-      .where(eq(orderCycles.cycleId, cycleId));
+      .where(and(
+        eq(orderCycles.cycleId, cycleId),
+        shippingChanged ? and(eq(orderCycles.status, before.status), isNull(orderCycles.completedAt)) : undefined,
+      ))
+      .returning({ cycleId: orderCycles.cycleId });
 
     let adjustedMembers = 0;
     if (isClosed && shippingChanged) {
@@ -1024,19 +1007,22 @@ export async function adminUpdateCycle(
         shippingCostPerMember: before.shippingCostPerMember,
         shippingTotal: before.shippingTotal,
       };
-      const { adjustedMembers: m } = await recomputeShippingForClosedCycle(
-        db,
-        cycleId,
-        admin.email,
-      );
-      adjustedMembers = m.length;
+      const shippingAfter = { ...shippingBefore, ...shippingPatch };
+      adjustedMembers = await saveClosedCycleWithShipping(db, cycleId, admin.email, {
+        before: shippingBefore,
+        after: shippingAfter,
+        title: data.title ?? before.title,
+        save: cycleUpdate,
+      });
       await writeAudit(db, admin.email, "cycle_shipping_recomputed", "cycle", cycleId, {
         before: shippingBefore,
-        after: { ...shippingBefore, ...shippingPatch },
-        affectedMembers: m,
+        after: shippingAfter,
+        affectedMembers: adjustedMembers,
       });
       revalidatePath("/storico");
       revalidatePath("/notifiche");
+    } else if ((await cycleUpdate).length === 0) {
+      return { error: t.errors.closedOrderChanged };
     }
 
     await writeAudit(db, admin.email, "update_cycle", "cycle", cycleId, { ...data, ...(accessLevel && { accessLevel }) });
@@ -1752,7 +1738,7 @@ async function applyOrderLineActuals(
   db: ReturnType<typeof getDb>,
   adminEmail: string,
   input: OrderLineActualsInput,
-  opts: { notify?: boolean } = {},
+  opts: { notify?: boolean; expectedTotal?: number } = {},
 ): Promise<{ ok: true; newOrderTotal: number; correctionAmount: number } | { error: string }> {
   const [line] = await db
     .select({
@@ -1769,6 +1755,8 @@ async function applyOrderLineActuals(
       productUnit: products.unit,
       cycleTitle: orderCycles.title,
       cycleStatus: orderCycles.status,
+      completedAt: orderCycles.completedAt,
+      revision: sql<string>`orders.xmin::text`,
     })
     .from(orders)
     .innerJoin(products, eq(orders.productId, products.productId))
@@ -1777,7 +1765,7 @@ async function applyOrderLineActuals(
     .where(eq(orders.orderLineId, input.orderLineId))
     .limit(1);
   if (!line) return { error: t.errors.orderLineNotFound };
-  if (line.cycleStatus !== "closed")
+  if (line.cycleStatus !== "closed" || line.completedAt)
     return { error: t.errors.cycleNotClosedUseNormal };
 
   // Parse + validate inputs.
@@ -1798,6 +1786,10 @@ async function applyOrderLineActuals(
   const prevEffective =
     line.actualLineTotal != null ? parseFloat(line.actualLineTotal) : originalTotal;
 
+  if (opts.expectedTotal !== undefined && Math.round(opts.expectedTotal * 100) !== Math.round(prevEffective * 100)) {
+    return { error: t.errors.closedOrderChanged };
+  }
+
   // Compute the new effective total. Priority:
   //   1. explicit actualLineTotal if provided
   //   2. actualQuantity * unitPrice
@@ -1813,25 +1805,46 @@ async function applyOrderLineActuals(
 
   const delta = Math.round((prevEffective - newEffective) * 100) / 100;
 
-  await db
-    .update(orders)
-    .set({
-      actualQuantity: newActualQty != null ? newActualQty.toFixed(3) : null,
-      actualLineTotal:
-        newActualTotal != null
-          ? newActualTotal.toFixed(2)
-          : newActualQty != null
-            ? newEffective.toFixed(2)
-            : null,
-      updatedAt: new Date(),
-    })
-    .where(eq(orders.orderLineId, line.orderLineId));
+  const now = new Date();
+  const statements: BatchItem<"pg">[] = [
+    db.execute(sql`SELECT 1 FROM order_cycles WHERE cycle_id = ${line.cycleId} FOR UPDATE`),
+    db.execute(sql`SELECT 1 FROM orders WHERE order_line_id = ${line.orderLineId} FOR UPDATE`),
+    db.execute(sql`
+      SELECT 1 / CASE WHEN EXISTS (
+        SELECT 1 FROM order_cycles WHERE cycle_id = ${line.cycleId} AND status = 'closed' AND completed_at IS NULL
+      ) AND EXISTS (
+        SELECT 1 FROM orders WHERE order_line_id = ${line.orderLineId} AND xmin::text = ${line.revision}
+      ) THEN 1 ELSE 0 END AS actuals_guard
+    `),
+    db.update(orders).set({
+      actualQuantity: newActualQty?.toFixed(3) ?? null,
+      actualLineTotal: newActualQty !== null || newActualTotal !== null ? newEffective.toFixed(2) : null,
+      updatedAt: now,
+    }).where(eq(orders.orderLineId, line.orderLineId)),
+    db.update(orderCycles).set({ deliveryVerifiedAt: null }).where(eq(orderCycles.cycleId, line.cycleId)),
+    db.insert(auditLog).values({
+      auditId: crypto.randomUUID(),
+      userEmail: adminEmail,
+      action: "order_line_actuals_updated",
+      entityType: "order",
+      entityId: line.orderLineId,
+      payloadJson: JSON.stringify({
+        cycleId: line.cycleId,
+        memberId: line.memberId,
+        prevEffective,
+        newEffective,
+        delta,
+        actualQuantity: newActualQty,
+        actualLineTotal: newActualTotal,
+      }),
+      createdAt: now,
+    }),
+  ];
 
-  let correctionAmount = 0;
-  if (Math.abs(delta) >= 0.005) {
-    // Sign convention: positive `delta` means the member overpaid (refund)
-    // — same as adminEditClosedOrder so /storico renders consistently.
-    const now = new Date();
+  const correctionAmount = Math.abs(delta) >= 0.005 ? delta : 0;
+  let note = "";
+  if (correctionAmount !== 0) {
+    // A positive correction credits the member for what they overpaid.
     const noteParts: string[] = [];
     if (newActualQty !== null) {
       const qtyText = Number.isInteger(newActualQty)
@@ -1853,37 +1866,45 @@ async function applyOrderLineActuals(
       noteParts.push(t.notificationsServer.orderLineAdjustedNoteReverted(line.productName));
     }
 
-    await db.insert(ledgerEntries).values({
+    note = noteParts.join(" · ");
+    statements.push(db.insert(ledgerEntries).values({
       entryId: genId("led"),
       memberId: line.memberId,
       entryDate: now,
       type: "correction",
       amount: delta.toFixed(2),
       cycleId: line.cycleId,
-      note: noteParts.join(" · "),
+      note,
       createdBy: adminEmail,
       createdAt: now,
-    });
-    correctionAmount = delta;
-
-    if (opts.notify !== false) {
-      const adjustedBody =
-        delta > 0
-          ? t.notificationsServer.orderLineAdjustedBodyRefund
-          : t.notificationsServer.orderLineAdjustedBodyCharge;
-      await dispatchNotification(db, {
-        memberId: line.memberId,
-        memberEmail: line.memberEmail,
-        type: "order_adjusted",
-        title: t.notificationsServer.orderLineAdjustedTitle,
-        cycleTitle: line.cycleTitle,
-        body: adjustedBody(noteParts.join(" · "), formatMoney(Math.abs(delta))),
-        href: `/storico?cycleId=${encodeURIComponent(line.cycleId)}`,
-        facts: [
-          `${delta > 0 ? t.notificationsServer.facts.credited : t.notificationsServer.facts.charged}: ${formatMoney(Math.abs(delta))}`,
-        ],
-      });
+    }));
+  }
+  try {
+    await db.batch([statements[0], ...statements.slice(1)]);
+  } catch (error) {
+    if (error instanceof Error && /22012|division by zero/i.test(error.message)) {
+      return { error: t.errors.closedOrderChanged };
     }
+    throw error;
+  }
+
+  if (correctionAmount !== 0 && opts.notify !== false) {
+    const adjustedBody =
+      delta > 0
+        ? t.notificationsServer.orderLineAdjustedBodyRefund
+        : t.notificationsServer.orderLineAdjustedBodyCharge;
+    await dispatchNotification(db, {
+      memberId: line.memberId,
+      memberEmail: line.memberEmail,
+      type: "order_adjusted",
+      title: t.notificationsServer.orderLineAdjustedTitle,
+      cycleTitle: line.cycleTitle,
+      body: adjustedBody(note, formatMoney(Math.abs(delta))),
+      href: `/storico?cycleId=${encodeURIComponent(line.cycleId)}`,
+      facts: [
+        `${delta > 0 ? t.notificationsServer.facts.credited : t.notificationsServer.facts.charged}: ${formatMoney(Math.abs(delta))}`,
+      ],
+    });
   }
 
   // Recompute the member's effective order total purely for the response.
@@ -1894,16 +1915,6 @@ async function applyOrderLineActuals(
     .from(orders)
     .where(and(eq(orders.cycleId, line.cycleId), eq(orders.memberId, line.memberId)));
   const newOrderTotal = parseFloat(agg?.total ?? "0");
-
-  await writeAudit(db, adminEmail, "order_line_actuals_updated", "order", line.orderLineId, {
-    cycleId: line.cycleId,
-    memberId: line.memberId,
-    prevEffective,
-    newEffective,
-    delta,
-    actualQuantity: newActualQty,
-    actualLineTotal: newActualTotal,
-  });
 
   return { ok: true, newOrderTotal, correctionAmount };
 }
@@ -1946,6 +1957,7 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
     const [cycle] = await db
       .select({
         status: orderCycles.status,
+        completedAt: orderCycles.completedAt,
         title: orderCycles.title,
         shippingMode: orderCycles.shippingMode,
         shippingCostPerMember: orderCycles.shippingCostPerMember,
@@ -1955,7 +1967,7 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
       .where(eq(orderCycles.cycleId, input.cycleId))
       .limit(1);
     if (!cycle) return { error: t.errors.cycleNotFound };
-    if (cycle.status !== "closed") {
+    if (cycle.status !== "closed" || cycle.completedAt) {
       return { error: t.errors.orderEditOnlyAfterClose };
     }
 
@@ -2097,7 +2109,8 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
       );
       const guard = db.execute(
         sql`SELECT 1 / (CASE WHEN
-              (SELECT status FROM order_cycles WHERE cycle_id = ${input.cycleId}) = 'closed'
+              EXISTS (SELECT 1 FROM order_cycles WHERE cycle_id = ${input.cycleId}
+                       AND status = 'closed' AND completed_at IS NULL)
               AND (SELECT coalesce(jsonb_object_agg(order_line_id,
                      jsonb_build_array(quantity, line_total::text, actual_line_total::text)), '{}'::jsonb)
                    FROM orders
@@ -2106,8 +2119,9 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
               AND ${shipping ? shipping.guard : sql`TRUE`}
             THEN 1 ELSE 0 END) AS edit_guard`,
       );
+      const reset = db.update(orderCycles).set({ deliveryVerifiedAt: null }).where(eq(orderCycles.cycleId, input.cycleId));
       try {
-        await db.batch([lock, lockLines, guard, ...statements]);
+        await db.batch([lock, lockLines, guard, ...statements, reset]);
       } catch (e) {
         // 22012 = division_by_zero, i.e. the guard fired.
         if (e instanceof Error && /22012|division by zero/i.test(e.message)) {
@@ -3105,6 +3119,10 @@ async function applyDistintaPreview(
   | { ok: true; affectedMembers: number; appliedShipping: DistintaShippingChange[] }
   | { error: string }
 > {
+  const [cycle] = await db.select({ status: orderCycles.status, completedAt: orderCycles.completedAt })
+    .from(orderCycles).where(eq(orderCycles.cycleId, cycleId));
+  if (!cycle || cycle.status !== "closed" || cycle.completedAt) return { error: t.errors.closedOrderChanged };
+
   const now = new Date();
   const affected = new Set<string>();
   const appliedShipping: DistintaShippingChange[] = [];
@@ -3124,7 +3142,7 @@ async function applyDistintaPreview(
       db,
       adminEmail,
       { orderLineId: c.orderLineId, actualQuantity: null, actualLineTotal: c.newTotal.toFixed(2) },
-      { notify },
+      { notify, expectedTotal: c.oldTotal },
     );
     if ("error" in res) {
       return { error: `Errore su ${c.memberName} · ${c.productName}: ${res.error}` };
@@ -3142,6 +3160,7 @@ async function applyDistintaPreview(
       .select({
         entryId: ledgerEntries.entryId,
         memberId: ledgerEntries.memberId,
+        amount: ledgerEntries.amount,
       })
       .from(ledgerEntries)
       .where(
@@ -3151,26 +3170,26 @@ async function applyDistintaPreview(
           liveLedger,
         ),
       );
-    const existingByMember = new Map(existing.map((e) => [e.memberId, e.entryId]));
+    const existingByMember = new Map(existing.map((e) => [e.memberId, e]));
+    const shippingStatements: BatchItem<"pg">[] = [];
 
     for (const s of preview.shippingChanges) {
       const newAmount = -s.newShipping; // ledger stores it as negative charge
       const prev = existingByMember.get(s.memberId);
+      if (Math.round(-Number(prev?.amount ?? 0) * 100) !== Math.round(s.oldShipping * 100)) {
+        return { error: t.errors.closedOrderChanged };
+      }
       if (prev) {
-        // Append-only: the share is reversed and posted again with the
-        // supplier's figure (nothing posted again when it is zero).
-        const reversed = await reverseEntry(db, {
-          entryId: prev,
+        shippingStatements.push(db.execute(reverseEntrySql({
+          entryId: prev.entryId,
           note: t.ledger.shippingFromSupplier,
           by: adminEmail,
           ...(s.newShipping > 0 && {
             replacement: { amount: newAmount.toFixed(2), note: t.ledger.shippingFromSupplier },
           }),
-        });
-        // Another import got there first: its figure stands, nothing to report here.
-        if (!reversed) continue;
+        })));
       } else if (s.newShipping > 0) {
-        await db.insert(ledgerEntries).values({
+        shippingStatements.push(db.insert(ledgerEntries).values({
           entryId: genId("led"),
           memberId: s.memberId,
           entryDate: now,
@@ -3180,7 +3199,7 @@ async function applyDistintaPreview(
           note: t.ledger.shippingFromSupplier,
           createdBy: adminEmail,
           createdAt: now,
-        });
+        }));
       }
       affected.add(s.memberId);
       appliedShipping.push(s);
@@ -3190,10 +3209,26 @@ async function applyDistintaPreview(
       });
     }
 
-    await db
-      .update(orderCycles)
-      .set({ shippingMode: "manual" })
+    const lock = db.execute(sql`SELECT 1 FROM order_cycles WHERE cycle_id = ${cycleId} FOR UPDATE`);
+    const guard = db.execute(sql`
+      SELECT 1 / CASE WHEN EXISTS (
+        SELECT 1 FROM order_cycles WHERE cycle_id = ${cycleId} AND status = 'closed' AND completed_at IS NULL
+      ) AND (
+        SELECT coalesce(jsonb_object_agg(entry_id, amount::text), '{}'::jsonb) FROM ledger_entries
+        WHERE cycle_id = ${cycleId} AND type = 'shipping_charge' AND ${liveLedger}
+      ) = ${shippingRowsSnapshot(existing)}::jsonb THEN 1 ELSE 0 END AS distinta_shipping_guard
+    `);
+    const save = db.update(orderCycles)
+      .set({ shippingMode: "manual", deliveryVerifiedAt: null })
       .where(eq(orderCycles.cycleId, cycleId));
+    try {
+      await db.batch([lock, guard, ...shippingStatements, save]);
+    } catch (error) {
+      if (error instanceof Error && /22012|division by zero/i.test(error.message)) {
+        return { error: t.errors.closedOrderChanged };
+      }
+      throw error;
+    }
   }
 
   // 3) Per-member roll-up notification (one extra notification on top of
