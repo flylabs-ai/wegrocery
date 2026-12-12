@@ -17,7 +17,7 @@ FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.
 
 ## Waiting on `staging` for the next release
 
-Nothing yet.
+- Prepared for staging. Phone alerts require each recipient's effective App preference when booked and when the queue processes them. The account holder's draft-reminder push is still booked atomically with the reservation. Pending jobs that fail the App check are skipped. The saved Phone choice takes effect again when App is turned back on. No migration.
 
 ## In 1.63.1
 

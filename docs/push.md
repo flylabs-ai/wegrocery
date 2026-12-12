@@ -28,16 +28,21 @@ Keep the segregated instance's database and VAPID keys separate.
 
 Two kinds of push share one queue (`push_deliveries`):
 
-- the draft reminder, booked by the reminder cron;
+- the account holder's draft reminder, booked by the reminder cron;
 - the **Telefono** channel of the four notification groups (payments, order
   to confirm, cycles, pickup): each in-app notice is followed by a push to the
-  devices of the account holder who left that group on for the phone
+  devices of the person who left that group on for the phone
   (`push_consents`, one row per person and group; linking a device writes the
-  missing rows as "on" once). The **App** channel must be on too. The push is
+  missing rows as "on" once). The push is
   booked with the notice (`lib/push/notification-queue.ts`), sent after the
   response and retried by `/api/cron/push-deliveries`; it is dropped after 12
   hours or once the notice is read in the app. Money notices carry no
   amounts on the lock screen.
+
+For both kinds, the person's **App** channel must be on at booking and when
+the queue checks the job for delivery. The queue marks ineligible jobs as
+skipped. Turning App back on restores the effect of the saved Phone choice
+for future alerts.
 
 "Invia una notifica di prova" in Profile → Notifications sends one test push
 to the person's own devices, at most one a minute (`lib/push/test-send.ts`).
@@ -93,5 +98,5 @@ written once per person of the account's family (`getFamilyRecipients` in
 `lib/notifications/dispatch.ts`), each with that person's own App, Email and
 Phone choices; admin-only notices (unknown types) stay with the account
 holder. The holder's draft-reminder push keeps its own booking
-(`bookDraftReminderPushes`); a relative's rides on their notice. A person who joined a family saves their own preferences and reads only
+(`bookDraftReminderPushes`); a relative's rides on their notice. Before sending a reminder, both paths require an open cycle with more than an hour left, an outstanding draft for the holder and no pending order payment. A person who joined a family saves their own preferences and reads only
 their own notices (`notificationOwners`).

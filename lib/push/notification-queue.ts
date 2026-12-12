@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { after } from "next/server";
 import type { getDb } from "@/lib/db/client";
 import { categoryForType } from "@/lib/notifications/categories";
+import { getResolvedPreferences } from "@/lib/notifications/preferences";
 import { reportError } from "@/lib/observability";
 import { DRAFT_REMINDER_EVENT } from "./queue";
 import { runPushQueue } from "./queue-runtime";
@@ -9,9 +10,9 @@ import { runPushQueue } from "./queue-runtime";
 // The "Telefono" channel of the notification groups. A push is the same
 // message as the in-app notice it follows (notifications row), booked in the
 // queue of lib/push/queue.ts for each device of the person who got the notice
-// and who left that group on for the phone. The draft reminder keeps its own
-// booking (it needs no notice row): its type is left out here.
-// Nothing here reads or writes orders, the ledger, Stripe or preferences.
+// and who left that group's App and Phone channels on. The holder's draft
+// reminder keeps its own booking, and a relative's follows their notice.
+// Nothing here changes orders, the ledger, payments or preferences.
 
 type Db = ReturnType<typeof getDb>;
 
@@ -26,10 +27,12 @@ export type PushableNotice = { notificationId: string; memberId: string; type: s
 /** Books the jobs for these notices. Returns how many were booked; 0 without a push channel. */
 export async function bookNotificationPushes(db: Db, notices: ReadonlyArray<PushableNotice>, now: Date = new Date()): Promise<number> {
   if (!process.env.VAPID_PUBLIC_KEY?.trim()) return 0;
-  const rows = notices.flatMap((notice) => {
+  const candidates = notices.flatMap((notice) => {
     const category = categoryForType(notice.type);
     return category ? [{ ...notice, category }] : [];
   });
+  const preferences = await getResolvedPreferences(db, candidates.map((row) => row.memberId));
+  const rows = candidates.filter((row) => preferences.get(row.memberId)![row.category].app);
   if (rows.length === 0) return 0;
   const booked = await db.execute(sql`
     INSERT INTO push_deliveries (event_key, subscription_id, status, not_before, expires_at, created_at, updated_at)

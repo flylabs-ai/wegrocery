@@ -624,7 +624,7 @@ export const it = {
       channelApp: "App",
       channelEmail: "Email",
       channelPhone: "Telefono",
-      phoneHint: "«Telefono» arriva solo se anche «App» è attiva e hai collegato un dispositivo qui sotto. Gli avvisi sul saldo non mostrano importi sullo schermo bloccato.",
+      phoneHint: "Per ricevere gli avvisi sul telefono, attiva «App» e collega un dispositivo qui sotto. Riattivando «App» ritrovi la scelta salvata per «Telefono». Gli avvisi sul saldo non mostrano importi sullo schermo bloccato.",
       saved: "Preferenze aggiornate",
       error: "Impossibile salvare le preferenze",
       categories: {

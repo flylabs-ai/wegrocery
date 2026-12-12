@@ -108,7 +108,7 @@ const TYPE_TO_CATEGORY: Record<string, NotificationCategory> = {
 };
 
 export function categoryForType(type: string): NotificationCategory | null {
-  return TYPE_TO_CATEGORY[type] ?? null;
+  return Object.hasOwn(TYPE_TO_CATEGORY, type) ? TYPE_TO_CATEGORY[type] : null;
 }
 
 export function isNotificationCategory(value: string): value is NotificationCategory {

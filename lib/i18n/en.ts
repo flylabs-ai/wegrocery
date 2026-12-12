@@ -624,7 +624,7 @@ export const en: Strings = {
       channelApp: "App",
       channelEmail: "Email",
       channelPhone: "Phone",
-      phoneHint: "“Phone” only arrives if “App” is on too and you linked a device below. Balance notices show no amounts on the lock screen.",
+      phoneHint: "Phone alerts require App to be on and a device linked below. Turning App back on restores your saved Phone choice. Balance notices show no amounts on the lock screen.",
       saved: "Preferences updated",
       error: "Couldn't save preferences",
       categories: {
