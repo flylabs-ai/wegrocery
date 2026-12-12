@@ -45,6 +45,8 @@ function textPairs(mode: "light" | "dark"): [string, string, string][] {
   add("--accent-text", [...surfaces, "--accent-bg"]);
   add("--destructive", [...surfaces, "--danger-bg"]);
   add("--success", [...surfaces, "--success-bg"]);
+  add("--warning-text", ["--warning-bg"]);
+  add("--collected", ["--collected-bg"]);
   // Warning is a fill in the dark theme (white text on it); text only in light.
   if (mode === "light") add("--warning", [...surfaces, "--warning-bg"]);
   out.push(["--primary-foreground", "--primary", "text on the primary fill"]);

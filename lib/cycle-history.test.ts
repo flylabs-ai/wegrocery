@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   buildCycleHistory,
   historyBadge,
-  historyBadgeVariant,
   type CycleHistoryEntry,
   type HistoryLedgerRow,
   type HistoryLineRow,
@@ -312,18 +311,5 @@ describe("buildCycleHistory: cost and card timeline", () => {
     );
     expect(entry.cost).toBe(6);
     expect(entry.paid - entry.refunded - entry.cost).toBeCloseTo(entry.net, 2);
-  });
-});
-
-describe("historyBadgeVariant", () => {
-  it.each([
-    ["open", "success"],
-    ["closed", "destructive"],
-    ["cancelled", "destructive"],
-    ["toPickUp", "warning"],
-    ["pickedUp", "accent"],
-    ["done", "default"],
-  ] as const)("maps %s to %s", (badge, variant) => {
-    expect(historyBadgeVariant(badge)).toBe(variant);
   });
 });

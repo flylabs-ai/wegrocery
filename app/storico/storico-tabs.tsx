@@ -1,13 +1,13 @@
 "use client";
 
 import { EmptyIcon } from "@/components/ui-icon";
-import { Badge } from "@/components/ui/badge";
+import { CycleStatusBadge } from "@/components/cycle-status-badge";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { t } from "@/lib/i18n";
 import { formatDateTime, formatNumber, formatSignedMoney } from "@/lib/i18n/format";
 import { formatDate, formatEur, memberProductEmoji } from "@/lib/utils";
-import { historyBadgeVariant, type CycleHistoryEntry, type HistoryBadge } from "@/lib/cycle-history";
+import type { CycleHistoryEntry, HistoryBadge } from "@/lib/cycle-history";
 import { BalanceSummary } from "@/components/balance/balance-summary";
 import { foldCardCorrections, memberMovementView } from "@/lib/member-movement";
 import { MovementRow } from "@/components/movement-row";
@@ -184,7 +184,7 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
                           .join(" · ")}
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
                       {/* Not charged yet: what the order costs, muted and unsigned
                           until the close moves the balance. */}
                       <span
@@ -194,9 +194,9 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
                       >
                         {o.charged ? formatEur(o.cost) : formatEur(o.productsTotal)}
                       </span>
-                      <Badge variant={historyBadgeVariant(o.badge)}>
+                      <CycleStatusBadge status={o.badge}>
                         {t.history[o.badge]}
-                      </Badge>
+                      </CycleStatusBadge>
                     </div>
                   </button>
                 </div>

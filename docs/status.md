@@ -17,7 +17,7 @@ FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, chan
 
 ## Waiting on `staging` for the next release
 
-Nothing yet.
+History distinguishes pickup states and uses the same open, closed and cancelled badges as Admin → Cycle. No migration.
 
 ## In 1.63.0
 
