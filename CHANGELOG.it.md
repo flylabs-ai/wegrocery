@@ -30,6 +30,9 @@ dettagli tecnici", la release su GitHub la tiene.
 ### Risolto
 - 🏷️ **Gli stati degli ordini si distinguono meglio.** In Storico e in Admin i cicli aperti sono verdi e quelli chiusi rossi. In Storico gli ordini da ritirare sono color ambra e quelli ritirati blu.
 
+### Modificato
+- 🔔 **Il Profilo è più riconoscibile.** Nella sidebar ampia compare anche il tuo nome e un pallino sul Profilo segnala un riepilogo mensile da leggere. Notifiche e Profilo restano in fondo alla sidebar; sul telefono campanella e iniziali restano nell’intestazione.
+
 ## [1.63.0] - 2026-12-11
 
 *Notifiche per ogni persona della famiglia, più brevi e raggruppate per giorno o per ciclo.*

@@ -29,6 +29,9 @@ A bullet that only matters to whoever hosts, runs or develops the app
 ### Fixed
 - 🏷️ **Order statuses are easier to tell apart.** History and Admin use green for open cycles and red for closed ones. In History, amber means you still need to pick up your order and blue means you collected it.
 
+### Changed
+- 🔔 **Your Profile is easier to spot.** The wide sidebar now shows your name, and a dot on Profile marks an unread monthly digest. Notifications and Profile stay at the bottom of the rail and sidebar; on phones the bell and initials stay in the header.
+
 ## [1.63.0] - 2026-12-11
 
 *Notifications for each person of a family, shorter and grouped by day or cycle.*
