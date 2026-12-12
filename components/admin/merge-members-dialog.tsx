@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { Sheet, SheetActions } from "@/components/app-ui/sheet";
 import { Button } from "@/components/ui/button";
 import { adminMergeMembers, previewMemberMerge, type MergePreview } from "@/lib/actions/admin-members";
@@ -33,42 +33,39 @@ export function MergeMembersDialog({
   const [survivor, setSurvivor] = useState<PickerMember | null>(() => byId(survivorId));
   // undefined = the server's default choice.
   const [alias, setAlias] = useState<string | null | undefined>(undefined);
-  const [preview, setPreview] = useState<MergePreview | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [isPending, startTransition] = useTransition();
   const m = t.admin.members.merge;
 
   const survivorKey = survivor?.memberId;
   const absorbedKey = absorbed?.memberId;
-  const canLoadPreview = hasMergePreviewSelection(open, survivorKey, absorbedKey);
+  const request = useMemo(() => {
+    if (!hasMergePreviewSelection(open, survivorKey, absorbedKey) || !survivorKey || !absorbedKey) return null;
+    return { survivorKey, absorbedKey, alias };
+  }, [open, survivorKey, absorbedKey, alias]);
+  const [response, setResponse] = useState<{
+    request: NonNullable<typeof request>;
+    preview: MergePreview | null;
+    error: string | null;
+  } | null>(null);
+  const current = response?.request === request ? response : null;
+  const loading = !!request && !current;
+  const preview = current?.preview;
+  const error = current?.error;
+
   useEffect(() => {
+    if (!request) return;
     let cancelled = false;
-    queueMicrotask(() => {
-      if (cancelled) return;
-      if (!canLoadPreview || !survivorKey || !absorbedKey) {
-        setPreview(null);
-        setError(null);
-        return;
-      }
-      setLoading(true);
-      previewMemberMerge(survivorKey, absorbedKey, alias)
-        .then((result) => {
-          if (cancelled) return;
-          setPreview(result.preview ?? null);
-          setError(result.error ?? null);
-        })
-        .catch(() => {
-          if (!cancelled) setError(t.admin.common.error);
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
-        });
-    });
+    previewMemberMerge(request.survivorKey, request.absorbedKey, request.alias)
+      .then((result) => {
+        if (!cancelled) setResponse({ request, preview: result.preview ?? null, error: result.error ?? null });
+      })
+      .catch(() => {
+        if (!cancelled) setResponse({ request, preview: null, error: t.admin.common.error });
+      });
     return () => {
       cancelled = true;
     };
-  }, [canLoadPreview, survivorKey, absorbedKey, alias]);
+  }, [request]);
 
   function swap() {
     setAlias(undefined);
