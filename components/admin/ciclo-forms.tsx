@@ -1357,10 +1357,9 @@ export function CycleProductPicker({
   const [, startTransition] = useTransition();
 
   // Load current products in cycle
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await adminGetCycleProducts(cycleId);
+  const loadProducts = useCallback((signal?: AbortSignal) => {
+    return adminGetCycleProducts(cycleId).then(async (data) => {
+      if (signal?.aborted) return;
       if ("error" in data) {
         toast.error(data.error);
         return;
@@ -1372,28 +1371,31 @@ export function CycleProductPicker({
       setLoadCount((n) => n + 1);
       if (selectedSupplierId) {
         const cat = await adminGetCatalogBySupplier(selectedSupplierId);
+        if (signal?.aborted) return;
         if ("error" in cat) {
           toast.error(cat.error);
           return;
         }
         setCatalog(cat as CatalogProductItem[]);
       }
-    } catch {
+    }).catch(() => {
+      if (signal?.aborted) return;
       toast.error(t.admin.products.errorLoadingProducts);
-    } finally {
-      setLoading(false);
-    }
+    }).finally(() => {
+      if (!signal?.aborted) setLoading(false);
+    });
   }, [cycleId, selectedSupplierId]);
 
   useEffect(() => {
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) void refresh();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [refresh]);
+    const controller = new AbortController();
+    void loadProducts(controller.signal);
+    return () => controller.abort();
+  }, [loadProducts]);
+
+  function refresh() {
+    setLoading(true);
+    return loadProducts();
+  }
 
   function handleAdd(catalogProductId: string) {
     startTransition(async () => {
@@ -1546,7 +1548,10 @@ export function CycleProductPicker({
         <h4 className="mb-3 text-[13px] font-bold text-foreground">{t.admin.products.addFromCatalog}</h4>
         <NativeSelect
           value={selectedSupplierId}
-          onChange={(e) => setSelectedSupplierId(e.target.value)}
+          onChange={(e) => {
+            setLoading(true);
+            setSelectedSupplierId(e.target.value);
+          }}
           wrapperClassName="mb-4"
         >
           <option value="">{t.admin.products.selectSupplierOption}</option>
