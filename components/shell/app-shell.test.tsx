@@ -36,4 +36,10 @@ describe("AppShell", () => {
     const html = renderToStaticMarkup(<AppShell items={items} pathname="/" labels={labels} moreContent={null}>Body</AppShell>);
     expect(html).not.toContain('aria-haspopup="dialog"');
   });
+  it("draws the account anchors in the phone header and the sidebar foot when the app passes them (1.2)", () => {
+    const account = { notifications: { href: "/inbox", label: "Inbox", count: 2 }, profile: { href: "/me", label: "Profile", initials: "AB" } };
+    const html = renderToStaticMarkup(<AppShell items={items} pathname="/" labels={labels} account={account}>Body</AppShell>);
+    expect(html.match(/href="\/inbox"/g)).toHaveLength(2); expect(html.match(/href="\/me"/g)).toHaveLength(2);
+    expect(html).toContain("data-account-footer"); expect(html).not.toContain('aria-haspopup="dialog"');
+  });
 });

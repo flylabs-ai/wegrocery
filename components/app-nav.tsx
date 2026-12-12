@@ -1,20 +1,17 @@
 "use client";
 
-import { Bell } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { NavIcon } from "@/components/nav-icon";
-import { isNotificationsPath, isProfilePath, visibleNavItems } from "@/components/nav-items";
-import { NotificationBell } from "@/components/notification-bell";
-import { ProfileAvatar } from "@/components/profile/profile-avatar";
+import { visibleNavItems } from "@/components/nav-items";
 import { AppShell } from "@/components/shell/app-shell";
 import type { NavItem } from "@/components/shell/nav";
 import { cn, focusClass } from "@/components/ui/cn";
 import { ADMIN_GUIDE_HREF, adminHref, adminSectionsFor } from "@/lib/admin/nav";
 import { t } from "@/lib/i18n";
-import { initials } from "@/lib/profile/summary";
+import { initials } from "@/components/shell/account";
 import { refreshAllowed } from "@/lib/ui/refresh";
 import type { AdminAccess } from "@/lib/roles";
 
@@ -26,17 +23,17 @@ type AppNavProps = {
   appName: string;
   logoUrl: string;
   showName: boolean;
+  unseenNews: boolean;
   children: ReactNode;
 };
 
 /**
- * WeGrocery's navigation on the FlyLabs Kit shell 1.1: bottom bar on phones,
+ * WeGrocery's navigation on the FlyLabs Kit shell 1.2: bottom bar on phones,
  * rail on tablets, sidebar from lg with Admin's sections under Admin. The
- * header keeps the group's logo, the bell and the avatar; the sidebar keeps
- * Notifications and Profile at the bottom. A tap on the current item goes back
- * to the top with fresh data, except on the order page.
+ * shell draws the group's account anchors from serializable data. A tap on the
+ * current item goes back to the top with fresh data, except on the order page.
  */
-export function AppNav({ admin, unreadCount, name, email, appName, logoUrl, showName, children }: AppNavProps) {
+export function AppNav({ admin, unreadCount, name, email, appName, logoUrl, showName, unseenNews, children }: AppNavProps) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const router = useRouter();
@@ -74,15 +71,6 @@ export function AppNav({ admin, unreadCount, name, email, appName, logoUrl, show
     </Link>
   );
 
-  const footerLink = (active: boolean) =>
-    cn(
-      "flex min-h-(--control-h) flex-col items-center justify-center gap-1 rounded-(--control-radius) px-1 py-2 text-xs pointer-coarse:min-h-11 lg:flex-row lg:justify-start lg:gap-2 lg:px-3 lg:text-sm",
-      focusClass,
-      active ? "bg-secondary text-primary-text" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
-    );
-  const bellCurrent = isNotificationsPath(pathname);
-  const profileCurrent = isProfilePath(pathname);
-
   return (
     <AppShell
       items={items}
@@ -95,38 +83,23 @@ export function AppNav({ admin, unreadCount, name, email, appName, logoUrl, show
       // The header's own 0.75rem below the status bar, plus room for iOS's
       // fade in the installed iPhone app (--standalone-top, app/globals.css).
       classNames={{ header: "pt-[calc(env(safe-area-inset-top)+0.75rem+var(--standalone-top,0px))]" }}
-      actions={
-        <>
-          <NotificationBell unreadCount={unreadCount} />
-          <ProfileAvatar name={name} email={email} />
-        </>
-      }
-      sidebarFooter={
-        <div className="flex flex-col gap-1 border-t border-border pt-3">
-          <Link
-            href="/notifiche"
-            aria-current={bellCurrent ? "page" : undefined}
-            aria-label={unreadCount > 0 ? t.notifications.unreadCountLabel(unreadCount) : t.notifications.title}
-            className={footerLink(bellCurrent)}
-          >
-            <span className="relative">
-              <Bell aria-hidden className="size-5" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-0.75 text-label leading-none font-bold text-danger-foreground tabular-nums">
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
-              )}
-            </span>
-            <span>{t.notifications.title}</span>
-          </Link>
-          <Link href="/profilo" aria-current={profileCurrent ? "page" : undefined} className={footerLink(profileCurrent)}>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-label font-black tracking-tight text-primary-foreground">
-              {initials(name, email)}
-            </span>
-            <span className="max-w-full truncate">{t.profile.title}</span>
-          </Link>
-        </div>
-      }
+      account={{
+        notifications: {
+          href: "/notifiche",
+          label: t.notifications.title,
+          ariaLabel: unreadCount > 0 ? t.notifications.unreadCountLabel(unreadCount) : t.notifications.title,
+          count: unreadCount,
+        },
+        profile: {
+          href: "/profilo",
+          label: t.profile.title,
+          ariaLabel: t.profile.title,
+          initials: initials(name, email),
+          name,
+          news: unseenNews,
+          match: ["/famiglia"],
+        },
+      }}
       onReselect={() => {
         if (!refreshAllowed(pathname)) return;
         window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

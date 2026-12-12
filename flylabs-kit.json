@@ -1,7 +1,7 @@
 {
   "app": "wegrocery",
   "profile": "white-label",
-  "kit": "0.26",
+  "kit": "0.30",
   "modules": {
     "auth": {
       "version": "1.0.1",
@@ -33,7 +33,7 @@
       "path": "lib/pwa"
     },
     "shell": {
-      "version": "1.1",
+      "version": "1.2",
       "path": "components/shell"
     },
     "sicurezza": {
@@ -65,13 +65,13 @@
     "changelog/news-view.tsx": "Adattato come changelog-view.tsx: testi in lib/i18n (chiavi changelog.*), token dell'app (scostamento 2.2), icone UiIcon ed emoji al posto di lucide (scostamento 2.7), interruttore IT/EN",
     "changelog/badge": "Il pallino Novità sta sulla riga Novità del Profilo (SettingsRow badge), non nel menu: nel menu la voce Novità non c'è",
     "email/send.ts": "sendMailBatch non usa sendEmail: trasporto batch di Resend a blocchi di 100 con resolveOutboundBatch, come previsto dal modulo",
-    "email/unsubscribe.ts": "Confronto della firma con timingSafeEqualString del modulo sicurezza (lib/security/secrets.ts) invece di timingSafeEqual di Node, come in tutta l'app; stesso comportamento",
+    "email/unsubscribe.ts": "Use the app-wide constant-time string comparison helper from lib/security/secrets.ts; preserves the kit signature validation and keeps security comparisons on the shared helper.",
     "pagamenti/events.test.ts": "Non copiato: la prova usa pg e PostgreSQL 17 locale; il registro è provato su Neon da lib/payments/webhook-receive.integration.test.ts e test/int/migration-0056",
-    "pagamenti/signature.ts": "Confronto della firma Stripe con timingSafeEqualString del modulo sicurezza (lib/security/secrets.ts) invece di timingSafeEqual di Node, come in tutta l'app; stesso comportamento",
-    "pwa/icons.ts": "Keep the existing local logo filename handling, including backslashes, to preserve icon rendering during adoption",
-    "shell/app-nav": "Wrapper dell'app in components/app-nav.tsx: voci da nav-items con le sezioni Admin come sottovoci, logo, campanella e avatar in header, Notifiche e Profilo in fondo alla sidebar, onReselect che torna in cima e aggiorna (non sulla pagina ordine); la shell non usa più la cornice a 480 px su sm",
-    "tema/theme-choice.tsx": "Symlink to the existing profile theme row, used with the app theme action.",
-    "tema/theme.ts": "Symlink to the existing app theme contract and wegrocery_theme cookie.",
+    "pagamenti/signature.ts": "Use the app-wide constant-time string comparison helper from lib/security/secrets.ts; preserves Stripe signature validation and keeps security comparisons on the shared helper.",
+    "pwa/icons.ts": "Preserve the app’s maskable 192px icon and its handling of local logo paths containing backslashes; changing either would alter the installed app icon set or logo resolution.",
+    "shell/app-nav": "Wrapper WeGrocery in components/app-nav.tsx: voci e sezioni Admin da nav-items, brand del gruppo, e dati serializzabili della persona (conteggio notifiche, iniziali, riepilogo non letto e alias /famiglia) passati al prop account di shell 1.2; conserva la safe area iOS in modalità installata e onReselect, che torna in cima e aggiorna salvo nella pagina Ordine. Ruoli, rotte, etichette e controlli restano nell'app.",
+    "tema/theme-choice.tsx": "Symlink to components/profile/theme-row.tsx: the Profile theme row uses WeGrocery’s localized labels and app server action while preserving its placement, immediate update and cookie write.",
+    "tema/theme.ts": "Symlink to lib/theme.ts to retain the app-specific wegrocery_theme cookie contract; theme actions and viewport colors are wired through app/theme-actions.ts and app/layout.tsx.",
     "templates/backup": "Origine del template: nomi dei file gas-backup-*, invarianti del denaro dopo il dump e controlli rclone propri",
     "templates/dependabot": "Better Auth in ignore (aggiornato a mano, Playbook 1.5) e gruppi minor/patch e major separati",
     "templates/deploy-health": "Origine del template: chiave di bypass a parte per la demo",
@@ -83,7 +83,7 @@
     "pwa/sw.js": "The app configures the public bootstrap with offline-v1, existing notification fallback, same-origin destinations, icons and opening marker.",
     "pwa/bridge": "The app adapter provides Next.js routing, persistent toast, localized strings and usage counters.",
     "web-push/adapters": "WeGrocery retains device labels and browser lifecycle, environment and pilot policy, app payloads, logging, outcome counters and queue behavior.",
-    "tema/tokens.ts": "Preserve the existing dark FlyLabs signature colour during the PWA-only alignment.",
+    "tema/tokens.ts": "Keep the dark-mode FlyLabs signature color #a5a8f7, which the app checks in its token tests for white-label themes.",
     "pwa/sw-core.js": "Canonical module path points to the byte-identical core served from public/sw-core.js."
   },
   "notAdopted": {

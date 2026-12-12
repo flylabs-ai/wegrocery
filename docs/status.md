@@ -13,13 +13,14 @@ Last updated: 2026-12-12 (version 1.63.0).
 | Example brand installation | 1.63.0 | up to `0059` (migrates on build) |
 | Staging (`staging`) | 1.63.0 | up to `0059` (Neon branch `staging`) |
 
-FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
+FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.json`): modules auth, changelog 2.2, console, email 2.2, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell 1.2, sicurezza, tema, ui 1.1.2 and web-push adopted. `guardia` remains deferred: it is outside W7, and the existing monitoring workflows stay as configured.
 
 ## Waiting on `staging` for the next release
 
 React Hooks lint checks state updates in effects again (#199, PR #551). No migration.
 
 History distinguishes pickup states and uses the same open, closed and cancelled badges as Admin → Cycle. No migration.
+- FlyLabs Kit 0.30 alignment: shell 1.2 account anchors and the unread-digest dot. No migration or changes to payment, order, login, PWA or push contracts.
 
 ## In 1.63.0
 
