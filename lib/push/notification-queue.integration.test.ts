@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { getDb } from "@/lib/db/client";
 import { dispatchNotification, dispatchWithBodies } from "@/lib/notifications/dispatch";
 import { describeDb, makeScope } from "@/test/int/fixtures";
-import { seedPushConsents } from "./consents";
+import { seedPushConsents, PUSH_DETAILS_PREFERENCE } from "./consents";
 import { bookNotificationPushes, notificationEventKey } from "./notification-queue";
 import { processPushQueue, type QueueDeps } from "./queue";
 import { sendTestPush } from "./test-send";
@@ -154,7 +154,10 @@ describeDb("notification pushes (Telefono channel)", () => {
     const { value, send, notificationPayload } = deps();
     expect(await processPushQueue(getDb(), now, value)).toMatchObject({ claimed: 3, accepted: 1, skipped: 2 });
     expect(send).toHaveBeenCalledTimes(1);
-    expect(notificationPayload).toHaveBeenCalledWith({ eventKey: notificationEventKey(fresh), type: "cycle_opened", title: "Nuovo ciclo", href: "/ordine" });
+    expect(notificationPayload).toHaveBeenCalledWith({
+      eventKey: notificationEventKey(fresh), title: "Nuovo ciclo", body: "Dettagli del ciclo",
+      href: "/ordine", cycleTitle: null, showDetails: true,
+    });
     const byKey = Object.fromEntries((await jobs()).map((row) => [row.event_key, row.status]));
     expect(byKey).toEqual({
       [notificationEventKey(fresh)]: "accepted",
@@ -162,6 +165,25 @@ describeDb("notification pushes (Telefono channel)", () => {
       [notificationEventKey(withdrawn)]: "skipped",
     });
     expect(phone).toBeTruthy();
+  });
+
+  it("passes the cycle and the current lock-screen preference when the queue delivers", async () => {
+    await device(scope.memberId, "details");
+    await consent(scope.memberId, "cycles", true);
+    const id = await notice("details");
+    const { cycleId } = await scope.createCycle("detail");
+    const href = `/ordine?cycleId=${cycleId}`;
+    await sql`UPDATE order_cycles SET title = 'Farine' WHERE cycle_id = ${cycleId}`;
+    await sql`UPDATE notifications SET cycle_id = ${cycleId}, href = ${href} WHERE notification_id = ${id}`;
+    expect(await bookNotificationPushes(getDb(), [{ notificationId: id, memberId: scope.memberId, type: "cycle_opened" }], now)).toBe(1);
+    await consent(scope.memberId, PUSH_DETAILS_PREFERENCE, false);
+
+    const { value, notificationPayload } = deps();
+    expect(await processPushQueue(getDb(), now, value)).toMatchObject({ accepted: 1, skipped: 0 });
+    expect(notificationPayload).toHaveBeenCalledWith({
+      eventKey: notificationEventKey(id), title: "Nuovo ciclo", body: "Dettagli del ciclo",
+      href, cycleTitle: "Farine", showDetails: false,
+    });
   });
 
   it("never sends a notice to a device that belongs to someone else", async () => {

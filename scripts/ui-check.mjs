@@ -41,7 +41,7 @@ const L = {
   editOrder: /^(✎ )?(Edit order|Modifica( l'ordine)?)$/i,
   // "Add <name>" on a product at 0, not "Add one: <name>".
   add: /^(Add|Aggiungi) (?!one:|uno:)/,
-  closeCycle: /^(Close cycle|Chiudi ciclo)/i,
+  closeCycle: /^(Close orders|Chiudi ordini|Close cycle|Chiudi ciclo)/i,
 };
 
 const failures = [];

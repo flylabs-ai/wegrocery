@@ -25,7 +25,10 @@ import { formatDeadline, formatLongDay } from "@/lib/i18n/deadline";
 import { adminHref } from "@/lib/admin/nav";
 import { CYCLE_VIEW_LABELS, cycleViews, defaultCycleId, resolveCycleView, settlementCandidate, settlementPending, supplierOrderReady, viewsFor, type CycleView } from "@/lib/admin/cycle-views";
 import { CycleTodo } from "./cycle-todo";
-import { TASK_WINDOW_DAYS, cycleTasks } from "@/lib/admin/cycle-phase";
+import { BulkCompletion, Completion, ExternalOrder, type DeliveryReview } from "./cycle-completion";
+import { DeliveryAdjustments } from "./delivery-adjustments";
+import { completionText as copy } from "@/lib/i18n/cycle-completion";
+import { cycleTasks } from "@/lib/admin/cycle-phase";
 import { findDuplicatePairs } from "@/lib/members/duplicates";
 import { managesCycle } from "@/lib/auth/manager";
 import { ACCESS_LEVELS, type Role } from "@/lib/roles";
@@ -99,6 +102,8 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
       title: c.title,
       supplierName: c.supplierName,
       status: c.status,
+      phaseLabel: phaseLabel(c, now),
+      inDelivery: c.status === "closed" && !c.completedAt && !c.deliveryLegacy,
       perOrder: c.paymentMode === "per_order",
       toSettle: settle != null,
       settle,
@@ -106,17 +111,9 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
     };
   });
 
-  // "Da fare ora": open cycles, cycles closed lately, card cycles to settle.
-  const windowStart = now.getTime() - TASK_WINDOW_DAYS * 86_400_000;
-  const inScope = cycles.filter(
-    (c) =>
-      c.status === "open" ||
-      c.status === "planned" ||
-      (c.closedAt != null && c.closedAt.getTime() >= windowStart) ||
-      settlementPending(settleStates.get(c.cycleId) ?? null),
-  );
+  const inScope = cycles.filter(c => c.status !== "cancelled" || settleStates.has(c.cycleId));
   const [taskFacts, refunds, allMembers, dismissed] = await Promise.all([
-    getCycleTaskFacts(inScope.map((c) => c.cycleId)),
+    getCycleTaskFacts(inScope.filter(c => !c.completedAt).map(c => c.cycleId)),
     // Cassa and Soci are the admins': a referent gets neither nudge.
     referent ? 0 : getRequestedRefundCount(),
     referent ? [] : getAllMembers(),
@@ -134,7 +131,10 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
         orderCloseAt: c.orderCloseAt,
         closedAt: c.closedAt,
         orderMembers: f?.orderMembers ?? 0,
-        supplierSent: f?.supplierSent ?? false,
+        verified: !!c.deliveryVerifiedAt,
+        completed: !!c.completedAt,
+        legacy: c.deliveryLegacy,
+        supplierSent: !!c.supplierExternalAt || !!f?.supplierSent,
         adjusted: f?.adjusted ?? false,
         settlementPending: settlementPending(settleStates.get(c.cycleId) ?? null),
         pickupDate: c.pickupDate,
@@ -145,6 +145,15 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
     now,
     autoOpen,
   );
+  function review(c: FullCycle): DeliveryReview {
+    const facts = taskFacts.get(c.cycleId);
+    return {
+      id: c.cycleId, revision: c.revision, title: c.title,
+      members: facts?.orderMembers ?? 0, marks: facts?.pickedUp ?? 0,
+      adjusted: !!facts?.adjusted, verified: !!c.deliveryVerifiedAt,
+    };
+  }
+  const historical = cycles.filter(c => c.status === "closed" && c.deliveryLegacy && !c.completedAt).map(review);
   // As in Soci: a person who joined a family is not a duplicate of anyone.
   const duplicates = findDuplicatePairs(
     allMembers.filter((m) => !m.householdOf),
@@ -168,8 +177,9 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
         </aside>
         <div className="min-w-0">
           {!creating && <CycleTodo tasks={tasks} refunds={refunds} duplicates={duplicates} />}
+          {!creating && <BulkCompletion items={historical} />}
           {cycle && view ? (
-            <SelectedCycle cycle={cycle} view={view} suppliers={suppliers} access={access} />
+            <SelectedCycle review={review(cycle)} sent={!!taskFacts.get(cycle.cycleId)?.supplierSent} cycle={cycle} view={view} suppliers={suppliers} access={access} />
           ) : (
             <NewCycle suppliers={suppliers} settings={settings} empty={cycles.length === 0} />
           )}
@@ -259,13 +269,22 @@ function serialize(c: FullCycle): SerializedCycle {
   };
 }
 
+function phaseLabel(c: FullCycle, now: Date) {
+  if (c.status === "closed") return c.completedAt ? copy.completed : copy.delivery;
+  if (c.status === "open" && c.orderCloseAt && c.orderCloseAt <= now) return copy.due;
+}
+
 async function SelectedCycle({
+  review,
+  sent,
   cycle: c,
   view,
   suppliers,
   access,
 }: {
   cycle: FullCycle;
+  review: DeliveryReview;
+  sent: boolean;
   view: CycleView;
   suppliers: { supplierId: string; name: string }[];
   access: "admin" | "referent";
@@ -300,13 +319,13 @@ async function SelectedCycle({
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap gap-1.5">
             <CycleStatusBadge status={isOpen ? "open" : isPlanned ? "planned" : c.status === "cancelled" ? "cancelled" : "closed"}>
-              {isOpen
+              {phaseLabel(c, new Date()) ?? (isOpen
                 ? t.admin.cycle.openBadge
                 : isPlanned
                   ? t.admin.cycle.plannedBadge
                   : c.status === "cancelled"
                     ? t.admin.cycle.cancelledBadge
-                    : t.admin.cycle.closedBadge}
+                    : t.admin.cycle.closedBadge)}
             </CycleStatusBadge>
             {isPlanned && c.datesTentative && <Badge>{t.admin.cycle.tentativeBadge}</Badge>}
             {perOrder && <Badge variant="brand">💳 {t.admin.cycle.cardBadge}</Badge>}
@@ -330,7 +349,7 @@ async function SelectedCycle({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {c.status !== "cancelled" && <EditCycleButton cycle={cycle} suppliers={suppliers} />}
+          {c.status !== "cancelled" && !c.completedAt && <EditCycleButton cycle={cycle} suppliers={suppliers} />}
           {isOpen && <CloseCycleAction cycle={cycle} stats={stats} />}
           {isPlanned && <PlannedCycleActions cycle={cycle} />}
         </div>
@@ -351,6 +370,15 @@ async function SelectedCycle({
         ))}
       </nav>
 
+      {view === "panoramica" && c.status === "closed" && (
+        <>
+          {!perOrder && !c.completedAt && <DeliveryAdjustments cycleId={c.cycleId} />}
+          <Completion item={review} completed={!!c.completedAt} />
+        </>
+      )}
+      {view === "fornitore" && !c.completedAt && (
+        <ExternalOrder item={{ id: c.cycleId, revision: c.revision }} sent={sent} external={!!c.supplierExternalAt} />
+      )}
       {view === "panoramica" &&
         (isOpen ? (
           <OpenCycleOverview
@@ -385,7 +413,7 @@ async function SelectedCycle({
         <CycleOrdersView
           cycleId={c.cycleId}
           cycleTitle={c.title}
-          cycleStatus={c.status}
+          cycleStatus={c.completedAt ? "completed" : c.status}
           drafts={rawStats?.drafts ?? []}
           cardPayment={perOrder}
         />
@@ -395,7 +423,7 @@ async function SelectedCycle({
         (c.supplierName ? (
           <div>
             <p className="mb-3 max-w-prose text-[13px] text-secondary-foreground">{isOpen ? w.supplierIntroOpen : w.supplierIntro}</p>
-            <SupplierSteps cycleId={c.cycleId} cycleOpen={isOpen} />
+            <SupplierSteps completed={!!c.completedAt} cycleId={c.cycleId} cycleOpen={isOpen} />
           </div>
         ) : (
           <Card className="mb-3.5 mb-3.5">
@@ -426,7 +454,8 @@ async function SelectedCycle({
           settledAt={c.settledAt?.toISOString() ?? null}
           settlement={settlement}
           // Warned only where the register is in use: a group that never marks pickups is not nagged.
-          notCollected={collected > 0 ? pickups.length - collected : 0}
+          completed={!!c.completedAt}
+          notCollected={!c.completedAt && collected > 0 ? pickups.length - collected : 0}
         />
       )}
     </section>

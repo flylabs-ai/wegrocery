@@ -25,6 +25,14 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+*Ordini, consegne e ritiri hanno passaggi distinti.*
+
+### Aggiunto
+
+- 📦 **Completa il ciclo dopo i ritiri.** Verifica la consegna e conferma che tutti hanno ritirato. L’invio dell’ordine dall’app è facoltativo.
+- 🧾 **Rettifica per prodotto negli ordini a saldo.** Vedi in anteprima le quantità mancanti e le variazioni di saldo. Puoi annullare l’ultima rettifica di gruppo se le righe sono rimaste invariate.
+- 🔔 **Leggi cosa è successo sul telefono.** Le notifiche push mostrano i dettagli. Puoi nasconderli in Profilo, sotto Notifiche.
+
 ## [1.63.1] - 2026-12-12
 
 *Le etichette degli ordini si distinguono meglio nello Storico.*

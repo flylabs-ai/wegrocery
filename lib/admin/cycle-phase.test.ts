@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentStep, cycleSteps, cycleTasks, doneKey, type CycleFacts } from "./cycle-phase";
+import { cycleSteps, cycleTasks, type CycleFacts } from "./cycle-phase";
 
 const now = new Date("2026-10-08T12:00:00Z");
 const h = (n: number) => new Date(now.getTime() + n * 3_600_000);
@@ -57,107 +57,39 @@ describe("cycleSteps", () => {
 
   it("an open cycle past its deadline must be closed", () => {
     expect(cycleSteps(facts({ status: "open", orderCloseAt: h(-5), closedAt: null }), now)).toEqual(["overdue"]);
-    expect(cycleSteps(facts({ status: "open", orderCloseAt: h(5), closedAt: null }), now)).toEqual(["open"]);
-    expect(cycleSteps(facts({ status: "open", orderCloseAt: null, closedAt: null }), now)).toEqual(["open"]);
+    expect(cycleSteps(facts({ status: "open", orderCloseAt: h(5), closedAt: null }), now)).toEqual([]);
+    expect(cycleSteps(facts({ status: "open", orderCloseAt: null, closedAt: null }), now)).toEqual([]);
   });
 
-  it("a closed cycle goes send, correct, settle", () => {
-    expect(cycleSteps(facts({ settlementPending: true }), now)).toEqual(["to_send", "to_adjust", "to_settle"]);
-    expect(cycleSteps(facts({ supplierSent: true }), now)).toEqual(["to_adjust"]);
-    expect(cycleSteps(facts({ supplierSent: true, adjusted: true }), now)).toEqual([]);
+  it("requires explicit verification regardless of supplier mail, individual corrections or age", () => {
+    for (const supplierSent of [false, true]) {
+      expect(cycleSteps(facts({ supplierSent, adjusted: true, closedAt: h(-800) }), now)).toEqual(["verify"]);
+    }
   });
 
-  it("asks to mark the pickups once the first pickup has started", () => {
-    const done = { supplierSent: true, adjusted: true };
-    expect(cycleSteps(facts({ ...done, pickupDate: h(2) }), now)).toEqual([]);
-    expect(cycleSteps(facts({ ...done, pickupDate: h(-2), pickedUp: 1 }), now)).toEqual(["to_collect"]);
-    expect(cycleSteps(facts({ ...done, pickupDate: h(-2), pickedUp: 3 }), now)).toEqual([]);
-    expect(cycleSteps(facts({ ...done, pickupDate: null }), now)).toEqual([]);
-    expect(cycleSteps(facts({ pickupDate: h(-2), settlementPending: true }), now)).toEqual([
-      "to_send",
-      "to_adjust",
-      "to_collect",
-      "to_settle",
-    ]);
-    expect(cycleSteps(facts({ ...done, status: "cancelled", pickupDate: h(-2) }), now)).toEqual([]);
-    expect(cycleSteps(facts({ ...done, closedAt: h(-24 * 15), pickupDate: h(-2) }), now)).toEqual([]);
-    const [task] = cycleTasks([facts({ ...done, pickupDate: h(-2), pickedUp: 1 })], now);
+  it("waits for pickup but flags tentative dates", () => {
+    expect(cycleSteps(facts({ pickupDate: h(1) }), now)).toEqual([]);
+    expect(cycleSteps(facts({ pickupDate: h(1), pickupTentative: true }), now)).toEqual(["to_confirm_pickup"]);
+    expect(cycleSteps(facts({ pickupDate: now }), now)).toEqual(["verify"]);
+  });
+
+  it("shows missing marks without forcing individual registration", () => {
+    const [task] = cycleTasks([facts({ verified: true, pickedUp: 1 })], now);
+    expect(task.steps).toEqual(["complete"]);
     expect(task.toCollect).toBe(2);
+    expect(cycleSteps(facts({ verified: true, pickedUp: 3 }), now)).toEqual(["complete"]);
   });
 
-  it("old or empty cycles only keep the settlement", () => {
-    const old = facts({ closedAt: h(-24 * 15), settlementPending: true });
-    expect(cycleSteps(old, now)).toEqual(["to_settle"]);
-    expect(cycleSteps(facts({ orderMembers: 0 }), now)).toEqual([]);
-    expect(cycleSteps(facts({ status: "cancelled", settlementPending: true }), now)).toEqual(["to_settle"]);
-    expect(cycleSteps(facts({ status: "cancelled" }), now)).toEqual([]);
-  });
-});
-
-describe("cycleTasks", () => {
-  it("puts the overdue close first, then settlements, sends, corrections, open cycles", () => {
-    const tasks = cycleTasks(
-      [
-        facts({ cycleId: "open", status: "open", orderCloseAt: h(30), closedAt: null }),
-        facts({ cycleId: "send" }),
-        facts({ cycleId: "settle", supplierSent: true, adjusted: true, settlementPending: true }),
-        facts({ cycleId: "late", status: "open", orderCloseAt: h(-5), closedAt: null }),
-        facts({ cycleId: "done", supplierSent: true, adjusted: true }),
-      ],
-      now,
-    );
-    expect(tasks.map((t) => t.cycleId)).toEqual(["late", "settle", "send", "open"]);
-    expect(tasks[0].hours).toBe(5);
-    expect(tasks[3].hours).toBe(30);
-    expect(tasks[1].hours).toBeNull();
+  it("keeps settlement visible for completed, historical, empty and cancelled cycles", () => {
+    for (const state of [{ completed: true }, { legacy: true }, { orderMembers: 0 }, { status: "cancelled" }]) {
+      expect(cycleSteps(facts(state), now)).toEqual([]);
+      expect(cycleSteps(facts({ ...state, settlementPending: true }), now)).toEqual(["to_settle"]);
+    }
   });
 
-  it("among closed cycles shows the latest close first", () => {
-    const tasks = cycleTasks([facts({ cycleId: "older", closedAt: h(-72) }), facts({ cycleId: "newer", closedAt: h(-2) })], now);
-    expect(tasks.map((t) => t.cycleId)).toEqual(["newer", "older"]);
-  });
-});
-
-describe("currentStep", () => {
-  const [task] = cycleTasks([facts({ settlementPending: true })], now);
-  it("skips the steps this device marked done, never a settlement", () => {
-    expect(currentStep(task, new Set())).toBe("to_send");
-    expect(currentStep(task, new Set([doneKey("cyc_1", "to_send")]))).toBe("to_adjust");
-    const all = new Set([doneKey("cyc_1", "to_send"), doneKey("cyc_1", "to_adjust"), doneKey("cyc_1", "to_settle")]);
-    expect(currentStep(task, all)).toBe("to_settle");
-  });
-  it("is null when every step is marked done", () => {
-    const [t] = cycleTasks([facts({})], now);
-    expect(currentStep(t, new Set([doneKey("cyc_1", "to_send"), doneKey("cyc_1", "to_adjust")]))).toBeNull();
-  });
-});
-
-describe("a pickup da confermare", () => {
-  const sent = { supplierSent: true, adjusted: true };
-
-  it("asks to confirm it after the close, and stops once confirmed", () => {
-    expect(cycleSteps(facts({ ...sent, pickupDate: h(72), pickupTentative: true }), now)).toEqual(["to_confirm_pickup"]);
-    expect(cycleSteps(facts({ ...sent, pickupDate: h(72), pickupTentative: false }), now)).toEqual([]);
-  });
-
-  it("comes after sending the order and before the corrections", () => {
-    expect(cycleSteps(facts({ pickupDate: h(72), pickupTentative: true }), now)).toEqual(["to_send", "to_confirm_pickup", "to_adjust"]);
-  });
-
-  it("keeps asking long after the close while the pickup is ahead, not once it is past", () => {
-    const old = { ...sent, closedAt: h(-24 * 30), pickupTentative: true };
-    expect(cycleSteps(facts({ ...old, pickupDate: h(48) }), now)).toEqual(["to_confirm_pickup"]);
-    expect(cycleSteps(facts({ ...old, pickupDate: h(-48) }), now)).toEqual([]);
-  });
-
-  it("has nothing to confirm without a pickup day, nor on an open cycle", () => {
-    expect(cycleSteps(facts({ ...sent, pickupDate: null, pickupTentative: true }), now)).toEqual([]);
-    expect(cycleSteps(facts({ status: "open", orderCloseAt: h(24), closedAt: null, pickupDate: h(72), pickupTentative: true }), now)).toEqual(["open"]);
-  });
-
-  it("carries the pickup day for the reminder", () => {
-    const [task] = cycleTasks([facts({ ...sent, pickupDate: h(72), pickupTentative: true })], now);
-    expect(task.steps).toEqual(["to_confirm_pickup"]);
-    expect(task.pickupDate).toEqual(h(72));
+  it("prioritises pending accounts and sorts deliveries by latest close", () => {
+    const tasks = cycleTasks([facts({ cycleId: "older", closedAt: h(-72) }), facts({ cycleId: "newer" }),
+      facts({ cycleId: "card", settlementPending: true })], now);
+    expect(tasks.map((t) => t.cycleId)).toEqual(["card", "newer", "older"]);
   });
 });
