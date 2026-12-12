@@ -17,6 +17,7 @@ import { getPaymentSettings } from "@/lib/payments/get-settings";
 import { getSettlementStatus } from "@/lib/payments/settlement-store";
 import { DEFAULT_HANDLING_FEE } from "@/lib/payments/order-payment";
 import { Badge } from "@/components/ui/badge";
+import { CycleStatusBadge } from "@/components/cycle-status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { t } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/format";
@@ -298,10 +299,7 @@ async function SelectedCycle({
       <header className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap gap-1.5">
-            <Badge
-              variant={isOpen ? "accent" : isPlanned ? "brand" : c.status === "cancelled" ? "destructive" : "default"}
-              dot={isOpen}
-            >
+            <CycleStatusBadge status={isOpen ? "open" : isPlanned ? "planned" : c.status === "cancelled" ? "cancelled" : "closed"}>
               {isOpen
                 ? t.admin.cycle.openBadge
                 : isPlanned
@@ -309,7 +307,7 @@ async function SelectedCycle({
                   : c.status === "cancelled"
                     ? t.admin.cycle.cancelledBadge
                     : t.admin.cycle.closedBadge}
-            </Badge>
+            </CycleStatusBadge>
             {isPlanned && c.datesTentative && <Badge>{t.admin.cycle.tentativeBadge}</Badge>}
             {perOrder && <Badge variant="brand">💳 {t.admin.cycle.cardBadge}</Badge>}
             {pickups.length > 0 && (

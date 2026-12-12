@@ -28,7 +28,7 @@ dettagli tecnici", la release su GitHub la tiene.
 *Le etichette degli ordini si distinguono meglio nello Storico.*
 
 ### Risolto
-- 🏷️ **Gli stati dell'ordine hanno colori più chiari.** Aperto, chiuso, da ritirare e ritirato si distinguono meglio nello Storico.
+- 🏷️ **Gli stati degli ordini si distinguono meglio.** In Storico e in Admin i cicli aperti sono verdi e quelli chiusi rossi. In Storico gli ordini da ritirare sono color ambra e quelli ritirati blu.
 
 ## [1.63.0] - 2026-12-11
 

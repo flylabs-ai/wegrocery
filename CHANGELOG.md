@@ -27,7 +27,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 *Order status labels are clearer in History.*
 
 ### Fixed
-- 🏷️ **Order statuses are easier to tell apart.** Open, closed, to-pick-up, and collected orders now have distinct colors in History.
+- 🏷️ **Order statuses are easier to tell apart.** History and Admin use green for open cycles and red for closed ones. In History, amber means you still need to pick up your order and blue means you collected it.
 
 ## [1.63.0] - 2026-12-11
 
