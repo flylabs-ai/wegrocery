@@ -17,7 +17,7 @@ FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.
 
 ## Waiting on `staging` for the next release
 
-Nothing yet.
+Web Push transport uses the named ESM export in web-push 4. No migration or subscription reset.
 
 ## In 1.63.1
 
