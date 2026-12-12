@@ -3,7 +3,7 @@
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
 ## [in-progress] December 2026
-Versions: 1.56.0 - 1.63.0
+Versions: 1.56.0 - 1.63.1
 
 - ⏱️ **The Order page shows how long is left.** The cycle's dates in a row and a countdown to the close.
 - 🔔 **Simpler notifications, on your phone too.** Four groups: for each you choose app, email and phone. Anything that moves your money also arrives by email.
@@ -12,7 +12,7 @@ Versions: 1.56.0 - 1.63.0
 - 📬 **Shorter notices, by day or by cycle.** Each notice is a title and one line, with the cycle it is about.
 - 🏦 **Bank debit without surprises.** Offered only when the cycle closes late enough, and the order says the payment is pending.
 - 🧾 **The real order total on Home.** Preparation and shipping costs included, as on the Order page.
-- 📒 **History is clearer.** Each movement says which order it belongs to and reads from your side.
+- 📒 **History is clearer.** Each movement names its order. Amber marks orders awaiting pickup, blue marks collected orders.
 - 📧 **Clearer emails, in dark mode too.** The fact that matters, like pickup, amount or balance, sits in a highlighted box.
 - 🌐 **The producer's website.** On the Order page you find a link to the supplier's site, if an admin added it.
 - [admin] 🔕 **No automatic notices for unconfirmed pickups.** When you save a changed pickup, the app asks whether to tell members.

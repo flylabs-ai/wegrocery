@@ -2,25 +2,26 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-12 (version 1.63.0).
+Last updated: 2026-12-12 (version 1.63.1).
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.63.0 (2026-12-11) | up to `0059` |
-| Public demo (`main`) | 1.63.0 | up to `0059` |
-| Example brand installation | 1.63.0 | up to `0059` (migrates on build) |
-| Staging (`staging`) | 1.63.0 | up to `0059` (Neon branch `staging`) |
+| Production (`main`) | 1.63.1 (2026-12-12) | up to `0059` |
+| Public demo (`main`) | 1.63.1 | up to `0059` |
+| Example brand installation | 1.63.1 | up to `0059` (migrates on build) |
+| Staging (`staging`) | 1.63.1 | up to `0059` (Neon branch `staging`) |
 
 FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.json`): modules auth, changelog 2.2, console, email 2.2, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell 1.2, sicurezza, tema, ui 1.1.2 and web-push adopted. `guardia` remains deferred: it is outside W7, and the existing monitoring workflows stay as configured.
 
 ## Waiting on `staging` for the next release
 
-React Hooks lint checks state updates in effects again (#199, PR #551). No migration.
+Nothing yet.
 
-History distinguishes pickup states and uses the same open, closed and cancelled badges as Admin → Cycle. No migration.
-- FlyLabs Kit 0.30 alignment: shell 1.2 account anchors and the unread-digest dot. No migration or changes to payment, order, login, PWA or push contracts.
+## In 1.63.1
+
+- History and Admin share cycle badges with distinct pickup states (#549, #550). Profile shows the name in the wide sidebar and marks unread digests (Kit 0.30, #552). React Hooks lint checks state updates in effects again (#551). No migration.
 
 ## In 1.63.0
 

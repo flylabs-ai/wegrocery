@@ -24,6 +24,8 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.63.1] - 2026-12-12
+
 *Order status labels are clearer in History.*
 
 ### Fixed
