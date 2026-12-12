@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ArrowRight, ChevronRight, ListTodo } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { formatLongDay } from "@/lib/i18n/deadline";
@@ -10,17 +10,21 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/app-ui/sheet";
 import { adminHref } from "@/lib/admin/nav";
 import { currentStep, doneKey, type CycleStep, type CycleTask } from "@/lib/admin/cycle-phase";
+import { parseDoneIds } from "@/lib/admin/cycle-todo-store";
 import type { CycleView } from "@/lib/admin/cycle-views";
 
 const STORAGE_KEY = "wg.admin.todoDone";
 
-function readDone(): Set<string> {
+function subscribeDone(notify: () => void) {
+  window.addEventListener("storage", notify);
+  return () => window.removeEventListener("storage", notify);
+}
+
+function readDone(): string | null {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    const list: unknown = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : []);
+    return window.localStorage.getItem(STORAGE_KEY);
   } catch {
-    return new Set();
+    return null;
   }
 }
 
@@ -55,8 +59,9 @@ export function CycleTodo({
   duplicates: number;
 }) {
   const [open, setOpen] = useState(false);
-  const [done, setDone] = useState<Set<string>>(() => new Set());
-  useEffect(() => setDone(readDone()), []);
+  const stored = useSyncExternalStore(subscribeDone, readDone, () => null);
+  const [localDone, setDone] = useState<Set<string> | null>(null);
+  const done = localDone ?? parseDoneIds(stored);
   const d = t.admin.workspace.todo;
 
   const visible = tasks.flatMap((task) => {

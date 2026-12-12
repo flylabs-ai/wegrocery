@@ -17,12 +17,13 @@ import { Sheet } from "@/components/app-ui/sheet";
 import { BankReceipt } from "@/components/ricarica/bank-receipt";
 import { CopyField } from "@/components/ricarica/copy-field";
 import type { OrderBankReferences } from "@/lib/payments/order-reference";
+import { shouldScrollToCycle, type HistoryTab } from "@/lib/history-scroll";
 import Link from "next/link";
 import { MovementDetailDialog, MovementDetailPanel, type MovementDetail } from "./movement-detail";
 
 type LedgerEntry = MovementDetail & { entryId: string; correctedAt?: string | null };
 
-type Tab = "ordini" | "movimenti";
+type Tab = HistoryTab;
 const TABS: Tab[] = ["ordini", "movimenti"];
 
 type HistoryItem = CycleHistoryEntry & { badge: HistoryBadge; pickedUpAt: string | null; collectedBy: string | null };
@@ -76,9 +77,12 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
   const cycleRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
   useEffect(() => {
-    if (!scrollTarget || tab !== "ordini") return;
-    cycleRefs.current.get(scrollTarget)?.scrollIntoView({ behavior: "smooth", block: "center" });
-    setScrollTarget(null);
+    if (!shouldScrollToCycle(scrollTarget, tab)) return;
+    const frame = window.requestAnimationFrame(() => {
+      cycleRefs.current.get(scrollTarget)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setScrollTarget(null);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [scrollTarget, tab]);
 
   // The tab is in the URL (?tab=movimenti), so a link or a reload opens it.

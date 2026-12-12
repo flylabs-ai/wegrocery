@@ -2,7 +2,7 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-11 (version 1.63.0).
+Last updated: 2026-12-12 (version 1.63.0).
 
 ## Versions and migrations
 
@@ -16,6 +16,8 @@ Last updated: 2026-12-11 (version 1.63.0).
 FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
 
 ## Waiting on `staging` for the next release
+
+React Hooks lint checks state updates in effects again (#199, PR #551). No migration.
 
 History distinguishes pickup states and uses the same open, closed and cancelled badges as Admin → Cycle. No migration.
 
@@ -109,7 +111,6 @@ Still to do before a group turns on limited quantities with card payments: a Str
 
 - Issue #383: Dependabot advisories that do not affect the app (tracking).
 - Issue #111: ESLint 10, blocked upstream by `eslint-config-next`.
-- Issue #199: turn `set-state-in-effect` back on.
 
 ## Where the rest of the context lives
 
