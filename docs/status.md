@@ -19,6 +19,8 @@ FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.
 
 Web Push transport uses the named ESM export in web-push 4. No migration or subscription reset.
 
+Apply migration `0060_cycle_completion.sql` before deploying the cycle changes. Closing orders still charges once. Delivery verification, pickup attestation and completion are separate audited actions. The migration keeps previously inactive deliveries available for review without completing them. Product-level batch corrections and undo are for wallet cycles only. Push previews show event details by default, with a personal opt-out.
+
 ## In 1.63.1
 
 - History and Admin share cycle badges with distinct pickup states (#549, #550). Profile shows the name in the wide sidebar and marks unread digests (Kit 0.30, #552). React Hooks lint checks state updates in effects again (#551). No migration.
