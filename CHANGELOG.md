@@ -24,6 +24,11 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+*Order status labels are clearer in History.*
+
+### Fixed
+- 🏷️ **Order statuses are easier to tell apart.** Open, closed, to-pick-up, and collected orders now have distinct colors in History.
+
 ## [1.63.0] - 2026-12-11
 
 *Notifications for each person of a family, shorter and grouped by day or cycle.*
