@@ -1,6 +1,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { getDb } from "@/lib/db/client";
-import { categoryForType } from "@/lib/notifications/categories";
+import { CATEGORY_DEFAULTS, categoryForType } from "@/lib/notifications/categories";
+import { getResolvedPreferences } from "@/lib/notifications/preferences";
 import { PUSH_DETAILS_PREFERENCE } from "./consents";
 import type { DraftReminderPushInput, NotificationPushInput, PushPayload } from "./payload";
 
@@ -33,6 +34,22 @@ export function draftReminderEventKey(cycleId: string, memberId: string): string
   return `${DRAFT_REMINDER_EVENT}:${cycleId}:${memberId}`;
 }
 
+// A reminder can wait in the queue while the family confirms the order
+// or starts paying. Recheck the holder's draft, even for a relative's notice.
+function outstandingDraft(cycleId: SQL, holderId: SQL): SQL {
+  return sql`EXISTS (SELECT 1 FROM order_drafts d WHERE d.cycle_id = ${cycleId} AND d.member_id = ${holderId})
+    AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.cycle_id = ${cycleId} AND p.member_id = ${holderId}
+                    AND p.kind = 'order' AND p.status = 'pending')`;
+}
+
+// Draft reminders kept their category name. There are no legacy rows to fold
+// in, so the preference can be resolved inside the atomic booking statement.
+function draftReminderAppEnabled(memberId: SQL): SQL {
+  return sql`COALESCE((SELECT app_enabled FROM notification_preferences
+    WHERE member_id = ${memberId} AND category = ${DRAFT_REMINDER_CATEGORY}),
+    ${CATEGORY_DEFAULTS[DRAFT_REMINDER_CATEGORY].app})`;
+}
+
 /**
  * The INSERT of the push jobs, as the second CTE of the reservation statement.
  * `reserved` is the CTE with the (cycle_id, member_id) rows just reserved.
@@ -48,6 +65,7 @@ export function bookDraftReminderPushes(reserved: SQL, now: Date): SQL {
     JOIN push_subscriptions s ON s.person_id = r.member_id
     JOIN push_consents pc ON pc.person_id = r.member_id AND pc.category = ${DRAFT_REMINDER_CATEGORY} AND pc.enabled
     WHERE m.household_of IS NULL
+      AND ${draftReminderAppEnabled(sql`r.member_id`)}
       AND c.order_close_at - make_interval(mins => ${PUSH_DEADLINE_MARGIN_MINUTES}) > ${now}
     ON CONFLICT (event_key, subscription_id) DO NOTHING`;
 }
@@ -139,10 +157,10 @@ export async function processPushQueue(db: Db, now: Date, deps: QueueDeps): Prom
   result.claimed = claimed.length;
 
   if (claimed.length > 0) {
-    // 2. Recheck in SQL: for a draft reminder the cycle is open, the deadline
-    // more than the margin away, the draft still there, the person eligible
-    // (WGR-03) and the consent on; for a notification push the notice is still
-    // unread, the person active and the consent of its group on.
+    // 2. Recheck eligibility. For a draft reminder the cycle is open, the deadline
+    // more than the margin away, the draft still there and the holder eligible
+    // (WGR-03). For a notification push, the person's notice must be unread.
+    // Both need the person's App channel and Phone consent for the group.
     const parsed = claimed.flatMap((job) => {
       const key = parseKey(job.event_key);
       return key ? [{ ...job, key }] : [];
@@ -161,7 +179,8 @@ export async function processPushQueue(db: Db, now: Date, deps: QueueDeps): Prom
       JOIN order_cycles c ON c.cycle_id = j.cycle_id AND c.status = 'open'
         AND c.order_close_at > ${now}::timestamptz + make_interval(mins => ${PUSH_DEADLINE_MARGIN_MINUTES})
       LEFT JOIN push_consents details ON details.person_id = s.person_id AND details.category = ${PUSH_DETAILS_PREFERENCE}
-      WHERE EXISTS (SELECT 1 FROM order_drafts d WHERE d.cycle_id = j.cycle_id AND d.member_id = j.member_id)
+      WHERE ${outstandingDraft(sql`j.cycle_id`, sql`j.member_id`)}
+        AND ${draftReminderAppEnabled(sql`j.member_id`)}
     `)).rows.map((row) => ({ ...row, kind: "draft" as const }));
     const noticeRows: NoticeEligible[] = noticeJobs.length === 0 ? [] : (await db.execute<Omit<NoticeEligible, "kind">>(sql`
       SELECT j.event_key, j.subscription_id, j.attempts, j.expires_at, s.endpoint, s.p256dh, s.auth, s.person_id,
@@ -174,15 +193,26 @@ export async function processPushQueue(db: Db, now: Date, deps: QueueDeps): Prom
       JOIN members m ON m.member_id = s.person_id AND m.active AND m.merged_into IS NULL
       LEFT JOIN order_cycles c ON c.cycle_id = n.cycle_id
       LEFT JOIN push_consents details ON details.person_id = s.person_id AND details.category = ${PUSH_DETAILS_PREFERENCE}
+      WHERE n.type <> ${DRAFT_REMINDER_EVENT} OR (
+        c.status = 'open' AND c.order_close_at > ${now}::timestamptz + make_interval(mins => ${PUSH_DEADLINE_MARGIN_MINUTES})
+        AND EXISTS (SELECT 1 FROM members holder WHERE holder.member_id = m.household_of AND holder.active AND holder.merged_into IS NULL)
+        AND ${outstandingDraft(sql`c.cycle_id`, sql`m.household_of`)}
+      )
     `)).rows.map((row) => ({ ...row, kind: "notice" as const }));
-    const consented = noticeRows.length === 0 ? new Set<string>() : new Set((await db.execute<{ person_id: string; category: string }>(sql`
-      SELECT person_id, category FROM push_consents
-      WHERE enabled AND person_id IN (${sql.join([...new Set(noticeRows.map((row) => row.person_id))].map((id) => sql`${id}`), sql`, `)})
-    `)).rows.map((row) => `${row.person_id}\u0000${row.category}`));
+    const noticePersonIds = [...new Set(noticeRows.map((row) => row.person_id))];
+    const [preferences, consents] = await Promise.all([
+      getResolvedPreferences(db, noticePersonIds),
+      noticePersonIds.length === 0 ? [] : db.execute<{ person_id: string; category: string }>(sql`
+        SELECT person_id, category FROM push_consents
+        WHERE enabled AND person_id IN (${sql.join(noticePersonIds.map((id) => sql`${id}`), sql`, `)})
+      `).then(({ rows }) => rows),
+    ]);
+    const consented = new Set(consents.map((row) => `${row.person_id}\u0000${row.category}`));
     const noticeEligible = noticeRows.filter((row) => {
       const category = categoryForType(row.type);
       // The holder's draft reminder has its own booking; a relative's rides on their notice.
-      return category !== null && (row.type !== DRAFT_REMINDER_EVENT || row.household_of != null) && consented.has(`${row.person_id}\u0000${category}`);
+      return category !== null && (row.type !== DRAFT_REMINDER_EVENT || row.household_of != null)
+        && preferences.get(row.person_id)![category].app && consented.has(`${row.person_id}\u0000${category}`);
     });
     const eligible: Eligible[] = [...draftEligible, ...noticeEligible];
     const sendable = new Set(eligible.map((job) => `${job.event_key}\u0000${job.subscription_id}`));

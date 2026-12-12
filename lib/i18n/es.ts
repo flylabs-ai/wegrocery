@@ -626,7 +626,7 @@ export const es: Strings = {
       channelApp: "App",
       channelEmail: "Email",
       channelPhone: "Teléfono",
-      phoneHint: "«Teléfono» solo llega si «App» también está activa y has vinculado un dispositivo abajo. Los avisos de saldo no muestran importes en la pantalla bloqueada.",
+      phoneHint: "Los avisos en el teléfono requieren que App esté activada y que vincules un dispositivo abajo. Al reactivar App se recupera tu opción guardada para Teléfono. Los avisos de saldo no muestran importes en la pantalla bloqueada.",
       saved: "Preferencias actualizadas",
       error: "No se han podido guardar las preferencias",
       categories: {

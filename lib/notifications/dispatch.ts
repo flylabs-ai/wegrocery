@@ -11,7 +11,7 @@ import type { EmailSection } from "./email-sections";
 import { cycleIdFromHref } from "./cycle-ref";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { members, notificationPreferences, notifications } from "@/lib/db/schema";
+import { members, notifications } from "@/lib/db/schema";
 import { getBrand } from "@/lib/brand/get-brand";
 import { notificationEmail } from "@/lib/email/templates";
 import { getAppBaseUrl } from "@/lib/email/base-url";
@@ -19,54 +19,15 @@ import { emailIdempotencyKey } from "@/lib/email/idempotency";
 import { sendMail, sendMailBatch } from "@/lib/email/resend";
 import { memberUnsubscribeHeaders } from "@/lib/email/unsubscribe-config";
 import { pushNotices } from "@/lib/push/notification-queue";
-import {
-  categoryForType,
-  channelsForType,
-  resolvePreferences,
-  type ChannelPrefs,
-  type NotificationCategory,
-} from "./categories";
+import { categoryForType, channelsForType } from "./categories";
+import { getResolvedPreferences, type ResolvedPrefs } from "./preferences";
 
 type Db = ReturnType<typeof getDb>;
 
-export type ResolvedPrefs = Record<NotificationCategory, ChannelPrefs>;
+export { getResolvedPreferences, type ResolvedPrefs } from "./preferences";
 
 function genNotificationId(): string {
   return `not_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
-}
-
-// Resolves effective channel preferences for a set of members in a single
-// query. Every requested member gets an entry (defaults filled in for those
-// with no stored rows), so callers can `.get(id)!` safely.
-export async function getResolvedPreferences(
-  db: Db,
-  memberIds: ReadonlyArray<string>,
-): Promise<Map<string, ResolvedPrefs>> {
-  const result = new Map<string, ResolvedPrefs>();
-  const unique = [...new Set(memberIds)];
-  if (unique.length === 0) return result;
-
-  const rows = await db
-    .select({
-      memberId: notificationPreferences.memberId,
-      category: notificationPreferences.category,
-      appEnabled: notificationPreferences.appEnabled,
-      emailEnabled: notificationPreferences.emailEnabled,
-    })
-    .from(notificationPreferences)
-    .where(inArray(notificationPreferences.memberId, unique));
-
-  const byMember = new Map<string, { category: string; appEnabled: boolean; emailEnabled: boolean }[]>();
-  for (const row of rows) {
-    const list = byMember.get(row.memberId) ?? [];
-    list.push({ category: row.category, appEnabled: row.appEnabled, emailEnabled: row.emailEnabled });
-    byMember.set(row.memberId, list);
-  }
-
-  for (const id of unique) {
-    result.set(id, resolvePreferences(byMember.get(id) ?? []));
-  }
-  return result;
 }
 
 // The people who joined these accounts' families (active, not merged), by

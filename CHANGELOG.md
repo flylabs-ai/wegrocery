@@ -32,6 +32,9 @@ A bullet that only matters to whoever hosts, runs or develops the app
 - 🧾 **Correct a product across wallet orders.** Preview missing or partial deliveries and each balance change. Undo the latest unchanged batch.
 - 🔔 **See what happened on your phone.** Push alerts include event details. Hide previews in Profile under Notifications.
 
+### Fixed
+- 🔔 **Phone alerts follow your App setting.** Turning App off for a group also stops its phone alerts, including queued draft reminders. Turning App back on restores your saved Phone choice.
+
 ## [1.63.1] - 2026-12-12
 
 *Order status labels are clearer in History.*

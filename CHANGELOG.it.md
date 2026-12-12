@@ -33,6 +33,9 @@ dettagli tecnici", la release su GitHub la tiene.
 - 🧾 **Rettifica per prodotto negli ordini a saldo.** Vedi in anteprima le quantità mancanti e le variazioni di saldo. Puoi annullare l’ultima rettifica di gruppo se le righe sono rimaste invariate.
 - 🔔 **Leggi cosa è successo sul telefono.** Le notifiche push mostrano i dettagli. Puoi nasconderli in Profilo, sotto Notifiche.
 
+### Risolto
+- 🔔 **Gli avvisi sul telefono seguono l’impostazione App.** Se disattivi App per un gruppo, si fermano anche gli avvisi sul telefono, compresi i promemoria già in coda. Riattivando App ritrovi la scelta salvata per Telefono.
+
 ## [1.63.1] - 2026-12-12
 
 *Le etichette degli ordini si distinguono meglio nello Storico.*

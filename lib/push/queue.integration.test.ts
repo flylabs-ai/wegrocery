@@ -25,7 +25,13 @@ describeDb("draft reminder push queue (WGR-03/04/05)", () => {
   beforeEach(async () => {
     await sql`DELETE FROM push_subscriptions WHERE person_id IN (${scope.memberId}, ${relative})`;
     await sql`DELETE FROM push_consents WHERE person_id IN (${scope.memberId}, ${relative})`;
+    await sql`DELETE FROM notification_preferences WHERE member_id IN (${scope.memberId}, ${relative})`;
   });
+
+  const setDraftApp = (personId: string, appEnabled: boolean) => sql`
+    INSERT INTO notification_preferences (member_id, category, app_enabled, email_enabled, updated_at)
+    VALUES (${personId}, 'draft_reminder', ${appEnabled}, true, ${now})
+    ON CONFLICT (member_id, category) DO UPDATE SET app_enabled = ${appEnabled}`;
 
   async function device(personId: string, name: string, consent = true): Promise<string> {
     const id = scope.id(`sub_${name}`);
@@ -88,6 +94,85 @@ describeDb("draft reminder push queue (WGR-03/04/05)", () => {
     // One notice for the holder and one for the relative, once (each with their own channels).
     expect(await sql`SELECT 1 FROM notifications WHERE type = 'order_draft_reminder' AND href = ${`/ordine?cycleId=${cycleId}`} AND member_id = ${scope.memberId}`).toHaveLength(1);
     expect(await sql`SELECT 1 FROM notifications WHERE type = 'order_draft_reminder' AND href = ${`/ordine?cycleId=${cycleId}`} AND member_id = ${relative}`).toHaveLength(1);
+  });
+
+  it.each([
+    { app: true, phone: true, queued: 1 },
+    { app: false, phone: true, queued: 0 },
+    { app: true, phone: false, queued: 0 },
+    { app: false, phone: false, queued: 0 },
+  ])("books $queued holder push jobs with App=$app and Phone=$phone", async ({ app, phone, queued }) => {
+    await device(scope.memberId, "channels", phone);
+    await setDraftApp(scope.memberId, app);
+    const cycleId = await cycleWithDraft(`channels_${app}_${phone}`);
+    expect(await sendDraftReminders(getDb(), now)).toEqual({ sent: 1, cycles: 1 });
+    expect(await sql`SELECT 1 FROM draft_reminders WHERE cycle_id = ${cycleId}`).toHaveLength(1);
+    expect(await jobs(cycleId)).toHaveLength(queued);
+    const { value, send } = deps(["simulated"]);
+    expect(await processPushQueue(getDb(), now, value)).toMatchObject({ claimed: queued, simulated: queued });
+    expect(send).toHaveBeenCalledTimes(queued);
+    expect(await sql`SELECT enabled FROM push_consents
+      WHERE person_id = ${scope.memberId} AND category = 'draft_reminder'`).toEqual([{ enabled: phone }]);
+  });
+
+  it.each(["pending", "lease expired"])("skips a previously booked reminder when the holder turns App off (%s)", async (state) => {
+    await device(scope.memberId, "appoff");
+    const cycleId = await cycleWithDraft(state === "pending" ? "appoff_pending" : "appoff_expired");
+    await sendDraftReminders(getDb(), now);
+    expect((await jobs(cycleId))[0].status).toBe("pending");
+    if (state === "lease expired") {
+      await sql`UPDATE push_deliveries SET status = 'sending', attempts = 1, claimed_at = ${now}
+        WHERE event_key = ${draftReminderEventKey(cycleId, scope.memberId)}`;
+    }
+    await setDraftApp(scope.memberId, false);
+
+    const { value, send } = deps([]);
+    const resumeAt = new Date(now.getTime() + 11 * 60_000);
+    expect(await processPushQueue(getDb(), resumeAt, value)).toMatchObject({ claimed: 1, skipped: 1 });
+    expect(send).not.toHaveBeenCalled();
+    expect((await jobs(cycleId))[0].status).toBe("skipped");
+    expect(await sql`SELECT enabled FROM push_consents
+      WHERE person_id = ${scope.memberId} AND category = 'draft_reminder'`).toEqual([{ enabled: true }]);
+
+    await setDraftApp(scope.memberId, true);
+    expect(await processPushQueue(getDb(), now, value)).toMatchObject({ claimed: 0 });
+    const nextCycleId = await cycleWithDraft(state === "pending" ? "appbackon_pending" : "appbackon_expired");
+    await sendDraftReminders(getDb(), now);
+    expect((await jobs(nextCycleId))[0].status).toBe("pending");
+  });
+
+  it("keeps a pending order payment out of the reminder reservation and push queue", async () => {
+    await device(scope.memberId, "payment");
+    const cycleId = await cycleWithDraft("payment");
+    await scope.createPendingOrderPayment("reminder", cycleId, 400, []);
+    expect(await sendDraftReminders(getDb(), now)).toEqual({ sent: 0, cycles: 0 });
+    expect(await sql`SELECT 1 FROM draft_reminders WHERE cycle_id = ${cycleId}`).toHaveLength(0);
+    expect(await jobs(cycleId)).toHaveLength(0);
+    // Keep later tests on the same clock from seeing this draft again.
+    await sql`UPDATE order_cycles SET status = 'closed' WHERE cycle_id = ${cycleId}`;
+  });
+
+  it("skips a reminder if payment started after booking", async () => {
+    await device(scope.memberId, "pending_after");
+    const cycleId = await cycleWithDraft("pending_after");
+    await sendDraftReminders(getDb(), now);
+    expect(await jobs(cycleId)).toHaveLength(1);
+    await scope.createPendingOrderPayment("after", cycleId, 400, []);
+    const { value, send } = deps([]);
+    expect(await processPushQueue(getDb(), now, value)).toMatchObject({ claimed: 1, skipped: 1 });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("drops the queued reminder when the holder revokes the device", async () => {
+    const subscriptionId = await device(scope.memberId, "revoked");
+    const cycleId = await cycleWithDraft("revoked");
+    await sendDraftReminders(getDb(), now);
+    expect(await jobs(cycleId)).toHaveLength(1);
+    await sql`DELETE FROM push_subscriptions WHERE subscription_id = ${subscriptionId}`;
+    const { value, send } = deps([]);
+    expect(await processPushQueue(getDb(), now, value)).toMatchObject({ claimed: 0 });
+    expect(send).not.toHaveBeenCalled();
+    expect(await jobs(cycleId)).toHaveLength(0);
   });
 
   it("WGR-05: a timeout then 201 ends accepted in the same run, with tag and TTL", async () => {
