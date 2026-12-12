@@ -109,7 +109,7 @@ Still to do before a group turns on limited quantities with card payments: a Str
 
 - Issue #383: Dependabot advisories that do not affect the app (tracking).
 - Issue #111: ESLint 10, blocked upstream by `eslint-config-next`.
-- Issue #199: turn `set-state-in-effect` back on.
+- Issue #199: re-enable `react-hooks/set-state-in-effect`; implementation is on `codex/set-state-in-effect`, with a PR to `staging` in progress.
 
 ## Where the rest of the context lives
 
