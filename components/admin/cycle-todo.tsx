@@ -10,15 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/app-ui/sheet";
 import { adminHref } from "@/lib/admin/nav";
 import { currentStep, doneKey, type CycleStep, type CycleTask } from "@/lib/admin/cycle-phase";
+import { parseDoneIds } from "@/lib/admin/cycle-todo-store";
 import type { CycleView } from "@/lib/admin/cycle-views";
 
 const STORAGE_KEY = "wg.admin.todoDone";
 
 function readDone(): Set<string> {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    const list: unknown = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : []);
+    return parseDoneIds(window.localStorage.getItem(STORAGE_KEY));
   } catch {
     return new Set();
   }
@@ -56,7 +55,15 @@ export function CycleTodo({
 }) {
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState<Set<string>>(() => new Set());
-  useEffect(() => setDone(readDone()), []);
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) setDone(readDone());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const d = t.admin.workspace.todo;
 
   const visible = tasks.flatMap((task) => {
