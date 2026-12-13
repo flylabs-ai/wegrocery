@@ -7,7 +7,7 @@ import { buildSupplierDistinta } from "@/lib/csv/distinta-builder";
 import { previewSettlement, settleCycle } from "@/lib/payments/settlement-store";
 import { upsertStripeRefund } from "@/lib/payments/refund-store";
 import { INVARIANT_CHECKS } from "@/lib/invariants";
-import { adminApplyDistintaImport, adminCancelClosedCycle, adminUpdateCycle, adminUpdateOrderLineActuals, adminEditClosedOrder } from "./admin";
+import { adminUpdateLedgerEntry, adminDeleteLedgerEntry, adminApplyDistintaImport, adminCancelClosedCycle, adminUpdateCycle, adminUpdateOrderLineActuals, adminEditClosedOrder } from "./admin";
 import { applyCycleDelivery, previewCycleDelivery, previewCycleDeliveryUndo, undoCycleDelivery } from "./delivery";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -125,6 +125,19 @@ describeDb("closed orders after joining a family", () => {
       count(*) FILTER (WHERE member_id = ${linked})::int AS linked FROM ledger_entries WHERE cycle_id = ${s.cycleId}`;
     expect(row).toEqual({ balance: 0, linked: 0 });
     await sql`UPDATE members SET household_of = NULL WHERE member_id = ${linked}`;
+  });
+
+  it.each(["edit", "delete"])("routes a manual %s of a cycle correction after transfer", async (action) => {
+    const s = await closedOrder("manual_" + action);
+    const id = "old_" + action;
+    await scope.addLedger(id, s.person, "correction", 2, s.cycleId);
+    await s.join(-800);
+    const [original] = await sql`SELECT entry_id FROM ledger_entries WHERE cycle_id = ${s.cycleId} AND type = 'correction'`;
+    const change = () => action === "edit" ? adminUpdateLedgerEntry(original.entry_id, { amount: 3, note: "test" })
+      : adminDeleteLedgerEntry(original.entry_id);
+    expect(await change()).toEqual({});
+    expect(await change()).toHaveProperty("error");
+    await s.balances(action === "edit" ? -7 : -10);
   });
 
   it("settles a transferred shortfall once on the holder", async () => {

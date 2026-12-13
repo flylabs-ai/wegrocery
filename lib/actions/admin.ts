@@ -2439,6 +2439,29 @@ const ledgerAuditColumns = {
   externalRef: ledgerEntries.externalRef,
 };
 
+async function notifyCycleCorrection(
+  db: ReturnType<typeof getDb>, before: { cycleId: string | null; type: string; amount: string },
+  memberId: string, nextAmount: number,
+) {
+  const delta = Math.round(nextAmount * 100) - Math.round(Number(before.amount) * 100);
+  if (!before.cycleId || before.type !== "correction" || !delta) return;
+  try {
+    const n = t.notificationsServer;
+    const [cycle] = await db.select({ title: orderCycles.title }).from(orderCycles)
+      .where(eq(orderCycles.cycleId, before.cycleId));
+    const amount = formatMoney(Math.abs(delta) / 100);
+    await dispatchNotification(db, {
+      memberId, memberEmail: (await getMemberEmails(db, [memberId])).get(memberId) ?? null,
+      type: "order_adjusted", title: n.orderLineAdjustedTitle, cycleTitle: cycle.title,
+      body: (delta > 0 ? n.orderLineAdjustedBodyRefund : n.orderLineAdjustedBodyCharge)(cycle.title, amount),
+      href: `/storico?cycleId=${encodeURIComponent(before.cycleId)}`,
+      facts: [`${delta > 0 ? n.facts.credited : n.facts.charged}: ${amount}`],
+    });
+  } catch (error) {
+    reportError("cycle_correction_notice", error);
+  }
+}
+
 export async function adminUpdateLedgerEntry(
   entryId: string,
   data: { amount: number; note: string },
@@ -2476,6 +2499,7 @@ export async function adminUpdateLedgerEntry(
       replacement: { amount: after.amount, note: after.note ?? "" },
     });
     if (!corrected) return { error: t.errors.ledgerEntryAlreadyCorrected };
+    await notifyCycleCorrection(db, before, corrected.memberId, data.amount);
     await writeAudit(db, admin.email, "update_ledger", "ledger", entryId, { before, after, ...corrected });
     revalidatePath("/admin");
     revalidatePath("/");
@@ -2502,6 +2526,7 @@ export async function adminDeleteLedgerEntry(entryId: string): Promise<{ error?:
     // The ledger is append-only: the movement is reversed, not deleted.
     const reversed = await reverseEntry(db, { entryId, note: t.ledger.deletedBy, by: admin.email });
     if (!reversed) return { error: t.errors.ledgerEntryAlreadyCorrected };
+    await notifyCycleCorrection(db, before, reversed.memberId, 0);
     await writeAudit(db, admin.email, "delete_ledger", "ledger", entryId, { before, after: null, ...reversed });
     revalidatePath("/admin");
     revalidatePath("/");

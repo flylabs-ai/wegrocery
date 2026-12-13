@@ -1,3 +1,4 @@
+import { responsibleAccount } from "./members/order-account";
 import { sql, type SQL } from "drizzle-orm";
 import type { getDb } from "@/lib/db/client";
 
@@ -37,6 +38,9 @@ export function reverseEntrySql(input: ReverseInput, ids = { reversalId: newId()
         RETURNING entry_id
       )`
     : sql``;
+  // Manual changes to a historical correction must preserve the reversal
+  // pair on the original member while moving only the net change. The
+  // shipping batch handles its own split. A replay has an empty orig CTE.
   return sql`
     WITH orig AS (
       UPDATE ledger_entries SET reversed_by = ${ids.reversalId}
@@ -49,8 +53,22 @@ export function reverseEntrySql(input: ReverseInput, ids = { reversalId: newId()
       SELECT ${ids.reversalId}, member_id, entry_date, 'reversal', -amount, cycle_id, ${input.note}, ${input.by}, now(), entry_id
       FROM orig
       RETURNING entry_id, member_id
-    )${replacement}
-    SELECT rev.entry_id AS reversal_id, rev.member_id AS member_id,
+    )${replacement},
+    change AS (
+      SELECT orig.*, ${responsibleAccount(sql`orig.member_id`, sql`orig.cycle_id`)} AS holder,
+             ${input.replacement?.amount ?? "0"}::numeric - orig.amount AS delta
+      FROM orig WHERE orig.cycle_id IS NOT NULL AND orig.type = 'correction'
+    ),
+    routed AS (
+      INSERT INTO ledger_entries
+        (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at)
+      SELECT 'led_' || gen_random_uuid(), part.account, now(), 'correction', part.value,
+             change.cycle_id, ${input.note}, ${input.by}, now()
+      FROM change CROSS JOIN LATERAL
+        (VALUES (change.member_id, -change.delta), (change.holder, change.delta)) part(account, value)
+      WHERE change.holder <> change.member_id AND change.delta <> 0
+    )
+    SELECT rev.entry_id AS reversal_id, coalesce((SELECT holder FROM change), rev.member_id) AS member_id,
            ${input.replacement ? sql`(SELECT entry_id FROM repl)` : sql`NULL::text`} AS replacement_id
     FROM rev`;
 }
