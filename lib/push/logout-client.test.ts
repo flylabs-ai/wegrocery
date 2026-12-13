@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { signOut as endSession } from "@/auth";
 import { signOutAction } from "@/lib/actions/logout";
 import { removePushDeviceAction } from "@/lib/actions/push-devices";
+import { existingSubscription } from "./device-client";
 import { signOutWithDevice } from "./logout-client";
 
 vi.mock("@/auth", () => ({ signOut: vi.fn() }));
@@ -37,6 +38,21 @@ it("sends the endpoint with sign-out, never as a separate queued Server Action",
   expect(unsubscribe).toHaveBeenCalledOnce();
   expect(clearAppBadge).toHaveBeenCalledOnce();
   expect(signOut).toHaveBeenCalledOnce();
+});
+
+it("uses the observed device if a fresh lookup stalls at logout", async () => {
+  vi.useFakeTimers();
+  const endpoint = "https://push.example.invalid/slow";
+  const unsubscribe = vi.fn(async () => true);
+  const getSubscription = vi.fn().mockResolvedValueOnce({ endpoint, unsubscribe }).mockImplementation(() => new Promise(() => {}));
+  vi.stubGlobal("navigator", { serviceWorker: { getRegistration: async () => ({ pushManager: { getSubscription } }) } });
+  await existingSubscription();
+  const action = vi.fn(async () => {});
+  const logout = signOutWithDevice(action);
+  await vi.advanceTimersByTimeAsync(3000);
+  await logout;
+  expect(action).toHaveBeenCalledWith(endpoint);
+  expect(unsubscribe).toHaveBeenCalledOnce();
 });
 
 it("signs out after a stalled lookup without detaching a later account", async () => {

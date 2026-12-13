@@ -1,3 +1,4 @@
+import { responsibleAccount } from "@/lib/members/order-account";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { members } from "@/lib/db/schema";
@@ -109,7 +110,7 @@ async function writeTransition(
   isNew: boolean,
   input: StripeRefundInput,
   plan: RefundTransition,
-): Promise<{ posted: boolean } | null> {
+): Promise<{ posted: boolean; account?: string } | null> {
   // A refund first seen on Stripe is born in its state: never 'requested',
   // which from B2.2 means "the app asked, Stripe has not answered".
   const head = isNew
@@ -138,17 +139,21 @@ async function writeTransition(
   const ledger = refundLedgerRow(row.cycle_id, input.amountCents, plan.movement);
   const delta = refundedCentsDelta(plan.movement, input.amountCents);
   const note = REFUND_NOTES[refundNoteKind(row.cycle_id, row.reason, plan.movement)]();
-  const { rows } = await db.execute<{ posted: number }>(sql`
+  const { rows } = await db.execute<{ posted: number; account: string }>(sql`
     WITH r AS (${head}),
     led AS (
       INSERT INTO ledger_entries
         (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at,
          payment_id, refund_id)
-      SELECT ${genId("led")}, member_id, now(), ${ledger.type}, ${ledger.amountCents}::numeric / 100,
+      SELECT ${genId("led")}, CASE WHEN r.cycle_id IS NULL THEN
+               ${responsibleAccount(sql`r.member_id`, sql`r.cycle_id`,
+                 sql`(SELECT p.created_at FROM payments p WHERE p.payment_id = r.payment_id)`)}
+               ELSE ${responsibleAccount(sql`r.member_id`, sql`r.cycle_id`)} END,
+             now(), ${ledger.type}, ${ledger.amountCents}::numeric / 100,
              cycle_id, ${note}, 'stripe', now(), payment_id, refund_id
       FROM r
       ON CONFLICT DO NOTHING
-      RETURNING payment_id
+      RETURNING payment_id, member_id
     ),
     pay AS (
       UPDATE payments p
@@ -163,10 +168,10 @@ async function writeTransition(
       WHERE p.payment_id = led.payment_id
       RETURNING p.payment_id
     )
-    SELECT (SELECT count(*) FROM led)::int AS posted FROM r
+    SELECT (SELECT count(*) FROM led)::int AS posted, (SELECT member_id FROM led) AS account FROM r
   `);
   const written = rows[0];
-  return written ? { posted: written.posted > 0 } : null;
+  return written ? { posted: written.posted > 0, account: written.account } : null;
 }
 
 const REFUND_NOTES: Record<RefundNoteKind, () => string> = {
@@ -289,7 +294,7 @@ export async function upsertStripeRefund(input: StripeRefundInput): Promise<void
       // would retry an event that has nothing left to write, and the notices
       // would be lost anyway.
       try {
-        await afterTransition(db, row, input, plan, written.posted);
+        await afterTransition(db, { ...row, member_id: written.account ?? row.member_id }, input, plan, written.posted);
       } catch (e) {
         reportError("stripe refund notices", e, { refundId: row.refund_id, paymentId: row.payment_id });
       }

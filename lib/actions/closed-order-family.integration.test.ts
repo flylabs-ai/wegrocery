@@ -2,11 +2,17 @@ import { afterAll, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db/client";
 import { mergeMembers } from "@/lib/members/merge-store";
 import { describeDb, makeScope } from "@/test/int/fixtures";
-import { adminEditClosedOrder } from "./admin";
+import ExcelJS from "exceljs";
+import { buildSupplierDistinta } from "@/lib/csv/distinta-builder";
+import { previewSettlement, settleCycle } from "@/lib/payments/settlement-store";
+import { upsertStripeRefund } from "@/lib/payments/refund-store";
+import { INVARIANT_CHECKS } from "@/lib/invariants";
+import { adminApplyDistintaImport, adminCancelClosedCycle, adminUpdateCycle, adminUpdateOrderLineActuals, adminEditClosedOrder } from "./admin";
 import { applyCycleDelivery, previewCycleDelivery, previewCycleDeliveryUndo, undoCycleDelivery } from "./delivery";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/session", () => ({
+  requireAdmin: async () => ({ access: "admin", email: "int-test@example.invalid" }),
   requireOrderManager: async () => ({ access: "admin", email: "int-test@example.invalid" }),
 }));
 vi.mock("@/lib/email/resend", () => ({ sendMail: async () => ({}), sendMailBatch: async () => ({}) }));
@@ -17,22 +23,23 @@ describeDb("closed orders after joining a family", () => {
   const { sql } = scope;
   afterAll(() => scope.cleanup());
 
-  async function closedOrder(name: string) {
+  async function closedOrder(name: string, shipping = 0, paymentMode: "wallet" | "per_order" = "wallet") {
     const holder = await scope.createExtraMember(name + "_holder");
     const person = await scope.createExtraMember(name + "_person");
-    const { cycleId, productIds: [productId] } = await scope.createCycle(name, { products: [{ name: "Rice", unitPrice: 5 }] });
+    const { cycleId, productIds: [productId] } = await scope.createCycle(name, { paymentMode, shippingCostPerMember: shipping || null, products: [{ name: "Rice", unitPrice: 5 }] });
     const orderLineId = scope.id(name + "_line");
     await sql`INSERT INTO orders (order_line_id, cycle_id, member_id, product_id, quantity, unit_price_snapshot, line_total, updated_at)
       VALUES (${orderLineId}, ${cycleId}, ${person}, ${productId}, 2, 5, 10, now())`;
     await scope.addLedger(name, person, "order_charge", -10, cycleId);
-    await sql`UPDATE order_cycles SET status = 'closed' WHERE cycle_id = ${cycleId}`;
+    if (shipping) await scope.addLedger(name + "_ship", person, "shipping_charge", -shipping, cycleId);
+    await sql`UPDATE order_cycles SET closed_at = now(), status = 'closed' WHERE cycle_id = ${cycleId}`;
 
-    async function join(transferCents = -1000) {
-      const inviteId = scope.id(name + "_invite");
+    async function join(transferCents = -1000 - shipping * 100, to = holder) {
+      const inviteId = scope.id(name + "_invite_" + to);
       await sql`INSERT INTO family_invites (invite_id, account_id, member_id, invited_by, created_at, expires_at)
-        VALUES (${inviteId}, ${holder}, ${person}, 'int-test@example.invalid', now(), now() + interval '7 days')`;
+        VALUES (${inviteId}, ${to}, ${person}, 'int-test@example.invalid', now(), now() + interval '7 days')`;
       const { result } = await mergeMembers(getDb(), {
-        survivorId: holder, absorbedId: person, actingMemberId: person,
+        survivorId: to, absorbedId: person, actingMemberId: person,
         adminEmail: "int-test@example.invalid", mode: "link", inviteId,
       });
       expect(result).toMatchObject({ transferCents });
@@ -48,8 +55,173 @@ describeDb("closed orders after joining a family", () => {
       expect(row).toEqual({ personal: 0, family: expectedBalance, owner: person, notices });
     }
 
-    return { cycleId, person, holder, productId, orderLineId, join, check };
+    async function balances(expected: number, notices = 1) {
+      const [row] = await sql`SELECT
+        coalesce(sum(amount) FILTER (WHERE member_id = ${person}),0)::float8 AS personal,
+        coalesce(sum(amount) FILTER (WHERE member_id = ${holder}),0)::float8 AS family,
+        (SELECT count(*)::int FROM notifications WHERE member_id = ${holder}) AS notices
+        FROM ledger_entries WHERE member_id IN (${person}, ${holder})`;
+      expect(row).toEqual({ personal: 0, family: expected, notices });
+      for (const invariant of INVARIANT_CHECKS.filter(c => ["household_member_empty", "merged_member_empty", "reversal_pairs"].includes(c.name))) {
+        const { rows } = await getDb().execute(invariant.query);
+        const ids = await sql`SELECT entry_id FROM ledger_entries WHERE cycle_id = ${cycleId}`;
+        expect(rows.filter(r => r.id === person || r.id === holder || ids.some(e => e.entry_id === r.id))).toEqual([]);
+      }
+    }
+    const leave = () => sql`UPDATE members SET household_of = NULL WHERE member_id = ${person}`;
+    return { cycleId, person, holder, productId, orderLineId, join, check, balances, leave };
   }
+
+  it.each(["actuals", "cancel", "shipping", "edit", "sheet", "merge", "zero", "left"])("routes %s to the first responsible account", async (kind) => {
+    const s = await closedOrder("route_" + kind, ["shipping", "edit"].includes(kind) ? 2 : 0);
+    if (kind === "merge") {
+      const result = await mergeMembers(getDb(), { survivorId: s.holder, absorbedId: s.person,
+        actingMemberId: null, adminEmail: "int-test@example.invalid" });
+      expect(result.decision.ok).toBe(true);
+    } else {
+      if (kind === "zero") await scope.addLedger("paid", s.person, "topup", 10, null);
+      await s.join(kind === "zero" ? 0 : undefined);
+      if (kind === "left" || kind === "zero") {
+        await s.leave();
+        await s.join(0, await scope.createExtraMember(kind + "_second"));
+      }
+    }
+    if (kind === "cancel") {
+      const cancel = () => adminCancelClosedCycle(s.cycleId, { refundShipping: true, reason: "test" });
+      expect(await cancel()).toMatchObject({ refundedMembers: 1 });
+      expect(await cancel()).toHaveProperty("error");
+    } else if (kind === "shipping") {
+      await adminUpdateCycle(s.cycleId, { shippingMode: "fixed_per_member", shippingCostPerMember: "3" });
+    } else if (kind === "edit") {
+      await adminEditClosedOrder({ cycleId: s.cycleId, memberId: s.person,
+        baseline: [{ productId: s.productId, quantity: 2 }], lines: [] });
+    } else if (kind === "sheet") {
+      const book = new ExcelJS.Workbook();
+      await book.xlsx.load((await buildSupplierDistinta(s.cycleId)).content as never);
+      let row = 0, column = 0;
+      book.getWorksheet("_meta")!.eachRow(r => {
+        if (r.getCell(4).value === s.productId) row = Number(r.getCell(2).value);
+        if (r.getCell(4).value === s.person) column = Number(r.getCell(3).value);
+      });
+      book.getWorksheet("Distinta")!.getCell(row, column).value = 7;
+      const shippingRow = Number(book.getWorksheet("_meta")!.getCell("B8").value);
+      book.getWorksheet("Distinta")!.getCell(shippingRow, column).value = 1;
+      const fileBase64 = Buffer.from(await book.xlsx.writeBuffer()).toString("base64");
+      await adminApplyDistintaImport({ cycleId: s.cycleId, fileBase64, fileName: "order.xlsx" });
+    } else {
+      const update = () => adminUpdateOrderLineActuals({ orderLineId: s.orderLineId, actualQuantity: "0", actualLineTotal: "0" });
+      await update();
+      await update();
+    }
+    await s.balances(kind === "zero" ? 10 : kind === "shipping" ? -13 : kind === "sheet" ? -8 : 0);
+  });
+
+  it("keeps an order placed by an existing household on its own account", async () => {
+    const s = await closedOrder("existing");
+    const linked = await scope.createExtraMember("linked");
+    await sql`UPDATE members SET household_of = ${s.person} WHERE member_id = ${linked}`;
+    await adminUpdateOrderLineActuals({ orderLineId: s.orderLineId, actualQuantity: "0", actualLineTotal: "0" });
+    const [row] = await sql`SELECT sum(amount)::float8 AS balance,
+      count(*) FILTER (WHERE member_id = ${linked})::int AS linked FROM ledger_entries WHERE cycle_id = ${s.cycleId}`;
+    expect(row).toEqual({ balance: 0, linked: 0 });
+    await sql`UPDATE members SET household_of = NULL WHERE member_id = ${linked}`;
+  });
+
+  it("settles a transferred shortfall once on the holder", async () => {
+    const s = await closedOrder("short", 0, "per_order");
+    await sql`UPDATE order_cycles SET settled_at=now() WHERE cycle_id=${s.cycleId}`;
+    await scope.createPaidOrderPayment("paidshort", s.cycleId, 990, s.person);
+    await s.join(-10);
+    const settle = () => settleCycle(getDb(), s.cycleId, { by: "int-test@example.invalid", stripe: null, carryShortfall: false });
+    await settle();
+    await settle();
+    await s.balances(0, 0);
+  });
+
+  it("keeps a single payer's card for the transferred settlement", async () => {
+    const s = await closedOrder("over", 0, "per_order");
+    await sql`UPDATE order_cycles SET settled_at=now() WHERE cycle_id=${s.cycleId}`;
+    const payment = await scope.createPaidOrderPayment("paidover", s.cycleId, 1100, s.person);
+    await s.join(100);
+    const preview = await previewSettlement(getDb(), s.cycleId);
+    expect(preview.members).toMatchObject([{ memberId: s.holder, plan: { kind: "refund",
+      refunds: [{ paymentId: payment.paymentId, amountCents: 100 }] } }]);
+  });
+
+  it("does not choose between different payers for a pooled family credit", async () => {
+    const s = await closedOrder("pooled", 0, "per_order");
+    await sql`UPDATE order_cycles SET settled_at=now() WHERE cycle_id=${s.cycleId}`;
+    await scope.createPaidOrderPayment("first_card", s.cycleId, 1000, s.person);
+    await scope.createPaidOrderPayment("other_card", s.cycleId, 100, s.holder);
+    await s.join(0);
+    const preview = await previewSettlement(getDb(), s.cycleId);
+    expect(preview.members).toMatchObject([{ memberId: s.holder, plan: { kind: "refund",
+      refunds: [], excessCents: 100 } }]);
+  });
+
+  it("routes a mixed payment refund outside the cycle to the same holder", async () => {
+    const s = await closedOrder("mixed", 0, "per_order");
+    await sql`UPDATE order_cycles SET settled_at=now() WHERE cycle_id=${s.cycleId}`;
+    const payment = await scope.createPaidOrderPayment("mixedPay", s.cycleId, 1000, s.person);
+    await sql`UPDATE payments SET balance_cents = 100 WHERE payment_id = ${payment.paymentId}`;
+    await s.join(0);
+    await s.leave();
+    await upsertStripeRefund({ stripeRefundId: scope.id("mixedRefund"), paymentIntentId: payment.paymentIntentId,
+      amountCents: 1000, currency: "eur", status: "pending", appRefundId: null, createdAt: 1 });
+    await s.balances(-10);
+  });
+
+  it("keeps the original card payment but routes late refund and reversal to its holder", async () => {
+    const s = await closedOrder("card", 0, "per_order");
+    await sql`UPDATE order_cycles SET settled_at=now() WHERE cycle_id=${s.cycleId}`;
+    const payment = await scope.createPaidOrderPayment("settled", s.cycleId, 1000, s.person);
+    await s.join(0);
+    await s.leave();
+    const event = { stripeRefundId: scope.id("refund"), paymentIntentId: payment.paymentIntentId,
+      amountCents: 500, currency: "eur", status: "pending", appRefundId: null, createdAt: 1 };
+    await upsertStripeRefund(event);
+    await upsertStripeRefund(event);
+    await s.balances(-5);
+    await upsertStripeRefund({ ...event, status: "failed" });
+    await s.balances(0, 2);
+    const [paymentRow] = await sql`SELECT member_id FROM payments WHERE payment_id = ${payment.paymentId}`;
+    expect(paymentRow.member_id).toBe(s.person);
+  });
+
+  it("adjusts and undoes delivery on the survivor after an account merge", async () => {
+    const s = await closedOrder("deliverymerge");
+    const result = await mergeMembers(getDb(), { survivorId: s.holder, absorbedId: s.person,
+      actingMemberId: null, adminEmail: "int-test@example.invalid" });
+    expect(result.decision.ok).toBe(true);
+    await s.balances(-10, 0);
+    const changes = [{ orderLineId: s.orderLineId, actualQuantity: 0, actualTotalCents: 0 }];
+    const preview = await previewCycleDelivery(s.cycleId, changes);
+    if (!preview.ok) throw new Error(preview.error);
+    const applied = await applyCycleDelivery(s.cycleId, changes, preview.preview.snapshot);
+    if (!applied.ok) throw new Error(applied.error);
+    expect(await applyCycleDelivery(s.cycleId, changes, preview.preview.snapshot)).toEqual(applied);
+    await s.balances(0);
+    const undo = await previewCycleDeliveryUndo(s.cycleId, applied.adjustmentId);
+    if (!undo.ok) throw new Error(undo.error);
+    expect(await undoCycleDelivery(s.cycleId, applied.adjustmentId, undo.preview.snapshot)).toMatchObject({ ok: true });
+    await s.balances(-10, 2);
+  });
+
+  it("undo uses the credited holder after a change of family", async () => {
+    const s = await closedOrder("switch");
+    await s.join();
+    const changes = [{ orderLineId: s.orderLineId, actualQuantity: 0, actualTotalCents: 0 }];
+    const preview = await previewCycleDelivery(s.cycleId, changes);
+    if (!preview.ok) throw new Error(preview.error);
+    const result = await applyCycleDelivery(s.cycleId, changes, preview.preview.snapshot);
+    if (!result.ok) throw new Error(result.error);
+    await s.leave();
+    await s.join(0, await scope.createExtraMember("next"));
+    const undo = await previewCycleDeliveryUndo(s.cycleId, result.adjustmentId);
+    if (!undo.ok) throw new Error(undo.error);
+    expect(await undoCycleDelivery(s.cycleId, result.adjustmentId, undo.preview.snapshot)).toMatchObject({ ok: true });
+    await s.balances(-10, 2);
+  });
 
   it("credits the holder, then debits the holder on undo, notifying the family both times", async () => {
     const { cycleId, orderLineId, join, check } = await closedOrder("delivery");

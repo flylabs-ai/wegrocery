@@ -724,6 +724,7 @@ export const adminGuideFr: GuideContent = {
       notes: [
         "Dans **Membres**, une personne dans une famille affiche **en famille avec**. Les recharges et les mouvements vont sur le compte de la famille.",
         "Pour détacher quelqu'un : touchez le membre puis **Détacher de la famille**. Il revient à son propre compte avec un solde à zéro ; le solde et l'historique restent à la famille.",
+        "Les corrections des commandes closes avant l’adhésion restent dans la première famille, même avec un solde initial nul et après le départ. Si plusieurs personnes ont payé, vérifiez le crédit dans la caisse.",
         "Les familles s'activent ou se désactivent dans **Réglages**, **Membres et guide**, **Familles**.",
       ],
       when: { families: true },

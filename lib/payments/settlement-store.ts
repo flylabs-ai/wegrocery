@@ -1,3 +1,4 @@
+import { responsibleAccount } from "../members/order-account";
 import { sql } from "drizzle-orm";
 import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
@@ -33,6 +34,7 @@ export type SettlementPreview = {
 
 type MemberRow = { member_id: string; full_name: string; pays_offline: boolean; net: number; requested: number };
 type PaymentRow = {
+  payer: string;
   payment_id: string;
   member_id: string;
   created_at: Date;
@@ -45,16 +47,18 @@ type PaymentRow = {
 
 function memberNetsSql(cycleId: string) {
   return sql`
+    WITH owners AS MATERIALIZED (
+      SELECT src.member_id, ${responsibleAccount(sql`src.member_id`, sql`${cycleId}`)} AS account
+      FROM (SELECT member_id FROM ledger_entries WHERE cycle_id = ${cycleId}
+            UNION SELECT member_id FROM payments WHERE cycle_id = ${cycleId}) src
+    )
     SELECT m.member_id, m.full_name, m.pays_offline,
-      coalesce((SELECT round(sum(l.amount) * 100) FROM ledger_entries l
-                WHERE l.member_id = m.member_id AND l.cycle_id = ${cycleId}), 0)::integer AS net,
-      coalesce((SELECT sum(r.amount_cents) FROM refunds r
-                WHERE r.member_id = m.member_id AND r.cycle_id = ${cycleId} AND r.status = 'requested'), 0)::integer AS requested
-    FROM members m
-    WHERE m.member_id IN (
-      SELECT member_id FROM ledger_entries WHERE cycle_id = ${cycleId}
-      UNION SELECT member_id FROM payments WHERE cycle_id = ${cycleId}
-    )`;
+      sum(coalesce((SELECT round(sum(l.amount) * 100) FROM ledger_entries l
+                    WHERE l.member_id = o.member_id AND l.cycle_id = ${cycleId}), 0))::integer AS net,
+      sum(coalesce((SELECT sum(r.amount_cents) FROM refunds r
+                    WHERE r.member_id = o.member_id AND r.cycle_id = ${cycleId} AND r.status = 'requested'), 0))::integer AS requested
+    FROM owners o JOIN members m ON m.member_id = o.account
+    GROUP BY m.member_id`;
 }
 
 // `carryShortfall` is read from app_settings unless given (tests).
@@ -75,7 +79,8 @@ export async function previewSettlement(
   const [{ rows: memberRows }, { rows: paymentRows }, { rows: settingRows }] = await Promise.all([
     db.execute<MemberRow>(memberNetsSql(cycleId)),
     db.execute<PaymentRow>(sql`
-      SELECT p.payment_id, p.member_id, p.created_at, p.amount_cents, p.balance_cents, p.refunded_cents,
+      SELECT p.payment_id, p.member_id AS payer,
+        ${responsibleAccount(sql`p.member_id`, sql`p.cycle_id`)} AS member_id, p.created_at, p.amount_cents, p.balance_cents, p.refunded_cents,
         coalesce((SELECT sum(r.amount_cents) FROM refunds r
                   WHERE r.payment_id = p.payment_id AND r.status = 'requested'), 0)::integer AS requested,
         EXISTS (SELECT 1 FROM refunds r WHERE r.payment_id = p.payment_id AND r.status = 'failed') AS failed
@@ -100,6 +105,13 @@ export async function previewSettlement(
       requestedCents: p.requested,
     });
     paymentsByMember.set(p.member_id, list);
+  }
+  // A combined credit cannot tell us which of two original cardholders
+  // should get it. Leave that credit to Cassa like any unallocatable excess.
+  const payers = new Map<string, string>();
+  for (const p of paymentRows) {
+    if (payers.has(p.member_id) && payers.get(p.member_id) !== p.payer) paymentsByMember.delete(p.member_id);
+    payers.set(p.member_id, p.payer);
   }
   const members = memberRows
     .map((m) => ({
@@ -170,7 +182,7 @@ export async function settleCycle(
                  created_by, created_at, updated_at)
               SELECT 'settle_' || ${r.paymentId} || '_' || (
                        SELECT count(*) + 1 FROM refunds WHERE payment_id = ${r.paymentId} AND reason = 'settlement'),
-                     ${r.paymentId}, ${m.memberId}, ${cycleId}, ${r.amountCents}, 'requested', 'settlement', NULL,
+                     ${r.paymentId}, (SELECT member_id FROM payments WHERE payment_id = ${r.paymentId}), ${cycleId}, ${r.amountCents}, 'requested', 'settlement', NULL,
                      ${opts.by}, now(), now()`),
           );
         }

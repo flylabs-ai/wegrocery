@@ -1,3 +1,4 @@
+import { responsibleAccount } from "@/lib/members/order-account";
 import { sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { t } from "@/lib/i18n";
@@ -142,11 +143,11 @@ export async function applyBalanceCredit(a: BalanceCreditAction): Promise<void> 
         AND amount_cents = ${a.amountCents}
         AND currency = ${a.currency}
         AND NOT EXISTS (SELECT 1 FROM ledger_entries WHERE payment_id = ${a.paymentId} AND type = 'balance_payment')
-      RETURNING payment_id, member_id
+      RETURNING payment_id, member_id, created_at
     )
     INSERT INTO ledger_entries
       (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at, payment_id)
-    SELECT 'led_' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12), upd.member_id, now(),
+    SELECT 'led_' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12), ${responsibleAccount(sql`upd.member_id`, sql`p."cycleId"`, sql`upd.created_at`)}, now(),
            'balance_payment', p.cents::numeric / 100, p."cycleId", ${t.ledger.balancePayment}, 'stripe', now(),
            upd.payment_id
     FROM upd, jsonb_to_recordset(${JSON.stringify(parts)}::jsonb) AS p("cycleId" text, cents integer)

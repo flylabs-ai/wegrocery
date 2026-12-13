@@ -25,6 +25,8 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.64.0] - 13 dicembre 2026
+
 *Ordini, consegne e ritiri hanno passaggi distinti.*
 
 ### Aggiunto
@@ -35,7 +37,7 @@ dettagli tecnici", la release su GitHub la tiene.
 - [tecnico] 🗄️ **Applica `0060_cycle_completion.sql` prima del deploy.** Senza `MIGRATE_ON_BUILD=true`, esegui la migrazione su ogni installazione, demo inclusa.
 
 ### Risolto
-- 👪 **Saldo dopo l’ingresso in famiglia.** Le rettifiche degli ordini chiusi prima del tuo ingresso aggiornano il saldo della famiglia. L’ordine originale resta a tuo nome.
+- 👪 **Ordini chiusi prima di entrare in famiglia.** Le rettifiche restano sul conto della prima famiglia anche se sei entrato a saldo zero o poi hai cambiato famiglia. L’ordine resta a tuo nome.
 - 🚪 **Puoi uscire anche se il telefono non risponde.** L’app limita l’attesa per scollegare le notifiche.
 - 🔔 **Gli avvisi sul telefono seguono l’impostazione App.** Se disattivi App per un gruppo, si fermano anche gli avvisi sul telefono, compresi i promemoria già in coda. Riattivando App ritrovi la scelta salvata per Telefono.
 
@@ -1224,3 +1226,5 @@ dettagli tecnici", la release su GitHub la tiene.
 [1.8.1]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.8.1
 [1.8.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.8.0
 [1.7.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.7.0
+
+[1.64.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.63.1...v1.64.0

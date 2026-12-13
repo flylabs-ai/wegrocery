@@ -4,7 +4,11 @@ What to do when you move your WeGrocery deploy to a newer version. The app
 itself tells you what is missing: admin → Impostazioni → *Configuration
 status*, or `npm run doctor` from a checkout with your environment.
 
-## Before deploying cycle completion
+## Before deploying 1.64.0
+
+Back up each database. Roll back by redeploying the previous code and keeping the columns from `0060`. Existing balances are unchanged. With approval, use `scripts/audit-family-balances.sql` to count nonzero balances on linked or merged rows. Review former members separately using transfer audits. Record any verified repair as two opposite entries. Never rewrite historical charges.
+
+Corrections to closed orders follow the first transfer even after unlinking or a zero-balance join. If several people paid by card, check the combined credit in Treasury before returning it.
 
 Apply `0060_cycle_completion.sql` to each installation, including the demo.
 Without `MIGRATE_ON_BUILD=true`, run steps 1 and 2 below **before deploying**.

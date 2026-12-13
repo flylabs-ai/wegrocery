@@ -1,3 +1,4 @@
+import { responsibleAccount } from "../members/order-account";
 import { sql, type SQL } from "drizzle-orm";
 
 // One definition, shared by the settlement status, the consolidated balance,
@@ -10,9 +11,9 @@ import { sql, type SQL } from "drizzle-orm";
 export function cycleLeftoverCentsSql(member: SQL, cycle: SQL): SQL {
   return sql`(
     coalesce((SELECT round(sum(l2.amount) * 100) FROM ledger_entries l2
-              WHERE l2.member_id = ${member} AND l2.cycle_id = ${cycle}), 0)
+              WHERE ${responsibleAccount(sql`l2.member_id`, sql`l2.cycle_id`)} = ${member} AND l2.cycle_id = ${cycle}), 0)
     - coalesce((SELECT sum(r2.amount_cents) FROM refunds r2
-                WHERE r2.member_id = ${member} AND r2.cycle_id = ${cycle} AND r2.status = 'requested'), 0))`;
+                WHERE ${responsibleAccount(sql`r2.member_id`, sql`r2.cycle_id`)} = ${member} AND r2.cycle_id = ${cycle} AND r2.status = 'requested'), 0))`;
 }
 
 // What the member's card payments on the cycle can still give back: paid
@@ -23,8 +24,12 @@ export function cardRefundableCentsSql(member: SQL, cycle: SQL): SQL {
     SELECT sum(p2.amount_cents - p2.balance_cents - p2.refunded_cents - coalesce((
       SELECT sum(r3.amount_cents) FROM refunds r3 WHERE r3.payment_id = p2.payment_id AND r3.status = 'requested'), 0))
     FROM payments p2
-    WHERE p2.cycle_id = ${cycle} AND p2.member_id = ${member} AND p2.kind = 'order'
+    WHERE p2.cycle_id = ${cycle} AND ${responsibleAccount(sql`p2.member_id`, sql`p2.cycle_id`)} = ${member} AND p2.kind = 'order'
       AND p2.status IN ('succeeded', 'partially_refunded')
+      AND NOT EXISTS (SELECT 1 FROM payments other WHERE other.cycle_id = p2.cycle_id
+        AND other.kind = 'order' AND other.status IN ('succeeded','partially_refunded','refunded')
+        AND other.member_id <> p2.member_id
+        AND ${responsibleAccount(sql`other.member_id`, sql`other.cycle_id`)} = ${member})
       AND NOT EXISTS (SELECT 1 FROM refunds r4 WHERE r4.payment_id = p2.payment_id AND r4.status = 'failed')), 0)`;
 }
 

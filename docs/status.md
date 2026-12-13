@@ -15,7 +15,9 @@ Last updated: 2026-12-13 (version 1.63.1).
 
 FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.json`): modules auth, changelog 2.2, console, email 2.2, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell 1.2, sicurezza, tema, ui 1.1.2 and web-push adopted. `guardia` remains deferred: it is outside W7, and the existing monitoring workflows stay as configured.
 
-## Waiting on `staging` for the next release
+## 1.64.0 release candidate (pending review)
+
+The first family keeps corrections after unlinking, including joins with zero balance. Original lines stay in place. Shared settlement credits with several payers need Treasury review. Historical data is unchanged. See `scripts/audit-family-balances.sql`.
 
 - Balance alerts explain lock-screen amounts before linking a phone. Sign-out continues even if removing the device stalls. Corrections to closed orders follow the current holder without moving the original lines. No additional migration beyond `0060`.
 
