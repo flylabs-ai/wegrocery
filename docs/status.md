@@ -15,11 +15,9 @@ Last updated: 2026-12-13 (version 1.63.1).
 
 FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.json`): modules auth, changelog 2.2, console, email 2.2, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell 1.2, sicurezza, tema, ui 1.1.2 and web-push adopted. `guardia` remains deferred: it is outside W7, and the existing monitoring workflows stay as configured.
 
-## Proposed for staging
-
-- Balance alerts explain lock-screen amounts before linking a phone. Logout bounds device removal. Corrections to closed orders follow the current holder without moving the original lines. No additional migration beyond `0060`.
-
 ## Waiting on `staging` for the next release
+
+- Balance alerts explain lock-screen amounts before linking a phone. Sign-out continues even if removing the device stalls. Corrections to closed orders follow the current holder without moving the original lines. No additional migration beyond `0060`.
 
 - Web Push transport uses the named ESM export in web-push 4. No migration or subscription reset.
 - Phone alerts require each recipient’s effective App setting at booking and again when processing the queue. Turning App back on restores the saved Phone choice. The holder’s draft reminder is booked atomically. Queued reminders for the family also stop after confirmation or when payment starts. The separate lock-screen detail setting does not enable delivery. No additional migration for phone preferences.
