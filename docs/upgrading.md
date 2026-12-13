@@ -4,6 +4,13 @@ What to do when you move your WeGrocery deploy to a newer version. The app
 itself tells you what is missing: admin → Impostazioni → *Configuration
 status*, or `npm run doctor` from a checkout with your environment.
 
+## Before deploying cycle completion
+
+Apply `0060_cycle_completion.sql` to each installation, including the demo.
+Without `MIGRATE_ON_BUILD=true`, run steps 1 and 2 below **before deploying**.
+Preview builds always need this manual step. Verify the migration in
+`_migrations` or with the runner’s `--status` on each target.
+
 ## The usual steps
 
 1. Back up the database (Neon keeps a few hours of history; take a

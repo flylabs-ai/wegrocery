@@ -15,6 +15,7 @@ type OrderLine = {
   unit: string | null;
   memberId: string;
   memberName: string;
+  orderedBy?: string;
   orderedQuantity: number;
   unitPriceCents: number;
   orderedTotalCents: number;
@@ -90,7 +91,7 @@ export function displayDeliveryLine(line: OrderLine) {
     productId: line.productId,
     productName: line.productName,
     unit: line.unit ?? "",
-    memberName: line.memberName,
+    memberName: line.orderedBy ?? line.memberName,
     orderedQuantity: line.orderedQuantity,
     orderedTotalCents: line.orderedTotalCents,
     unitPriceCents: line.unitPriceCents,

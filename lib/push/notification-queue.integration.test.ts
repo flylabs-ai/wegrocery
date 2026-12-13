@@ -5,6 +5,8 @@ import { describeDb, makeScope } from "@/test/int/fixtures";
 import { seedPushConsents, PUSH_DETAILS_PREFERENCE } from "./consents";
 import { bookNotificationPushes, notificationEventKey } from "./notification-queue";
 import { processPushQueue, type QueueDeps } from "./queue";
+import { notificationPushPayload } from "./payload";
+import { t } from "@/lib/i18n";
 import { sendTestPush } from "./test-send";
 
 // The "Telefono" channel on the real tables: a push follows its in-app notice
@@ -264,6 +266,21 @@ describeDb("notification pushes (Telefono channel)", () => {
     expect(await processPushQueue(getDb(), now, value)).toMatchObject({ skipped: 1 });
     expect(notificationPayload).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, false])("sends a balance amount by default and a private alert on opt-out (%s)", async (choice) => {
+    const memberId = scope.memberId;
+    await device(memberId, "balance");
+    await consent(memberId, "payments", true);
+    if (choice !== undefined) await consent(memberId, PUSH_DETAILS_PREFERENCE, choice);
+    const type = "order_corrected";
+    const notificationId = await notice("balance", memberId, type);
+    const body = "Saldo +10,00 €";
+    await sql`UPDATE notifications SET body = ${body} WHERE notification_id = ${notificationId}`;
+    expect(await bookNotificationPushes(getDb(), [{ notificationId, memberId, type }], now)).toBe(1);
+    const { value, send } = deps({ notificationPayload: notificationPushPayload });
+    expect(await processPushQueue(getDb(), now, value)).toMatchObject({ accepted: 1 });
+    expect(send.mock.calls[0][1].body).toBe(choice === false ? t.pwa.privatePush : body);
   });
 
   it("passes the cycle and the current lock-screen preference when the queue delivers", async () => {

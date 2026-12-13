@@ -24,8 +24,9 @@ function stateQuery(cycleId: string) {
           'productId', o.product_id,
           'productName', p.name,
           'unit', p.unit,
-          'memberId', o.member_id,
-          'memberName', m.full_name,
+          'memberId', account.member_id,
+          'memberName', account.full_name,
+          'orderedBy', m.full_name,
           'orderedQuantity', o.quantity,
           'unitPriceCents', (o.unit_price_snapshot * 100)::bigint,
           'orderedTotalCents', (o.line_total * 100)::bigint,
@@ -36,13 +37,14 @@ function stateQuery(cycleId: string) {
         FROM orders o
         JOIN products p ON p.product_id = o.product_id
         JOIN members m ON m.member_id = o.member_id
+        JOIN members account ON account.member_id = COALESCE(m.household_of, m.member_id)
         WHERE o.cycle_id = c.cycle_id
       ), '[]'::jsonb),
       'fees', COALESCE((
         SELECT jsonb_agg(jsonb_build_object(
-          'entryId', entry_id, 'memberId', member_id, 'cents', (amount * 100)::bigint
+          'entryId', entry_id, 'memberId', COALESCE(m.household_of, m.member_id), 'cents', (amount * 100)::bigint
         ) ORDER BY entry_id)
-        FROM ledger_entries
+        FROM ledger_entries JOIN members m ON m.member_id = ledger_entries.member_id
         WHERE cycle_id = c.cycle_id AND type IN ('shipping_charge', 'handling_charge') AND ${liveLedger}
       ), '[]'::jsonb),
       'latestAdjustment', (
@@ -123,6 +125,10 @@ export async function commitDelivery(
   }));
   try {
     await db.batch([
+      // A family join moves the balance but not closed order lines. Lock the
+      // people before rechecking the account ids in the preview snapshot.
+      db.execute(sql`SELECT 1 FROM members WHERE member_id IN
+        (SELECT member_id FROM orders WHERE cycle_id = ${state.cycleId}) ORDER BY member_id FOR SHARE`),
       db.execute(sql`SELECT 1 FROM order_cycles WHERE cycle_id = ${state.cycleId} FOR UPDATE`),
       db.execute(sql`SELECT 1 FROM orders WHERE cycle_id = ${state.cycleId} ORDER BY order_line_id FOR UPDATE`),
       db.execute(sql`
