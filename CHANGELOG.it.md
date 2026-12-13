@@ -31,9 +31,12 @@ dettagli tecnici", la release su GitHub la tiene.
 
 - 📦 **Completa il ciclo dopo i ritiri.** Verifica la consegna e conferma che tutti hanno ritirato. L’invio dell’ordine dall’app è facoltativo.
 - 🧾 **Rettifica per prodotto negli ordini a saldo.** Vedi in anteprima le quantità mancanti e le variazioni di saldo. Puoi annullare l’ultima rettifica di gruppo se le righe sono rimaste invariate.
-- 🔔 **Leggi cosa è successo sul telefono.** Le notifiche push mostrano i dettagli. Puoi nasconderli in Profilo, sotto Notifiche.
+- 🔔 **Leggi cosa è successo sul telefono.** Gli avvisi su saldo e pagamenti mostrano gli importi anche sulla schermata di blocco. Per nasconderli disattiva «Mostra dettagli nelle notifiche» in Profilo, sotto Notifiche.
+- [tecnico] 🗄️ **Applica `0060_cycle_completion.sql` prima del deploy.** Senza `MIGRATE_ON_BUILD=true`, esegui la migrazione su ogni installazione, demo inclusa.
 
 ### Risolto
+- 👪 **Saldo dopo l’ingresso in famiglia.** Le rettifiche degli ordini chiusi prima del tuo ingresso aggiornano il saldo della famiglia. L’ordine originale resta a tuo nome.
+- 🚪 **Puoi uscire anche se il telefono non risponde.** L’app limita l’attesa per scollegare le notifiche.
 - 🔔 **Gli avvisi sul telefono seguono l’impostazione App.** Se disattivi App per un gruppo, si fermano anche gli avvisi sul telefono, compresi i promemoria già in coda. Riattivando App ritrovi la scelta salvata per Telefono.
 
 ## [1.63.1] - 2026-12-12

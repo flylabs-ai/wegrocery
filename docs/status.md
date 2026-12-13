@@ -2,7 +2,7 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-12 (version 1.63.1).
+Last updated: 2026-12-13 (version 1.63.1).
 
 ## Versions and migrations
 
@@ -14,6 +14,10 @@ Last updated: 2026-12-12 (version 1.63.1).
 | Staging (`staging`) | 1.63.1 | up to `0060` (Neon branch `staging`, 2026-12-12) |
 
 FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.json`): modules auth, changelog 2.2, console, email 2.2, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell 1.2, sicurezza, tema, ui 1.1.2 and web-push adopted. `guardia` remains deferred: it is outside W7, and the existing monitoring workflows stay as configured.
+
+## Proposed for staging
+
+- Balance alerts explain lock-screen amounts before linking a phone. Logout bounds device removal. Corrections to closed orders follow the current holder without moving the original lines. No additional migration beyond `0060`.
 
 ## Waiting on `staging` for the next release
 

@@ -24,7 +24,7 @@ export function TermsPrompt({
   version: string;
   privacyUrl: string | null;
   termsUrl: string | null;
-  signOut: () => Promise<void>;
+  signOut: (endpoint?: string) => Promise<void>;
 }) {
   const s = t.terms;
   const router = useRouter();

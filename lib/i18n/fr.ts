@@ -626,7 +626,7 @@ export const fr: Strings = {
       channelApp: "App",
       channelEmail: "Email",
       channelPhone: "Téléphone",
-      phoneHint: "Les alertes sur le téléphone nécessitent que l’option App soit activée et qu’un appareil soit associé ci-dessous. Réactiver App rétablit votre choix enregistré pour Téléphone. Les avis sur le solde n’affichent aucun montant sur l’écran verrouillé.",
+      phoneHint: "Les alertes sur le téléphone nécessitent que l’option App soit activée et qu’un appareil soit associé ci-dessous. Réactiver App rétablit votre choix enregistré pour Téléphone. Par défaut, les détails, y compris les montants, apparaissent aussi sur l’écran de verrouillage. Pour les masquer, désactivez « Afficher les détails des notifications ».",
       saved: "Préférences mises à jour",
       error: "Impossible d'enregistrer les préférences",
       categories: {
@@ -768,7 +768,7 @@ export const fr: Strings = {
   },
   pushInvite: {
     title: "Notifications sur le téléphone",
-    body: "Veux-tu activer les notifications push pour quand un cycle s'ouvre ou que le retrait change ?",
+    body: "Associez votre téléphone pour recevoir des alertes sur les ouvertures de cycles, les retraits, le solde et les paiements. Par défaut, les montants apparaissent aussi sur l’écran de verrouillage.",
     enable: "Activer",
     later: "Plus tard",
     never: "Non merci",

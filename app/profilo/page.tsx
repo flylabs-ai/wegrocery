@@ -6,9 +6,8 @@ import { InstallRow } from "@/components/profile/install-row";
 import { ThemeRow } from "@/components/profile/theme-row";
 import { NameEditor } from "@/components/profile/name-editor";
 import { SettingsRow, SettingsSection } from "@/components/profile/settings-row";
-import { signOut } from "@/auth";
+import { signOutAction } from "@/lib/actions/logout";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { getUserRole, requireUserSession } from "@/lib/auth/session";
 import { getBrand } from "@/lib/brand/get-brand";
 import { FLYLABS_PRODUCT_SLUG } from "@/lib/brand/flylabs";
@@ -186,14 +185,7 @@ export default async function ProfilePage() {
         <SettingsRow href={`mailto:${brand.supportEmail}`} title={t.profile.contact} detail={brand.supportEmail} />
       </SettingsSection>
 
-      <LogoutButton
-        appName={brand.appName}
-        action={async () => {
-          "use server";
-          await signOut();
-          redirect("/login");
-        }}
-      />
+      <LogoutButton appName={brand.appName} action={signOutAction} />
       {/* The only place in the signed-in app with "by flylabs.ai": small, next
           to the version (Playbook 2.11, kept off the main pages on Federico's
           call, see AGENTS.md). */}

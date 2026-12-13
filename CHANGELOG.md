@@ -30,9 +30,12 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 - 📦 **Complete a cycle after pickup.** Check the delivery and confirm everyone collected. Sending the order through the app is optional.
 - 🧾 **Correct a product across wallet orders.** Preview missing or partial deliveries and each balance change. Undo the latest unchanged batch.
-- 🔔 **See what happened on your phone.** Push alerts include event details. Hide previews in Profile under Notifications.
+- 🔔 **See what happened on your phone.** By default, balance and payment alerts show amounts even on the lock screen. Turn off “Show notification details” in Profile under Notifications to hide them.
+- [tech] 🗄️ **Apply `0060_cycle_completion.sql` before deployment.** Without `MIGRATE_ON_BUILD=true`, run the migration on every installation, including the demo.
 
 ### Fixed
+- 👪 **Family balance after joining.** Corrections to orders closed before you joined a family now update the family balance. Your original order stays in your name.
+- 🚪 **Sign out even if disconnecting phone alerts stalls.** The app limits how long it waits for the device.
 - 🔔 **Phone alerts follow your App setting.** Turning App off for a group also stops its phone alerts, including queued draft reminders. Turning App back on restores your saved Phone choice.
 
 ## [1.63.1] - 2026-12-12

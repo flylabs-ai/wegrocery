@@ -626,7 +626,7 @@ export const es: Strings = {
       channelApp: "App",
       channelEmail: "Email",
       channelPhone: "Teléfono",
-      phoneHint: "Los avisos en el teléfono requieren que App esté activada y que vincules un dispositivo abajo. Al reactivar App se recupera tu opción guardada para Teléfono. Los avisos de saldo no muestran importes en la pantalla bloqueada.",
+      phoneHint: "Los avisos en el teléfono requieren que App esté activada y que vincules un dispositivo abajo. Al reactivar App se recupera tu opción guardada para Teléfono. Por defecto, los detalles, incluidos los importes, también aparecen en la pantalla de bloqueo. Para ocultarlos, desactiva «Mostrar detalles en las notificaciones».",
       saved: "Preferencias actualizadas",
       error: "No se han podido guardar las preferencias",
       categories: {
@@ -768,7 +768,7 @@ export const es: Strings = {
   },
   pushInvite: {
     title: "Notificaciones en el móvil",
-    body: "¿Quieres activar las notificaciones push para cuando se abra un ciclo o cambie la recogida?",
+    body: "Vincula tu móvil para recibir avisos sobre la apertura de ciclos, las recogidas, el saldo y los pagos. Por defecto, los importes también aparecen en la pantalla de bloqueo.",
     enable: "Activar",
     later: "Más tarde",
     never: "No, gracias",

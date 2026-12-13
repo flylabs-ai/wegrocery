@@ -626,7 +626,7 @@ export const en: Strings = {
       channelApp: "App",
       channelEmail: "Email",
       channelPhone: "Phone",
-      phoneHint: "Phone alerts require App to be on and a device linked below. Turning App back on restores your saved Phone choice. Balance notices show no amounts on the lock screen.",
+      phoneHint: "Phone alerts require App to be on and a device linked below. Turning App back on restores your saved Phone choice. By default, details including amounts also appear on your lock screen. To hide them, turn off “Show notification details”.",
       saved: "Preferences updated",
       error: "Couldn't save preferences",
       categories: {
@@ -768,7 +768,7 @@ export const en: Strings = {
   },
   pushInvite: {
     title: "Phone notifications",
-    body: "Do you want to turn on push notifications for when a cycle opens or the pickup changes?",
+    body: "Link your phone for alerts about new order cycles, pickups, your balance and payments. By default, amounts also appear on your lock screen.",
     enable: "Turn on",
     later: "Later",
     never: "No thanks",

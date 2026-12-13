@@ -626,7 +626,7 @@ export const it = {
       channelApp: "App",
       channelEmail: "Email",
       channelPhone: "Telefono",
-      phoneHint: "Per ricevere gli avvisi sul telefono, attiva «App» e collega un dispositivo qui sotto. Riattivando «App» ritrovi la scelta salvata per «Telefono». Gli avvisi sul saldo non mostrano importi sullo schermo bloccato.",
+      phoneHint: "Per ricevere gli avvisi sul telefono, attiva «App» e collega un dispositivo qui sotto. Riattivando «App» ritrovi la scelta salvata per «Telefono». Di norma i dettagli, importi compresi, compaiono anche sulla schermata di blocco. Per nasconderli disattiva «Mostra dettagli nelle notifiche».",
       saved: "Preferenze aggiornate",
       error: "Impossibile salvare le preferenze",
       categories: {
@@ -768,7 +768,7 @@ export const it = {
   },
   pushInvite: {
     title: "Notifiche sul telefono",
-    body: "Vuoi attivare le notifiche push per quando si apre un ciclo o cambia il ritiro?",
+    body: "Collega il telefono per ricevere avvisi su apertura dei cicli, ritiri, saldo e pagamenti. Di norma gli importi compaiono anche sulla schermata di blocco.",
     enable: "Attiva",
     later: "Più tardi",
     never: "No grazie",

@@ -28,6 +28,7 @@ import { effectiveMinBalance } from "@/lib/membership/signup";
 import { getWalletBalance } from "@/lib/payments/balance-due";
 import { findEmailConflict, normalizeEmail } from "@/lib/member-email";
 import type { BatchItem } from "drizzle-orm/batch";
+import { alias } from "drizzle-orm/pg-core";
 import { orderLinesSnapshot, planClosedOrderEdit, sameOrderLines } from "@/lib/closed-order-edit";
 import { cancelledCycleReversalTypes, finalCostsAfterDistinta, ordersSnapshot } from "@/lib/cycle-close";
 import {
@@ -1971,12 +1972,16 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
       return { error: t.errors.orderEditOnlyAfterClose };
     }
 
-    const [member] = await db
-      .select({ memberId: members.memberId, fullName: members.fullName, email: members.email })
+    // Closed lines stay on the original person. Their current account owns
+    // the balance, and dispatch applies each family member's preferences.
+    const account = alias(members, "account");
+    const [holder] = await db
+      .select({ memberId: account.memberId, email: account.email })
       .from(members)
+      .innerJoin(account, sql`${account.memberId} = coalesce(${members.householdOf}, ${members.memberId})`)
       .where(eq(members.memberId, input.memberId))
       .limit(1);
-    if (!member) return { error: t.errors.memberNotFound };
+    if (!holder) return { error: t.errors.memberNotFound };
 
     // Pull the current order rows so we can compute the delta. Actuals are
     // needed because a weighed line's effective total is actual_line_total.
@@ -2078,7 +2083,7 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
       statements.push(
         db.insert(ledgerEntries).values({
           entryId: correctionEntryId,
-          memberId: input.memberId,
+          memberId: holder.memberId,
           entryDate: now,
           type: "correction",
           // delta > 0 → member ordered more → additional charge (negative ledger amount).
@@ -2100,6 +2105,7 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
       // ones the plan was computed from and so is the shipping state. Otherwise
       // 1/0 aborts the batch: a double submit or a concurrent weighing must not
       // post a second correction on a stale delta.
+      const lockMember = db.execute(sql`SELECT 1 FROM members WHERE member_id = ${input.memberId} FOR SHARE`);
       const lock = db.execute(
         sql`SELECT 1 FROM order_cycles WHERE cycle_id = ${input.cycleId} FOR UPDATE`,
       );
@@ -2111,6 +2117,8 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
         sql`SELECT 1 / (CASE WHEN
               EXISTS (SELECT 1 FROM order_cycles WHERE cycle_id = ${input.cycleId}
                        AND status = 'closed' AND completed_at IS NULL)
+              AND EXISTS (SELECT 1 FROM members WHERE member_id = ${input.memberId}
+                          AND coalesce(household_of, member_id) = ${holder.memberId})
               AND (SELECT coalesce(jsonb_object_agg(order_line_id,
                      jsonb_build_array(quantity, line_total::text, actual_line_total::text)), '{}'::jsonb)
                    FROM orders
@@ -2121,7 +2129,7 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
       );
       const reset = db.update(orderCycles).set({ deliveryVerifiedAt: null }).where(eq(orderCycles.cycleId, input.cycleId));
       try {
-        await db.batch([lock, lockLines, guard, ...statements, reset]);
+        await db.batch([lockMember, lock, lockLines, guard, ...statements, reset]);
       } catch (e) {
         // 22012 = division_by_zero, i.e. the guard fired.
         if (e instanceof Error && /22012|division by zero/i.test(e.message)) {
@@ -2135,7 +2143,7 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
     const [balanceRow] = await db
       .select({ total: sql<string>`coalesce(sum(${ledgerEntries.amount}), '0')` })
       .from(ledgerEntries)
-      .where(eq(ledgerEntries.memberId, input.memberId));
+      .where(eq(ledgerEntries.memberId, holder.memberId));
     const newBalance = parseFloat(balanceRow?.total ?? "0");
 
     // The edited member gets a single notification: a change to their own
@@ -2167,8 +2175,8 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
       now,
     );
     await dispatchNotification(db, {
-      memberId: input.memberId,
-      memberEmail: member.email,
+      memberId: holder.memberId,
+      memberEmail: holder.email,
       type: "order_corrected",
       title: t.notificationsServer.orderModifiedTitle,
       body: t.notificationsServer.orderModifiedBody(dirSentence, formatMoney(newBalance)),
