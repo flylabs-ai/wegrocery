@@ -724,7 +724,7 @@ export const adminGuideEs: GuideContent = {
       notes: [
         "En **Socios** quien está en una familia muestra **en familia con**. Las recargas y los movimientos van a la cuenta de la familia.",
         "Para separar a alguien: toca el socio y **Separar de la familia**. Vuelve a su propia cuenta con saldo cero; el saldo y el historial se quedan en la familia.",
-        "Los ajustes de pedidos cerrados antes de entrar se quedan en la primera familia incluso con saldo inicial cero y tras salir. Si hubo varios pagadores, revisa el crédito en Caja.",
+        "Los ajustes de pedidos cerrados antes de entrar se quedan en la primera familia incluso con saldo inicial cero y tras salir. El reembolso vuelve a la tarjeta que pagó, incluso al cambiar de familia. Tras salir, los pedidos nuevos son personales.",
         "Las familias se activan o desactivan en **Ajustes**, **Socios y guía**, **Familias**.",
       ],
       when: { families: true },

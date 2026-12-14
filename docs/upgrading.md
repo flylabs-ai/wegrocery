@@ -6,11 +6,13 @@ status*, or `npm run doctor` from a checkout with your environment.
 
 ## Before deploying 1.64.0
 
-Back up each database. Roll back by redeploying the previous code and keeping the columns from `0060`. Existing balances are unchanged. With approval, use `scripts/audit-family-balances.sql` to count nonzero balances on linked or merged rows. Review former members separately using transfer audits. Record any verified repair as two opposite entries. Never rewrite historical charges.
+Back up each database. To roll back, pause settlement, corrections and cycle completion. Redeploy 1.63.1 and retain both 0060 and 0061, including the triggers. The old code reads the ledger but lacks routing guards and separate payer accounting. Reconcile before resuming. Never drop routing metadata during a code rollback. Existing balances are unchanged. With approval, use `scripts/audit-family-balances.sql` to count nonzero balances on linked or merged rows. Review former members separately using transfer audits. Record any verified repair as two opposite entries. Never rewrite historical charges.
 
-Corrections to closed orders follow the first transfer even after unlinking or a zero-balance join. If several people paid by card, check the combined credit in Treasury before returning it.
+Corrections to closed orders follow the first transfer even after unlinking or a zero-balance join. New orders after leaving are personal. Refunds go to each original paying card. Do not reimburse a card refund again from Treasury.
 
-Apply `0060_cycle_completion.sql` to each installation, including the demo.
+0061 builds positions from the ledger and reconstructs transfers from accepted invitations, audits and matching transfer pairs. It does not repair hidden balances or infer links for historical payments without a cycle. Freeze writes during the migration. Compare cycle totals with the ledger excluding routing_only pairs and check former members before reopening. Investigate missing or conflicting history before proceeding.
+
+Apply `0060_cycle_completion.sql` then `0061_order_accounts.sql` to each installation, including the demo.
 Without `MIGRATE_ON_BUILD=true`, run steps 1 and 2 below **before deploying**.
 Preview builds always need this manual step. Verify the migration in
 `_migrations` or with the runner’s `--status` on each target.

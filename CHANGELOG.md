@@ -24,7 +24,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
-## [1.64.0] - 2026-12-13
+## [1.64.0] - 2026-12-14
 
 *Orders, deliveries and pickups now have distinct steps.*
 
@@ -33,10 +33,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 - 📦 **Complete a cycle after pickup.** Check the delivery and confirm everyone collected. Sending the order through the app is optional.
 - 🧾 **Correct a product across wallet orders.** Preview missing or partial deliveries and each balance change. Undo the latest unchanged batch.
 - 🔔 **See what happened on your phone.** By default, balance and payment alerts show amounts even on the lock screen. Turn off “Show notification details” in Profile under Notifications to hide them.
-- [tech] 🗄️ **Apply `0060_cycle_completion.sql` before deployment.** Without `MIGRATE_ON_BUILD=true`, run the migration on every installation, including the demo.
+- [tech] 🗄️ **Apply `0060_cycle_completion.sql` and `0061_order_accounts.sql` before deployment.** Without `MIGRATE_ON_BUILD=true`, run the migration on every installation, including the demo.
 
 ### Fixed
-- 👪 **Orders closed before you joined a family.** Corrections stay with the first family even if you joined with a zero balance or later switched families. The order stays in your name.
+- 👪 **Family orders.** Balance adjustments follow the transferred balance after leaving. Card refunds go back to the original card. New orders after leaving are personal.
 - 🚪 **Sign out even if disconnecting phone alerts stalls.** The app limits how long it waits for the device.
 - 🔔 **Phone alerts follow your App setting.** Turning App off for a group also stops its phone alerts, including queued draft reminders. Turning App back on restores your saved Phone choice.
 

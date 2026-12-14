@@ -262,9 +262,9 @@ export const INVARIANT_CHECKS: InvariantCheck[] = [
     description: "after a settlement no member keeps money on a pay-per-order cycle that could go back to the card",
     query: sql`
       SELECT mc.cycle_id || ':' || mc.member_id AS id
-      FROM (SELECT DISTINCT l.cycle_id, l.member_id FROM ledger_entries l
+      FROM (SELECT l.cycle_id, l.payer_id AS member_id FROM cycle_positions l
             JOIN order_cycles c ON c.cycle_id = l.cycle_id
-            WHERE c.payment_mode = 'per_order' AND c.settled_at IS NOT NULL) mc
+            WHERE l.net_cents>0 AND c.payment_mode = 'per_order' AND c.settled_at IS NOT NULL) mc
       WHERE ${owedBackToCardSql(sql.raw("mc.member_id"), sql.raw("mc.cycle_id"))}`,
   },
   {

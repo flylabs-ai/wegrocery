@@ -1,4 +1,3 @@
-import { responsibleAccount } from "../members/order-account";
 import { sql } from "drizzle-orm";
 import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
@@ -16,6 +15,7 @@ import { planMemberSettlement, type SettlementPayment, type SettlementPlan } fro
 // already on its way, and a written-off cycle nets to zero.
 
 export type MemberSettlement = {
+  payer: string;
   memberId: string;
   fullName: string;
   netCents: number;
@@ -32,9 +32,8 @@ export type SettlementPreview = {
   snapshot: Record<string, string>;
 };
 
-type MemberRow = { member_id: string; full_name: string; pays_offline: boolean; net: number; requested: number };
+type MemberRow = { payer: string; member_id: string; full_name: string; pays_offline: boolean; net: number; requested: number };
 type PaymentRow = {
-  payer: string;
   payment_id: string;
   member_id: string;
   created_at: Date;
@@ -47,18 +46,14 @@ type PaymentRow = {
 
 function memberNetsSql(cycleId: string) {
   return sql`
-    WITH owners AS MATERIALIZED (
-      SELECT src.member_id, ${responsibleAccount(sql`src.member_id`, sql`${cycleId}`)} AS account
-      FROM (SELECT member_id FROM ledger_entries WHERE cycle_id = ${cycleId}
-            UNION SELECT member_id FROM payments WHERE cycle_id = ${cycleId}) src
-    )
-    SELECT m.member_id, m.full_name, m.pays_offline,
-      sum(coalesce((SELECT round(sum(l.amount) * 100) FROM ledger_entries l
-                    WHERE l.member_id = o.member_id AND l.cycle_id = ${cycleId}), 0))::integer AS net,
-      sum(coalesce((SELECT sum(r.amount_cents) FROM refunds r
-                    WHERE r.member_id = o.member_id AND r.cycle_id = ${cycleId} AND r.status = 'requested'), 0))::integer AS requested
-    FROM owners o JOIN members m ON m.member_id = o.account
-    GROUP BY m.member_id`;
+    SELECT x.payer, m.member_id, m.full_name, m.pays_offline,
+      coalesce(pos.net_cents,0)::integer AS net,
+      coalesce((SELECT sum(r.amount_cents) FROM refunds r
+                WHERE r.member_id=x.payer AND r.cycle_id=${cycleId} AND r.status='requested'),0)::integer AS requested
+    FROM (SELECT payer_id AS payer FROM cycle_positions WHERE cycle_id=${cycleId}
+          UNION SELECT member_id FROM payments WHERE cycle_id=${cycleId}) x
+    LEFT JOIN cycle_positions pos ON pos.payer_id=x.payer AND pos.cycle_id=${cycleId}
+    JOIN members m ON m.member_id=coalesce(pos.account_id,x.payer)`;
 }
 
 // `carryShortfall` is read from app_settings unless given (tests).
@@ -79,8 +74,7 @@ export async function previewSettlement(
   const [{ rows: memberRows }, { rows: paymentRows }, { rows: settingRows }] = await Promise.all([
     db.execute<MemberRow>(memberNetsSql(cycleId)),
     db.execute<PaymentRow>(sql`
-      SELECT p.payment_id, p.member_id AS payer,
-        ${responsibleAccount(sql`p.member_id`, sql`p.cycle_id`)} AS member_id, p.created_at, p.amount_cents, p.balance_cents, p.refunded_cents,
+      SELECT p.payment_id, p.member_id, p.created_at, p.amount_cents, p.balance_cents, p.refunded_cents,
         coalesce((SELECT sum(r.amount_cents) FROM refunds r
                   WHERE r.payment_id = p.payment_id AND r.status = 'requested'), 0)::integer AS requested,
         EXISTS (SELECT 1 FROM refunds r WHERE r.payment_id = p.payment_id AND r.status = 'failed') AS failed
@@ -106,15 +100,9 @@ export async function previewSettlement(
     });
     paymentsByMember.set(p.member_id, list);
   }
-  // A combined credit cannot tell us which of two original cardholders
-  // should get it. Leave that credit to Cassa like any unallocatable excess.
-  const payers = new Map<string, string>();
-  for (const p of paymentRows) {
-    if (payers.has(p.member_id) && payers.get(p.member_id) !== p.payer) paymentsByMember.delete(p.member_id);
-    payers.set(p.member_id, p.payer);
-  }
   const members = memberRows
     .map((m) => ({
+      payer: m.payer,
       memberId: m.member_id,
       fullName: m.full_name,
       netCents: m.net,
@@ -124,7 +112,7 @@ export async function previewSettlement(
         netCents: m.net,
         requestedCents: m.requested,
         paysOffline: m.pays_offline,
-        payments: paymentsByMember.get(m.member_id) ?? [],
+        payments: paymentsByMember.get(m.payer) ?? [],
         carryShortfall,
       }),
     }))
@@ -133,7 +121,7 @@ export async function previewSettlement(
     cycle: { cycleId: c.cycle_id, title: c.title, status: c.status, paymentMode: c.payment_mode, settledAt: c.settled_at },
     members,
     carryShortfall,
-    snapshot: Object.fromEntries(memberRows.map((m) => [m.member_id, `${m.net}:${m.requested}`])),
+    snapshot: Object.fromEntries(memberRows.map((m) => [m.payer, `${m.member_id}:${m.net}:${m.requested}`])),
   };
 }
 
@@ -167,7 +155,7 @@ export async function settleCycle(
       db.execute(sql`
         SELECT 1 / (CASE WHEN
           (SELECT status FROM order_cycles WHERE cycle_id = ${cycleId}) IN ('closed', 'cancelled')
-          AND (SELECT coalesce(jsonb_object_agg(n.member_id, n.net || ':' || n.requested), '{}'::jsonb)
+          AND (SELECT coalesce(jsonb_object_agg(n.payer, n.member_id || ':' || n.net || ':' || n.requested), '{}'::jsonb)
                FROM (${memberNetsSql(cycleId)}) n) = ${JSON.stringify(p.snapshot)}::jsonb
         THEN 1 ELSE 0 END) AS settle_guard`),
     ];
@@ -191,9 +179,9 @@ export async function settleCycle(
         w++;
         statements.push(
           db.execute(sql`
-            INSERT INTO ledger_entries (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at)
+            INSERT INTO ledger_entries (entry_id, member_id, entry_date, type, amount, cycle_id, order_source, note, created_by, created_at)
             VALUES (${`led_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`}, ${m.memberId}, now(), 'correction',
-                    ${m.plan.cents}::numeric / 100, ${cycleId}, ${t.ledger.writeOff}, ${opts.by}, now())`),
+                    ${m.plan.cents}::numeric / 100, ${cycleId}, ${m.payer}, ${t.ledger.writeOff}, ${opts.by}, now())`),
         );
       }
     }
@@ -262,9 +250,13 @@ async function notifyDue(
   const href = `/ricarica?cycleId=${cycleId}`;
   const { rows: told } = await db.execute<{ member_id: string; body: string }>(sql`
     SELECT member_id, body FROM notifications WHERE type = 'settlement_due' AND href = ${href}`);
-  const items = due
+  const totals = new Map<string, number>();
+  for (const m of due) {
+    if (m.plan.kind === "due") totals.set(m.memberId, (totals.get(m.memberId) ?? 0) + m.plan.dueCents);
+  }
+  const items = [...totals.keys()].map(memberId => ({ memberId }))
     .map((m) => {
-      const amount = formatMoney((m.plan.kind === "due" ? m.plan.dueCents : 0) / 100);
+      const amount = formatMoney((totals.get(m.memberId) ?? 0) / 100);
       const body = carried
         ? t.notificationsServer.settlementDueCarriedBody(title, amount)
         : t.notificationsServer.settlementDueBody(title, amount);

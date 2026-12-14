@@ -525,6 +525,8 @@ People who shop together share one account (cart, balance, history) while each k
 
 ### Post-closure adjustments
 
+Keep two identities separate. Wallet adjustments follow the account holding the money even after leaving a family. A new order after leaving is personal. Card refunds always go to the original paying card, including after a change of family. Migration 0061 maintains cycle_positions per original payer and cycle. Set order_source on ledger movements posted to another account. Never edit one side of a routing_only pair. See docs/upgrading.md before rollout or rollback.
+
 The admin has four independent ways to correct a closed cycle:
 
 1. **Edit cycle metadata** (`adminUpdateCycle` on a `status='closed'` cycle) — change title/notes/pickup dates/supplier freely; changing shipping mode or amount **recomputes `shipping_charge` ledger entries in place** on the members' effective totals (`coalesce(actual_line_total, line_total)`, `planShippingRecompute` in `lib/shipping.ts`), reversing to 0 a member left without an order, and emits `order_adjusted` only to members whose share moved. `orderCloseAt` and `accessLevel` are locked (supplier stays editable post-closure since a cycle can close before one was ever set — that's the only way to unblock the "Fornitore" send/import actions on it). UI: ✎ Modifica button in admin → Ultimi cicli.

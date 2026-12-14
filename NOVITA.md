@@ -15,7 +15,7 @@ Versioni: 1.56.0 - 1.64.0
 - 📒 **Lo Storico è più chiaro.** Ogni movimento indica il suo ordine. Gli ordini da ritirare sono color ambra, quelli ritirati blu.
 - 📧 **Email più chiare, anche in tema scuro.** Il dato che conta, come ritiro, importo o saldo, sta in un riquadro in evidenza.
 - 🌐 **Il sito del produttore.** Nella pagina Ordine trovi il link al sito del fornitore, se l'admin l'ha aggiunto.
-- [admin] 📦 **Dalla consegna al ritiro.** Verifica le quantità, scegli se avvisare i soci delle modifiche al ritiro e completa il ciclo.
+- [admin] 📦 **Verifica la consegna.** Le rettifiche seguono il saldo trasferito. I rimborsi tornano sulla carta usata.
 - [admin] 🏦 **Bozze pagate con addebito bancario.** In Ordini, Bozze vedi chi ha già pagato e aspetta la banca.
 
 ## [2026-12-01] Novembre 2026

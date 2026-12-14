@@ -1,3 +1,6 @@
+-- Does not detect former members, offsetting errors with a zero net,
+-- misrouted credits between active accounts, missing handoffs, wrong
+-- cycle allocations, refund destinations or notification recipients.
 -- Read only. Run only with explicit approval. Former members require
 -- separate historical review. No names, ids or addresses are returned.
 WITH balances AS (

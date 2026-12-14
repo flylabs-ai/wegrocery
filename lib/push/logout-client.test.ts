@@ -98,3 +98,17 @@ it("signs out after a bounded wait when the unbind action never responds", async
   await logout;
   expect(endSession).toHaveBeenCalledOnce();
 });
+
+it.each(["rotation", "reactivation", "other tab", "removed"])("uses a fresh subscription after %s", async (scenario) => {
+  const old = { endpoint: "https://push.example.invalid/old", unsubscribe: vi.fn() };
+  const current = { endpoint: "https://push.example.invalid/new", unsubscribe: vi.fn() };
+  const live = scenario === "removed" ? null : current;
+  const getSubscription = vi.fn().mockResolvedValueOnce(old).mockResolvedValueOnce(live);
+  vi.stubGlobal("navigator", { serviceWorker: { getRegistration: async () => ({ pushManager: { getSubscription } }) } });
+  await existingSubscription();
+  const logout = vi.fn(async () => {});
+  await signOutWithDevice(logout);
+  expect(logout).toHaveBeenCalledWith(live?.endpoint);
+  expect(old.unsubscribe).not.toHaveBeenCalled();
+  expect(current.unsubscribe).toHaveBeenCalledTimes(live ? 1 : 0);
+});

@@ -10,7 +10,16 @@ export async function signOutWithDevice(action: (endpoint?: string) => Promise<v
   let endpoint: string | undefined;
   async function cleanup() {
     const known = takeObservedDevice();
-    const subscription = known ?? await existingSubscription(false).catch(() => null);
+    // A different tab or push service may have replaced the subscription.
+    // A resolved null means it was removed. Only a timeout uses the cache.
+    let lookupTimer: ReturnType<typeof setTimeout> | undefined;
+    const fresh = existingSubscription(false).catch(() => null);
+    const subscription = known ? await Promise.race([
+      fresh,
+      new Promise<PushSubscription>((resolve) => {
+        lookupTimer = setTimeout(() => resolve(known), 750);
+      }),
+    ]).finally(() => clearTimeout(lookupTimer)) : await fresh;
     if (done) return; // A late lookup could now belong to the next account.
     endpoint = subscription?.endpoint;
     await Promise.allSettled([clearBadge(), subscription?.unsubscribe()]);

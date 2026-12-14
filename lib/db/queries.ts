@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "./client";
 import { liveLedger } from "./ledger-live";
-import { unsettledForMemberSql } from "@/lib/payments/settlement-sql";
+import { walletReserves } from "@/lib/payments/settlement-sql";
 import { productDisplayOrder } from "./product-order";
 import type { WelcomeFacts } from "@/lib/guide/welcome";
 import type { AdminWelcomeFacts } from "@/lib/admin/welcome";
@@ -786,18 +786,12 @@ export type MemberWithBalance = {
 // consolidatedBalanceCentsSql for every member in one pass.
 async function getWalletCentsByMember(): Promise<Map<string, number>> {
   const db = getDb();
-  const [{ rows: ledger }, { rows: asked }] = await Promise.all([
-    db.execute<{ member_id: string; cents: string }>(sql`
-      SELECT l.member_id, sum(round(l.amount * 100)) AS cents FROM ledger_entries l
-      WHERE NOT ${unsettledForMemberSql(sql`l.member_id`, sql`l.cycle_id`)}
-      GROUP BY l.member_id`),
-    db.execute<{ member_id: string; cents: string }>(sql`
-      SELECT r.member_id, sum(r.amount_cents) AS cents FROM refunds r
-      WHERE r.status = 'requested' AND NOT ${unsettledForMemberSql(sql`r.member_id`, sql`r.cycle_id`)}
-      GROUP BY r.member_id`),
-  ]);
-  const wallet = new Map(ledger.map((r) => [r.member_id, Number(r.cents)]));
-  for (const r of asked) wallet.set(r.member_id, (wallet.get(r.member_id) ?? 0) - Number(r.cents));
+  const { rows } = await db.execute<{ member_id: string; cents: string }>(sql`
+    SELECT member_id, sum(cents) AS cents FROM (
+      SELECT member_id, round(amount * 100) AS cents FROM ledger_entries
+      UNION ALL SELECT member_id, -cents FROM (${walletReserves()}) reserved
+    ) amounts GROUP BY member_id`);
+  const wallet = new Map(rows.map(row => [row.member_id, Number(row.cents)]));
   return wallet;
 }
 

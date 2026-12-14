@@ -1,4 +1,3 @@
-import { responsibleAccount } from "../members/order-account";
 import { sql, type SQL } from "drizzle-orm";
 
 // One definition, shared by the settlement status, the consolidated balance,
@@ -10,10 +9,10 @@ import { sql, type SQL } from "drizzle-orm";
 // ledger, in cents.
 export function cycleLeftoverCentsSql(member: SQL, cycle: SQL): SQL {
   return sql`(
-    coalesce((SELECT round(sum(l2.amount) * 100) FROM ledger_entries l2
-              WHERE ${responsibleAccount(sql`l2.member_id`, sql`l2.cycle_id`)} = ${member} AND l2.cycle_id = ${cycle}), 0)
+    coalesce((SELECT l2.net_cents FROM cycle_positions l2
+              WHERE l2.payer_id = ${member} AND l2.cycle_id = ${cycle}), 0)
     - coalesce((SELECT sum(r2.amount_cents) FROM refunds r2
-                WHERE ${responsibleAccount(sql`r2.member_id`, sql`r2.cycle_id`)} = ${member} AND r2.cycle_id = ${cycle} AND r2.status = 'requested'), 0))`;
+                WHERE r2.member_id = ${member} AND r2.cycle_id = ${cycle} AND r2.status = 'requested'), 0))`;
 }
 
 // What the member's card payments on the cycle can still give back: paid
@@ -24,12 +23,8 @@ export function cardRefundableCentsSql(member: SQL, cycle: SQL): SQL {
     SELECT sum(p2.amount_cents - p2.balance_cents - p2.refunded_cents - coalesce((
       SELECT sum(r3.amount_cents) FROM refunds r3 WHERE r3.payment_id = p2.payment_id AND r3.status = 'requested'), 0))
     FROM payments p2
-    WHERE p2.cycle_id = ${cycle} AND ${responsibleAccount(sql`p2.member_id`, sql`p2.cycle_id`)} = ${member} AND p2.kind = 'order'
+    WHERE p2.cycle_id = ${cycle} AND p2.member_id = ${member} AND p2.kind = 'order'
       AND p2.status IN ('succeeded', 'partially_refunded')
-      AND NOT EXISTS (SELECT 1 FROM payments other WHERE other.cycle_id = p2.cycle_id
-        AND other.kind = 'order' AND other.status IN ('succeeded','partially_refunded','refunded')
-        AND other.member_id <> p2.member_id
-        AND ${responsibleAccount(sql`other.member_id`, sql`other.cycle_id`)} = ${member})
       AND NOT EXISTS (SELECT 1 FROM refunds r4 WHERE r4.payment_id = p2.payment_id AND r4.status = 'failed')), 0)`;
 }
 
@@ -38,11 +33,23 @@ export function owedBackToCardSql(member: SQL, cycle: SQL): SQL {
   return sql`(${cycleLeftoverCentsSql(member, cycle)} > 0 AND ${cardRefundableCentsSql(member, cycle)} > 0)`;
 }
 
-// True when the per_order cycle is not settled for this member: never
-// settled, or settled and still owing money back to the card.
-export function unsettledForMemberSql(member: SQL, cycle: SQL): SQL {
-  return sql`EXISTS (
-    SELECT 1 FROM order_cycles c2
-    WHERE c2.cycle_id = ${cycle} AND c2.payment_mode = 'per_order'
-      AND (c2.settled_at IS NULL OR ${owedBackToCardSql(member, cycle)}))`;
+// Subtract each unsettled position once from the current holder's raw
+// balance. Requested refunds reserve money even before the webhook posts.
+export function walletReserves(member?: SQL): SQL {
+  return sql`
+    SELECT pos.account_id AS member_id,
+      CASE WHEN c.settled_at IS NULL OR
+        (pos.net_cents > 0 AND ${owedBackToCardSql(sql`pos.payer_id`,sql`pos.cycle_id`)})
+      THEN pos.net_cents ELSE 0 END AS cents
+    FROM cycle_positions pos JOIN order_cycles c ON c.cycle_id=pos.cycle_id
+    WHERE c.payment_mode='per_order' AND pos.net_cents <> 0
+      ${member ? sql`AND pos.account_id=${member}` : sql``}
+    UNION ALL
+    SELECT coalesce(pr.account_id,r.member_id), r.amount_cents
+    FROM refunds r LEFT JOIN cycle_positions pr ON pr.payer_id=r.member_id AND pr.cycle_id=r.cycle_id
+    LEFT JOIN order_cycles rc ON rc.cycle_id=r.cycle_id
+    WHERE r.status='requested'
+      ${member ? sql`AND coalesce(pr.account_id,r.member_id)=${member}` : sql``}
+      AND (rc.payment_mode IS DISTINCT FROM 'per_order' OR
+        (rc.settled_at IS NOT NULL AND NOT ${owedBackToCardSql(sql`r.member_id`,sql`r.cycle_id`)}))`;
 }

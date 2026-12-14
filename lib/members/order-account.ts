@@ -1,40 +1,16 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { getDb } from "@/lib/db/client";
 
-// Each transfer and its audit are committed together by mergeMembers. Both
-// sides of member_merge have a counterpart and either side may be negative.
-// The audit identifies the direction, even when zero means no pair exists.
-// Follow only the FIRST outgoing event after each handoff. Leaving doesn't
-// move a balance back. Timestamps advance even when A later joins B again.
+// Transfers advance the stored account at write time. Undo and delayed
+// payments follow only handoffs since that particular event. An order
+// added after closing has no earlier position and uses the current account.
 export function responsibleAccount(person: SQL, cycle: SQL, since?: SQL): SQL {
-  const start = since ?? sql`coalesce(
-    (select min(charge.created_at) from ledger_entries charge
-      where charge.member_id = ${person} and charge.cycle_id = ${cycle} and charge.type = 'order_charge'),
-    (select oc.closed_at from order_cycles oc where oc.cycle_id = ${cycle}), now())`;
-  return sql`(
-    with recursive ownership(account_id, moved_at, depth) as (
-      select ${person}::text, ${start}, 0
-      union all
-      select step.destination, step.at_time, chain.depth + 1
-      from ownership chain
-      cross join lateral (
-        select coalesce(incoming.member_id, a.entity_id) as destination, a.created_at as at_time
-        from audit_log a
-        left join ledger_entries outgoing on outgoing.member_id = chain.account_id
-          and outgoing.type = 'member_merge' and outgoing.created_at = a.created_at
-        left join ledger_entries incoming on incoming.entry_id = outgoing.counterpart
-          and incoming.counterpart = outgoing.entry_id and incoming.member_id = a.entity_id
-          and incoming.type = 'member_merge' and incoming.amount = -outgoing.amount
-        where a.action in ('join_family', 'merge_member') and a.entity_type = 'member'
-          and a.created_at > chain.moved_at
-          and a.payload_json::jsonb #>> '{absorbed,memberId}' = chain.account_id
-        order by a.created_at, a.audit_id limit 1
-      ) step
-    )
-    select coalesce(dest.household_of, dest.merged_into, dest.member_id)
-    from ownership chain join members dest on dest.member_id = chain.account_id
-    order by chain.depth desc limit 1
-  )`;
+  if (since) return sql`balance_after_transfer(${person}, ${since})`;
+  return sql`coalesce(
+    (select pos.account_id from cycle_positions pos
+      where pos.cycle_id = ${cycle} and pos.payer_id = ${person}),
+    (select coalesce(owner.household_of,owner.merged_into,owner.member_id)
+      from members owner where owner.member_id = ${person}))`;
 }
 
 type Db = ReturnType<typeof getDb>;
@@ -80,8 +56,8 @@ export function routeShipping(db: Db, cycleId: string, admin: string, note: stri
     return [sql`(${c.memberId}, ${-cents}::numeric)`, sql`(${dest}, ${cents}::numeric)`];
   });
   return rows.length ? [db.execute(sql`
-    insert into ledger_entries(entry_id,member_id,entry_date,type,amount,cycle_id,note,created_by,created_at)
-    select 'led_' || gen_random_uuid(), id, now(), 'correction', sum(cents)/100, ${cycleId}, ${note}, ${admin}, now()
+    insert into ledger_entries(entry_id,member_id,entry_date,type,amount,cycle_id,note,created_by,created_at,routing_only)
+    select 'led_' || gen_random_uuid(), id, now(), 'correction', sum(cents)/100, ${cycleId}, ${note}, ${admin}, now(), true
     from (values ${sql.join(rows,sql`,`)}) as delta(id,cents)
     group by id having sum(cents) <> 0
   `)] : [];

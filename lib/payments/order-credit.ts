@@ -61,19 +61,19 @@ function creditSql(a: OrderCreditAction, fromStatuses: string[], parts: BalanceP
     ),
     ord AS (
       INSERT INTO ledger_entries
-        (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at, payment_id)
+        (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at, payment_id, order_source)
       SELECT ${genId("led")}, ${responsibleAccount(sql`upd.member_id`, sql`${a.cycleId}`, sql`upd.created_at`)}, now(), 'order_payment', (amount_cents - balance_cents)::numeric / 100,
-             ${a.cycleId}, ${t.ledger.orderPayment}, 'stripe', now(), payment_id
+             ${a.cycleId}, ${t.ledger.orderPayment}, 'stripe', now(), payment_id, upd.member_id
       FROM upd
       RETURNING payment_id
     ),
     bal AS (
       INSERT INTO ledger_entries
-        (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at, payment_id)
+        (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at, payment_id, order_source)
       SELECT 'led_' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12), ${responsibleAccount(sql`upd.member_id`, sql`${a.cycleId}`, sql`upd.created_at`)}, now(),
              'balance_payment', p.cents::numeric / 100, p."cycleId", ${t.ledger.balancePayment}, 'stripe', now(),
-             upd.payment_id
-      FROM upd, jsonb_to_recordset(${JSON.stringify(parts)}::jsonb) AS p("cycleId" text, cents integer)
+             upd.payment_id, p.payer
+      FROM upd, jsonb_to_recordset(${JSON.stringify(parts)}::jsonb) AS p("cycleId" text, cents integer, payer text)
       WHERE upd.balance_cents > 0
       RETURNING payment_id
     )

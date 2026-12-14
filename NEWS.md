@@ -15,7 +15,7 @@ Versions: 1.56.0 - 1.64.0
 - 📒 **History is clearer.** Each movement names its order. Amber marks orders awaiting pickup, blue marks collected orders.
 - 📧 **Clearer emails, in dark mode too.** The fact that matters, like pickup, amount or balance, sits in a highlighted box.
 - 🌐 **The producer's website.** On the Order page you find a link to the supplier's site, if an admin added it.
-- [admin] 📦 **From delivery to pickup.** Check quantities, choose whether to notify members of pickup changes and complete the cycle.
+- [admin] 📦 **Check deliveries before pickup.** Balance corrections follow the transferred balance. Refunds return to the paying card.
 - [admin] 🏦 **Drafts paid by bank debit.** In Orders, Drafts you see who already paid and is waiting for the bank.
 
 ## [2026-12-01] November 2026

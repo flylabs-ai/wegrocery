@@ -25,7 +25,7 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
-## [1.64.0] - 13 dicembre 2026
+## [1.64.0] - 14 dicembre 2026
 
 *Ordini, consegne e ritiri hanno passaggi distinti.*
 
@@ -34,10 +34,10 @@ dettagli tecnici", la release su GitHub la tiene.
 - 📦 **Completa il ciclo dopo i ritiri.** Verifica la consegna e conferma che tutti hanno ritirato. L’invio dell’ordine dall’app è facoltativo.
 - 🧾 **Rettifica per prodotto negli ordini a saldo.** Vedi in anteprima le quantità mancanti e le variazioni di saldo. Puoi annullare l’ultima rettifica di gruppo se le righe sono rimaste invariate.
 - 🔔 **Leggi cosa è successo sul telefono.** Gli avvisi su saldo e pagamenti mostrano gli importi anche sulla schermata di blocco. Per nasconderli disattiva «Mostra dettagli nelle notifiche» in Profilo, sotto Notifiche.
-- [tecnico] 🗄️ **Applica `0060_cycle_completion.sql` prima del deploy.** Senza `MIGRATE_ON_BUILD=true`, esegui la migrazione su ogni installazione, demo inclusa.
+- [tecnico] 🗄️ **Applica `0060_cycle_completion.sql` e `0061_order_accounts.sql` prima del deploy.** Senza `MIGRATE_ON_BUILD=true`, esegui la migrazione su ogni installazione, demo inclusa.
 
 ### Risolto
-- 👪 **Ordini chiusi prima di entrare in famiglia.** Le rettifiche restano sul conto della prima famiglia anche se sei entrato a saldo zero o poi hai cambiato famiglia. L’ordine resta a tuo nome.
+- 👪 **Ordini in famiglia.** Le rettifiche seguono il saldo trasferito anche dopo l’uscita. I rimborsi su carta tornano alla carta che ha pagato. I nuovi ordini dopo l’uscita sono personali.
 - 🚪 **Puoi uscire anche se il telefono non risponde.** L’app limita l’attesa per scollegare le notifiche.
 - 🔔 **Gli avvisi sul telefono seguono l’impostazione App.** Se disattivi App per un gruppo, si fermano anche gli avvisi sul telefono, compresi i promemoria già in coda. Riattivando App ritrovi la scelta salvata per Telefono.
 

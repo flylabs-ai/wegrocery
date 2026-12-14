@@ -627,6 +627,8 @@ export const ledgerEntries = pgTable(
     // opposite row of the same member, one outside any cycle and one on a
     // card cycle (drizzle/0042_card_settles_wallet.sql).
     counterpart: text("counterpart"),
+    orderSource: text("order_source"),
+    routingOnly: boolean("routing_only").notNull().default(false),
   },
   (table) => [
     index("ledger_entries_member_id_idx").on(table.memberId),

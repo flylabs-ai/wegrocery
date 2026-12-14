@@ -1,4 +1,3 @@
-import { responsibleAccount } from "@/lib/members/order-account";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { members } from "@/lib/db/schema";
@@ -144,13 +143,11 @@ async function writeTransition(
     led AS (
       INSERT INTO ledger_entries
         (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at,
-         payment_id, refund_id)
-      SELECT ${genId("led")}, CASE WHEN r.cycle_id IS NULL THEN
-               ${responsibleAccount(sql`r.member_id`, sql`r.cycle_id`,
-                 sql`(SELECT p.created_at FROM payments p WHERE p.payment_id = r.payment_id)`)}
-               ELSE ${responsibleAccount(sql`r.member_id`, sql`r.cycle_id`)} END,
+         payment_id, refund_id, order_source)
+      SELECT ${genId("led")}, balance_after_transfer(r.member_id,
+               (SELECT payment.created_at FROM payments payment WHERE payment.payment_id = r.payment_id)),
              now(), ${ledger.type}, ${ledger.amountCents}::numeric / 100,
-             cycle_id, ${note}, 'stripe', now(), payment_id, refund_id
+             cycle_id, ${note}, 'stripe', now(), payment_id, refund_id, r.member_id
       FROM r
       ON CONFLICT DO NOTHING
       RETURNING payment_id, member_id
@@ -204,7 +201,8 @@ export async function notifyAdminsOfRefund(
   await dispatchToMembers(
     db,
     admins.map((a) => ({ memberId: a.memberId, email: a.email })),
-    { type: "refund_failed", title, body: body(name), href: "/admin?tab=cassa" },
+    // This is an administrative notice about a third party, never a family payment.
+    { directOnly: true, type: "refund_failed", title, body: body(name), href: "/admin?tab=cassa" },
   );
 }
 
