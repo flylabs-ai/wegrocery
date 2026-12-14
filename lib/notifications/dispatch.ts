@@ -167,6 +167,7 @@ async function dispatchOne(
 }
 
 type BodyItem = {
+  directOnly?: boolean;
   memberId: string;
   email?: string | null;
   title: string;
@@ -209,7 +210,7 @@ export async function prepareNotificationBatch(
   if (isFamilyType(type)) {
     // Each person of a family gets the same notice on their own channels.
     const family = await getFamilyRecipients(db, items.map((i) => i.memberId));
-    items = items.flatMap((item) => [
+    items = items.flatMap((item) => item.directOnly ? [item] : [
       item,
       ...(family.get(item.memberId) ?? []).map((person) => ({ ...item, memberId: person.memberId, email: item.email ? person.email : null })),
     ]);
@@ -263,6 +264,7 @@ export async function dispatchToMembers(
   db: Db,
   targets: ReadonlyArray<{ memberId: string; email?: string | null }>,
   message: {
+    directOnly?: boolean;
     type: string;
     title: string;
     body: string;
@@ -278,6 +280,7 @@ export async function dispatchToMembers(
     db,
     targets.map((tgt) => ({
       memberId: tgt.memberId,
+      directOnly: message.directOnly,
       email: tgt.email,
       title: message.title,
       body: message.body,

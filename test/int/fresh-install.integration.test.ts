@@ -69,6 +69,19 @@ describeFresh("a new installation", () => {
     },
   );
 
+  it.runIf(process.env.INT_TEST_FRESH_RESTRICTED === "1")(
+    "can maintain both routing tables through invoker triggers but cannot own or truncate them",
+    async () => {
+      const grants = await sql`SELECT relname, relowner = current_user::regrole AS owner,
+        has_table_privilege(current_user, oid, 'SELECT') AND has_table_privilege(current_user, oid, 'INSERT')
+        AND has_table_privilege(current_user, oid, 'UPDATE') AS usable,
+        has_table_privilege(current_user, oid, 'TRUNCATE') AS can_truncate
+        FROM pg_class WHERE oid IN ('public.balance_handoffs'::regclass, 'public.cycle_positions'::regclass)`;
+      expect(grants).toHaveLength(2);
+      for (const grant of grants) expect(grant).toMatchObject({ owner: false, usable: true, can_truncate: false });
+    },
+  );
+
   it("has the guards of the order preparation fee (0026)", async () => {
     const [idx] = await sql`SELECT indexdef FROM pg_indexes
       WHERE indexname = 'ledger_entries_cycle_member_system_charge_live_uniq'`;

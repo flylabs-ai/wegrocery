@@ -44,7 +44,7 @@ export const unsettledCyclesSql: SQL = sql`
      AND (c.settled_at IS NULL
           OR EXISTS (SELECT 1 FROM refunds r WHERE r.cycle_id = c.cycle_id AND r.reason = 'settlement'
                        AND r.status IN ('requested', 'pending'))
-          OR EXISTS (SELECT 1 FROM (SELECT DISTINCT l.member_id FROM ledger_entries l WHERE l.cycle_id = c.cycle_id) mm
+          OR EXISTS (SELECT 1 FROM (SELECT l.payer_id AS member_id FROM cycle_positions l WHERE l.net_cents>0 AND l.cycle_id = c.cycle_id) mm
                      WHERE ${owedBackToCardSql(sql.raw("mm.member_id"), sql.raw("c.cycle_id"))})))`;
 
 export type ModeChangeState = {

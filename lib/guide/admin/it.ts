@@ -726,6 +726,7 @@ export const adminGuideIt: GuideContent = {
       notes: [
         "In **Soci** chi è in famiglia ha l'indicazione **in famiglia con**. Ricariche e movimenti vanno sull'account della famiglia.",
         "Per staccare una persona: tocca il socio e **Scollega dalla famiglia**. Torna al suo account con saldo zero; saldo e storico restano alla famiglia.",
+        "Le rettifiche degli ordini chiusi prima dell’ingresso seguono il saldo della prima famiglia anche con saldo iniziale zero e dopo l’uscita. I rimborsi su carta tornano alla carta che ha pagato, anche dopo un cambio di famiglia. Dopo l’uscita i nuovi ordini sono personali.",
         "Le famiglie si accendono o spengono in **Impostazioni**, **Soci e guida**, **Famiglie**.",
       ],
       when: { families: true },

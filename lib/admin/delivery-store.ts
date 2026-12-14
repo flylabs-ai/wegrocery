@@ -1,3 +1,4 @@
+import { responsibleAccount } from "@/lib/members/order-account";
 import { and, eq, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { getDb } from "@/lib/db/client";
@@ -37,18 +38,22 @@ function stateQuery(cycleId: string) {
         FROM orders o
         JOIN products p ON p.product_id = o.product_id
         JOIN members m ON m.member_id = o.member_id
-        JOIN members account ON account.member_id = COALESCE(m.household_of, m.member_id)
+        JOIN members account ON account.member_id = ${responsibleAccount(sql`m.member_id`, sql`c.cycle_id`)}
         WHERE o.cycle_id = c.cycle_id
       ), '[]'::jsonb),
       'fees', COALESCE((
         SELECT jsonb_agg(jsonb_build_object(
-          'entryId', entry_id, 'memberId', COALESCE(m.household_of, m.member_id), 'cents', (amount * 100)::bigint
+          'entryId', entry_id, 'memberId', ${responsibleAccount(sql`m.member_id`, sql`c.cycle_id`)}, 'cents', (amount * 100)::bigint
         ) ORDER BY entry_id)
         FROM ledger_entries JOIN members m ON m.member_id = ledger_entries.member_id
         WHERE cycle_id = c.cycle_id AND type IN ('shipping_charge', 'handling_charge') AND ${liveLedger}
       ), '[]'::jsonb),
       'latestAdjustment', (
-        SELECT jsonb_build_object('id', audit_id, 'action', action, 'payload', payload_json::jsonb)
+        SELECT jsonb_build_object('id', audit_id, 'action', action, 'payload', payload_json::jsonb,
+          'accounts', (SELECT jsonb_agg(jsonb_build_object('memberId', credited.member_id,
+              'memberName', credited.full_name, 'deltaCents', item."deltaCents") ORDER BY item."memberId")
+            FROM jsonb_to_recordset(payload_json::jsonb -> 'members') item("memberId" text, "deltaCents" integer)
+            JOIN members credited ON credited.member_id = ${responsibleAccount(sql`item."memberId"`, sql`c.cycle_id`, sql`audit_log.created_at`)}))
         FROM audit_log
         WHERE entity_id = c.cycle_id AND entity_type = 'cycle'
           AND action IN ('cycle_delivery_adjusted', 'cycle_delivery_undone')
@@ -128,7 +133,9 @@ export async function commitDelivery(
       // A family join moves the balance but not closed order lines. Lock the
       // people before rechecking the account ids in the preview snapshot.
       db.execute(sql`SELECT 1 FROM members WHERE member_id IN
-        (SELECT member_id FROM orders WHERE cycle_id = ${state.cycleId}) ORDER BY member_id FOR SHARE`),
+        (SELECT member_id FROM orders WHERE cycle_id = ${state.cycleId}
+         UNION SELECT jsonb_array_elements_text(${JSON.stringify(corrections.map(c => c.memberId))}::jsonb))
+        ORDER BY member_id FOR SHARE`),
       db.execute(sql`SELECT 1 FROM order_cycles WHERE cycle_id = ${state.cycleId} FOR UPDATE`),
       db.execute(sql`SELECT 1 FROM orders WHERE cycle_id = ${state.cycleId} ORDER BY order_line_id FOR UPDATE`),
       db.execute(sql`

@@ -43,7 +43,7 @@ export type DeliveryState = {
   revision: string;
   lines: OrderLine[];
   fees: { entryId: string; memberId: string; cents: number }[];
-  latestAdjustment: { id: string; action: string; payload: DeliveryAudit } | null;
+  latestAdjustment: { id: string; action: string; accounts?: Pick<DeliveryMember, "memberId" | "memberName" | "deltaCents">[] | null; payload: DeliveryAudit } | null;
 };
 
 export type DeliveryMember = {
@@ -207,5 +207,20 @@ export function planDeliveryUndo(state: DeliveryState, adjustmentId: string): De
     before: change.after,
     after: change.before,
   }));
-  return summarize(state, changes, adjustmentId);
+  const plan = summarize(state, changes, adjustmentId);
+  const accounts = state.latestAdjustment.accounts;
+  if (!accounts?.length || "error" in plan) return plan;
+  // Reverse exactly what was credited, including legacy corrections that
+  // used a different account. Multiple recipients may since have merged.
+  const totals = new Map<string, DeliveryMember>();
+  for (const account of accounts) {
+    const previous = plan.preview.members.find(m => m.memberId === account.memberId)?.previousTotalCents ?? 0;
+    const delta = (totals.get(account.memberId)?.deltaCents ?? 0) - account.deltaCents;
+    totals.set(account.memberId, { ...account, previousTotalCents: previous,
+      nextTotalCents: previous - delta, deltaCents: delta });
+  }
+  const members = [...totals.values()];
+  return { ...plan, preview: { ...plan.preview, members, affectedOrders: members.length,
+    chargeCents: members.reduce((n, m) => n + Math.max(0, -m.deltaCents), 0),
+    creditCents: members.reduce((n, m) => n + Math.max(0, m.deltaCents), 0) } };
 }

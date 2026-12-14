@@ -23,10 +23,21 @@ function currentEnv(): DeviceEnv {
   };
 }
 
-export async function existingSubscription(): Promise<PushSubscription | null> {
+// Keep only the device already seen in this page, never an endpoint in storage.
+let observed: PushSubscription | null = null;
+
+export function takeObservedDevice() {
+  const device = observed;
+  observed = null;
+  return device;
+}
+
+export async function existingSubscription(remember = true): Promise<PushSubscription | null> {
   if (!("serviceWorker" in navigator)) return null;
   const registration = await navigator.serviceWorker.getRegistration("/");
-  return (await registration?.pushManager.getSubscription()) ?? null;
+  const subscription = (await registration?.pushManager.getSubscription()) ?? null;
+  if (remember) observed = subscription;
+  return subscription;
 }
 
 export async function clearBadge(): Promise<void> {
@@ -52,6 +63,7 @@ export async function readDeviceState(status?: (endpoint: string) => Promise<Dev
     return local;
   }
   if (owner === "other") {
+    observed = null;
     await subscription.unsubscribe().catch(() => false);
     await clearBadge();
   }
@@ -69,6 +81,7 @@ export async function subscribeDevice(publicKey: string): Promise<{ subscription
   const subscription =
     (await registration.pushManager.getSubscription()) ??
     (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) }));
+  observed = subscription;
   return { subscription: subscription.toJSON() };
 }
 
@@ -77,6 +90,7 @@ export async function unsubscribeDevice(): Promise<string | null> {
   const subscription = await existingSubscription();
   if (!subscription) return null;
   const endpoint = subscription.endpoint;
+  observed = null;
   await subscription.unsubscribe();
   return endpoint;
 }

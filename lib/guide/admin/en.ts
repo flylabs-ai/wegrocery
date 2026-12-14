@@ -724,6 +724,7 @@ export const adminGuideEn: GuideContent = {
       notes: [
         "In **Members** someone in a family shows **in a family with**. Top-ups and movements go on the family's account.",
         "To detach someone: tap the member and **Unlink from family**. They go back to their own account with a zero balance; balance and history stay with the family.",
+        "Corrections to orders closed before joining stay with the first family even with a zero starting balance and after leaving. Card refunds go back to the original card even after changing families. New orders after leaving are personal.",
         "Families are turned on or off in **Settings**, **Members & guide**, **Families**.",
       ],
       when: { families: true },

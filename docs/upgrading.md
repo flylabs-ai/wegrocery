@@ -4,12 +4,34 @@ What to do when you move your WeGrocery deploy to a newer version. The app
 itself tells you what is missing: admin → Impostazioni → *Configuration
 status*, or `npm run doctor` from a checkout with your environment.
 
-## Before deploying cycle completion
+## Before deploying 1.64.0
 
-Apply `0060_cycle_completion.sql` to each installation, including the demo.
-Without `MIGRATE_ON_BUILD=true`, run steps 1 and 2 below **before deploying**.
-Preview builds always need this manual step. Verify the migration in
-`_migrations` or with the runner’s `--status` on each target.
+Back up each database. To roll back, pause settlement, corrections and cycle completion. Redeploy 1.63.1 and retain both 0060 and 0061, including the triggers. The old code reads the ledger but lacks routing guards and separate payer accounting. Reconcile before resuming. Never drop routing metadata during a code rollback. Existing balances are unchanged. With approval, use `scripts/audit-family-balances.sql` to count nonzero balances on linked or merged rows. Review former members separately using transfer audits. Record any verified repair as two opposite entries. Never rewrite historical charges.
+
+Corrections to closed orders follow the first transfer even after unlinking or a zero-balance join. New orders after leaving are personal. Refunds go to each original paying card. Do not reimburse a card refund again from Treasury.
+
+0061 builds positions from the ledger and reconstructs transfers from accepted invitations, audits and matching transfer pairs. It does not repair hidden balances or infer links for historical payments without a cycle. Freeze writes during the migration. Compare cycle totals with the ledger excluding routing_only pairs and check former members before reopening. Investigate missing or conflicting history before proceeding.
+
+### Required release window for 1.64.0
+
+Apply pending `0060_cycle_completion.sql` and `0061_order_accounts.sql` manually, in that order, on each installation including staging, demo and example brands. Check `--status` first. Do not rely on `MIGRATE_ON_BUILD` for this release. Keep writes suspended from the preflight through deployment and verification. Already applied files should be skipped. Date the changelogs on the actual release day.
+
+There is no global write switch in the app. Schedule a quiet window outside cycle deadlines, bank processing and scheduled jobs (see vercel.json). Announce downtime. With the operator’s approval, put all domains and old deployment URLs into maintenance at ingress, including auth, Server Actions, cron and webhooks. Return a retryable failure to Stripe, never a success for an unprocessed event. Pause external writers and drain in-flight work. A UI banner or closing orders alone is insufficient. Verify no remaining writer sessions or background jobs. If ingress coverage cannot be guaranteed, arrange a separate database-level stop of application writers with the DB operator while preserving the migration connection. Do not start if writes cannot be stopped.
+
+Run this read-only check after the freeze, immediately before migration and again after any code rollback before settlement resumes.
+
+```sql
+SELECT count(*) AS posizioni, coalesce(sum(saldo), 0) AS totale FROM (
+  SELECT l.member_id, l.cycle_id, sum(l.amount) AS saldo
+  FROM ledger_entries l
+  JOIN members m ON m.member_id = l.member_id
+  JOIN order_cycles c ON c.cycle_id = l.cycle_id
+  WHERE c.payment_mode = 'per_order' AND (m.household_of IS NOT NULL OR m.merged_into IS NOT NULL)
+  GROUP BY 1, 2 HAVING sum(l.amount) <> 0
+) x;
+```
+
+Require zero positions or stop for individual reconciliation, even when the total is zero. A transferred debt can be legitimate. This check misses former members. Never automatically adjust the ledger. Repeat after any repair. After deploying, check health, migration status, ledger totals and invariants before restoring traffic. Verify deferred deliveries and missed jobs. Do not complete cycles until rollback is ruled out. On rollback retain both migrations and never run a down script.
 
 ## The usual steps
 
@@ -21,7 +43,7 @@ Preview builds always need this manual step. Verify the migration in
    DATABASE_URL="postgres://…" node scripts/db-migrate.mjs --dir drizzle --status
    DATABASE_URL="postgres://…" node scripts/db-migrate.mjs --dir drizzle
    ```
-   Or set `MIGRATE_ON_BUILD=true` on your Vercel project: every production
+   For releases without a write freeze only, you can instead set `MIGRATE_ON_BUILD=true` on your Vercel project: every production
    build applies them first (preview builds never do), and a failing
    migration stops the deploy.
 3. Add any new environment variable and any new Stripe webhook event listed

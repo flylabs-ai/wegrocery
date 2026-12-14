@@ -100,7 +100,7 @@ async function ensureRefundNotEarly(db: Db, paymentIntentId: string): Promise<vo
   if (rows.length > 0) throw new Error(`refund for ${paymentId} arrived before its credit`);
 }
 
-// ONE statement: the guarded write of the refund row, then its ledger row and
+// After locking the member rows, one statement handles the guarded write of the refund row, then its ledger row and
 // the payment's refunded_cents, which move only when the ledger row is new.
 // null = another event for the same refund changed it first.
 async function writeTransition(
@@ -109,7 +109,7 @@ async function writeTransition(
   isNew: boolean,
   input: StripeRefundInput,
   plan: RefundTransition,
-): Promise<{ posted: boolean } | null> {
+): Promise<{ posted: boolean; account?: string } | null> {
   // A refund first seen on Stripe is born in its state: never 'requested',
   // which from B2.2 means "the app asked, Stripe has not answered".
   const head = isNew
@@ -138,17 +138,27 @@ async function writeTransition(
   const ledger = refundLedgerRow(row.cycle_id, input.amountCents, plan.movement);
   const delta = refundedCentsDelta(plan.movement, input.amountCents);
   const note = REFUND_NOTES[refundNoteKind(row.cycle_id, row.reason, plan.movement)]();
-  const { rows } = await db.execute<{ posted: number }>(sql`
+  // Serialize with mergeMembers. A statement that waits on the FK alone
+  // already has its snapshot. Read the handoff in the NEXT statement of
+  // the same READ COMMITTED transaction, after the join commits.
+  const lock = db.execute(sql`
+    SELECT member_id FROM members
+    WHERE member_id IN (${row.member_id}, balance_after_transfer(${row.member_id},
+      (SELECT created_at FROM payments WHERE payment_id = ${row.payment_id})))
+    ORDER BY member_id FOR SHARE`);
+  const post = db.execute<{ posted: number; account: string }>(sql`
     WITH r AS (${head}),
     led AS (
       INSERT INTO ledger_entries
         (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at,
-         payment_id, refund_id)
-      SELECT ${genId("led")}, member_id, now(), ${ledger.type}, ${ledger.amountCents}::numeric / 100,
-             cycle_id, ${note}, 'stripe', now(), payment_id, refund_id
+         payment_id, refund_id, order_source)
+      SELECT ${genId("led")}, balance_after_transfer(r.member_id,
+               (SELECT payment.created_at FROM payments payment WHERE payment.payment_id = r.payment_id)),
+             now(), ${ledger.type}, ${ledger.amountCents}::numeric / 100,
+             cycle_id, ${note}, 'stripe', now(), payment_id, refund_id, r.member_id
       FROM r
       ON CONFLICT DO NOTHING
-      RETURNING payment_id
+      RETURNING payment_id, member_id
     ),
     pay AS (
       UPDATE payments p
@@ -163,10 +173,11 @@ async function writeTransition(
       WHERE p.payment_id = led.payment_id
       RETURNING p.payment_id
     )
-    SELECT (SELECT count(*) FROM led)::int AS posted FROM r
+    SELECT (SELECT count(*) FROM led)::int AS posted, (SELECT member_id FROM led) AS account FROM r
   `);
+  const [, { rows }] = await db.batch([lock, post]);
   const written = rows[0];
-  return written ? { posted: written.posted > 0 } : null;
+  return written ? { posted: written.posted > 0, account: written.account } : null;
 }
 
 const REFUND_NOTES: Record<RefundNoteKind, () => string> = {
@@ -199,7 +210,8 @@ export async function notifyAdminsOfRefund(
   await dispatchToMembers(
     db,
     admins.map((a) => ({ memberId: a.memberId, email: a.email })),
-    { type: "refund_failed", title, body: body(name), href: "/admin?tab=cassa" },
+    // This is an administrative notice about a third party, never a family payment.
+    { directOnly: true, type: "refund_failed", title, body: body(name), href: "/admin?tab=cassa" },
   );
 }
 
@@ -289,7 +301,7 @@ export async function upsertStripeRefund(input: StripeRefundInput): Promise<void
       // would retry an event that has nothing left to write, and the notices
       // would be lost anyway.
       try {
-        await afterTransition(db, row, input, plan, written.posted);
+        await afterTransition(db, { ...row, member_id: written.account ?? row.member_id }, input, plan, written.posted);
       } catch (e) {
         reportError("stripe refund notices", e, { refundId: row.refund_id, paymentId: row.payment_id });
       }

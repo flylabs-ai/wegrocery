@@ -2,7 +2,7 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-13 (version 1.63.1).
+Last updated: 2026-12-14 (version 1.63.1).
 
 ## Versions and migrations
 
@@ -15,9 +15,11 @@ Last updated: 2026-12-13 (version 1.63.1).
 
 FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.json`): modules auth, changelog 2.2, console, email 2.2, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell 1.2, sicurezza, tema, ui 1.1.2 and web-push adopted. `guardia` remains deferred: it is outside W7, and the existing monitoring workflows stay as configured.
 
-## Waiting on `staging` for the next release
+## 1.64.0 release candidate (pending review)
 
-- Balance alerts explain lock-screen amounts before linking a phone. Sign-out continues even if removing the device stalls. Corrections to closed orders follow the current holder without moving the original lines. No additional migration beyond `0060`.
+The first family keeps corrections after unlinking, including joins with zero balance. Original lines stay in place. Each card refund goes to the card used for that payment. New orders after leaving are personal. Historical data is unchanged. See `scripts/audit-family-balances.sql`.
+
+- Balance alerts explain lock-screen amounts before linking a phone. Sign-out continues even if removing the device stalls. Apply 0060 and 0061 manually where pending, with writes suspended until the new deployment passes checks. Verify hidden card balances before migration and after rollback. See docs/upgrading.md for rollback.
 
 - Web Push transport uses the named ESM export in web-push 4. No migration or subscription reset.
 - Phone alerts require each recipient’s effective App setting at booking and again when processing the queue. Turning App back on restores the saved Phone choice. The holder’s draft reminder is booked atomically. Queued reminders for the family also stop after confirmation or when payment starts. The separate lock-screen detail setting does not enable delivery. No additional migration for phone preferences.

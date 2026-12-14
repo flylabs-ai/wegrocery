@@ -9,8 +9,8 @@ import { sql, type SQL } from "drizzle-orm";
 // ledger, in cents.
 export function cycleLeftoverCentsSql(member: SQL, cycle: SQL): SQL {
   return sql`(
-    coalesce((SELECT round(sum(l2.amount) * 100) FROM ledger_entries l2
-              WHERE l2.member_id = ${member} AND l2.cycle_id = ${cycle}), 0)
+    coalesce((SELECT l2.net_cents FROM cycle_positions l2
+              WHERE l2.payer_id = ${member} AND l2.cycle_id = ${cycle}), 0)
     - coalesce((SELECT sum(r2.amount_cents) FROM refunds r2
                 WHERE r2.member_id = ${member} AND r2.cycle_id = ${cycle} AND r2.status = 'requested'), 0))`;
 }
@@ -33,11 +33,23 @@ export function owedBackToCardSql(member: SQL, cycle: SQL): SQL {
   return sql`(${cycleLeftoverCentsSql(member, cycle)} > 0 AND ${cardRefundableCentsSql(member, cycle)} > 0)`;
 }
 
-// True when the per_order cycle is not settled for this member: never
-// settled, or settled and still owing money back to the card.
-export function unsettledForMemberSql(member: SQL, cycle: SQL): SQL {
-  return sql`EXISTS (
-    SELECT 1 FROM order_cycles c2
-    WHERE c2.cycle_id = ${cycle} AND c2.payment_mode = 'per_order'
-      AND (c2.settled_at IS NULL OR ${owedBackToCardSql(member, cycle)}))`;
+// Subtract each unsettled position once from the current holder's raw
+// balance. Requested refunds reserve money even before the webhook posts.
+export function walletReserves(member?: SQL): SQL {
+  return sql`
+    SELECT pos.account_id AS member_id,
+      CASE WHEN c.settled_at IS NULL OR
+        (pos.net_cents > 0 AND ${owedBackToCardSql(sql`pos.payer_id`,sql`pos.cycle_id`)})
+      THEN pos.net_cents ELSE 0 END AS cents
+    FROM cycle_positions pos JOIN order_cycles c ON c.cycle_id=pos.cycle_id
+    WHERE c.payment_mode='per_order' AND pos.net_cents <> 0
+      ${member ? sql`AND pos.account_id=${member}` : sql``}
+    UNION ALL
+    SELECT coalesce(pr.account_id,r.member_id), r.amount_cents
+    FROM refunds r LEFT JOIN cycle_positions pr ON pr.payer_id=r.member_id AND pr.cycle_id=r.cycle_id
+    LEFT JOIN order_cycles rc ON rc.cycle_id=r.cycle_id
+    WHERE r.status='requested'
+      ${member ? sql`AND coalesce(pr.account_id,r.member_id)=${member}` : sql``}
+      AND (rc.payment_mode IS DISTINCT FROM 'per_order' OR
+        (rc.settled_at IS NOT NULL AND NOT ${owedBackToCardSql(sql`r.member_id`,sql`r.cycle_id`)}))`;
 }
