@@ -435,6 +435,32 @@ describeDb("closed orders after joining a family", () => {
     await s.balances(-10);
   });
 
+  it("waits for the family handoff before booking a concurrent refund", async () => {
+    const s = await closedOrder("race", 0, "per_order");
+    await sql`UPDATE order_cycles SET settled_at=now() WHERE cycle_id=${s.cycleId}`;
+    const payment = await scope.createPaidOrderPayment("raceCard", s.cycleId, 1000, s.person);
+    // Reproduce the zero-balance join while its row locks are still held.
+    const join = rawClient().transaction(tx => [
+      tx`SELECT 1 FROM members WHERE member_id IN (${s.holder}, ${s.person}) ORDER BY member_id FOR UPDATE`,
+      tx`UPDATE members SET household_of=${s.holder}, updated_at=now() WHERE member_id=${s.person}`,
+      tx`SELECT pg_sleep(2)`,
+    ]);
+    const joining = Promise.resolve(join);
+    try {
+      for (let i = 0; i < 20; i++) {
+        const free = await sql`SELECT 1 FROM members WHERE member_id=${s.person} FOR UPDATE SKIP LOCKED`;
+        if (!free.length) break;
+        if (i === 19) throw new Error("Join did not hold the member lock");
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      await upsertStripeRefund({ stripeRefundId: scope.id("concurrent"), paymentIntentId: payment.paymentIntentId,
+        amountCents: 500, currency: "eur", status: "pending", appRefundId: null, createdAt: 1 });
+    } finally {
+      await joining;
+    }
+    await s.balances(-5);
+  });
+
   it("keeps the original card payment but routes late refund and reversal to its holder", async () => {
     const s = await closedOrder("card", 0, "per_order");
     await sql`UPDATE order_cycles SET settled_at=now() WHERE cycle_id=${s.cycleId}`;

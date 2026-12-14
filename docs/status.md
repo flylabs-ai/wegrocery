@@ -19,7 +19,7 @@ FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.
 
 The first family keeps corrections after unlinking, including joins with zero balance. Original lines stay in place. Each card refund goes to the card used for that payment. New orders after leaving are personal. Historical data is unchanged. See `scripts/audit-family-balances.sql`.
 
-- Balance alerts explain lock-screen amounts before linking a phone. Sign-out continues even if removing the device stalls. Apply 0061 after 0060 before deploying this candidate. See docs/upgrading.md for rollback.
+- Balance alerts explain lock-screen amounts before linking a phone. Sign-out continues even if removing the device stalls. Apply 0060 and 0061 manually where pending, with writes suspended until the new deployment passes checks. Verify hidden card balances before migration and after rollback. See docs/upgrading.md for rollback.
 
 - Web Push transport uses the named ESM export in web-push 4. No migration or subscription reset.
 - Phone alerts require each recipient’s effective App setting at booking and again when processing the queue. Turning App back on restores the saved Phone choice. The holder’s draft reminder is booked atomically. Queued reminders for the family also stop after confirmation or when payment starts. The separate lock-screen detail setting does not enable delivery. No additional migration for phone preferences.

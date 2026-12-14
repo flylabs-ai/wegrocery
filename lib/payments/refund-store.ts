@@ -100,7 +100,7 @@ async function ensureRefundNotEarly(db: Db, paymentIntentId: string): Promise<vo
   if (rows.length > 0) throw new Error(`refund for ${paymentId} arrived before its credit`);
 }
 
-// ONE statement: the guarded write of the refund row, then its ledger row and
+// After locking the member rows, one statement handles the guarded write of the refund row, then its ledger row and
 // the payment's refunded_cents, which move only when the ledger row is new.
 // null = another event for the same refund changed it first.
 async function writeTransition(
@@ -138,7 +138,15 @@ async function writeTransition(
   const ledger = refundLedgerRow(row.cycle_id, input.amountCents, plan.movement);
   const delta = refundedCentsDelta(plan.movement, input.amountCents);
   const note = REFUND_NOTES[refundNoteKind(row.cycle_id, row.reason, plan.movement)]();
-  const { rows } = await db.execute<{ posted: number; account: string }>(sql`
+  // Serialize with mergeMembers. A statement that waits on the FK alone
+  // already has its snapshot. Read the handoff in the NEXT statement of
+  // the same READ COMMITTED transaction, after the join commits.
+  const lock = db.execute(sql`
+    SELECT member_id FROM members
+    WHERE member_id IN (${row.member_id}, balance_after_transfer(${row.member_id},
+      (SELECT created_at FROM payments WHERE payment_id = ${row.payment_id})))
+    ORDER BY member_id FOR SHARE`);
+  const post = db.execute<{ posted: number; account: string }>(sql`
     WITH r AS (${head}),
     led AS (
       INSERT INTO ledger_entries
@@ -167,6 +175,7 @@ async function writeTransition(
     )
     SELECT (SELECT count(*) FROM led)::int AS posted, (SELECT member_id FROM led) AS account FROM r
   `);
+  const [, { rows }] = await db.batch([lock, post]);
   const written = rows[0];
   return written ? { posted: written.posted > 0, account: written.account } : null;
 }
