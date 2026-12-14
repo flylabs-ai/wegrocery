@@ -10,15 +10,15 @@ Back up each database. To roll back, pause settlement, corrections and cycle com
 
 Corrections to closed orders follow the first transfer even after unlinking or a zero-balance join. New orders after leaving are personal. Refunds go to each original paying card. Do not reimburse a card refund again from Treasury.
 
-0061 builds positions from the ledger and reconstructs transfers from accepted invitations, audits and matching transfer pairs. It does not repair hidden balances or infer links for historical payments without a cycle. Freeze writes during the migration. Compare cycle totals with the ledger excluding routing_only pairs and check former members before reopening. Investigate missing or conflicting history before proceeding.
+0061 builds positions from the ledger and reconstructs transfers from accepted invitations, audits and matching transfer pairs. It does not repair hidden balances or infer links for historical payments without a cycle. Investigate missing or conflicting history before proceeding.
 
 ### Required release window for 1.64.0
 
-Apply pending `0060_cycle_completion.sql` and `0061_order_accounts.sql` manually, in that order, on each installation including staging, demo and example brands. Check `--status` first. Do not rely on `MIGRATE_ON_BUILD` for this release. Keep writes suspended from the preflight through deployment and verification. Already applied files should be skipped. Date the changelogs on the actual release day.
+Schedule a quiet window outside order deadlines, pickups, bank processing and scheduled jobs (see vercel.json). Confirm with administrators that they will pause order and delivery corrections, shipping changes, Treasury operations and settlement from preflight through verification. The previous version can still post a correction to a hidden family member. Members can continue placing ordinary orders. Database locks may briefly delay saves. No global maintenance window is required.
 
-There is no global write switch in the app. Schedule a quiet window outside cycle deadlines, bank processing and scheduled jobs (see vercel.json). Announce downtime. With the operator’s approval, put all domains and old deployment URLs into maintenance at ingress, including auth, Server Actions, cron and webhooks. Return a retryable failure to Stripe, never a success for an unprocessed event. Pause external writers and drain in-flight work. A UI banner or closing orders alone is insufficient. Verify no remaining writer sessions or background jobs. If ingress coverage cannot be guaranteed, arrange a separate database-level stop of application writers with the DB operator while preserving the migration connection. Do not start if writes cannot be stopped.
+Verify a restorable backup and check `--status` for each installation. Apply pending `0060_cycle_completion.sql` and `0061_order_accounts.sql` manually in that order, including on staging, demo and example brands. Skip files already applied. Do not rely on `MIGRATE_ON_BUILD` for this release. Date the changelogs on the actual release day.
 
-Run this read-only check after the freeze, immediately before migration and again after any code rollback before settlement resumes.
+Run this read-only check immediately before migration, after deployment and again after any code rollback before settlement resumes.
 
 ```sql
 SELECT count(*) AS posizioni, coalesce(sum(saldo), 0) AS totale FROM (
@@ -31,7 +31,7 @@ SELECT count(*) AS posizioni, coalesce(sum(saldo), 0) AS totale FROM (
 ) x;
 ```
 
-Require zero positions or stop for individual reconciliation, even when the total is zero. A transferred debt can be legitimate. This check misses former members. Never automatically adjust the ledger. Repeat after any repair. After deploying, check health, migration status, ledger totals and invariants before restoring traffic. Verify deferred deliveries and missed jobs. Do not complete cycles until rollback is ruled out. On rollback retain both migrations and never run a down script.
+Require zero positions or stop for individual reconciliation, even when the total is zero. A transferred debt can be legitimate. This check misses former members. Never automatically adjust the ledger. Repeat after any repair. Before administrators resume, verify health and migration status, compare net positions per cycle with the ledger excluding routing_only entries, run the invariants and repeat the check above. Do not complete cycles until rollback is ruled out. On rollback retain both migrations and never run a down script.
 
 ## The usual steps
 
