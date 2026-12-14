@@ -34,7 +34,7 @@ dettagli tecnici", la release su GitHub la tiene.
 - 📦 **Completa il ciclo dopo i ritiri.** Verifica la consegna e conferma che tutti hanno ritirato. L’invio dell’ordine dall’app è facoltativo.
 - 🧾 **Rettifica per prodotto negli ordini a saldo.** Vedi in anteprima le quantità mancanti e le variazioni di saldo. Puoi annullare l’ultima rettifica di gruppo se le righe sono rimaste invariate.
 - 🔔 **Leggi cosa è successo sul telefono.** Gli avvisi su saldo e pagamenti mostrano gli importi anche sulla schermata di blocco. Per nasconderli disattiva «Mostra dettagli nelle notifiche» in Profilo, sotto Notifiche.
-- [tecnico] 🗄️ **Applica `0060_cycle_completion.sql` e `0061_order_accounts.sql` prima del deploy.** Su ogni installazione, demo inclusa, applicale a mano e sospendi le scritture fino alla verifica del deploy.
+- [tecnico] 🗄️ **Applica `0060_cycle_completion.sql` e `0061_order_accounts.sql` prima del deploy.** Su ogni installazione, demo inclusa, applicale a mano in un orario tranquillo. Sospendi rettifiche, spedizioni, operazioni di Cassa e conguagli fino a verifica conclusa. I soci possono continuare a ordinare.
 
 ### Risolto
 - 👪 **Ordini in famiglia.** Le rettifiche seguono il saldo trasferito anche dopo l’uscita. I rimborsi su carta tornano alla carta che ha pagato. I nuovi ordini dopo l’uscita sono personali.
