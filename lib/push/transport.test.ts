@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import https from "node:https";
-import webpush from "web-push";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reportError } from "@/lib/observability";
 import { recordUsageBatch } from "@/lib/usage/events";
@@ -148,14 +147,18 @@ describe("delivery", () => {
     expect(console.info).toHaveBeenCalledExactlyOnceWith("[push]", fields);
   });
 
-  it("receives a redirect from the installed web-push library without following it", async () => {
+  it.each([
+    [201, "accepted"], [404, "expired"], [410, "expired"], [307, "rejected"],
+  ])("uses the installed library to classify HTTP %i with no redirect following", async (statusCode, outcome) => {
+    const write = vi.fn();
     const request = vi.spyOn(https, "request").mockImplementation((_options, callback) => {
-      // https.request also has the (options, callback) overload used by web-push.
+      // The installed sender uses the (options, callback) overload.
       const respond = callback as unknown as (response: EventEmitter) => void;
       const response = Object.assign(new EventEmitter(), {
-        statusCode: 307, headers: { location: "https://elsewhere.invalid/push" },
+        statusCode, headers: { location: "https://elsewhere.invalid/push" },
       });
       const stream = Object.assign(new EventEmitter(), {
+        write,
         end() {
           respond(response);
           response.emit("end");
@@ -164,9 +167,12 @@ describe("delivery", () => {
       return stream as never;
     });
 
-    // No payload or VAPID config is needed to verify the HTTP behavior.
-    await expect(webpush.sendNotification({ endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.auth } })).rejects.toMatchObject({ statusCode: 307 });
-    expect(request).toHaveBeenCalledTimes(1);
+    expect(await sendPush(target, payload, opts)).toEqual({ outcome, code: statusCode });
+    expect(request).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ hostname: "fcm.googleapis.com", method: "POST", timeout: 5_000 }),
+      expect.any(Function),
+    );
+    expect(write).toHaveBeenCalledExactlyOnceWith(expect.any(Buffer));
   });
 });
 

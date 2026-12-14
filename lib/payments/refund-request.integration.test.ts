@@ -63,8 +63,8 @@ describeDb("refunds requested by the app", () => {
       refunds: [`${refundId} succeeded re_${refundId}`],
       ledger: [`order_refund -25.00 ${cycleId}`],
     });
-    const notes = await sql`SELECT type FROM notifications WHERE member_id = ${scope.memberId}`;
-    expect(notes.map((n) => n.type)).toEqual(["order_refund_sent"]);
+    const notes = await sql`SELECT type, cycle_id, href FROM notifications WHERE member_id = ${scope.memberId}`;
+    expect(notes).toEqual([{ type: "order_refund_sent", cycle_id: cycleId, href: `/storico?tab=movimenti&cycleId=${cycleId}` }]);
 
     // A second call finds nothing left to ask.
     expect(await sendRequestedRefund(refundId, stripe.api)).toBe("skipped");

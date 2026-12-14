@@ -152,6 +152,10 @@ export const orderCycles = pgTable("order_cycles", {
   createdBy: text("created_by"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   closedAt: timestamp("closed_at", { withTimezone: true }),
+  supplierExternalAt: timestamp("supplier_external_at", { withTimezone: true }),
+  deliveryVerifiedAt: timestamp("delivery_verified_at", { withTimezone: true }),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  deliveryLegacy: boolean("delivery_legacy").notNull().default(false),
   supplierId: text("supplier_id").references(() => suppliers.supplierId),
   // The group's payment mode when the cycle was created, fixed for its life
   // (drizzle/0021_pay_per_order.sql): 'wallet' | 'per_order'.
@@ -623,6 +627,8 @@ export const ledgerEntries = pgTable(
     // opposite row of the same member, one outside any cycle and one on a
     // card cycle (drizzle/0042_card_settles_wallet.sql).
     counterpart: text("counterpart"),
+    orderSource: text("order_source"),
+    routingOnly: boolean("routing_only").notNull().default(false),
   },
   (table) => [
     index("ledger_entries_member_id_idx").on(table.memberId),

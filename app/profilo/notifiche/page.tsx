@@ -3,7 +3,7 @@ import { adminAccess } from "@/lib/auth/access";
 import { AppShell } from "@/components/app-shell";
 import { NotificationPreferencesForm } from "@/components/notification-preferences-form";
 import { PushSettings } from "@/components/push-settings";
-import { readPushConsentsAction } from "@/lib/actions/push-consents";
+import { readPushSettingsAction } from "@/lib/actions/push-consents";
 import { t } from "@/lib/i18n";
 import { requireUserSession } from "@/lib/auth/session";
 import { getNotificationPreferences } from "@/lib/db/queries";
@@ -20,9 +20,9 @@ export default async function NotificationSettingsPage() {
   const personId = session.user.personId ?? memberId;
 
   const publicKey = process.env.VAPID_PUBLIC_KEY?.trim();
-  const [rows, phone] = await Promise.all([
+  const [rows, push] = await Promise.all([
     getNotificationPreferences(personId),
-    publicKey ? readPushConsentsAction() : null,
+    publicKey ? readPushSettingsAction() : null,
   ]);
   const initial = resolvePreferences(rows);
 
@@ -41,8 +41,8 @@ export default async function NotificationSettingsPage() {
         {t.notifications.settings.intro}
       </p>
 
-      <NotificationPreferencesForm initial={initial} phone={phone} />
-      {publicKey && <PushSettings publicKey={publicKey} />}
+      <NotificationPreferencesForm initial={initial} phone={push?.channels} />
+      {publicKey && push && <PushSettings publicKey={publicKey} initialShowDetails={push.showDetails} />}
     </AppShell>
   );
 }

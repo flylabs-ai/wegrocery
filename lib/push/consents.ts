@@ -4,6 +4,10 @@ import { NOTIFICATION_CATEGORIES } from "@/lib/notifications/categories";
 
 type Db = ReturnType<typeof getDb>;
 
+// Stored alongside the per-person channel choices. This key is independent
+// of notification categories and receives its default from the readers.
+export const PUSH_DETAILS_PREFERENCE = "show_details";
+
 /**
  * Linking a device is the person's opt-in: every notification group they have
  * not chosen for the phone yet is turned on. A choice already stored (on or

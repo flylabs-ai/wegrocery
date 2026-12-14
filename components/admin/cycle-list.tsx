@@ -6,6 +6,7 @@ import { Check, ChevronDown, CreditCard, List, Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Sheet } from "@/components/app-ui/sheet";
+import { completionText } from "@/lib/i18n/cycle-completion";
 import { t } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/format";
 import { adminHref } from "@/lib/admin/nav";
@@ -19,6 +20,8 @@ export type CycleListItem = {
   title: string;
   supplierName: string | null;
   status: string;
+  phaseLabel?: string;
+  inDelivery?: boolean;
   perOrder: boolean;
   /** Card cycle whose accounts ask the admin to act: shown first, under "Conti da chiudere". */
   toSettle: boolean;
@@ -144,12 +147,12 @@ function CycleGroupSection({
         id={id}
         className={`px-2 text-label font-bold uppercase tracking-wide ${group === "toSettle" ? "text-primary-text" : "text-muted-foreground"}`}
       >
-        {w.groups[group]}
+        {group === "delivery" ? completionText.delivery : w.groups[group]}
       </h3>
       <ul className="mt-1 divide-y divide-border">
         {cycles.map((c) => {
           const current = c.cycleId === selectedId;
-          const state = STATUS[c.status] ?? c.status;
+          const state = c.phaseLabel ?? STATUS[c.status] ?? c.status;
           return (
             <li key={c.cycleId}>
               <Link

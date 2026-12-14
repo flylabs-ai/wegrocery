@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { confirm } from "@/components/app-ui/confirm";
 
 type Props = {
-  action: () => Promise<void>;
+  action: (endpoint?: string) => Promise<void>;
   /** The group's name as the admins set it (getBrand), for the question. */
   appName: string;
 };

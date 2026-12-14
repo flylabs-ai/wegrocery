@@ -164,15 +164,16 @@ export function makeScope(label: string) {
 
     async cleanup(): Promise<void> {
       const like = `${prefix}%`;
-      for (const extra of extraMembers) {
-        await sql`DELETE FROM notifications WHERE member_id = ${extra}`;
+      // Keep cleanup round trips constant even for large family suites on Neon.
+      if (extraMembers.length) {
+        await sql`DELETE FROM notifications WHERE member_id = ANY(${extraMembers})`;
         await rawClient().transaction((tx) => [
           tx`SELECT set_config('wegrocery.ledger_maintenance', 'on', true)`,
-          tx`DELETE FROM ledger_entries WHERE member_id = ${extra}`,
+          tx`DELETE FROM ledger_entries WHERE member_id = ANY(${extraMembers})`,
         ]);
-        await sql`DELETE FROM refunds WHERE member_id = ${extra}`;
-        await sql`DELETE FROM payments WHERE member_id = ${extra}`;
-        await sql`DELETE FROM orders WHERE member_id = ${extra}`;
+        await sql`DELETE FROM refunds WHERE member_id = ANY(${extraMembers})`;
+        await sql`DELETE FROM payments WHERE member_id = ANY(${extraMembers})`;
+        await sql`DELETE FROM orders WHERE member_id = ANY(${extraMembers})`;
       }
       await sql`DELETE FROM notifications WHERE member_id = ${memberId} OR body LIKE ${`%${memberName}%`}`;
       await sql`DELETE FROM audit_log WHERE entity_id LIKE ${like}`;

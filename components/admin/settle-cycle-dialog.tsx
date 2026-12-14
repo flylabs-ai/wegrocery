@@ -111,7 +111,7 @@ export function SettleCycleButton({
         ) : (
           <ul className="divide-y divide-border">
             {rows.map((r) => (
-              <li key={r.memberId} className="flex items-start justify-between gap-3 py-2 text-[13px]">
+              <li key={r.payer} className="flex items-start justify-between gap-3 py-2 text-[13px]">
                 <div className="min-w-0">
                   <div className="truncate font-medium text-foreground">{r.fullName}</div>
                   <div className="tabular-nums text-label text-muted-foreground">{s.net(formatMoney(r.netCents / 100))}</div>

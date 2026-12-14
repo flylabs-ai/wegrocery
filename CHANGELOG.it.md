@@ -25,6 +25,22 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.64.0] - 14 dicembre 2026
+
+*Ordini, consegne e ritiri hanno passaggi distinti.*
+
+### Aggiunto
+
+- 📦 **Completa il ciclo dopo i ritiri.** Verifica la consegna e conferma che tutti hanno ritirato. L’invio dell’ordine dall’app è facoltativo.
+- 🧾 **Rettifica per prodotto negli ordini a saldo.** Vedi in anteprima le quantità mancanti e le variazioni di saldo. Puoi annullare l’ultima rettifica di gruppo se le righe sono rimaste invariate.
+- 🔔 **Leggi cosa è successo sul telefono.** Gli avvisi su saldo e pagamenti mostrano gli importi anche sulla schermata di blocco. Per nasconderli disattiva «Mostra dettagli nelle notifiche» in Profilo, sotto Notifiche.
+- [tecnico] 🗄️ **Applica `0060_cycle_completion.sql` e `0061_order_accounts.sql` prima del deploy.** Su ogni installazione, demo inclusa, applicale a mano in un orario tranquillo. Sospendi rettifiche, spedizioni, operazioni di Cassa e conguagli fino a verifica conclusa. I soci possono continuare a ordinare.
+
+### Risolto
+- 👪 **Ordini in famiglia.** Le rettifiche seguono il saldo trasferito anche dopo l’uscita. I rimborsi su carta tornano alla carta che ha pagato. I nuovi ordini dopo l’uscita sono personali.
+- 🚪 **Puoi uscire anche se il telefono non risponde.** L’app limita l’attesa per scollegare le notifiche.
+- 🔔 **Gli avvisi sul telefono seguono l’impostazione App.** Se disattivi App per un gruppo, si fermano anche gli avvisi sul telefono, compresi i promemoria già in coda. Riattivando App ritrovi la scelta salvata per Telefono.
+
 ## [1.63.1] - 2026-12-12
 
 *Le etichette degli ordini si distinguono meglio nello Storico.*
@@ -1210,3 +1226,5 @@ dettagli tecnici", la release su GitHub la tiene.
 [1.8.1]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.8.1
 [1.8.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.8.0
 [1.7.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.7.0
+
+[1.64.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.63.1...v1.64.0

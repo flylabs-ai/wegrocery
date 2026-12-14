@@ -12,8 +12,7 @@ import { NamePrompt } from "@/components/name-prompt";
 import { TermsPrompt } from "@/components/terms-prompt";
 import { termsPending } from "@/lib/members/terms-gate";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
-import { signOut } from "@/auth";
-import { redirect } from "next/navigation";
+import { signOutAction } from "@/lib/actions/logout";
 import { getUnreadNotificationCount, notificationOwners } from "@/lib/db/queries";
 import { namePromptFor } from "@/lib/members/name-prompt";
 import { hasUnseenNews, loadNews, NEWS_SEEN_COOKIE, newsFor } from "@/lib/news";
@@ -47,11 +46,6 @@ export async function AppShell({ children, email, name, admin, memberId, personI
     cookies(),
   ]);
   const unseenNews = hasUnseenNews(newsFor(digests, admin ? "admin" : "member"), cookieStore.get(NEWS_SEEN_COOKIE)?.value);
-  const signOutAction = async () => {
-    "use server";
-    await signOut();
-    redirect("/login");
-  };
   const blocking = mustAccept || namePrompt !== null;
 
   return (

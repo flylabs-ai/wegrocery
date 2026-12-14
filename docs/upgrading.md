@@ -4,6 +4,35 @@ What to do when you move your WeGrocery deploy to a newer version. The app
 itself tells you what is missing: admin → Impostazioni → *Configuration
 status*, or `npm run doctor` from a checkout with your environment.
 
+## Before deploying 1.64.0
+
+Back up each database. To roll back, pause settlement, corrections and cycle completion. Redeploy 1.63.1 and retain both 0060 and 0061, including the triggers. The old code reads the ledger but lacks routing guards and separate payer accounting. Reconcile before resuming. Never drop routing metadata during a code rollback. Existing balances are unchanged. With approval, use `scripts/audit-family-balances.sql` to count nonzero balances on linked or merged rows. Review former members separately using transfer audits. Record any verified repair as two opposite entries. Never rewrite historical charges.
+
+Corrections to closed orders follow the first transfer even after unlinking or a zero-balance join. New orders after leaving are personal. Refunds go to each original paying card. Do not reimburse a card refund again from Treasury.
+
+0061 builds positions from the ledger and reconstructs transfers from accepted invitations, audits and matching transfer pairs. It does not repair hidden balances or infer links for historical payments without a cycle. Investigate missing or conflicting history before proceeding.
+
+### Required release window for 1.64.0
+
+Schedule a quiet window outside order deadlines, pickups, bank processing and scheduled jobs (see vercel.json). Confirm with administrators that they will pause order and delivery corrections, shipping changes, Treasury operations and settlement from preflight through verification. The previous version can still post a correction to a hidden family member. Members can continue placing ordinary orders. Database locks may briefly delay saves. No global maintenance window is required.
+
+Verify a restorable backup and check `--status` for each installation. Apply pending `0060_cycle_completion.sql` and `0061_order_accounts.sql` manually in that order, including on staging, demo and example brands. Skip files already applied. Do not rely on `MIGRATE_ON_BUILD` for this release. Date the changelogs on the actual release day.
+
+Run this read-only check immediately before migration, after deployment and again after any code rollback before settlement resumes.
+
+```sql
+SELECT count(*) AS posizioni, coalesce(sum(saldo), 0) AS totale FROM (
+  SELECT l.member_id, l.cycle_id, sum(l.amount) AS saldo
+  FROM ledger_entries l
+  JOIN members m ON m.member_id = l.member_id
+  JOIN order_cycles c ON c.cycle_id = l.cycle_id
+  WHERE c.payment_mode = 'per_order' AND (m.household_of IS NOT NULL OR m.merged_into IS NOT NULL)
+  GROUP BY 1, 2 HAVING sum(l.amount) <> 0
+) x;
+```
+
+Require zero positions or stop for individual reconciliation, even when the total is zero. A transferred debt can be legitimate. This check misses former members. Never automatically adjust the ledger. Repeat after any repair. Before administrators resume, verify health and migration status, compare net positions per cycle with the ledger excluding routing_only entries, run the invariants and repeat the check above. Do not complete cycles until rollback is ruled out. On rollback retain both migrations and never run a down script.
+
 ## The usual steps
 
 1. Back up the database (Neon keeps a few hours of history; take a
@@ -14,7 +43,7 @@ status*, or `npm run doctor` from a checkout with your environment.
    DATABASE_URL="postgres://…" node scripts/db-migrate.mjs --dir drizzle --status
    DATABASE_URL="postgres://…" node scripts/db-migrate.mjs --dir drizzle
    ```
-   Or set `MIGRATE_ON_BUILD=true` on your Vercel project: every production
+   For releases without a write freeze only, you can instead set `MIGRATE_ON_BUILD=true` on your Vercel project: every production
    build applies them first (preview builds never do), and a failing
    migration stops the deploy.
 3. Add any new environment variable and any new Stripe webhook event listed

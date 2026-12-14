@@ -55,9 +55,8 @@ describeDb("money invariants", () => {
       VALUES (${scope.id("line")}, ${cycleId}, ${scope.memberId}, ${productIds[0]}, 1, 4, 4, now())`;
     await sql`UPDATE order_cycles SET status = 'closed' WHERE cycle_id = ${cycleId}`;
     // Someone else on the cycle was charged: the cycle went through the app's close.
-    await sql`INSERT INTO ledger_entries (entry_id, member_id, entry_date, type, amount, cycle_id, created_by, created_at)
-      SELECT ${scope.id("other_charge")}, member_id, now(), 'order_charge', -1, ${cycleId}, 'int-test', now()
-      FROM members WHERE member_id <> ${scope.memberId} LIMIT 1`;
+    const charged = await scope.createExtraMember("charged");
+    await scope.addLedger("other_charge", charged, "order_charge", -1, cycleId);
 
     const found = await breaks();
     expect(found.payment_refunded_cents).toEqual([t.paymentId]);

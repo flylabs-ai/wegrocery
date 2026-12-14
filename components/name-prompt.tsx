@@ -20,7 +20,7 @@ export function NamePrompt({
 }: {
   currentName: string;
   required: boolean;
-  signOut: () => Promise<void>;
+  signOut: (endpoint?: string) => Promise<void>;
 }) {
   const s = t.namePrompt;
   const router = useRouter();

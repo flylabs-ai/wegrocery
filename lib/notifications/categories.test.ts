@@ -53,6 +53,7 @@ describe("categoryForType", () => {
   });
 
   it("returns null for unknown and retired types", () => {
+    expect(categoryForType("constructor")).toBeNull();
     expect(categoryForType("shipping_charge")).toBeNull();
     expect(categoryForType("something_new")).toBeNull();
     expect(categoryForType("cycle_closing_reminder")).toBeNull();

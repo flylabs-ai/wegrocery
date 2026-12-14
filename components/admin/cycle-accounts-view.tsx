@@ -21,12 +21,14 @@ export async function CycleAccountsView({
   cycle,
   settledAt,
   settlement,
+  completed = false,
   notCollected = 0,
 }: {
   cycle: SerializedCycle;
   settledAt: string | null;
   settlement: SettlementStatus | null;
   /** Members still to collect, once some pickups were marked: a warning before "Chiudi i conti". */
+  completed?: boolean;
   notCollected?: number;
 }) {
   const money = summarizeCycleMoney(await getCycleLedgerRows(cycle.cycleId));
@@ -89,7 +91,7 @@ export async function CycleAccountsView({
           <CardContent>
             <h3 className="text-[13px] font-bold text-foreground">{a.shippingTitle}</h3>
             <p className="mt-1 text-[13px] text-foreground">{shippingText(cycle) ?? a.shippingNone}</p>
-            {cycle.status === "closed" && (
+            {!completed && cycle.status === "closed" && (
               <p className="mt-1 text-label text-secondary-foreground">
                 {cycle.shippingMode === "manual" ? t.admin.cycle.shippingManualDescription : a.shippingEditHint}
               </p>
@@ -127,7 +129,7 @@ export async function CycleAccountsView({
           )}
         </Card>
 
-        {cycle.status === "closed" && (
+        {!completed && cycle.status === "closed" && (
           <Card className="mb-3.5 mb-3.5">
             <CardContent>
               <h3 className="text-[13px] font-bold text-foreground">{a.howTitle}</h3>
@@ -150,7 +152,7 @@ export async function CycleAccountsView({
           </Card>
         )}
 
-        {cycle.status === "closed" && (
+        {!completed && cycle.status === "closed" && (
           <Card className="mb-3.5 border-destructive/30">
             <CardContent>
               <h3 className="text-[14px] font-bold text-destructive">{w.dangerZone}</h3>
