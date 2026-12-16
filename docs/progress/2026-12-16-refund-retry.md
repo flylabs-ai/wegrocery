@@ -1,11 +1,11 @@
 ## Status
-in progress
+ready for review
 
 ## Plan
 Route failures by active admin membership. Retry rejected requests in Cassa with Stripe reconciliation and an audited attempt key. Cap order balance collection at outstanding debt and refund excess on both paths. Combine the open order receipt and refund notice. Cover money invariants, integration tests, translations and release notes.
 
 ## Done
-Follow-up after sandbox review: the Checkout return notice distinguishes a late payment, an accepted excess refund and other refunds. No payment or ledger writes changed.
+e9addee — Follow-up after sandbox review: the Checkout return notice distinguishes a late payment, an accepted excess refund and other refunds. No payment or ledger writes changed.
 
 69fe23b — Approved scope including open orders. Use `settlement` for open excess with a deterministic `excess_` refund ID.
 
@@ -20,6 +20,8 @@ ffcb136 — Restricted third-party notices to in-app delivery, checked remaining
 57559a8 — Addressed review 855bc99. We serialized retry with settlement, separated excess accounting, updated the receipt, retry feedback and payment documentation. Added settlement and pending acceptance regressions.
 
 ## Tests
+Checkout return follow-up (e9addee): local `git diff --check`, `npx tsc --noEmit`, `npm run lint` and `npx vitest run --maxWorkers=3` passed (2,044 unit tests). Neon CI covers the late refund, the accepted excess amount, an unrelated partial settlement and session ownership. In sandbox step 1, check that the green order notice confirms payment and mentions €10 without saying the entire payment is being returned.
+
 On 57559a8, `npx tsc --noEmit`, `npm run lint`, `git diff --check` and `npx vitest run --maxWorkers=3` passed (217 files, 2,044 tests). [PR checks](https://github.com/flylabs-ai/wegrocery/pull/566/checks) run the Neon regressions for a stale retry after settlement, separate settlement numbering and a pending refund receipt. Federico runs Checkout manually.
 
 On 9d76b33, `npx tsc --noEmit`, `npm run lint` and `npx vitest run` passed (2,044 unit tests). [PR #566](https://github.com/flylabs-ai/wegrocery/pull/566) checks run on each push. After the retry hardening, typecheck and lint passed. The admin guide import walk timed out once locally. `npx vitest run --maxWorkers=3` passed all 2,044 tests with the original timeout.
