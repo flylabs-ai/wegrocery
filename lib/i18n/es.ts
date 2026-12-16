@@ -294,7 +294,7 @@ export const es: Strings = {
       awaitingRefused: "Hay un pago tuyo para este pedido pendiente de confirmación del banco, normalmente 3-4 días hábiles. Si no quieres esperar, puedes pagar ahora con tarjeta.",
       payNowByCard: "Pagar ahora con tarjeta",
       payNowTitle: "¿Pagar ahora con tarjeta?",
-      payNowMessage: "Pagas ahora con tarjeta, Satispay u otro método inmediato y el pedido se confirma enseguida. El pago pendiente se te devuelve cuando el banco lo confirme; el saldo anterior que incluyera queda como crédito para el próximo pedido.",
+      payNowMessage: "Pagas ahora con tarjeta, Satispay u otro método inmediato y el pedido se confirma enseguida. El pago pendiente se te devuelve cuando el banco lo confirme. También devolvemos la parte del saldo que ya has pagado.",
       payNowConfirm: "Sí, pagar ahora",
     },
     yourOrder: "Tu pedido",

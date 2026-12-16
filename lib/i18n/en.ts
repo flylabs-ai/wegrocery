@@ -294,7 +294,7 @@ export const en: Strings = {
       awaitingRefused: "A payment of yours for this order is waiting for the bank to confirm it, usually 3-4 business days. If you do not want to wait, you can pay now by card.",
       payNowByCard: "Pay now by card",
       payNowTitle: "Pay now by card?",
-      payNowMessage: "You pay now by card, Satispay or another instant method and the order is confirmed right away. The waiting payment comes back to you once the bank confirms it; any previous balance it included stays as credit for your next order.",
+      payNowMessage: "You pay now by card, Satispay or another instant method and the order is confirmed right away. The waiting payment comes back to you once the bank confirms it. We also refund any balance you have already paid.",
       payNowConfirm: "Yes, pay now",
     },
     yourOrder: "Your order",

@@ -294,7 +294,7 @@ export const it = {
       awaitingRefused: "Un tuo pagamento per questo ordine è in attesa di conferma della banca, di solito 3-4 giorni lavorativi. Se non vuoi aspettare, puoi pagare subito con carta.",
       payNowByCard: "Paga subito con carta",
       payNowTitle: "Pagare subito con carta?",
-      payNowMessage: "Paghi adesso con carta, Satispay o un altro metodo immediato e l'ordine si conferma subito. Il pagamento in attesa, quando la banca lo conferma, ti torna indietro; l'eventuale saldo precedente che conteneva resta come credito per il prossimo ordine.",
+      payNowMessage: "Paghi adesso con carta, Satispay o un altro metodo immediato e l'ordine si conferma subito. Il pagamento in attesa, quando la banca lo conferma, ti torna indietro. Rimborsiamo anche la parte di saldo che hai già pagato.",
       payNowConfirm: "Sì, paga ora",
     },
     yourOrder: "Il tuo ordine",

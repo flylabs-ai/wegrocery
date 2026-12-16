@@ -230,6 +230,19 @@ export const INVARIANT_CHECKS: InvariantCheck[] = [
         )`,
   },
   {
+    name: "order_balance_refund",
+    description: "late payments return everything except debt paid and open orders return the excess balance",
+    query: sql`
+      SELECT p.payment_id AS id FROM payments p
+      LEFT JOIN refunds r ON r.payment_id=p.payment_id AND (r.reason='late_payment' OR r.refund_id='excess_' || p.payment_id)
+      WHERE p.kind='order' AND (
+        (r.reason='late_payment' AND r.amount_cents <> p.amount_cents-p.balance_cents)
+        OR (p.order_snapshot ? 'checkoutBalanceCents' AND
+          (r.refund_id IS NULL OR (r.reason <> 'late_payment' AND
+            r.amount_cents+p.balance_cents <> (p.order_snapshot->>'checkoutBalanceCents')::integer)))
+      )`,
+  },
+  {
     name: "order_refund_cap",
     description: "the refunds of an order payment on its cycle never go beyond its order part",
     query: sql`

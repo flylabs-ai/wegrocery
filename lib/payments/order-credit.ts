@@ -6,9 +6,9 @@ import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
 import { reportError } from "@/lib/observability";
 import { sameOrderLines } from "@/lib/order-draft";
-import { balanceDueParts, walletCreditAvailableCentsSql, type BalancePart } from "./balance-due";
+import { balanceDueParts, consolidatedBalanceCentsSql, getConsolidatedBalanceCents, walletCreditAvailableCentsSql, type BalancePart } from "./balance-due";
 import { audit, genId, notifyMember, type Db } from "./effects";
-import type { OrderSnapshot } from "./order-payment";
+import { collectibleBalance, type OrderSnapshot } from "./order-payment";
 import { walletTransferSql } from "./wallet-transfer";
 import { sendRequestedRefund, type RefundApi } from "./refund-request";
 import { getStripe } from "./stripe";
@@ -48,11 +48,19 @@ function isGuardError(e: unknown): boolean {
 // part (amount minus the wallet debt it paid) as order_payment on the cycle,
 // the debt as one balance_payment per part (balanceDueParts, worked out when
 // the money lands). Its CTE `upd` is the updated payment.
+function collected(parts: BalancePart[]) {
+  return parts.reduce((total,part) => total + part.cents,0);
+}
+
 function creditSql(a: OrderCreditAction, fromStatuses: string[], parts: BalancePart[], tail?: ReturnType<typeof sql>) {
   return sql`
     WITH upd AS (
       UPDATE payments
       SET status = 'succeeded',
+          order_snapshot = CASE WHEN balance_cents > ${collected(parts)} THEN
+            order_snapshot || jsonb_build_object('checkoutBalanceCents', balance_cents)
+            ELSE order_snapshot END,
+          balance_cents = ${collected(parts)},
           checkout_session_id = ${a.sessionId},
           payment_intent_id = coalesce(${a.paymentIntentId}, payment_intent_id),
           updated_at = now()
@@ -87,7 +95,20 @@ async function cycleTitle(db: Db, cycleId: string): Promise<string> {
 
 // The wallet debt a payment paid, split as the debts are now.
 async function debtParts(db: Db, payment: PaymentRow): Promise<BalancePart[]> {
-  return payment.balance_cents > 0 ? balanceDueParts(db, payment.member_id, payment.balance_cents) : [];
+  if (!payment.balance_cents) return [];
+  const balance = await getConsolidatedBalanceCents(db,payment.member_id);
+  const due = collectibleBalance(payment.balance_cents,balance);
+  return due ? balanceDueParts(db, payment.member_id, due) : [];
+}
+
+// Serialize competing order credits and recheck after acquiring the lock.
+// A changed debt aborts the transaction so Stripe redelivery recomputes it.
+function debtGuard(db: Db, payment: PaymentRow, parts: BalancePart[]) {
+  const lock = db.execute(sql`SELECT member_id FROM members WHERE member_id=${payment.member_id} FOR NO KEY UPDATE`);
+  const check = db.execute(sql`SELECT 1 / CASE WHEN
+    least(${payment.balance_cents},greatest(0,-${consolidatedBalanceCentsSql(payment.member_id)}))=${collected(parts)}
+    THEN 1 ELSE 0 END`);
+  return [lock,check] as const;
 }
 
 // The payment becomes the member's order: ONE transaction (db.batch) that
@@ -143,7 +164,11 @@ async function creditBatch(db: Db, a: OrderCreditAction, payment: PaymentRow, pa
     FROM payments p, ${snapshotLines}
     WHERE p.payment_id = ${a.paymentId} AND l.quantity > 0
   `);
-  const credit = db.execute(creditSql(a, ["pending"], parts));
+  const excess = payment.balance_cents - collected(parts);
+  const credit = db.execute(creditSql(a, ["pending"], parts, excess ? sql`
+    INSERT INTO refunds (refund_id,payment_id,member_id,cycle_id,amount_cents,status,reason,created_by,created_at,updated_at)
+    SELECT 'excess_' || payment_id,payment_id,member_id,${a.cycleId},${excess},'requested','settlement','system',now(),now()
+    FROM upd` : undefined));
   const walletCredit = Math.max(0, payment.order_snapshot?.walletCreditCents ?? 0);
   const transfer = db.execute(
     walletTransferSql({
@@ -156,7 +181,11 @@ async function creditBatch(db: Db, a: OrderCreditAction, payment: PaymentRow, pa
     }),
   );
   try {
-    await db.batch([lock, guard, deleteOrder, insertOrder, credit, transfer]);
+    if (payment.balance_cents) {
+      await db.batch([lock, guard, ...debtGuard(db,payment,parts), deleteOrder, insertOrder, credit, transfer]);
+    } else {
+      await db.batch([lock, guard, deleteOrder, insertOrder, credit, transfer]);
+    }
     return true;
   } catch (e) {
     if (isGuardError(e)) return false;
@@ -188,8 +217,8 @@ async function readPayment(db: Db, paymentId: string): Promise<PaymentRow | null
 // product left it): ONE statement credits the payment and asks for the full
 // refund of its order part, so the cycle's net for the member goes back to
 // zero. The wallet debt it paid stays paid; no wallet credit moves.
-async function creditLate(db: Db, a: OrderCreditAction, parts: BalancePart[]): Promise<string | null> {
-  const { rows } = await db.execute<{ refund_id: string }>(
+async function creditLate(db: Db, a: OrderCreditAction, payment: PaymentRow, parts: BalancePart[]): Promise<string | null> {
+  const credit = db.execute<{ refund_id: string }>(
     creditSql(
       a,
       ["pending", "failed", "expired"],
@@ -205,10 +234,11 @@ async function creditLate(db: Db, a: OrderCreditAction, parts: BalancePart[]): P
     RETURNING refund_id`,
     ),
   );
+  const {rows} = payment.balance_cents ? (await db.batch([...debtGuard(db,payment,parts),credit]))[2] : await credit;
   return rows[0]?.refund_id ?? null;
 }
 
-async function afterCredit(db: Db, a: OrderCreditAction, payment: PaymentRow): Promise<void> {
+async function afterCredit(db: Db, a: OrderCreditAction, payment: PaymentRow, excess: number, sent: boolean): Promise<void> {
   // The draft the member paid from is done; a different one (edited during
   // the checkout) stays as unconfirmed changes.
   const paid = payment.order_snapshot?.lines ?? [];
@@ -241,7 +271,7 @@ async function afterCredit(db: Db, a: OrderCreditAction, payment: PaymentRow): P
     payment.member_id,
     "order_paid",
     t.notificationsServer.orderPaidTitle,
-    () => t.notificationsServer.orderPaidBody(amount),
+    () => excess ? t.notificationsServer.orderExcess(formatMoney(excess/100), sent) : t.notificationsServer.orderPaidBody(amount),
     `/ordine?cycleId=${a.cycleId}`,
     () => [`${t.notificationsServer.facts.paid}: ${amount}`],
     () => sections,
@@ -262,9 +292,21 @@ export async function applyOrderCredit(a: OrderCreditAction, stripeArg?: RefundA
     return;
   }
 
-  if (await creditBatch(db, a, before, await debtParts(db, before))) {
+  const parts = await debtParts(db, before);
+  if (await creditBatch(db, a, before, parts)) {
+    const excess = before.balance_cents - collected(parts);
+    let sent = false;
+    if (excess) {
+      try {
+        await sendRequestedRefund("excess_"+a.paymentId,stripe);
+        const {rows} = await db.execute(sql`SELECT 1 FROM refunds WHERE refund_id=${"excess_"+a.paymentId} AND status='succeeded'`);
+        sent = rows.length > 0;
+      } catch (e) {
+        reportError("stripe excess refund",e,{paymentId:a.paymentId});
+      }
+    }
     try {
-      await afterCredit(db, a, before);
+      await afterCredit(db, a, before, excess, sent);
     } catch (e) {
       // The order and the credit are committed: never answer 500 for a notice.
       reportError("stripe order payment notices", e, { paymentId: a.paymentId });
@@ -312,7 +354,7 @@ export async function applyOrderCredit(a: OrderCreditAction, stripeArg?: RefundA
     throw new Error(`order payment ${a.paymentId} could not be credited`);
   }
 
-  const refundId = await creditLate(db, a, await debtParts(db, row));
+  const refundId = await creditLate(db, a, row, await debtParts(db, row));
   if (!refundId) return; // a concurrent delivery took it
   await audit(db, "stripe_order_payment_late", a.paymentId, {
     cycleId: a.cycleId,

@@ -384,7 +384,7 @@ User interaction → Server Action ("use server") → auth check → DB mutation
   - `order_closed` — cycle closure
   - `topup_received` — admin records a topup (or a Stripe top-up/refund lands)
   - `payout_sent`, `manual_charge_recorded` and `membership_fee_charged` (category `payments`) — admin records an outgoing movement in Cassa
-  - `refund_failed` (category `payments`) — a Stripe refund failed after being accepted: the member and every active admin
+  - `refund_failed` (category `payments`) — rejected requests and failed refunds go to the affected active admin alone, otherwise to admins in app only. A member also gets a personal notice on reversal unless already notified as admin
   - `order_corrected` — admin edits a member's order via `adminEditClosedOrder` (closed cycle, with a correction) or `adminSaveOpenOrder` (open cycle, deadline passed or not: only the lines change, the close charges them; `lib/admin/open-order-store.ts`)
   - `order_adjusted` — closed-cycle shipping recompute (only members whose share moved) OR per-line "actual delivered" rectification
   - `cycle_opened` — a cycle opens: created open (`adminCreateCycle`) or a planned one opened (`adminOpenPlannedCycle`), both through `notifyCycleOpened`; a cycle created as planned sends nothing

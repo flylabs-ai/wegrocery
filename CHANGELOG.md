@@ -24,6 +24,8 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+- 💳 **Retry a declined refund in Treasury.** Admins can retry without duplicating a Stripe refund. If you already paid your balance, we refund the excess and include it in your order confirmation.
+
 ## [1.64.0] - 2026-12-14
 
 *Orders, deliveries and pickups now have distinct steps.*

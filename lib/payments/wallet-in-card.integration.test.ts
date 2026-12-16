@@ -211,6 +211,34 @@ describeDb("wallet in card payments", () => {
     expect(await breaks()).toEqual([]);
   });
 
+  it.each([true,false])("returns a debt paid during checkout (closed %s)", async closed => {
+    const key = closed ? "overLate" : "overOpen";
+    const member = await scope.createExtraMember(key);
+    await scope.addLedger(key+"_charge",member,"manual_charge",-10,null);
+    const {cycleId,productIds} = await onePerOrderCycle(key);
+    const {paymentId,action} = await pendingPayment(key,member,cycleId,productIds[0],{
+      chargeCents:4000,balanceCents:1000,walletCreditCents:0,
+    });
+    await scope.addLedger(key+"_paid",member,"topup",10,null);
+    if (closed) await sql`UPDATE order_cycles SET status='closed',closed_at=now() WHERE cycle_id=${cycleId}`;
+    const stripe = {refunds:{ create: async ({amount,metadata}: {amount:number;metadata:Record<string,string>}) => ({
+      id:"re_"+paymentId,payment_intent:"pi_"+paymentId,amount,metadata,status:"succeeded",currency:"eur",
+      created:Math.floor(Date.now()/1000),
+    })}} as unknown as Stripe;
+    await applyOrderCredit(action,stripe);
+    await applyOrderCredit(action,stripe);
+    expect(await sql`SELECT amount_cents,reason FROM refunds WHERE payment_id=${paymentId}`).toEqual([
+      {amount_cents:closed ? 4000 : 1000,reason:closed ? "late_payment" : "settlement"},
+    ]);
+    expect(await ledgerOf(member)).toEqual(["order_payment 40.00 cycle",closed ? "order_refund -40.00 cycle" : "order_refund -10.00 cycle"]);
+    expect(await getConsolidatedBalanceCents(db(),member)).toBe(0);
+    if (!closed) {
+      expect(await getCycleCoverageCents(db(),member,cycleId)).toBe(3000);
+      expect(await sql`SELECT type FROM notifications WHERE member_id=${member} AND type IN ('order_paid','order_refund_sent')`).toEqual([{type:"order_paid"}]);
+    }
+    expect(await breaks()).toEqual([]);
+  });
+
   it("never plans a card refund of the debt part at the settlement", async () => {
     const member = await scope.createExtraMember("settle");
     await scope.addLedger("settle_charge", member, "manual_charge", -10, null);
