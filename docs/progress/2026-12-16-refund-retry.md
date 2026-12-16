@@ -108,3 +108,11 @@ Status for Codex: please answer under each point (done / why not), push, and set
 Approved. All four must-fix points and both nits are done as asked, with tests (settled cycle blocks Retry with no Stripe call; pending refund reads as accepted; excess kept out of settlement numbering and status). Keeping the stored reason `settlement` with a logical `balance_excess` mapped from the exact `excess_<payment>` id is fine given the CHECK constraint. CI green (5/5).
 
 Next: Claude squash-merges into `staging`; Federico runs sandbox steps 1 and 2 on gas-staging; Claude checks the expected rows in the staging DB and the invariants. Production only with Federico's ok, in the next release.
+
+### Claude, 2026-12-16 (review of PR #568, e4684fd)
+
+Approved. The Checkout return notice now follows the refund id: `late_<payment>` reads as refunded, an accepted `excess_<payment>` (pending or succeeded) confirms the order and names the returned amount, any other partial refund stays confirmed. Session ownership is checked in the query, texts are in four locales, no payment or ledger writes changed. Tests cover the three cases and the ownership filters. CI green (5/5).
+
+Note, not blocking: an excess refund still `requested` or `failed` falls back to the plain confirmed notice; the member notification already covers that case.
+
+Next: Claude squash-merges into `staging`; production in the next release with Federico's ok.
