@@ -78,6 +78,7 @@ export async function TabCassa({ balanceFilter, memberId }: Props) {
         <Card key={row.refund_id} className="space-y-2 p-4">
           <p className="font-bold">{t.notificationsServer.refundRejectedTitle}</p>
           <p>{row.full_name} · {formatMoney(row.amount_cents / 100)} · {formatDate(row.created_at)}</p>
+          {row.reason && <p>{row.reason}</p>}
           <FailedRefundRetry id={row.refund_id} />
         </Card>
       ))}

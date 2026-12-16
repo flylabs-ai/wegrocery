@@ -253,19 +253,20 @@ async function afterCredit(db: Db, a: OrderCreditAction, payment: PaymentRow, ex
   await audit(db, "stripe_order_payment", a.paymentId, {
     cycleId: a.cycleId,
     amountCents: a.amountCents,
-    balanceCents: payment.balance_cents,
+    balanceCents: payment.balance_cents - excess,
+    excessCents: excess,
     walletCreditCents: payment.order_snapshot?.walletCreditCents ?? 0,
   });
   const { rows: cycles } = await db.execute<{ title: string }>(
     sql`SELECT title FROM order_cycles WHERE cycle_id = ${a.cycleId}`,
   );
   const s = payment.order_snapshot;
-  const amount = formatMoney(a.amountCents / 100);
+  const amount = formatMoney((a.amountCents - excess) / 100);
   const title = cycles[0]?.title ?? "";
   // The sentence for the app; the email adds what the amount is made of
   // and what happens after the supplier's weighing.
   const sections =
-    s && typeof s.productsCents === "number" ? orderPaidSections(s, a.amountCents, payment.balance_cents) : [];
+    s && typeof s.productsCents === "number" ? orderPaidSections(s, a.amountCents - excess, payment.balance_cents - excess) : [];
   await notifyMember(
     db,
     payment.member_id,

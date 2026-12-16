@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { describeDb, makeScope } from "@/test/int/fixtures";
-import { retryFailedRefund, sendRequestedRefund, type RefundApi } from "./refund-request";
+import { failedRefunds, retryFailedRefund, sendRequestedRefund, type RefundApi } from "./refund-request";
 
 // Refunds the app asks Stripe for (cancelled order, late payment), with a
 // fake Stripe: accepted, asked twice, rejected, and unreachable then retried.
@@ -76,7 +76,13 @@ describeDb("refunds requested by the app", () => {
     const refundId = `cancel_${pay.paymentId}`;
     await scope.createRequestedRefund(refundId, pay.paymentId, cycleId, 1000, "order_cancelled");
 
-    expect(await sendRequestedRefund(refundId, failingStripe({ type: "StripeInvalidRequestError" }))).toBe("failed");
+    const error = Object.assign(new Error("disabled until your account has been reviewed"), {
+      type: "StripeInvalidRequestError",
+    });
+    expect(await sendRequestedRefund(refundId, failingStripe(error))).toBe("failed");
+    const rejected = (await failedRefunds()).find((row) => row.refund_id === refundId);
+    expect(rejected?.reason).toBeTruthy();
+    expect(rejected?.reason).not.toContain(error.message);
     expect(await state(pay.paymentId)).toEqual({
       payment: "succeeded 0",
       refunds: [`${refundId} failed -`],
@@ -84,23 +90,43 @@ describeDb("refunds requested by the app", () => {
     });
   });
 
-  it.each([true,false])("reconciles before retrying a rejection (existing %s)", async existing => {
+  it.each([true, false])("reconciles before retrying a rejection (existing %s)", async (existing) => {
     const pay = await scope.createPaidOrderPayment(existing ? "found" : "again", cycleId, 1000);
     const id = scope.id(existing ? "foundRefund" : "againRefund");
     await scope.createRequestedRefund(id, pay.paymentId, cycleId, 1000, "order_cancelled");
-    await sendRequestedRefund(id, failingStripe({type:"StripeInvalidRequestError"}));
-    const {api,create} = acceptingStripe();
-    const data = existing ? [await create({payment_intent:pay.paymentIntentId,amount:1000,metadata:{refundId:id}})] : [];
+    await sendRequestedRefund(id, failingStripe({ type: "StripeInvalidRequestError" }));
+    const { api, create } = acceptingStripe();
+    const data = existing
+      ? [await create({ payment_intent: pay.paymentIntentId, amount: 1000, metadata: { refundId: id } })]
+      : [];
     create.mockClear();
-    const list = vi.fn(async () => ({data}));
-    Object.assign(api.refunds,{list});
-    const retry = () => retryFailedRefund(id,"admin@example.invalid",api);
-    expect((await Promise.all([retry(),retry()])).sort()).toEqual(["sent","skipped"]);
+    const list = vi.fn(async () => ({ data }));
+    Object.assign(api.refunds, { list });
+    const retry = () => retryFailedRefund(id, "admin@example.invalid", api);
+    expect((await Promise.all([retry(), retry()])).sort()).toEqual(["sent", "skipped"]);
     expect(list).toHaveBeenCalledOnce();
     expect(create).toHaveBeenCalledTimes(existing ? 0 : 1);
-    if (!existing) expect(create).toHaveBeenCalledWith(expect.anything(),{idempotencyKey:expect.stringMatching("^"+id+":")});
+    if (!existing)
+      expect(create).toHaveBeenCalledWith(expect.anything(), { idempotencyKey: expect.stringMatching("^" + id + ":") });
     expect((await state(pay.paymentId)).payment).toBe("refunded 1000");
     expect(await sql`SELECT action FROM audit_log WHERE entity_id=${id}`).toHaveLength(2);
+  });
+
+  it("never creates on an incomplete lookup and reuses the attempt key after a timeout", async () => {
+    const pay = await scope.createPaidOrderPayment("timeout", cycleId, 700);
+    const id = scope.id("timeoutRefund");
+    await scope.createRequestedRefund(id, pay.paymentId, cycleId, 700, "order_cancelled");
+    await sendRequestedRefund(id, failingStripe({ type: "StripeInvalidRequestError" }));
+    const { api, create } = acceptingStripe();
+    const list = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ data: [] });
+    Object.assign(api.refunds, { list });
+    expect(await retryFailedRefund(id, "admin@example.invalid", api)).toBe("retry");
+    expect(create).not.toHaveBeenCalled();
+    create.mockRejectedValueOnce({ type: "StripeConnectionError" });
+    expect(await sendRequestedRefund(id, api)).toBe("retry");
+    expect(await sendRequestedRefund(id, api)).toBe("sent");
+    expect(create.mock.calls[0]).toEqual(create.mock.calls[1]);
+    expect(list).toHaveBeenCalledTimes(3);
   });
 
   it("leaves the refund requested when Stripe cannot be reached, and a retry sends it", async () => {

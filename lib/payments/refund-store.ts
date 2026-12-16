@@ -209,12 +209,13 @@ export async function notifyAdminsOfRefund(
     .from(members);
   const name = rows.find((m) => m.memberId === memberId)?.fullName ?? memberId;
   const admins = selectCycleAccessMembers(rows, "admin");
-  if (personalNotice && !admins.some(a => a.memberId === memberId)) await personalNotice();
+  const own = admins.some(a => a.memberId === memberId);
+  if (personalNotice && !own) await personalNotice();
   await dispatchToMembers(
     db,
     refundAudience(admins, memberId),
     // This is an administrative notice about a third party, never a family payment.
-    { directOnly: true, type: "refund_failed", title, body: body(name), href: "/admin?tab=cassa" },
+    { directOnly: true, inAppOnly: !own, type: "refund_failed", title, body: body(name), href: "/admin?tab=cassa" },
   );
 }
 

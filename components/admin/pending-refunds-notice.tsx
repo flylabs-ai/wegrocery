@@ -40,13 +40,22 @@ export function PendingRefundsNotice({ count }: { count: number }) {
 
 export function FailedRefundRetry({ id }: { id: string }) {
   const [busy, start] = useTransition();
-  return <Button disabled={busy} onClick={() => start(async () => {
-    const result = await adminRetryFailedRefund(id);
-    if (result.error) return void toast.error(result.error);
-    const sent = result.outcome === "sent";
-    const failed = result.outcome === "failed";
-    const message = t.admin.treasury.pendingRefundsResult(Number(sent), Number(failed), Number(result.outcome === "retry"));
-    if (failed) toast.error(message);
-    else toast.success(message);
-  })}>{busy ? t.admin.treasury.pendingRefundsRetrying : t.admin.treasury.retryRefund}</Button>;
+  return (
+    <Button
+      disabled={busy}
+      onClick={() =>
+        start(async () => {
+          const result = await adminRetryFailedRefund(id);
+          if (result.error) return void toast.error(result.error);
+          const sent = result.outcome === "sent";
+          const failed = result.outcome === "failed";
+          const message = t.admin.treasury.pendingRefundsResult(Number(sent), Number(failed), Number(result.outcome === "retry"));
+          if (failed) toast.error(message);
+          else toast.success(message);
+        })
+      }
+    >
+      {busy ? t.admin.treasury.pendingRefundsRetrying : t.admin.treasury.retryRefund}
+    </Button>
+  );
 }

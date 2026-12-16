@@ -6,14 +6,14 @@ import { formatMoney } from "@/lib/i18n/format";
 import { reportError } from "@/lib/observability";
 import { audit } from "./effects";
 import { notifyAdminsOfRefund, upsertStripeRefund } from "./refund-store";
-import { classifyRefundError, refundInputOf } from "./refunds";
+import { classifyRefundError, refundInputOf, refundStatusOf } from "./refunds";
 import { getStripe } from "./stripe";
 
 // Refunds the app starts itself (cancelled order, late payment; the
 // settlement from B2.3). The caller first inserts a refunds row in status
 // 'requested' inside its own guarded write; this sends it to Stripe.
 
-// The one Stripe call this module makes, so tests can pass a fake.
+// Keep Stripe reconciliation and creation replaceable in integration tests.
 export type RefundApi = { refunds: Pick<Stripe["refunds"], "create" | "list"> };
 
 // sent: Stripe accepted it and the refund is in the ledger.
@@ -61,12 +61,21 @@ export async function sendRequestedRefund(refundId: string, stripeArg?: RefundAp
       let cursor: string | undefined;
       try {
         for (;;) {
-          const page = await stripe.refunds.list({payment_intent: row.payment_intent_id, limit: 100,
-            ...(cursor ? {starting_after: cursor} : {})});
-          const earlier = page.data.find(r => r.metadata?.refundId === refundId);
+          const page = await stripe.refunds.list({
+            payment_intent: row.payment_intent_id,
+            limit: 100,
+            ...(cursor ? { starting_after: cursor } : {}),
+          });
+          const earlier = page.data.find((r) => r.metadata?.refundId === refundId);
           if (earlier) {
             const input = refundInputOf(earlier);
-            if (!input || input.amountCents !== row.amount_cents) return "retry";
+            if (
+              !input ||
+              !refundStatusOf(input.status) ||
+              input.paymentIntentId !== row.payment_intent_id ||
+              input.amountCents !== row.amount_cents
+            )
+              return "retry";
             await upsertStripeRefund(input);
             return input.status === "failed" || input.status === "canceled" ? "failed" : "sent";
           }
@@ -79,7 +88,8 @@ export async function sendRequestedRefund(refundId: string, stripeArg?: RefundAp
         return "retry";
       }
     }
-    if (!row.payment_intent_id) throw Object.assign(new Error("payment without a payment intent"), { type: "StripeInvalidRequestError" });
+    if (!row.payment_intent_id)
+      throw Object.assign(new Error("payment without a payment intent"), { type: "StripeInvalidRequestError" });
     refund = await stripe.refunds.create(
       { payment_intent: row.payment_intent_id, amount: row.amount_cents, metadata: { refundId } },
       { idempotencyKey: row.attempt ? `${refundId}:${row.attempt}` : refundId },
@@ -102,8 +112,11 @@ export async function sendRequestedRefund(refundId: string, stripeArg?: RefundAp
     try {
       await audit(db, "stripe_refund_rejected", row.payment_id, { refundId, amountCents: row.amount_cents, reason });
       const amount = formatMoney(row.amount_cents / 100);
-      await notifyAdminsOfRefund(db, row.member_id, t.notificationsServer.refundRejectedTitle, (name) =>
-        t.notificationsServer.refundRejectedAdminBody(amount, name) + " " + reason,
+      await notifyAdminsOfRefund(
+        db,
+        row.member_id,
+        t.notificationsServer.refundRejectedTitle,
+        (name) => t.notificationsServer.refundRejectedAdminBody(amount, name) + " " + reason,
       );
     } catch (noticeError) {
       reportError("stripe refund notices", noticeError, { refundId });
@@ -112,14 +125,14 @@ export async function sendRequestedRefund(refundId: string, stripeArg?: RefundAp
   }
 
   const input = refundInputOf(refund);
-  if (!input) {
+  if (!input || !refundStatusOf(input.status)) {
     // Stripe answered without the payment intent or a status: leave the row
     // requested; the refund.* webhook will carry the full object.
     reportError("stripe refund request", new Error("refund response without payment intent"), { refundId });
     return "retry";
   }
   await upsertStripeRefund(input);
-  return "sent";
+  return input.status === "failed" || input.status === "canceled" ? "failed" : "sent";
 }
 
 // Every refund still waiting for Stripe, oldest first, within a time budget
@@ -151,12 +164,25 @@ export async function retryRequestedRefunds(
   return outcome;
 }
 
-const retryable = sql`r.status='failed' AND r.stripe_refund_id IS NULL
+const retryable = sql`r.status='failed' AND r.stripe_refund_id IS NULL AND r.reason <> 'dashboard'
+  AND EXISTS (SELECT 1 FROM payments p WHERE p.payment_id=r.payment_id AND p.payment_intent_id IS NOT NULL
+    AND p.amount_cents - p.balance_cents - p.refunded_cents >= r.amount_cents + coalesce((
+      SELECT sum(other.amount_cents) FROM refunds other WHERE other.payment_id=p.payment_id AND other.status='requested'
+    ),0))
   AND NOT EXISTS (SELECT 1 FROM ledger_entries l WHERE l.refund_id=r.refund_id)`;
 
 export async function failedRefunds() {
-  const {rows} = await getDb().execute<{refund_id:string; full_name:string; amount_cents:number; created_at:string}>(sql`
-    SELECT r.refund_id, m.full_name, r.amount_cents, r.created_at
+  const { rows } = await getDb().execute<{
+    refund_id: string;
+    full_name: string;
+    amount_cents: number;
+    created_at: string;
+    reason: string | null;
+  }>(sql`
+    SELECT r.refund_id, m.full_name, r.amount_cents, r.created_at,
+      (SELECT payload_json::jsonb->>'reason' FROM audit_log
+       WHERE entity_id=r.payment_id AND action='stripe_refund_rejected'
+         AND payload_json::jsonb->>'refundId'=r.refund_id ORDER BY created_at DESC LIMIT 1) AS reason
     FROM refunds r JOIN members m ON m.member_id=r.member_id
     WHERE ${retryable} ORDER BY r.created_at`);
   return rows;
@@ -165,7 +191,7 @@ export async function failedRefunds() {
 export async function retryFailedRefund(id: string, actor: string, stripe?: RefundApi | null): Promise<RefundSendResult> {
   const db = getDb();
   const attempt = crypto.randomUUID();
-  const {rows} = await db.execute(sql`
+  const { rows } = await db.execute(sql`
     WITH claimed AS (
       UPDATE refunds r SET status='requested', updated_at=now()
       WHERE r.refund_id=${id} AND ${retryable} RETURNING refund_id
@@ -179,6 +205,6 @@ export async function retryFailedRefund(id: string, actor: string, stripe?: Refu
     return outcome;
   } finally {
     await db.execute(sql`INSERT INTO audit_log (audit_id,user_email,action,entity_type,entity_id,payload_json,created_at)
-      VALUES (${crypto.randomUUID()},${actor},'refund_retry_result','refund',${id},${JSON.stringify({attempt,outcome})},now())`);
+      VALUES (${crypto.randomUUID()},${actor},'refund_retry_result','refund',${id},${JSON.stringify({ attempt, outcome })},now())`);
   }
 }
