@@ -2,6 +2,7 @@ import type Stripe from "stripe";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
+import { getOrderPaymentStatus } from "@/lib/db/queries";
 import { getDb } from "@/lib/db/client";
 import { INVARIANT_CHECKS } from "@/lib/invariants";
 import { describeDb, makeScope } from "@/test/int/fixtures";
@@ -229,6 +230,9 @@ describeDb("wallet in card payments", () => {
     })}} as unknown as Stripe;
     await applyOrderCredit(action,stripe);
     await applyOrderCredit(action,stripe);
+    expect(await getOrderPaymentStatus(member, cycleId, action.sessionId)).toEqual(
+      closed ? { status: "refunded" } : { status: "paidWithExcess", excessCents: 1000 },
+    );
     expect(await sql`SELECT amount_cents,reason FROM refunds WHERE payment_id=${paymentId}`).toEqual([
       {amount_cents:closed ? 4000 : 1000,reason:closed ? "late_payment" : "settlement"},
     ]);

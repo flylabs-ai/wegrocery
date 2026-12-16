@@ -28,6 +28,8 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ### Fixed
 
+- 💳 **Order confirmation after payment.** If you already paid your balance, the order page shows how much you’re getting back and confirms the order.
+
 - In landscape on phones, the loading screen, navigation and order controls stay clear of the screen cutout and home indicator.
 
 ## [1.64.0] - 2026-12-14

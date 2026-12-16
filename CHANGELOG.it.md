@@ -29,6 +29,8 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ### Risolto
 
+- 💳 **Conferma dopo il pagamento.** Se avevi già saldato il debito, la pagina dell’ordine conferma il pagamento e indica quanto ti restituiamo.
+
 - Con il telefono in orizzontale, la schermata di caricamento, la navigazione e i comandi di Ordine lasciano spazio alla fotocamera e alla barra di sistema.
 
 ## [1.64.0] - 14 dicembre 2026
