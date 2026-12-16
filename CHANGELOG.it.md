@@ -25,6 +25,8 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+- 💳 **Riprova un rimborso rifiutato da Cassa.** Gli admin possono riprovare senza duplicare il rimborso su Stripe. Se hai già saldato il debito, ti restituiamo la differenza e lo indichiamo nella conferma dell’ordine.
+
 ### Risolto
 
 - Con il telefono in orizzontale, la schermata di caricamento, la navigazione e i comandi di Ordine lasciano spazio alla fotocamera e alla barra di sistema.

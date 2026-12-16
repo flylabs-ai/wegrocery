@@ -8,6 +8,7 @@ import { dispatchToMembers } from "@/lib/notifications/dispatch";
 import { selectCycleAccessMembers } from "@/lib/notifications/reminder";
 import { audit, genId, notifyMember, type Db } from "./effects";
 import {
+  refundAudience,
   planRefundTransition,
   refundedCentsDelta,
   refundInputOf,
@@ -137,7 +138,8 @@ async function writeTransition(
 
   const ledger = refundLedgerRow(row.cycle_id, input.amountCents, plan.movement);
   const delta = refundedCentsDelta(plan.movement, input.amountCents);
-  const note = REFUND_NOTES[refundNoteKind(row.cycle_id, row.reason, plan.movement)]();
+  const reason = row.refund_id === `excess_${row.payment_id}` ? "balance_excess" : row.reason;
+  const note = REFUND_NOTES[refundNoteKind(row.cycle_id, reason, plan.movement)]();
   // Serialize with mergeMembers. A statement that waits on the FK alone
   // already has its snapshot. Read the handoff in the NEXT statement of
   // the same READ COMMITTED transaction, after the join commits.
@@ -185,16 +187,18 @@ const REFUND_NOTES: Record<RefundNoteKind, () => string> = {
   failed: () => t.topup.refundFailedLedgerNote,
   order: () => t.ledger.orderRefund,
   orderCancelled: () => t.ledger.orderRefundCancelled,
+  balanceExcess: () => t.ledger.orderRefundExcess,
   latePayment: () => t.ledger.orderRefundLate,
 };
 
-// Every active admin (the audience of an admin-only cycle) is told about a
+// An active admin handles their own refund. Otherwise admins see a
 // refund that needs a person: `body` gets the member's name.
 export async function notifyAdminsOfRefund(
   db: Db,
   memberId: string,
   title: string,
   body: (memberName: string) => string,
+  personalNotice?: () => Promise<void>,
 ): Promise<void> {
   const rows = await db
     .select({
@@ -207,11 +211,13 @@ export async function notifyAdminsOfRefund(
     .from(members);
   const name = rows.find((m) => m.memberId === memberId)?.fullName ?? memberId;
   const admins = selectCycleAccessMembers(rows, "admin");
+  const own = admins.some(a => a.memberId === memberId);
+  if (personalNotice && !own) await personalNotice();
   await dispatchToMembers(
     db,
-    admins.map((a) => ({ memberId: a.memberId, email: a.email })),
+    refundAudience(admins, memberId),
     // This is an administrative notice about a third party, never a family payment.
-    { directOnly: true, type: "refund_failed", title, body: body(name), href: "/admin?tab=cassa" },
+    { directOnly: true, inAppOnly: !own, type: "refund_failed", title, body: body(name), href: "/admin?tab=cassa" },
   );
 }
 
@@ -242,7 +248,7 @@ async function afterTransition(
       (balance) => [`${t.notificationsServer.facts.cardRefund}: ${amount}`, `${t.notificationsServer.facts.newBalance}: ${balance}`],
     );
   }
-  if (plan.movement === "debit" && row.cycle_id !== null) {
+  if (plan.movement === "debit" && row.cycle_id !== null && row.refund_id !== `excess_${row.payment_id}`) {
     const body =
       row.reason === "order_cancelled"
         ? t.notificationsServer.orderRefundCancelledBody(amount)
@@ -254,13 +260,13 @@ async function afterTransition(
     ]);
   }
   if (reversed) {
-    await notifyMember(db, row.member_id, "refund_failed", t.notificationsServer.refundFailedTitle, (balance) =>
+    const personal = () => notifyMember(db, row.member_id, "refund_failed", t.notificationsServer.refundFailedTitle, (balance) =>
       t.notificationsServer.refundFailedBody(amount, balance),
       cycleHistoryHref,
       (balance) => [`${t.notificationsServer.facts.credited}: ${amount}`, `${t.notificationsServer.facts.newBalance}: ${balance}`],
     );
     await notifyAdminsOfRefund(db, row.member_id, t.notificationsServer.refundFailedTitle, (name) =>
-      t.notificationsServer.refundFailedAdminBody(amount, name),
+      t.notificationsServer.refundFailedAdminBody(amount, name), personal,
     );
   }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  collectibleBalance,
   cancelRefunds,
   cycleWeighingDeposit,
   parseWeighingDeposit,
@@ -524,4 +525,8 @@ describe("orderTotalBreakdown", () => {
     expect(orderTotalBreakdown({ productsCents: 1234 })).toEqual({ totalCents: 1234, rows: [{ kind: "products", cents: 1234 }] });
     expect(orderTotalBreakdown({ productsCents: 0, card: { shipping, fee } })).toEqual({ totalCents: 0, rows: [] });
   });
+});
+
+it.each([[0,0],[100,0],[-250,250],[-900,500]])("caps a 500-cent balance at current debt (%i)", (balance,expected) => {
+  expect(collectibleBalance(500,balance)).toBe(expected);
 });

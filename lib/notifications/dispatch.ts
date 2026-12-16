@@ -191,11 +191,12 @@ export async function dispatchWithBodies(
   items: ReadonlyArray<BodyItem>,
   type: string,
   createdAt: Date = new Date(),
+  inAppOnly = false,
 ): Promise<void> {
   if (items.length === 0) return;
   const prepared = await prepareNotificationBatch(db, items, type, createdAt);
   if (prepared.appRows.length > 0) await db.insert(notifications).values(prepared.appRows);
-  await prepared.deliver();
+  if (!inAppOnly) await prepared.deliver();
 }
 
 // A transaction can persist app notices alongside the change they describe.
@@ -265,6 +266,7 @@ export async function dispatchToMembers(
   targets: ReadonlyArray<{ memberId: string; email?: string | null }>,
   message: {
     directOnly?: boolean;
+    inAppOnly?: boolean;
     type: string;
     title: string;
     body: string;
@@ -292,5 +294,6 @@ export async function dispatchToMembers(
     })),
     message.type,
     createdAt,
+    message.inAppOnly,
   );
 }

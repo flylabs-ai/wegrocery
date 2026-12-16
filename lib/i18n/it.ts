@@ -294,7 +294,7 @@ export const it = {
       awaitingRefused: "Un tuo pagamento per questo ordine è in attesa di conferma della banca, di solito 3-4 giorni lavorativi. Se non vuoi aspettare, puoi pagare subito con carta.",
       payNowByCard: "Paga subito con carta",
       payNowTitle: "Pagare subito con carta?",
-      payNowMessage: "Paghi adesso con carta, Satispay o un altro metodo immediato e l'ordine si conferma subito. Il pagamento in attesa, quando la banca lo conferma, ti torna indietro; l'eventuale saldo precedente che conteneva resta come credito per il prossimo ordine.",
+      payNowMessage: "Paghi adesso con carta, Satispay o un altro metodo immediato e l'ordine si conferma subito. Il pagamento in attesa, quando la banca lo conferma, ti torna indietro. Rimborsiamo anche la parte di saldo che hai già pagato.",
       payNowConfirm: "Sì, paga ora",
     },
     yourOrder: "Il tuo ordine",
@@ -1539,6 +1539,11 @@ export const it = {
       deleteEntryAria: "Elimina movimento",
       cancelEditAria: "Annulla la modifica",
       balancesTitle: (n: number) => `Saldi soci (${n})`,
+      retrySent: "Rimborso inviato",
+      retryDeclined: (reason: string) => `Ancora rifiutato: ${reason}`,
+      retryWaiting: "In attesa di Stripe",
+      retrySkipped: "Rimborso non più ripetibile",
+      retryRefund: "Riprova",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 rimborso in attesa di Stripe" : `${n} rimborsi in attesa di Stripe`),
       pendingRefundsHint: "Stripe non ha ancora ricevuto questi rimborsi, di solito per un errore di rete. Riprovare è sicuro: nessuno viene rimborsato due volte.",
       pendingRefundsRetry: "Riprova i rimborsi",
@@ -2711,8 +2716,12 @@ export const it = {
     orderRefundBody: (amount: string) =>
       `Ti rimborsiamo ${amount} sulla carta con cui hai pagato l'ordine. Di solito arriva in 5-10 giorni.`,
     refundRejectedTitle: "Rimborso rifiutato da Stripe",
+    refundReview: "Stripe sta verificando il conto. Riprova dopo la verifica.",
+    refundDeclined: "Stripe ha rifiutato la richiesta. Controlla il pagamento prima di riprovare.",
+    orderExcess: (paid: string, amount: string, sent: boolean) =>
+      sent ? `Ordine confermato, pagati ${paid}. Ti restituiamo ${amount} di saldo che avevi già pagato.` : `Ordine confermato, pagati ${paid}. Restano da rimborsare ${amount} di saldo già pagato.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
-      `Stripe ha rifiutato il rimborso di ${amount} a ${name}. L'importo resta tra i pagamenti del suo ordine: controlla il pagamento su Stripe e, se serve, restituiscilo con un bonifico.`,
+      `Rimborso di ${amount} a ${name} rifiutato. Puoi riprovare da Cassa oppure fare un bonifico.`,
     topupReceivedBody: (amount: string, balance: string) =>
       `È stata registrata una ricarica di ${amount} sul tuo saldo. Nuovo saldo: ${balance}.`,
     orderModifiedTitle: "Ordine modificato",
@@ -2852,6 +2861,7 @@ export const it = {
     orderPayment: "Pagamento ordine",
     orderRefund: "Rimborso sulla carta",
     orderRefundCancelled: "Rimborso sulla carta: ordine annullato",
+    orderRefundExcess: "Rimborso del saldo già pagato",
     orderRefundLate: "Rimborso sulla carta: pagamento arrivato a ordini chiusi",
     balancePayment: "Saldo pagato",
     walletCreditOut: (cycle: string) =>
