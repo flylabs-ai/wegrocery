@@ -1,7 +1,129 @@
 {
   "app": "wegrocery",
   "profile": "white-label",
-  "kit": "0.34",
+  "kit": "0.35",
+  "variants": {
+    "firma": "inline"
+  },
+  "fileAdoption": {
+    "changelog/changelog-view.tsx": {
+      "path": "components/changelog-view.tsx",
+      "originHash": "ecd2e89eaee475e00a25835607e55c52751838688cbdd299970248df3235e2bc",
+      "fileHash": "f78f5040073cc2172cb04dc60ab0844971bcf895dfaf97db3c826fba6e59e63e",
+      "reason": "Use the app translations, icons and design tokens for the technical details switch.",
+      "test": "components/changelog-views.test.tsx",
+      "testHash": "a5b67d4f787e95fdf004966449f2e8dee5ddce2e611990693420537eb34913eb"
+    },
+    "changelog/changelog.ts": {
+      "path": "lib/changelog.ts",
+      "originHash": "952e9fe4b88458f3f265a167d1a4307743f82a733cdc787bcbc0df7b32bb409c",
+      "fileHash": "c26e2ef1c45801ae4ebe32b4f40d825ee637017c7745df743de9b1b2b7d6ac85",
+      "test": "lib/changelog.test.ts",
+      "testHash": "b176744486e70464ef9346a5e06ea2a8e997f3054f4f0604e1edb413ae6f7841"
+    },
+    "changelog/news-seen.tsx": {
+      "path": "components/news-seen.tsx"
+    },
+    "changelog/news-view.tsx": {
+      "path": "components/news-view.tsx",
+      "originHash": "5053baa47f7ff3d476d6a2f198010846593b8d4399d8db2f361b1971ba5f4241",
+      "fileHash": "08f49b94d8bb16724a6c5559a7c26c43aac0feff678842e31f3122347684f798",
+      "test": "components/changelog-views.test.tsx",
+      "testHash": "a5b67d4f787e95fdf004966449f2e8dee5ddce2e611990693420537eb34913eb"
+    },
+    "changelog/news.ts": {
+      "path": "lib/news.ts"
+    },
+    "console/health.ts": {
+      "path": "lib/health.ts"
+    },
+    "console/signature.ts": {
+      "path": "lib/instance-stats/signature.ts",
+      "originHash": "1e137727edec55c8710ba19ec81cb9b61d6dda54a3a82961612aa8b9969f0eaa",
+      "fileHash": "b582a8dd91ca8723bf72fa3c7ada664f676f9c2d27ff5447e175676da38d11b2",
+      "reason": "Support both header schemes and the shared constant-time comparison helper."
+    },
+    "console/stats.ts": {
+      "path": "lib/instance-stats/stats.ts"
+    },
+    "email/unsubscribe.ts": {
+      "path": "lib/email/unsubscribe.ts",
+      "originHash": "066b4b78727fa50dc7949d2154242ccb593ee8f12e0ea69ff8505060520ff3e3",
+      "fileHash": "7e656befe97e98eb23acf56346a1995363309f6509740aa6b8dc4ec43d29f9ae"
+    },
+    "firma/by-flylabs.tsx": {
+      "path": "components/by-flylabs.tsx",
+      "originHash": "343c1feb84246d01668b9a96ee13182f094ed3c9d5d2459f5d7b3fb0e9371963",
+      "fileHash": "c952d9b1c583c5a2f0ca9a4213f761a6bbb05f657345fdb20a390fb47bfc77d1",
+      "reason": "Use local inline paths and the white-label signature settings.",
+      "test": "components/by-flylabs.test.tsx",
+      "testHash": "7653ea5f400f8c3496aaf3029943439769e52f4c8f2ba55b54353c0f50ea7509"
+    },
+    "firma/paths.ts": {
+      "path": "components/by-flylabs-paths.ts"
+    },
+    "guida/misses.ts": {
+      "path": "lib/guide/search-misses.ts",
+      "originHash": "26bc4d3fdc12136f163f6127d152c46a18b2d05dd7b12dd441705f0579d38cfc",
+      "fileHash": "304bc0fdefef712343925dab06eed944ae82976edc225192a2f67938e09ecca1",
+      "reason": "Only anonymous query normalization lives here. Storage is handled separately by the guide actions.",
+      "test": "lib/guide/search-misses.test.ts",
+      "testHash": "50c1de86b9158929e7f74e2336a3db9864ae181c438b7dfcd0cdb957041c558f"
+    },
+    "guida/search.ts": {
+      "path": "lib/guide/search.ts",
+      "originHash": "362d5061b599f86704938d04d7c309cd93c16c6d168d4e246e0ad53156877f3b",
+      "fileHash": "cf4e1e9b6ef07825570deb492683998a0f7938bc27784bbae5716f2537d17c51",
+      "reason": "Search includes group information and the admin guide.",
+      "test": "lib/guide/guide.test.ts",
+      "testHash": "f71cd5dd25eb976ad7b5eacb791d7d57e126fa907363ea704b715b994a3252fe"
+    },
+    "guida/types.ts": {
+      "path": "lib/guide/types.ts",
+      "originHash": "8ae862499990452f25a923aed70ac79910882abc1a82efec4d9d5cf600a67994",
+      "fileHash": "2d5cf7d0dea99aa31f721325ec34e8ac0ce395b2bd40e5859c1229f3582e4c9d",
+      "reason": "Visibility conditions follow group features and payment modes."
+    },
+    "ics/ics.ts": {
+      "path": "lib/ics.ts",
+      "originHash": "d3b576c7a36afb2862fe1e7bea36a8b70cf292ee8cff99437c7f4c6d5bab4059",
+      "fileHash": "e9c6ac0dc885cfc4f758d4aedd9fc5f615c7d038a2c7c3cad39862cddb633a50",
+      "test": "lib/ics.test.ts",
+      "testHash": "44ded8dbf0cf4d5d800a4eee178d49c8ecc5ec688daba3a9a5aa95197b406f82"
+    },
+    "tema/theme-choice.tsx": {
+      "path": "components/profile/theme-row.tsx",
+      "originHash": "58825c4f84fd16163a0b58b68f75ed1f4d39ec4d0833599590701165c8c97291",
+      "fileHash": "54154fec789ac2d4282631ecc7fc4093f2e089b03025fc2b077d4eb4c2c5897d"
+    },
+    "tema/theme.ts": {
+      "path": "lib/theme.ts",
+      "originHash": "26b0a9e261547df732460da672560bfce442daab97b9d5a4a73e4ad6027808db",
+      "fileHash": "e59f7a14bbadac4caf0e0cfe58b8b3a21001c456d4796270a645e3f592da954d"
+    },
+    "tema/tokens.ts": {
+      "path": "lib/brand/tokens.ts",
+      "originHash": "84fb6b5371a04f97d1b43bac7cfbbd2f343baa258af04dac0dc83edcb8c52dbf",
+      "fileHash": "ab4202370195b4ce875aafc6d0c286071fe19ed4c82c9cfabd95502b151c3f3a"
+    },
+    "pagamenti/signature.ts": {
+      "path": "lib/payments/shared/signature.ts",
+      "originHash": "4d67618f37ae73102e28c9e9793fdd8053832e31aafb31dd4fb53d24c923c25d",
+      "fileHash": "3693fa469094ebbf62c6c9968562e9502c4914903351fc89d3ed8155c0c0319d"
+    },
+    "pwa/icons.ts": {
+      "path": "lib/pwa/icons.ts",
+      "originHash": "e83a2938033f606dc8a28c4dfc724cf2f54f4173fe0972ed07db5b14742916f1",
+      "fileHash": "1f8f093afe08f9c75ca3bf26b911db429e4628b114b95e202f6566ef1a9482cc",
+      "test": "lib/pwa/icons.test.ts",
+      "testHash": "56527e8d7ce700c69ddad56a672598992bf75196c360d129c78d4cce0c37276f"
+    },
+    "web-push/transport.ts": {
+      "path": "lib/web-push/transport.ts",
+      "originHash": "e795bdb3aee83e4f3f23346838daeeb6d7972faa7653bc722f7daacd8ef9f17f",
+      "fileHash": "214b0466590ef79516eee871b1740ba09f732bbfe40846692b79d5770433f005"
+    }
+  },
   "modules": {
     "auth": {
       "version": "1.0.1",
