@@ -265,6 +265,7 @@ export const fr: Strings = {
       confirmed: "Commande confirmée.",
       verifying: "Paiement en cours de vérification : votre commande apparaîtra comme confirmée dans un instant.",
       paid: "Paiement reçu : votre commande est confirmée.",
+      paidWithExcess: (amount: string) => `Commande payée. Nous vous remboursons ${amount} de solde déjà payé.`,
       lateRefunded: "Le paiement est arrivé quand la commande ne pouvait plus l'accepter : nous vous le remboursons intégralement sur votre carte.",
       payCancelled: "Paiement annulé : vous n'avez pas été débité et votre commande n'a pas changé.",
       supplement: (cycle: string) => `Complément de commande : ${cycle}`,
@@ -294,7 +295,7 @@ export const fr: Strings = {
       awaitingRefused: "Un de vos paiements pour cette commande attend la confirmation de la banque, en général 3 à 4 jours ouvrés. Si vous ne voulez pas attendre, vous pouvez payer maintenant par carte.",
       payNowByCard: "Payer maintenant par carte",
       payNowTitle: "Payer maintenant par carte ?",
-      payNowMessage: "Vous payez maintenant par carte, Satispay ou un autre moyen immédiat et la commande est confirmée tout de suite. Le paiement en attente vous est remboursé une fois confirmé par la banque ; l'éventuel solde précédent qu'il comprenait reste en crédit pour votre prochaine commande.",
+      payNowMessage: "Vous payez maintenant par carte, Satispay ou un autre moyen immédiat et la commande est confirmée tout de suite. Le paiement en attente vous est remboursé une fois confirmé par la banque. Nous remboursons aussi la part du solde déjà payée.",
       payNowConfirm: "Oui, payer maintenant",
     },
     yourOrder: "Votre commande",
@@ -1536,6 +1537,11 @@ export const fr: Strings = {
       deleteEntryAria: "Supprimer le mouvement",
       cancelEditAria: "Annuler la modification",
       balancesTitle: (n: number) => `Soldes des membres (${n})`,
+      retrySent: "Remboursement envoyé",
+      retryDeclined: (reason: string) => `Nouveau refus: ${reason}`,
+      retryWaiting: "En attente de Stripe",
+      retrySkipped: "Ce remboursement ne peut plus être relancé",
+      retryRefund: "Réessayer",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 remboursement en attente de Stripe" : `${n} remboursements en attente de Stripe`),
       pendingRefundsHint: "Stripe n'a pas encore reçu ces remboursements, en général à cause d'une erreur réseau. Relancer est sans risque : personne n'est remboursé deux fois.",
       pendingRefundsRetry: "Relancer les remboursements",
@@ -2702,8 +2708,12 @@ export const fr: Strings = {
     orderRefundBody: (amount: string) =>
       `Nous vous remboursons ${amount} sur la carte avec laquelle vous avez payé votre commande. Cela prend en général 5 à 10 jours.`,
     refundRejectedTitle: "Remboursement refusé par Stripe",
+    refundReview: "Stripe vérifie le compte. Réessayez après la vérification.",
+    refundDeclined: "Stripe a refusé la demande. Vérifiez le paiement avant de réessayer.",
+    orderExcess: (paid: string, amount: string, sent: boolean) =>
+      sent ? `Commande confirmée, ${paid} payés. Nous vous remboursons ${amount} de solde déjà payé.` : `Commande confirmée, ${paid} payés. Il reste à rembourser ${amount} de solde déjà payé.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
-      `Stripe a refusé le remboursement de ${amount} à ${name}. Le montant reste parmi les paiements de sa commande : vérifiez le paiement sur Stripe et, si besoin, rendez-le par virement.`,
+      `Remboursement de ${amount} à ${name} refusé. Réessayez dans Caisse ou faites un virement.`,
     topupReceivedBody: (amount: string, balance: string) =>
       `Une recharge de ${amount} a été enregistrée sur votre solde. Nouveau solde : ${balance}.`,
     orderModifiedTitle: "Commande mise à jour",
@@ -2843,6 +2853,7 @@ export const fr: Strings = {
     orderPayment: "Paiement de la commande",
     orderRefund: "Remboursement sur la carte",
     orderRefundCancelled: "Remboursement sur la carte : commande annulée",
+    orderRefundExcess: "Remboursement du solde déjà payé",
     orderRefundLate: "Remboursement sur la carte : paiement arrivé après la fermeture des commandes",
     balancePayment: "Solde réglé",
     walletCreditOut: (cycle: string) =>

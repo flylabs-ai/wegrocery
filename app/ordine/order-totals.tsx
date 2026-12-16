@@ -138,7 +138,7 @@ export function OrderTotals({ orderTotal, payAmount, afterBalance, walletFeeCent
     // main's padding stays under the bar, so at the end of the list the bar
     // rests above the bottom nav instead of covering the last product.
     <div className="sticky z-10 -mx-4 mt-4 -mb-4 bottom-(--app-bottom) md:-mx-6 md:-mb-6 md:bottom-0 lg:hidden [transform:translateZ(0)]">
-      <div className="border-t border-border bg-background px-4 py-2.5 md:px-6">
+      <div className="border-t border-border bg-background px-4 py-2.5 md:px-6 md:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         {error && (
           <p className="mb-2 text-[13px] leading-[1.4] text-destructive">{error}</p>
         )}

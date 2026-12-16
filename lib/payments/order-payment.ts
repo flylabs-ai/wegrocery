@@ -356,3 +356,8 @@ export function paidDifference(
     ? { kind: "refund", cents: coveredCents - requiredCents }
     : { kind: "due", cents: requiredCents - coveredCents };
 }
+
+// The consolidated balance already includes outstanding settled cycle debts.
+export function collectibleBalance(checkoutCents: number, consolidatedCents: number) {
+  return Math.min(checkoutCents, Math.max(0, -consolidatedCents));
+}

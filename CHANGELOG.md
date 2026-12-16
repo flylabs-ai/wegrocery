@@ -24,6 +24,20 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.65.0] - 2026-12-16
+
+*Clearer refunds and more room for controls on phones.*
+
+### Added
+
+- 💳 **Retry a declined refund in Treasury.** Admins can retry without duplicating a Stripe refund. If you already paid your balance, we refund the excess and include it in your order confirmation.
+
+### Fixed
+
+- 💳 **Order confirmation after payment.** If you already paid your balance, the order page shows how much you’re getting back and confirms the order.
+
+- 📱 **Landscape controls.** In landscape on phones, the loading screen, navigation and order controls stay clear of the screen cutout and home indicator.
+
 ## [1.64.0] - 2026-12-14
 
 *Orders, deliveries and pickups now have distinct steps.*
@@ -1224,4 +1238,5 @@ A bullet that only matters to whoever hosts, runs or develops the app
 [1.8.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.8.0
 [1.7.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.7.0
 
+[1.65.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.64.0...v1.65.0
 [1.64.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.63.1...v1.64.0

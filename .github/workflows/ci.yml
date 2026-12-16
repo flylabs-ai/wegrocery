@@ -68,6 +68,25 @@ jobs:
           curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:3847/sw.js -o /dev/null
           timeout 120s node --test scripts/pwa-browser-check.mjs
 
+  h0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Run isolated identity and transport checks
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          command -v initdb
+          npm run test:h0
+
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 20

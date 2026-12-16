@@ -2,20 +2,26 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-14 (version 1.63.1).
+Last updated: 2026-12-16 (version 1.64.0).
+
+On staging: [refund retries and order balance reconciliation](progress/2026-12-16-refund-retry.md). Follow-up in review: show the excess amount on return from Checkout. No migration or historical adjustment.
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.63.1 (2026-12-12) | up to `0059` |
-| Public demo (`main`) | 1.63.1 | up to `0059` |
-| Example brand installation | 1.63.1 | up to `0059` (migrates on build) |
-| Staging (`staging`) | 1.63.1 | up to `0060` (Neon branch `staging`, 2026-12-12) |
+| Production (`main`) | 1.64.0 (2026-12-14) | up to `0061` |
+| Public demo (`main`) | 1.64.0 | up to `0061` |
+| Example brand installation | 1.64.0 | up to `0061` (migrates on build) |
+| Staging (`staging`) | 1.64.0 | up to `0061` |
 
 FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.json`): modules auth, changelog 2.2, console, email 2.2, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell 1.2, sicurezza, tema, ui 1.1.2 and web-push adopted. `guardia` remains deferred: it is outside W7, and the existing monitoring workflows stay as configured.
 
-## 1.64.0 release candidate (pending review)
+## Local acceptance checks (H0-W)
+
+See [test/h0](../test/h0/README.md) for the disposable PostgreSQL and browser fixture. Run `npm run test:h0` after installing its prerequisites. No application deployment settings or database migrations are required for this change.
+
+## In 1.64.0
 
 The first family keeps corrections after unlinking, including joins with zero balance. Original lines stay in place. Each card refund goes to the card used for that payment. New orders after leaving are personal. Historical data is unchanged. See `scripts/audit-family-balances.sql`.
 
@@ -24,7 +30,7 @@ The first family keeps corrections after unlinking, including joins with zero ba
 - Web Push transport uses the named ESM export in web-push 4. No migration or subscription reset.
 - Phone alerts require each recipient’s effective App setting at booking and again when processing the queue. Turning App back on restores the saved Phone choice. The holder’s draft reminder is booked atomically. Queued reminders for the family also stop after confirmation or when payment starts. The separate lock-screen detail setting does not enable delivery. No additional migration for phone preferences.
 
-Migration `0060_cycle_completion.sql` is applied on staging. Apply it on the remaining installations before deploying the cycle changes. Closing orders still charges once. Delivery verification, pickup attestation and completion are separate audited actions. The migration keeps previously inactive deliveries available for review without completing them. Product-level batch corrections and undo are for wallet cycles only. Push previews show event details by default, with a personal opt-out.
+Migrations 0060 and 0061 are applied on all four installations. Closing orders still charges once. Delivery verification, pickup attestation and completion are separate audited actions. The migration keeps previously inactive deliveries available for review without completing them. Product-level batch corrections and undo are for wallet cycles only. Push previews show event details by default, with a personal opt-out.
 
 ## In 1.63.1
 

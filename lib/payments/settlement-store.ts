@@ -4,6 +4,7 @@ import { formatMoney } from "@/lib/i18n/format";
 import { dispatchWithBodies, getMemberEmails } from "@/lib/notifications/dispatch";
 import { reportError } from "@/lib/observability";
 import type { Db } from "./effects";
+import { balanceExcessSql, cycleSettlementSql } from "./settlement-sql";
 import { orderPartCents } from "./order-payment";
 import { sendRequestedRefund, type RefundApi } from "./refund-request";
 import { planMemberSettlement, type SettlementPayment, type SettlementPlan } from "./settlement";
@@ -169,7 +170,7 @@ export async function settleCycle(
                 (refund_id, payment_id, member_id, cycle_id, amount_cents, status, reason, stripe_refund_id,
                  created_by, created_at, updated_at)
               SELECT 'settle_' || ${r.paymentId} || '_' || (
-                       SELECT count(*) + 1 FROM refunds WHERE payment_id = ${r.paymentId} AND reason = 'settlement'),
+                       SELECT count(*) + 1 FROM refunds r WHERE r.payment_id = ${r.paymentId} AND ${cycleSettlementSql}),
                      ${r.paymentId}, (SELECT member_id FROM payments WHERE payment_id = ${r.paymentId}), ${cycleId}, ${r.amountCents}, 'requested', 'settlement', NULL,
                      ${opts.by}, now(), now()`),
           );
@@ -202,7 +203,7 @@ export async function settleCycle(
   const started = Date.now();
   const budget = opts.budgetMs ?? 240_000;
   const { rows: waiting } = await db.execute<{ refund_id: string }>(sql`
-    SELECT refund_id FROM refunds WHERE cycle_id = ${cycleId} AND reason = 'settlement' AND status = 'requested'
+    SELECT refund_id FROM refunds r WHERE cycle_id = ${cycleId} AND ${cycleSettlementSql} AND status = 'requested'
     ORDER BY created_at, refund_id`);
   let sent = 0;
   let left = 0;
@@ -291,10 +292,10 @@ export async function getSettlementStatus(db: Db, cycleId: string): Promise<Sett
     // A failed refund shows until the admin runs Chiudi i conti again (which
     // moves settled_at past it): the money then goes back from Cassa.
     db.execute<{ waiting: number; failed: number }>(sql`
-      SELECT count(*) FILTER (WHERE reason = 'settlement' AND status IN ('requested', 'pending'))::integer AS waiting,
-             count(*) FILTER (WHERE status = 'failed' AND (c.settled_at IS NULL OR updated_at > c.settled_at))::integer
+      SELECT count(*) FILTER (WHERE ${cycleSettlementSql} AND status IN ('requested', 'pending'))::integer AS waiting,
+             count(*) FILTER (WHERE NOT ${balanceExcessSql} AND status = 'failed' AND (c.settled_at IS NULL OR updated_at > c.settled_at))::integer
                AS failed
-      FROM refunds, (SELECT settled_at FROM order_cycles WHERE cycle_id = ${cycleId}) c
+      FROM refunds r, (SELECT settled_at FROM order_cycles WHERE cycle_id = ${cycleId}) c
       WHERE cycle_id = ${cycleId}`),
   ]);
   // Money the card payments can still take back. What goes beyond them is
