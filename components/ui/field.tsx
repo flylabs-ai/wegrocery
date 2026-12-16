@@ -1,12 +1,12 @@
 "use client";
 import { createContext, useContext, useId, type AriaAttributes, type ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
-import { cn, focusClass } from "./cn";
+import { cn } from "./cn";
 import { Label } from "./label";
 
 type FieldState = { id: string; description?: string; invalid: boolean; disabled: boolean };
 const FieldContext = createContext<FieldState | null>(null);
-export const controlClass = cn("w-full min-w-0 min-h-(--control-h) rounded-(--control-radius) border border-input bg-card px-3 py-1.5 text-base text-foreground md:text-sm pointer-coarse:min-h-11 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive", focusClass);
+export { controlClass } from "./cn";
 export function describedBy(id: string, hasHint: boolean, hasError: boolean): string | undefined {
   const ids = [hasHint ? `${id}-hint` : null, hasError ? `${id}-error` : null].filter(Boolean);
   return ids.length ? ids.join(" ") : undefined;
