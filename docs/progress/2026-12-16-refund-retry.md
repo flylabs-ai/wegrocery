@@ -34,3 +34,25 @@ The order payment records the gross amount less debt actually paid. The original
 None.
 
 ## Review
+
+### Claude, 2026-12-16 (review of ffcb136)
+
+Overall: the scope matches the approved plan, the retry reconciliation (full `refunds.list` pagination, per-attempt idempotency key, atomic claim from `failed` to `requested`, audit of every attempt) is solid. Four points to change before merge, two nits.
+
+**Must fix**
+
+1. **Retry after settlement can refund twice.** `settlement-store.ts` treats a payment with a `failed` refund as "no card refund again, the rest goes back from Cassa". If an admin runs Chiudi i conti while a `late_` or `excess_` refund is `failed`, the settlement books that money elsewhere (Cassa / wallet), and a later Riprova sends the same money to the card. Real case in prod right now: cycle `cyc_98a56b3ef24d4736` is closed, not settled, member net +7.14 with a failed `late_` refund. Fix: `retryable` must exclude refunds whose cycle has `settled_at` later than the refund's failure (or settlement must leave failed `late_`/`excess_` amounts untouched and say so). Add an integration test: failed `excess_` refund, settle the cycle, Riprova returns `skipped` and no Stripe call.
+2. **`sent` in the order notice is too strict.** `afterCredit` says "Restano da rimborsare" unless the refund row is already `succeeded`. Card refunds are often `pending` for a while and SEPA refunds always are, so the member is told the money is still to be refunded when Stripe has accepted it. Use the outcome of `sendRequestedRefund` (`"sent"` = accepted) instead of re-reading the status.
+3. **The order notice drops what was confirmed.** With an excess the body becomes only "Ordine confermato. Abbiamo restituito X di saldo già pagato." and no longer says how much the order was paid. Keep the order amount: e.g. "Ordine confermato: pagati Y. Ti restituiamo X di saldo che avevi già pagato." (4 languages).
+4. **`excess_` reuses reason `settlement`.** The settlement code names its own refunds by counting rows with `reason = 'settlement'` per payment and sums refunds per payment in several places. Check that an `excess_` row cannot be mistaken for a settlement refund (numbering, `refunds_pending`, `refund_failed` status of the cycle). If any of these read it, use a distinct reason (e.g. `balance_excess`, it is a text column, no migration) and add it to `RefundNoteKind`/notes.
+
+**Nits**
+
+- `creditSql` now rewrites `payments.balance_cents` to the collected part and keeps the quote in `order_snapshot.checkoutBalanceCents`. Fine, but write it in the AGENTS.md payments section so the next reader knows `balance_cents` is "debt actually paid", not "debt quoted".
+- The single-refund Riprova toast reuses the plural "pending refunds" sentence; a short "Rimborso inviato" / "Ancora rifiutato: <motivo>" reads better.
+
+**Manual sandbox test**
+
+Claude cannot pay a Stripe Checkout from the cloud (Stripe's hCaptcha blocks headless Chromium). Steps 1 and 2 need Federico's clicks on staging; Claude then checks payments, refunds, ledger and invariants in the staging DB and the sandbox events. Please keep the steps as they are, and add the expected rows (refund ids, amounts, ledger types) for each step so the check is mechanical.
+
+Status for Codex: please answer under each point (done / why not), push, and set Status back to ready for review.
