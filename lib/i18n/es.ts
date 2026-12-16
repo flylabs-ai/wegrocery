@@ -1536,6 +1536,7 @@ export const es: Strings = {
       deleteEntryAria: "Eliminar movimiento",
       cancelEditAria: "Cancelar la edición",
       balancesTitle: (n: number) => `Saldos de los socios (${n})`,
+      retryRefund: "Reintentar",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 reembolso a la espera de Stripe" : `${n} reembolsos a la espera de Stripe`),
       pendingRefundsHint: "Stripe aún no ha recibido estos reembolsos, normalmente por un error de red. Reintentar es seguro: nadie recibe dos reembolsos.",
       pendingRefundsRetry: "Reintentar los reembolsos",
@@ -2702,8 +2703,11 @@ export const es: Strings = {
     orderRefundBody: (amount: string) =>
       `Te reembolsamos ${amount} en la tarjeta con la que pagaste el pedido. Suele tardar 5-10 días.`,
     refundRejectedTitle: "Reembolso rechazado por Stripe",
+    refundReview: "Stripe está revisando la cuenta. Reintenta después de la revisión.",
+    refundDeclined: "Stripe rechazó la solicitud. Comprueba el pago antes de reintentar.",
+    orderExcess: (amount: string, sent: boolean) => sent ? `Pedido confirmado. Hemos devuelto ${amount} de saldo ya pagado.` : `Pedido confirmado. Quedan por devolver ${amount} de saldo ya pagado.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
-      `Stripe ha rechazado el reembolso de ${amount} a ${name}. El importe se queda entre los pagos de su pedido: revisa el pago en Stripe y, si hace falta, devuélvelo por transferencia.`,
+      `Reembolso de ${amount} a ${name} rechazado. Puedes reintentarlo en Caja o hacer una transferencia.`,
     topupReceivedBody: (amount: string, balance: string) =>
       `Se ha registrado una recarga de ${amount} en tu saldo. Nuevo saldo: ${balance}.`,
     orderModifiedTitle: "Pedido actualizado",

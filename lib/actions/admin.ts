@@ -83,7 +83,7 @@ import { cardCyclesAvailable, resolveNewCycleMode } from "@/lib/payments/cycle-m
 import { startingFee } from "@/lib/payments/new-cycle-defaults";
 import { reverseEntry, reverseEntrySql } from "@/lib/ledger-reversal";
 import { liveLedger } from "@/lib/db/ledger-live";
-import { retryRequestedRefunds } from "@/lib/payments/refund-request";
+import { retryFailedRefund, retryRequestedRefunds } from "@/lib/payments/refund-request";
 import { previewSettlement, settleCycle, type SettleResult } from "@/lib/payments/settlement-store";
 import { getStripe } from "@/lib/payments/stripe";
 import { isAboveMaxBalance } from "@/lib/payments/settings";
@@ -1553,6 +1553,17 @@ export async function adminSettleCycle(cycleId: string): Promise<SettleResult | 
 // Cassa: sends again the refunds Stripe has not answered (a network error
 // after an order was cancelled or a payment arrived late). Safe to repeat:
 // each refund's id is its Stripe idempotency key.
+export async function adminRetryFailedRefund(id: string) {
+  try {
+    const admin = await requireAdmin();
+    const outcome = await retryFailedRefund(id, admin.email);
+    revalidatePath("/admin");
+    return { outcome };
+  } catch (e) {
+    return { error: actionErrorMessage(e, t.errors.genericError, "adminRetryFailedRefund") };
+  }
+}
+
 export async function adminRetryRequestedRefunds(): Promise<
   { sent: number; failed: number; waiting: number } | { error: string }
 > {

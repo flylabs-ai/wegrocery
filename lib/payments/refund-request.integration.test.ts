@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { describeDb, makeScope } from "@/test/int/fixtures";
-import { sendRequestedRefund, type RefundApi } from "./refund-request";
+import { retryFailedRefund, sendRequestedRefund, type RefundApi } from "./refund-request";
 
 // Refunds the app asks Stripe for (cancelled order, late payment), with a
 // fake Stripe: accepted, asked twice, rejected, and unreachable then retried.
@@ -82,6 +82,25 @@ describeDb("refunds requested by the app", () => {
       refunds: [`${refundId} failed -`],
       ledger: [],
     });
+  });
+
+  it.each([true,false])("reconciles before retrying a rejection (existing %s)", async existing => {
+    const pay = await scope.createPaidOrderPayment(existing ? "found" : "again", cycleId, 1000);
+    const id = scope.id(existing ? "foundRefund" : "againRefund");
+    await scope.createRequestedRefund(id, pay.paymentId, cycleId, 1000, "order_cancelled");
+    await sendRequestedRefund(id, failingStripe({type:"StripeInvalidRequestError"}));
+    const {api,create} = acceptingStripe();
+    const data = existing ? [await create({payment_intent:pay.paymentIntentId,amount:1000,metadata:{refundId:id}})] : [];
+    create.mockClear();
+    const list = vi.fn(async () => ({data}));
+    Object.assign(api.refunds,{list});
+    const retry = () => retryFailedRefund(id,"admin@example.invalid",api);
+    expect((await Promise.all([retry(),retry()])).sort()).toEqual(["sent","skipped"]);
+    expect(list).toHaveBeenCalledOnce();
+    expect(create).toHaveBeenCalledTimes(existing ? 0 : 1);
+    if (!existing) expect(create).toHaveBeenCalledWith(expect.anything(),{idempotencyKey:expect.stringMatching("^"+id+":")});
+    expect((await state(pay.paymentId)).payment).toBe("refunded 1000");
+    expect(await sql`SELECT action FROM audit_log WHERE entity_id=${id}`).toHaveLength(2);
   });
 
   it("leaves the refund requested when Stripe cannot be reached, and a retry sends it", async () => {

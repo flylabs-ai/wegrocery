@@ -1536,6 +1536,7 @@ export const en: Strings = {
       deleteEntryAria: "Delete movement",
       cancelEditAria: "Cancel the edit",
       balancesTitle: (n: number) => `Member balances (${n})`,
+      retryRefund: "Retry",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 refund waiting for Stripe" : `${n} refunds waiting for Stripe`),
       pendingRefundsHint: "Stripe has not received these refunds yet, usually because of a network error. Retrying is safe: nobody is refunded twice.",
       pendingRefundsRetry: "Retry the refunds",
@@ -2702,8 +2703,11 @@ export const en: Strings = {
     orderRefundBody: (amount: string) =>
       `We are refunding ${amount} to the card you paid your order with. It usually takes 5-10 days.`,
     refundRejectedTitle: "Refund rejected by Stripe",
+    refundReview: "Stripe is reviewing the account. Retry after the review.",
+    refundDeclined: "Stripe declined the request. Check the payment before retrying.",
+    orderExcess: (amount: string, sent: boolean) => sent ? `Order confirmed. We refunded ${amount} of your previously paid balance.` : `Order confirmed. A refund of ${amount} for your previously paid balance is outstanding.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
-      `Stripe rejected the refund of ${amount} to ${name}. The amount stays among the payments of their order: check the payment on Stripe and, if needed, return it by bank transfer.`,
+      `Refund of ${amount} to ${name} declined. Retry in Treasury or use a bank transfer.`,
     topupReceivedBody: (amount: string, balance: string) =>
       `A top-up of ${amount} has been recorded on your balance. New balance: ${balance}.`,
     orderModifiedTitle: "Order updated",

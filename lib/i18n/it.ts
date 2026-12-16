@@ -1539,6 +1539,7 @@ export const it = {
       deleteEntryAria: "Elimina movimento",
       cancelEditAria: "Annulla la modifica",
       balancesTitle: (n: number) => `Saldi soci (${n})`,
+      retryRefund: "Riprova",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 rimborso in attesa di Stripe" : `${n} rimborsi in attesa di Stripe`),
       pendingRefundsHint: "Stripe non ha ancora ricevuto questi rimborsi, di solito per un errore di rete. Riprovare è sicuro: nessuno viene rimborsato due volte.",
       pendingRefundsRetry: "Riprova i rimborsi",
@@ -2711,8 +2712,11 @@ export const it = {
     orderRefundBody: (amount: string) =>
       `Ti rimborsiamo ${amount} sulla carta con cui hai pagato l'ordine. Di solito arriva in 5-10 giorni.`,
     refundRejectedTitle: "Rimborso rifiutato da Stripe",
+    refundReview: "Stripe sta verificando il conto. Riprova dopo la verifica.",
+    refundDeclined: "Stripe ha rifiutato la richiesta. Controlla il pagamento prima di riprovare.",
+    orderExcess: (amount: string, sent: boolean) => sent ? `Ordine confermato. Abbiamo restituito ${amount} di saldo già pagato.` : `Ordine confermato. Restano da rimborsare ${amount} di saldo già pagato.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
-      `Stripe ha rifiutato il rimborso di ${amount} a ${name}. L'importo resta tra i pagamenti del suo ordine: controlla il pagamento su Stripe e, se serve, restituiscilo con un bonifico.`,
+      `Rimborso di ${amount} a ${name} rifiutato. Puoi riprovare da Cassa oppure fare un bonifico.`,
     topupReceivedBody: (amount: string, balance: string) =>
       `È stata registrata una ricarica di ${amount} sul tuo saldo. Nuovo saldo: ${balance}.`,
     orderModifiedTitle: "Ordine modificato",

@@ -116,3 +116,8 @@ export function classifyRefundError(error: unknown): "definitive" | "retry" {
   const type = (error as { type?: unknown } | null)?.type;
   return type === "StripeInvalidRequestError" || type === "StripeCardError" ? "definitive" : "retry";
 }
+
+export function refundAudience(admins: {memberId: string; email: string}[], memberId: string) {
+  const self = admins.find(a => a.memberId === memberId);
+  return self ? [self] : admins.map(({memberId}) => ({memberId, email: null}));
+}

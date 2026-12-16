@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import { describe, expect, it } from "vitest";
 import {
+  refundAudience,
   classifyRefundError,
   planRefundTransition,
   refundedCentsDelta,
@@ -162,4 +163,10 @@ describe("refundNoteKind", () => {
     expect(refundNoteKind("cyc_1", "order_cancelled", "reversal")).toBe("failed");
     expect(refundNoteKind(null, "dashboard", "reversal")).toBe("failed");
   });
+});
+
+it("emails only the affected active admin and otherwise targets admins in app", () => {
+  const admins = ["a","b"].map(memberId => ({memberId,email: memberId+"@example.invalid"}));
+  expect(refundAudience(admins,"b")).toEqual([admins[1]]);
+  expect(refundAudience(admins,"c")).toEqual(admins.map(({memberId}) => ({memberId,email:null})));
 });
