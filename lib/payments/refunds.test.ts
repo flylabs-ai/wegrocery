@@ -154,6 +154,7 @@ describe("refundNoteKind", () => {
   it("names why a refund of a cycle's payment left", () => {
     expect(refundNoteKind("cyc_1", "order_cancelled", "debit")).toBe("orderCancelled");
     expect(refundNoteKind("cyc_1", "late_payment", "debit")).toBe("latePayment");
+    expect(refundNoteKind("cyc_1", "balance_excess", "debit")).toBe("balanceExcess");
     expect(refundNoteKind("cyc_1", "settlement", "debit")).toBe("order");
     expect(refundNoteKind("cyc_1", "dashboard", "debit")).toBe("order");
   });

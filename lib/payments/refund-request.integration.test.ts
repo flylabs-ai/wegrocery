@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { getDb } from "@/lib/db/client";
+import { getSettlementStatus, settleCycle } from "./settlement-store";
 import { describeDb, makeScope } from "@/test/int/fixtures";
 import { failedRefunds, retryFailedRefund, sendRequestedRefund, type RefundApi } from "./refund-request";
 
@@ -144,6 +146,45 @@ describeDb("refunds requested by the app", () => {
       refunds: [`${refundId} succeeded re_${refundId}`],
       ledger: [`order_refund -12.00 ${cycleId}`],
     });
+  });
+
+  it("blocks an excess retry after settlement, even from a stale Cassa page", async () => {
+    const { cycleId } = await scope.createCycle("blocked", { paymentMode: "per_order" });
+    const pay = await scope.createPaidOrderPayment("blocked", cycleId, 4000);
+    const id = `excess_${pay.paymentId}`;
+    await scope.createRequestedRefund(id, pay.paymentId, cycleId, 1000, "settlement");
+    expect(await sendRequestedRefund(id, failingStripe({ type: "StripeInvalidRequestError" }))).toBe("failed");
+    expect(await failedRefunds(id)).toHaveLength(1);
+    await scope.addLedger("blockedCharge", scope.memberId, "order_charge", -30, cycleId);
+    await sql`UPDATE order_cycles SET status='closed', closed_at=now() WHERE cycle_id=${cycleId}`;
+    expect(await getSettlementStatus(getDb(), cycleId)).toBe("to_settle");
+    const { api, create } = acceptingStripe();
+    const list = vi.fn(async () => ({ data: [] }));
+    Object.assign(api.refunds, { list });
+    await settleCycle(getDb(), cycleId, { by: "admin@example.invalid", stripe: api });
+    expect(await failedRefunds(id)).toEqual([]);
+    expect(await retryFailedRefund(id, "admin@example.invalid", api)).toBe("skipped");
+    expect(list).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+    expect((await state(pay.paymentId)).ledger).toEqual([]);
+  });
+
+  it("reserves the excess without sending or numbering it as a settlement", async () => {
+    const { cycleId } = await scope.createCycle("number", { paymentMode: "per_order" });
+    const pay = await scope.createPaidOrderPayment("number", cycleId, 4000);
+    const id = `excess_${pay.paymentId}`;
+    await scope.createRequestedRefund(id, pay.paymentId, cycleId, 1000, "settlement");
+    await scope.addLedger("numberCharge", scope.memberId, "order_charge", -25, cycleId);
+    await sql`UPDATE order_cycles SET status='closed', closed_at=now() WHERE cycle_id=${cycleId}`;
+    const { api, create } = acceptingStripe();
+    await settleCycle(getDb(), cycleId, { by: "admin@example.invalid", stripe: api });
+    expect(create).toHaveBeenCalledOnce();
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: 500, metadata: { refundId: `settle_${pay.paymentId}_1` } }),
+      expect.anything(),
+    );
+    expect(await getSettlementStatus(getDb(), cycleId)).toBe("settled");
+    expect(await sql`SELECT status FROM refunds WHERE refund_id=${id}`).toEqual([{ status: "requested" }]);
   });
 
   it("looks a refund up on Stripe before asking again after its idempotency key expired", async () => {

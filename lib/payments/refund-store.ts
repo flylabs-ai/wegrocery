@@ -138,7 +138,8 @@ async function writeTransition(
 
   const ledger = refundLedgerRow(row.cycle_id, input.amountCents, plan.movement);
   const delta = refundedCentsDelta(plan.movement, input.amountCents);
-  const note = REFUND_NOTES[refundNoteKind(row.cycle_id, row.reason, plan.movement)]();
+  const reason = row.refund_id === `excess_${row.payment_id}` ? "balance_excess" : row.reason;
+  const note = REFUND_NOTES[refundNoteKind(row.cycle_id, reason, plan.movement)]();
   // Serialize with mergeMembers. A statement that waits on the FK alone
   // already has its snapshot. Read the handoff in the NEXT statement of
   // the same READ COMMITTED transaction, after the join commits.
@@ -186,6 +187,7 @@ const REFUND_NOTES: Record<RefundNoteKind, () => string> = {
   failed: () => t.topup.refundFailedLedgerNote,
   order: () => t.ledger.orderRefund,
   orderCancelled: () => t.ledger.orderRefundCancelled,
+  balanceExcess: () => t.ledger.orderRefundExcess,
   latePayment: () => t.ledger.orderRefundLate,
 };
 
@@ -246,7 +248,7 @@ async function afterTransition(
       (balance) => [`${t.notificationsServer.facts.cardRefund}: ${amount}`, `${t.notificationsServer.facts.newBalance}: ${balance}`],
     );
   }
-  if (plan.movement === "debit" && row.cycle_id !== null && !row.refund_id.startsWith("excess_")) {
+  if (plan.movement === "debit" && row.cycle_id !== null && row.refund_id !== `excess_${row.payment_id}`) {
     const body =
       row.reason === "order_cancelled"
         ? t.notificationsServer.orderRefundCancelledBody(amount)

@@ -8,7 +8,7 @@ export type RefundStatus = (typeof REFUND_STATUSES)[number];
 
 // Why a refund exists (refunds.reason). Only 'dashboard' is written until the
 // app starts refunds itself (B2.2).
-export type RefundReason = "settlement" | "order_cancelled" | "late_payment" | "dashboard";
+export type RefundReason = "balance_excess" | "settlement" | "order_cancelled" | "late_payment" | "dashboard";
 
 // What the app needs from a Stripe refund, whether it comes from an API
 // response or a webhook event.
@@ -97,12 +97,13 @@ export function refundedCentsDelta(movement: RefundMovement, amountCents: number
 
 // Which ledger note a refund movement gets (the strings are in t.ledger and
 // t.topup).
-export type RefundNoteKind = "topup" | "order" | "orderCancelled" | "latePayment" | "failed";
+export type RefundNoteKind = "topup" | "order" | "orderCancelled" | "latePayment" | "balanceExcess" | "failed";
 
 export function refundNoteKind(cycleId: string | null, reason: string, movement: RefundMovement): RefundNoteKind {
   if (movement === "reversal") return "failed";
   if (cycleId === null) return "topup";
   if (reason === "order_cancelled") return "orderCancelled";
+  if (reason === "balance_excess") return "balanceExcess";
   if (reason === "late_payment") return "latePayment";
   return "order";
 }

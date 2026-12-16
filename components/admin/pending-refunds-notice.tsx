@@ -47,11 +47,10 @@ export function FailedRefundRetry({ id }: { id: string }) {
         start(async () => {
           const result = await adminRetryFailedRefund(id);
           if (result.error) return void toast.error(result.error);
-          const sent = result.outcome === "sent";
-          const failed = result.outcome === "failed";
-          const message = t.admin.treasury.pendingRefundsResult(Number(sent), Number(failed), Number(result.outcome === "retry"));
-          if (failed) toast.error(message);
-          else toast.success(message);
+          const copy = t.admin.treasury;
+          if (result.outcome === "sent") toast.success(copy.retrySent);
+          else if (result.outcome === "failed") toast.error(copy.retryDeclined(result.reason ?? t.notificationsServer.refundDeclined));
+          else toast.error(result.outcome === "retry" ? copy.retryWaiting : copy.retrySkipped);
         })
       }
     >

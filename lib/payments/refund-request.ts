@@ -165,13 +165,14 @@ export async function retryRequestedRefunds(
 }
 
 const retryable = sql`r.status='failed' AND r.stripe_refund_id IS NULL AND r.reason <> 'dashboard'
+  AND NOT EXISTS (SELECT 1 FROM order_cycles c WHERE c.cycle_id = r.cycle_id AND c.settled_at >= r.updated_at)
   AND EXISTS (SELECT 1 FROM payments p WHERE p.payment_id=r.payment_id AND p.payment_intent_id IS NOT NULL
     AND p.amount_cents - p.balance_cents - p.refunded_cents >= r.amount_cents + coalesce((
       SELECT sum(other.amount_cents) FROM refunds other WHERE other.payment_id=p.payment_id AND other.status='requested'
     ),0))
   AND NOT EXISTS (SELECT 1 FROM ledger_entries l WHERE l.refund_id=r.refund_id)`;
 
-export async function failedRefunds() {
+export async function failedRefunds(id?: string) {
   const { rows } = await getDb().execute<{
     refund_id: string;
     full_name: string;
@@ -184,20 +185,25 @@ export async function failedRefunds() {
        WHERE entity_id=r.payment_id AND action='stripe_refund_rejected'
          AND payload_json::jsonb->>'refundId'=r.refund_id ORDER BY created_at DESC LIMIT 1) AS reason
     FROM refunds r JOIN members m ON m.member_id=r.member_id
-    WHERE ${retryable} ORDER BY r.created_at`);
+    WHERE ${retryable} ${id ? sql`AND r.refund_id = ${id}` : sql``} ORDER BY r.created_at`);
   return rows;
 }
 
 export async function retryFailedRefund(id: string, actor: string, stripe?: RefundApi | null): Promise<RefundSendResult> {
   const db = getDb();
   const attempt = crypto.randomUUID();
-  const { rows } = await db.execute(sql`
+  // Serialize with settleCycle. A separate statement sees any settlement
+  // committed while this transaction waited for the cycle lock.
+  const lock = db.execute(sql`SELECT 1 FROM order_cycles
+    WHERE cycle_id = (SELECT cycle_id FROM refunds WHERE refund_id = ${id}) FOR UPDATE`);
+  const claim = db.execute(sql`
     WITH claimed AS (
       UPDATE refunds r SET status='requested', updated_at=now()
       WHERE r.refund_id=${id} AND ${retryable} RETURNING refund_id
     )
     INSERT INTO audit_log (audit_id,user_email,action,entity_type,entity_id,payload_json,created_at)
     SELECT ${attempt},${actor},'refund_retry','refund',refund_id,'{}',now() FROM claimed RETURNING audit_id`);
+  const [, { rows }] = await db.batch([lock, claim]);
   if (!rows.length) return "skipped";
   let outcome: RefundSendResult = "retry";
   try {

@@ -272,7 +272,7 @@ async function afterCredit(db: Db, a: OrderCreditAction, payment: PaymentRow, ex
     payment.member_id,
     "order_paid",
     t.notificationsServer.orderPaidTitle,
-    () => excess ? t.notificationsServer.orderExcess(formatMoney(excess/100), sent) : t.notificationsServer.orderPaidBody(amount),
+    () => excess ? t.notificationsServer.orderExcess(amount, formatMoney(excess / 100), sent) : t.notificationsServer.orderPaidBody(amount),
     `/ordine?cycleId=${a.cycleId}`,
     () => [`${t.notificationsServer.facts.paid}: ${amount}`],
     () => sections,
@@ -299,9 +299,7 @@ export async function applyOrderCredit(a: OrderCreditAction, stripeArg?: RefundA
     let sent = false;
     if (excess) {
       try {
-        await sendRequestedRefund("excess_"+a.paymentId,stripe);
-        const {rows} = await db.execute(sql`SELECT 1 FROM refunds WHERE refund_id=${"excess_"+a.paymentId} AND status='succeeded'`);
-        sent = rows.length > 0;
+        sent = (await sendRequestedRefund(`excess_${a.paymentId}`, stripe)) === "sent";
       } catch (e) {
         reportError("stripe excess refund",e,{paymentId:a.paymentId});
       }

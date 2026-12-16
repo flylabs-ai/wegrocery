@@ -1536,6 +1536,10 @@ export const en: Strings = {
       deleteEntryAria: "Delete movement",
       cancelEditAria: "Cancel the edit",
       balancesTitle: (n: number) => `Member balances (${n})`,
+      retrySent: "Refund sent",
+      retryDeclined: (reason: string) => `Declined again: ${reason}`,
+      retryWaiting: "Waiting for Stripe",
+      retrySkipped: "Refund no longer eligible for retry",
       retryRefund: "Retry",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 refund waiting for Stripe" : `${n} refunds waiting for Stripe`),
       pendingRefundsHint: "Stripe has not received these refunds yet, usually because of a network error. Retrying is safe: nobody is refunded twice.",
@@ -2705,7 +2709,8 @@ export const en: Strings = {
     refundRejectedTitle: "Refund rejected by Stripe",
     refundReview: "Stripe is reviewing the account. Retry after the review.",
     refundDeclined: "Stripe declined the request. Check the payment before retrying.",
-    orderExcess: (amount: string, sent: boolean) => sent ? `Order confirmed. We refunded ${amount} of your previously paid balance.` : `Order confirmed. A refund of ${amount} for your previously paid balance is outstanding.`,
+    orderExcess: (paid: string, amount: string, sent: boolean) =>
+      sent ? `Order confirmed, ${paid} paid. We’re refunding ${amount} of your previously paid balance.` : `Order confirmed, ${paid} paid. A refund of ${amount} for your previously paid balance is outstanding.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
       `Refund of ${amount} to ${name} declined. Retry in Treasury or use a bank transfer.`,
     topupReceivedBody: (amount: string, balance: string) =>
@@ -2847,6 +2852,7 @@ export const en: Strings = {
     orderPayment: "Order payment",
     orderRefund: "Refund to card",
     orderRefundCancelled: "Refund to card: order cancelled",
+    orderRefundExcess: "Refund of balance already paid",
     orderRefundLate: "Refund to card: payment arrived after orders closed",
     balancePayment: "Balance paid",
     walletCreditOut: (cycle: string) => (cycle ? `Wallet credit used for the order: ${cycle}` : "Wallet credit used for an order"),

@@ -1539,6 +1539,10 @@ export const it = {
       deleteEntryAria: "Elimina movimento",
       cancelEditAria: "Annulla la modifica",
       balancesTitle: (n: number) => `Saldi soci (${n})`,
+      retrySent: "Rimborso inviato",
+      retryDeclined: (reason: string) => `Ancora rifiutato: ${reason}`,
+      retryWaiting: "In attesa di Stripe",
+      retrySkipped: "Rimborso non più ripetibile",
       retryRefund: "Riprova",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 rimborso in attesa di Stripe" : `${n} rimborsi in attesa di Stripe`),
       pendingRefundsHint: "Stripe non ha ancora ricevuto questi rimborsi, di solito per un errore di rete. Riprovare è sicuro: nessuno viene rimborsato due volte.",
@@ -2714,7 +2718,8 @@ export const it = {
     refundRejectedTitle: "Rimborso rifiutato da Stripe",
     refundReview: "Stripe sta verificando il conto. Riprova dopo la verifica.",
     refundDeclined: "Stripe ha rifiutato la richiesta. Controlla il pagamento prima di riprovare.",
-    orderExcess: (amount: string, sent: boolean) => sent ? `Ordine confermato. Abbiamo restituito ${amount} di saldo già pagato.` : `Ordine confermato. Restano da rimborsare ${amount} di saldo già pagato.`,
+    orderExcess: (paid: string, amount: string, sent: boolean) =>
+      sent ? `Ordine confermato, pagati ${paid}. Ti restituiamo ${amount} di saldo che avevi già pagato.` : `Ordine confermato, pagati ${paid}. Restano da rimborsare ${amount} di saldo già pagato.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
       `Rimborso di ${amount} a ${name} rifiutato. Puoi riprovare da Cassa oppure fare un bonifico.`,
     topupReceivedBody: (amount: string, balance: string) =>
@@ -2856,6 +2861,7 @@ export const it = {
     orderPayment: "Pagamento ordine",
     orderRefund: "Rimborso sulla carta",
     orderRefundCancelled: "Rimborso sulla carta: ordine annullato",
+    orderRefundExcess: "Rimborso del saldo già pagato",
     orderRefundLate: "Rimborso sulla carta: pagamento arrivato a ordini chiusi",
     balancePayment: "Saldo pagato",
     walletCreditOut: (cycle: string) =>

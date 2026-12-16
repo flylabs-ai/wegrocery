@@ -1536,6 +1536,10 @@ export const fr: Strings = {
       deleteEntryAria: "Supprimer le mouvement",
       cancelEditAria: "Annuler la modification",
       balancesTitle: (n: number) => `Soldes des membres (${n})`,
+      retrySent: "Remboursement envoyé",
+      retryDeclined: (reason: string) => `Nouveau refus: ${reason}`,
+      retryWaiting: "En attente de Stripe",
+      retrySkipped: "Ce remboursement ne peut plus être relancé",
       retryRefund: "Réessayer",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 remboursement en attente de Stripe" : `${n} remboursements en attente de Stripe`),
       pendingRefundsHint: "Stripe n'a pas encore reçu ces remboursements, en général à cause d'une erreur réseau. Relancer est sans risque : personne n'est remboursé deux fois.",
@@ -2705,7 +2709,8 @@ export const fr: Strings = {
     refundRejectedTitle: "Remboursement refusé par Stripe",
     refundReview: "Stripe vérifie le compte. Réessayez après la vérification.",
     refundDeclined: "Stripe a refusé la demande. Vérifiez le paiement avant de réessayer.",
-    orderExcess: (amount: string, sent: boolean) => sent ? `Commande confirmée. Nous avons remboursé ${amount} de solde déjà payé.` : `Commande confirmée. Il reste à rembourser ${amount} de solde déjà payé.`,
+    orderExcess: (paid: string, amount: string, sent: boolean) =>
+      sent ? `Commande confirmée, ${paid} payés. Nous vous remboursons ${amount} de solde déjà payé.` : `Commande confirmée, ${paid} payés. Il reste à rembourser ${amount} de solde déjà payé.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
       `Remboursement de ${amount} à ${name} refusé. Réessayez dans Caisse ou faites un virement.`,
     topupReceivedBody: (amount: string, balance: string) =>
@@ -2847,6 +2852,7 @@ export const fr: Strings = {
     orderPayment: "Paiement de la commande",
     orderRefund: "Remboursement sur la carte",
     orderRefundCancelled: "Remboursement sur la carte : commande annulée",
+    orderRefundExcess: "Remboursement du solde déjà payé",
     orderRefundLate: "Remboursement sur la carte : paiement arrivé après la fermeture des commandes",
     balancePayment: "Solde réglé",
     walletCreditOut: (cycle: string) =>

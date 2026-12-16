@@ -1,5 +1,7 @@
 import type Stripe from "stripe";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { t } from "@/lib/i18n";
+import { formatMoney } from "@/lib/i18n/format";
 import { getDb } from "@/lib/db/client";
 import { INVARIANT_CHECKS } from "@/lib/invariants";
 import { describeDb, makeScope } from "@/test/int/fixtures";
@@ -222,7 +224,7 @@ describeDb("wallet in card payments", () => {
     await scope.addLedger(key+"_paid",member,"topup",10,null);
     if (closed) await sql`UPDATE order_cycles SET status='closed',closed_at=now() WHERE cycle_id=${cycleId}`;
     const stripe = {refunds:{ create: async ({amount,metadata}: {amount:number;metadata:Record<string,string>}) => ({
-      id:"re_"+paymentId,payment_intent:"pi_"+paymentId,amount,metadata,status:"succeeded",currency:"eur",
+      id:"re_"+paymentId,payment_intent:"pi_"+paymentId,amount,metadata,status:closed ? "succeeded" : "pending",currency:"eur",
       created:Math.floor(Date.now()/1000),
     })}} as unknown as Stripe;
     await applyOrderCredit(action,stripe);
@@ -234,7 +236,14 @@ describeDb("wallet in card payments", () => {
     expect(await getConsolidatedBalanceCents(db(),member)).toBe(0);
     if (!closed) {
       expect(await getCycleCoverageCents(db(),member,cycleId)).toBe(3000);
-      expect(await sql`SELECT type FROM notifications WHERE member_id=${member} AND type IN ('order_paid','order_refund_sent')`).toEqual([{type:"order_paid"}]);
+      const body = t.notificationsServer.orderExcess(formatMoney(30), formatMoney(10), true);
+      expect(body).toContain(formatMoney(30));
+      expect(body).toContain(formatMoney(10));
+      expect(await sql`SELECT type, body FROM notifications WHERE member_id=${member}
+        AND type IN ('order_paid','order_refund_sent')`).toEqual([{ type: "order_paid", body }]);
+      expect(await sql`SELECT note FROM ledger_entries WHERE refund_id=${"excess_" + paymentId}`).toEqual([
+        { note: t.ledger.orderRefundExcess },
+      ]);
     }
     expect(await breaks()).toEqual([]);
   });

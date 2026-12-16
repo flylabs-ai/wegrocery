@@ -83,7 +83,7 @@ import { cardCyclesAvailable, resolveNewCycleMode } from "@/lib/payments/cycle-m
 import { startingFee } from "@/lib/payments/new-cycle-defaults";
 import { reverseEntry, reverseEntrySql } from "@/lib/ledger-reversal";
 import { liveLedger } from "@/lib/db/ledger-live";
-import { retryFailedRefund, retryRequestedRefunds } from "@/lib/payments/refund-request";
+import { failedRefunds, retryFailedRefund, retryRequestedRefunds } from "@/lib/payments/refund-request";
 import { previewSettlement, settleCycle, type SettleResult } from "@/lib/payments/settlement-store";
 import { getStripe } from "@/lib/payments/stripe";
 import { isAboveMaxBalance } from "@/lib/payments/settings";
@@ -1558,7 +1558,8 @@ export async function adminRetryFailedRefund(id: string) {
     const admin = await requireAdmin();
     const outcome = await retryFailedRefund(id, admin.email);
     revalidatePath("/admin");
-    return { outcome };
+    const reason = outcome === "failed" ? (await failedRefunds(id))[0]?.reason : undefined;
+    return { outcome, reason };
   } catch (e) {
     return { error: actionErrorMessage(e, t.errors.genericError, "adminRetryFailedRefund") };
   }

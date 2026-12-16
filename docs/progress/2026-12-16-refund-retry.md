@@ -1,5 +1,5 @@
 ## Status
-ready for review
+in progress
 
 ## Plan
 Route failures by active admin membership. Retry rejected requests in Cassa with Stripe reconciliation and an audited attempt key. Cap order balance collection at outstanding debt and refund excess on both paths. Combine the open order receipt and refund notice. Cover money invariants, integration tests, translations and release notes.
@@ -14,6 +14,8 @@ Added Cassa UI, four locales, recipient and concurrent retry tests.
 9d76b33 — Capped both order paths, tested the invariant and added sandbox steps.
 
 ffcb136 — Restricted third-party notices to in-app delivery, checked remaining refundable funds and added timeout coverage.
+
+Review 855bc99 — serialized retry with settlement, separated excess accounting, updated the receipt, retry feedback and payment documentation. Added settlement and pending acceptance regressions.
 
 ## Tests
 On 9d76b33, `npx tsc --noEmit`, `npm run lint` and `npx vitest run` passed (2,044 unit tests). [PR #566](https://github.com/flylabs-ai/wegrocery/pull/566) checks run on each push. After the retry hardening, typecheck and lint passed. The admin guide import walk timed out once locally. `npx vitest run --maxWorkers=3` passed all 2,044 tests with the original timeout.
@@ -41,7 +43,7 @@ Overall: the scope matches the approved plan, the retry reconciliation (full `re
 
 **Must fix**
 
-1. **Retry after settlement can refund twice.** `settlement-store.ts` treats a payment with a `failed` refund as "no card refund again, the rest goes back from Cassa". If an admin runs Chiudi i conti while a `late_` or `excess_` refund is `failed`, the settlement books that money elsewhere (Cassa / wallet), and a later Riprova sends the same money to the card. Real case in prod right now: cycle `cyc_98a56b3ef24d4736` is closed, not settled, member net +7.14 with a failed `late_` refund. Fix: `retryable` must exclude refunds whose cycle has `settled_at` later than the refund's failure (or settlement must leave failed `late_`/`excess_` amounts untouched and say so). Add an integration test: failed `excess_` refund, settle the cycle, Riprova returns `skipped` and no Stripe call.
+1. **Retry after settlement can refund twice.** `settlement-store.ts` treats a payment with a `failed` refund as "no card refund again, the rest goes back from Cassa". If an admin runs Chiudi i conti while a `late_` or `excess_` refund is `failed`, the settlement books that money elsewhere (Cassa / wallet), and a later Riprova sends the same money to the card. Production example redacted. Fix: `retryable` must exclude refunds whose cycle has `settled_at` later than the refund's failure (or settlement must leave failed `late_`/`excess_` amounts untouched and say so). Add an integration test: failed `excess_` refund, settle the cycle, Riprova returns `skipped` and no Stripe call.
 2. **`sent` in the order notice is too strict.** `afterCredit` says "Restano da rimborsare" unless the refund row is already `succeeded`. Card refunds are often `pending` for a while and SEPA refunds always are, so the member is told the money is still to be refunded when Stripe has accepted it. Use the outcome of `sendRequestedRefund` (`"sent"` = accepted) instead of re-reading the status.
 3. **The order notice drops what was confirmed.** With an excess the body becomes only "Ordine confermato. Abbiamo restituito X di saldo già pagato." and no longer says how much the order was paid. Keep the order amount: e.g. "Ordine confermato: pagati Y. Ti restituiamo X di saldo che avevi già pagato." (4 languages).
 4. **`excess_` reuses reason `settlement`.** The settlement code names its own refunds by counting rows with `reason = 'settlement'` per payment and sums refunds per payment in several places. Check that an `excess_` row cannot be mistaken for a settlement refund (numbering, `refunds_pending`, `refund_failed` status of the cycle). If any of these read it, use a distinct reason (e.g. `balance_excess`, it is a text column, no migration) and add it to `RefundNoteKind`/notes.
