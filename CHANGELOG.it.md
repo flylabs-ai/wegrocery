@@ -25,13 +25,19 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.65.0] - 16 dicembre 2026
+
+*Rimborsi più chiari e più spazio per i comandi sul telefono.*
+
+### Aggiunto
+
 - 💳 **Riprova un rimborso rifiutato da Cassa.** Gli admin possono riprovare senza duplicare il rimborso su Stripe. Se hai già saldato il debito, ti restituiamo la differenza e lo indichiamo nella conferma dell’ordine.
 
 ### Risolto
 
 - 💳 **Conferma dopo il pagamento.** Se avevi già saldato il debito, la pagina dell’ordine conferma il pagamento e indica quanto ti restituiamo.
 
-- Con il telefono in orizzontale, la schermata di caricamento, la navigazione e i comandi di Ordine lasciano spazio alla fotocamera e alla barra di sistema.
+- 📱 **Comandi in orizzontale.** Con il telefono in orizzontale, la schermata di caricamento, la navigazione e i comandi di Ordine lasciano spazio alla fotocamera e alla barra di sistema.
 
 ## [1.64.0] - 14 dicembre 2026
 
@@ -1235,4 +1241,5 @@ dettagli tecnici", la release su GitHub la tiene.
 [1.8.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.8.0
 [1.7.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.7.0
 
+[1.65.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.64.0...v1.65.0
 [1.64.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.63.1...v1.64.0
