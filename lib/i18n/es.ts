@@ -294,7 +294,7 @@ export const es: Strings = {
       awaitingRefused: "Hay un pago tuyo para este pedido pendiente de confirmación del banco, normalmente 3-4 días hábiles. Si no quieres esperar, puedes pagar ahora con tarjeta.",
       payNowByCard: "Pagar ahora con tarjeta",
       payNowTitle: "¿Pagar ahora con tarjeta?",
-      payNowMessage: "Pagas ahora con tarjeta, Satispay u otro método inmediato y el pedido se confirma enseguida. El pago pendiente se te devuelve cuando el banco lo confirme; el saldo anterior que incluyera queda como crédito para el próximo pedido.",
+      payNowMessage: "Pagas ahora con tarjeta, Satispay u otro método inmediato y el pedido se confirma enseguida. El pago pendiente se te devuelve cuando el banco lo confirme. También devolvemos la parte del saldo que ya has pagado.",
       payNowConfirm: "Sí, pagar ahora",
     },
     yourOrder: "Tu pedido",
@@ -1536,6 +1536,11 @@ export const es: Strings = {
       deleteEntryAria: "Eliminar movimiento",
       cancelEditAria: "Cancelar la edición",
       balancesTitle: (n: number) => `Saldos de los socios (${n})`,
+      retrySent: "Reembolso enviado",
+      retryDeclined: (reason: string) => `Rechazado de nuevo: ${reason}`,
+      retryWaiting: "A la espera de Stripe",
+      retrySkipped: "Ya no se puede reintentar el reembolso",
+      retryRefund: "Reintentar",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 reembolso a la espera de Stripe" : `${n} reembolsos a la espera de Stripe`),
       pendingRefundsHint: "Stripe aún no ha recibido estos reembolsos, normalmente por un error de red. Reintentar es seguro: nadie recibe dos reembolsos.",
       pendingRefundsRetry: "Reintentar los reembolsos",
@@ -2702,8 +2707,12 @@ export const es: Strings = {
     orderRefundBody: (amount: string) =>
       `Te reembolsamos ${amount} en la tarjeta con la que pagaste el pedido. Suele tardar 5-10 días.`,
     refundRejectedTitle: "Reembolso rechazado por Stripe",
+    refundReview: "Stripe está revisando la cuenta. Reintenta después de la revisión.",
+    refundDeclined: "Stripe rechazó la solicitud. Comprueba el pago antes de reintentar.",
+    orderExcess: (paid: string, amount: string, sent: boolean) =>
+      sent ? `Pedido confirmado, pagados ${paid}. Te devolvemos ${amount} del saldo que ya habías pagado.` : `Pedido confirmado, pagados ${paid}. Quedan por devolver ${amount} de saldo ya pagado.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
-      `Stripe ha rechazado el reembolso de ${amount} a ${name}. El importe se queda entre los pagos de su pedido: revisa el pago en Stripe y, si hace falta, devuélvelo por transferencia.`,
+      `Reembolso de ${amount} a ${name} rechazado. Puedes reintentarlo en Caja o hacer una transferencia.`,
     topupReceivedBody: (amount: string, balance: string) =>
       `Se ha registrado una recarga de ${amount} en tu saldo. Nuevo saldo: ${balance}.`,
     orderModifiedTitle: "Pedido actualizado",
@@ -2843,6 +2852,7 @@ export const es: Strings = {
     orderPayment: "Pago del pedido",
     orderRefund: "Reembolso a la tarjeta",
     orderRefundCancelled: "Reembolso a la tarjeta: pedido anulado",
+    orderRefundExcess: "Devolución del saldo ya pagado",
     orderRefundLate: "Reembolso a la tarjeta: pago llegado tras el cierre de los pedidos",
     balancePayment: "Saldo pagado",
     walletCreditOut: (cycle: string) =>

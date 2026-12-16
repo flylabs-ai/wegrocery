@@ -53,3 +53,9 @@ export function walletReserves(member?: SQL): SQL {
       AND (rc.payment_mode IS DISTINCT FROM 'per_order' OR
         (rc.settled_at IS NOT NULL AND NOT ${owedBackToCardSql(sql`r.member_id`,sql`r.cycle_id`)}))`;
 }
+
+// Migration 0020 limits refunds.reason. The deterministic ID distinguishes
+// balance_excess from cycle settlements without changing the stored enum.
+// All refunds still count towards the money already returned or reserved.
+export const balanceExcessSql = sql`(r.refund_id = 'excess_' || r.payment_id)`;
+export const cycleSettlementSql = sql`(r.reason = 'settlement' AND NOT ${balanceExcessSql})`;

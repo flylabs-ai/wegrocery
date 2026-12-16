@@ -100,6 +100,7 @@ describeDb("money invariants", () => {
     // An order payment of 40 that paid 10 of debt, credited as 40 on the cycle.
     const split = await scope.createPaidOrderPayment("split", cycleId, 4000);
     await sql`UPDATE payments SET balance_cents = 1000 WHERE payment_id = ${split.paymentId}`;
+    await scope.createRequestedRefund(scope.id("bad_late"), split.paymentId, cycleId, 2900, "late_payment");
     // A refund on the cycle beyond the order part (30) of a payment of 40.
     const cap = scope.id("pay_cap");
     await sql`INSERT INTO payments (payment_id, member_id, provider, status, amount_cents, balance_cents, currency,
@@ -116,6 +117,7 @@ describeDb("money invariants", () => {
           ${scope.id("wt_out")})`;
     const found = await breaks();
     // The payment never credited of an earlier case breaks the split too.
+    expect(found.order_balance_refund).toContain(split.paymentId);
     expect(found.order_payment_split).toContain(split.paymentId);
     expect(found.order_refund_cap).toEqual([cap]);
     expect(found.wallet_transfer_pairs.sort()).toEqual(

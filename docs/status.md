@@ -2,7 +2,9 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-15 (version 1.64.0).
+Last updated: 2026-12-16 (version 1.64.0).
+
+In review for staging: [refund retries and order balance reconciliation](progress/2026-12-16-refund-retry.md). No migration or historical adjustment.
 
 ## Versions and migrations
 
