@@ -194,7 +194,7 @@ describeDb("refunds requested by the app", () => {
     await scope.createRequestedRefund(id, pay.paymentId, cycleId, 300, "settlement");
     expect(await sendRequestedRefund(id, acceptingStripe().api)).toBe("sent");
     expect((await state(pay.paymentId)).payment).toBe("partially_refunded 300");
-    const session = `cs_${pay.paymentId}`;
+    const [{ session }] = await sql`SELECT checkout_session_id AS session FROM payments WHERE payment_id = ${pay.paymentId}`;
     expect(await getOrderPaymentStatus(scope.memberId, cycleId, session)).toEqual({ status: "succeeded" });
     expect(await getOrderPaymentStatus(scope.memberId, cycleId, undefined)).toBeNull();
     expect(await getOrderPaymentStatus(scope.memberId, scope.id("other"), session)).toBeNull();

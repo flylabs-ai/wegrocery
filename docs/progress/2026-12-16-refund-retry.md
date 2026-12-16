@@ -20,7 +20,9 @@ ffcb136 — Restricted third-party notices to in-app delivery, checked remaining
 57559a8 — Addressed review 855bc99. We serialized retry with settlement, separated excess accounting, updated the receipt, retry feedback and payment documentation. Added settlement and pending acceptance regressions.
 
 ## Tests
-Checkout return follow-up (e9addee): local `git diff --check`, `npx tsc --noEmit`, `npm run lint` and `npx vitest run --maxWorkers=3` passed (2,044 unit tests). Neon CI covers the late refund, the accepted excess amount, an unrelated partial settlement and session ownership. In sandbox step 1, check that the green order notice confirms payment and mentions €10 without saying the entire payment is being returned.
+Checkout return follow-up (e9addee): the first Neon run exposed an incorrect session ID in the settlement test. The regression now reads the Checkout session stored by the fixture. The production query is unchanged.
+
+Local checks: `git diff --check`, `npx tsc --noEmit`, `npm run lint` and `npx vitest run --maxWorkers=3` passed (2,044 unit tests). Neon CI covers the late refund, the accepted excess amount, an unrelated partial settlement and session ownership. In sandbox step 1, check that the green order notice confirms payment and mentions €10 without saying the entire payment is being returned.
 
 On 57559a8, `npx tsc --noEmit`, `npm run lint`, `git diff --check` and `npx vitest run --maxWorkers=3` passed (217 files, 2,044 tests). [PR checks](https://github.com/flylabs-ai/wegrocery/pull/566/checks) run the Neon regressions for a stale retry after settlement, separate settlement numbering and a pending refund receipt. Federico runs Checkout manually.
 
