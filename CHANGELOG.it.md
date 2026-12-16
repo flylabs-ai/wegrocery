@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Risolto
+
+- Con il telefono in orizzontale, la schermata di caricamento, la navigazione e i comandi di Ordine lasciano spazio alla fotocamera e alla barra di sistema.
+
 ## [1.64.0] - 14 dicembre 2026
 
 *Ordini, consegne e ritiri hanno passaggi distinti.*

@@ -58,6 +58,23 @@ test("H0 from an empty cluster", { timeout: 240_000 }, async t => {
       });
       assert.equal((await request("/api/me?section=cassa")).status, id === "admin" ? 200 : 403);
       assert.equal((await request("/api/me?section=ciclo")).status, access ? 200 : 403);
+      if (id === "manager") {
+        for (const section of ["soci", "catalogo"]) assert.equal((await request("/api/me?section=" + section)).status, 200);
+        for (const section of ["statistiche", "impostazioni"]) assert.equal((await request("/api/me?section=" + section)).status, 403);
+      }
+      if (id === "owner" || id === "family") {
+        const other = id === "owner" ? "family" : "owner";
+        await sql`DELETE FROM notifications WHERE notification_id IN ('owner','family')`;
+        for (const person of [id, other]) await sql`INSERT INTO notifications
+          (notification_id, member_id, type, title, body, created_at)
+          VALUES (${person}, ${person}, 'test', 'Test', 'Synthetic', NOW())`;
+        const inbox = async mark => (await request("/api/me", { mark })).data;
+        assert.deepEqual(await inbox(null), { ids: [id], unread: 1 });
+        assert.deepEqual(await inbox(other), { ids: [id], unread: 1 });
+        assert.deepEqual(await inbox(id), { ids: [id], unread: 0 });
+        assert.deepEqual(await sql`SELECT notification_id FROM notifications WHERE read_at IS NULL AND notification_id IN ('owner','family')`,
+          [{ notification_id: other }]);
+      }
       await page.context().clearCookies();
       await request(verify);
       assert.equal((await request("/api/me")).status, 401);

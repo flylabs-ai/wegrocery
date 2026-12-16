@@ -14,7 +14,7 @@
     "test": "vitest run",
     "test:int": "vitest run -c vitest.int.config.ts",
     "doctor": "node --env-file-if-exists=.env.local node_modules/tsx/dist/cli.mjs scripts/doctor.mts",
-    "test:h0": "node --test test/h0/acceptance.mjs"
+    "test:h0": "node --test test/h0/acceptance.mjs && tsx test/h0/insets.tsx && node test/h0/navigation.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
