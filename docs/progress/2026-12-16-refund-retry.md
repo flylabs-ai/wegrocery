@@ -1,10 +1,12 @@
 ## Status
-ready for review
+in progress
 
 ## Plan
 Route failures by active admin membership. Retry rejected requests in Cassa with Stripe reconciliation and an audited attempt key. Cap order balance collection at outstanding debt and refund excess on both paths. Combine the open order receipt and refund notice. Cover money invariants, integration tests, translations and release notes.
 
 ## Done
+Follow-up after sandbox review: the Checkout return notice distinguishes a late payment, an accepted excess refund and other refunds. No payment or ledger writes changed.
+
 69fe23b — Approved scope including open orders. Use `settlement` for open excess with a deterministic `excess_` refund ID.
 
 a35280e — Implemented recipient selection, guarded retry and Stripe reconciliation.

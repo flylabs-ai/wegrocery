@@ -265,6 +265,7 @@ export const es: Strings = {
       confirmed: "Pedido confirmado.",
       verifying: "Pago en verificación: en un momento tu pedido aparecerá como confirmado.",
       paid: "Pago recibido: tu pedido está confirmado.",
+      paidWithExcess: (amount: string) => `Pedido pagado. Te devolvemos ${amount} del saldo que ya habías pagado.`,
       lateRefunded: "El pago llegó cuando el pedido ya no podía aceptarlo: te lo devolvemos íntegro a la tarjeta.",
       payCancelled: "Pago cancelado: no se te ha cobrado nada y tu pedido no ha cambiado.",
       supplement: (cycle: string) => `Suplemento del pedido: ${cycle}`,

@@ -265,6 +265,7 @@ export const fr: Strings = {
       confirmed: "Commande confirmée.",
       verifying: "Paiement en cours de vérification : votre commande apparaîtra comme confirmée dans un instant.",
       paid: "Paiement reçu : votre commande est confirmée.",
+      paidWithExcess: (amount: string) => `Commande payée. Nous vous remboursons ${amount} de solde déjà payé.`,
       lateRefunded: "Le paiement est arrivé quand la commande ne pouvait plus l'accepter : nous vous le remboursons intégralement sur votre carte.",
       payCancelled: "Paiement annulé : vous n'avez pas été débité et votre commande n'a pas changé.",
       supplement: (cycle: string) => `Complément de commande : ${cycle}`,

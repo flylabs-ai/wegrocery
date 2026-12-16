@@ -12,12 +12,13 @@ import {
   getMemberOrderLines,
   getOpenCycles,
   getOrderDraft,
+  getOrderPaymentStatus,
 } from "@/lib/db/queries";
 import { saveOrder } from "@/lib/actions/order";
 import { cancelOrder, startOrderPayment } from "@/lib/actions/order-payment";
 import { PendingRefresh } from "@/components/ricarica/pending-refresh";
 import { getDb } from "@/lib/db/client";
-import { getOrderPaymentStatus } from "@/lib/db/queries";
+import { formatMoney } from "@/lib/i18n/format";
 import { getWalletBalance, getWalletOffset } from "@/lib/payments/balance-due";
 import { getAwaitingOrderPayment } from "@/lib/payments/delayed-store";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
@@ -115,15 +116,17 @@ export default async function OrdinePage({
       ? null
       : esito === "annullato"
         ? { tone: "info" as const, text: t.order.pay.payCancelled, pending: false }
-        : payment === "pending"
+        : payment?.status === "pending"
           ? { tone: "info" as const, text: t.order.pay.verifying, pending: true }
-          : payment === "succeeded"
+          : payment?.status === "succeeded"
             ? { tone: "ok" as const, text: t.order.pay.paid, pending: false }
-            : payment === "refunded"
-              ? { tone: "info" as const, text: t.order.pay.lateRefunded, pending: false }
-            : payment === "failed"
-              ? { tone: "error" as const, text: t.topup.resultFailed, pending: false }
-              : null;
+            : payment?.status === "paidWithExcess"
+              ? { tone: "ok" as const, text: t.order.pay.paidWithExcess(formatMoney(payment.excessCents / 100)), pending: false }
+              : payment?.status === "refunded"
+                ? { tone: "info" as const, text: t.order.pay.lateRefunded, pending: false }
+                : payment?.status === "failed"
+                  ? { tone: "error" as const, text: t.topup.resultFailed, pending: false }
+                  : null;
 
   return (
     // Wide: from lg the form puts the cart beside the catalogue.

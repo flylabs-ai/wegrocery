@@ -225,6 +225,10 @@ export async function getOpenCycles(includeExpired = false) {
   }));
 }
 
+export type OrderPaymentStatus =
+  | { status: "pending" | "succeeded" | "refunded" | "failed" }
+  | { status: "paidWithExcess"; excessCents: number };
+
 // Where the member's order payment for a cycle stands, for the notice on the
 // way back from Stripe: the payment of `sessionId` when given, else nothing.
 // "failed" covers an expired session too; "refunded" a payment the app gave
@@ -233,25 +237,26 @@ export async function getOrderPaymentStatus(
   memberId: string,
   cycleId: string,
   sessionId: string | undefined,
-): Promise<"pending" | "succeeded" | "refunded" | "failed" | null> {
+): Promise<OrderPaymentStatus | null> {
   if (!sessionId) return null;
-  const db = getDb();
-  const [row] = await db
-    .select({ status: payments.status })
-    .from(payments)
-    .where(
-      and(
-        eq(payments.checkoutSessionId, sessionId),
-        eq(payments.memberId, memberId),
-        eq(payments.cycleId, cycleId),
-      ),
-    )
-    .limit(1);
+  // Read the payment and its automatic refunds in one snapshot. Dashboard
+  // refunds and settlement adjustments do not change the Checkout outcome.
+  const { rows: [row] } = await getDb().execute<{ status: string; late: boolean; excess_cents: number | null }>(sql`
+    SELECT p.status, late.refund_id IS NOT NULL AS late, excess.amount_cents AS excess_cents
+    FROM payments p
+    LEFT JOIN refunds late ON late.payment_id = p.payment_id AND late.refund_id = 'late_' || p.payment_id
+    LEFT JOIN refunds excess ON excess.payment_id = p.payment_id AND excess.refund_id = 'excess_' || p.payment_id
+      AND excess.status IN ('pending', 'succeeded')
+    WHERE p.checkout_session_id = ${sessionId} AND p.member_id = ${memberId}
+      AND p.cycle_id = ${cycleId} AND p.kind = 'order'
+    LIMIT 1
+  `);
   if (!row) return null;
-  if (row.status === "pending") return "pending";
-  if (row.status === "failed" || row.status === "expired") return "failed";
-  // Refunded right away: it arrived after the close or a product left the cycle.
-  return row.status === "succeeded" ? "succeeded" : "refunded";
+  if (row.status === "pending") return { status: "pending" };
+  if (row.status === "failed" || row.status === "expired") return { status: "failed" };
+  if (row.late) return { status: "refunded" };
+  if (row.excess_cents !== null) return { status: "paidWithExcess", excessCents: row.excess_cents };
+  return { status: "succeeded" };
 }
 
 // Refunds the app asked for that Stripe has not answered (refunds.status =

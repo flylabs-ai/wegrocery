@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { getOrderPaymentStatus } from "@/lib/db/queries";
 import { getDb } from "@/lib/db/client";
 import { getSettlementStatus, settleCycle } from "./settlement-store";
 import { describeDb, makeScope } from "@/test/int/fixtures";
@@ -185,6 +186,19 @@ describeDb("refunds requested by the app", () => {
     );
     expect(await getSettlementStatus(getDb(), cycleId)).toBe("settled");
     expect(await sql`SELECT status FROM refunds WHERE refund_id=${id}`).toEqual([{ status: "requested" }]);
+  });
+
+  it("keeps a partially refunded order confirmed after a settlement", async () => {
+    const pay = await scope.createPaidOrderPayment("notice", cycleId, 2500);
+    const id = `settle_${pay.paymentId}_1`;
+    await scope.createRequestedRefund(id, pay.paymentId, cycleId, 300, "settlement");
+    expect(await sendRequestedRefund(id, acceptingStripe().api)).toBe("sent");
+    expect((await state(pay.paymentId)).payment).toBe("partially_refunded 300");
+    const session = `cs_${pay.paymentId}`;
+    expect(await getOrderPaymentStatus(scope.memberId, cycleId, session)).toEqual({ status: "succeeded" });
+    expect(await getOrderPaymentStatus(scope.memberId, cycleId, undefined)).toBeNull();
+    expect(await getOrderPaymentStatus(scope.memberId, scope.id("other"), session)).toBeNull();
+    expect(await getOrderPaymentStatus(scope.id("other"), cycleId, session)).toBeNull();
   });
 
   it("looks a refund up on Stripe before asking again after its idempotency key expired", async () => {
