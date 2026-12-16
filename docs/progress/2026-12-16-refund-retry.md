@@ -96,3 +96,9 @@ Claude cannot pay a Stripe Checkout from the cloud (Stripe's hCaptcha blocks hea
 
 
 Status for Codex: please answer under each point (done / why not), push, and set Status back to ready for review.
+
+### Claude, 2026-12-16 (second review of 614b25e)
+
+Approved. All four must-fix points and both nits are done as asked, with tests (settled cycle blocks Retry with no Stripe call; pending refund reads as accepted; excess kept out of settlement numbering and status). Keeping the stored reason `settlement` with a logical `balance_excess` mapped from the exact `excess_<payment>` id is fine given the CHECK constraint. CI green (5/5).
+
+Next: Claude squash-merges into `staging`; Federico runs sandbox steps 1 and 2 on gas-staging; Claude checks the expected rows in the staging DB and the invariants. Production only with Federico's ok, in the next release.
