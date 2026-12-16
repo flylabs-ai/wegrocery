@@ -1,11 +1,11 @@
 ## Status
-in progress
+ready for review
 
 ## Plan
 Route failures by active admin membership. Retry rejected requests in Cassa with Stripe reconciliation and an audited attempt key. Cap order balance collection at outstanding debt and refund excess on both paths. Combine the open order receipt and refund notice. Cover money invariants, integration tests, translations and release notes.
 
 ## Done
-69fe23b — Approved scope including open orders. Use settlement for open excess with a deterministic excess_ refund ID.
+69fe23b — Approved scope including open orders. Use `settlement` for open excess with a deterministic `excess_` refund ID.
 
 a35280e — Implemented recipient selection, guarded retry and Stripe reconciliation.
 
@@ -13,7 +13,7 @@ Added Cassa UI, four locales, recipient and concurrent retry tests.
 
 9d76b33 — Capped both order paths, tested the invariant and added sandbox steps.
 
-Restricted third-party notices to in-app delivery, checked remaining refundable funds and added timeout coverage.
+ffcb136 — Restricted third-party notices to in-app delivery, checked remaining refundable funds and added timeout coverage.
 
 ## Tests
 On 9d76b33, `npx tsc --noEmit`, `npm run lint` and `npx vitest run` passed (2,044 unit tests). [PR #566](https://github.com/flylabs-ai/wegrocery/pull/566) checks run on each push. After the retry hardening, typecheck and lint passed. The admin guide import walk timed out once locally. `npx vitest run --maxWorkers=3` passed all 2,044 tests with the original timeout.
