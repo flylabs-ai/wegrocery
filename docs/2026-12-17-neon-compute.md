@@ -19,3 +19,11 @@ Estimate savings as displaced isolated windows times five minutes times minimum 
 Every week fetch hourly compute_unit_seconds for all branches in UTC, including temporary branches. Archive totals before the 168 hour horizon, backfill gaps with daily data and reconcile with project totals. Divide seconds by 3600. Exclude incomplete days and flag missing buckets. Pair successful start and suspend operations per endpoint, clip to day boundaries and compare with aggregate runtime logs within a few seconds. Separate overlapping traffic from avoidable idle tails. Compare CU-hours with active hours times minimum CU to detect scaling.
 
 After four complete representative weeks including order peaks, require a mean below 3 CU-hours per day, aim below 2. Require the projected 31 days plus a 10% buffer to fit 100 CU-hours, check storage and recovery limits and seek owner approval before any plan change. Recheck weekly after a downgrade using operation durations and quota counters if consumption metrics become unavailable.
+
+## Release check
+
+Run `node --test scripts/compute-budget.mjs` after npm ci. The compute-budget PR job compares Vercel and Actions schedules with the reviewed list, flags common polling patterns and checks foreground and payment refresh limits. A change requires reviewing the schedule or polling exception in the same PR. Include daily calls, estimated isolated wake minutes, CU-hours at minimum and peak capacity, a delivery test and a rollback. A minute probe can keep a 0.25 CU endpoint awake for 6 CU-hours per day.
+
+Require the GitHub Actions check named `compute-budget` on staging and main. Refresh older branches if the check is missing. This static check cannot predict query costs, external monitors or real traffic. It can flag harmless timer changes. Review those explicitly.
+
+Every six hours compare completed windows with the previous week. Investigate above 1 CU-hour per six hours, 3 per rolling day, a doubling with at least 0.5 CU-hours extra, three hours continuously active or a forecast above 90 CU-hours per month. Check ingestion lag before treating gaps as zero. Correlate with deploy time, retry backlog and wake sources before recommending a rollback.

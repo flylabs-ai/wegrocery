@@ -114,6 +114,8 @@ Never read `.env*` files other than `.env.example` (Playbook 8.3).
 
 ## Development Commands
 
+Before changing schedules or polling, run `node --test scripts/compute-budget.mjs` and document the expected daily compute impact and rollback per [the release check](docs/2026-12-17-neon-compute.md#release-check).
+
 All commands from repo root:
 
 ```bash
