@@ -4,6 +4,10 @@ The living snapshot of what is released, what waits on `staging` and what is pla
 
 Last updated: 2026-12-16 (version 1.64.0).
 
+Kit 0.35 and Guardia 1.0 on staging. Run `node --test .github/kit/test-check.mjs` and `node .github/kit/check.mjs` from the repository root. Enabled rules fail CI, including missing policy and integrity failures. The existing design guard remains mandatory. For a reproduced false positive only, change that ID to `warn` in `kit-ci.json` in a reviewed PR with evidence, then observe three relevant PRs before restoring `error`.
+
+Verify the six inputs against a reviewed local Kit commit with `node .github/kit/provenance.mjs "$KIT_DIR" "$KIT_SHA"` (full SHA). For updates use a dedicated PR, align only reviewed files, run with `--print` to a temporary file, inspect and replace the lock, verify again and test both apps. Revert the whole update to roll back.
+
 On staging: [refund retries and order balance reconciliation](progress/2026-12-16-refund-retry.md). Follow-up in review: show the excess amount on return from Checkout. No migration or historical adjustment.
 
 ## Versions and migrations
@@ -15,7 +19,7 @@ On staging: [refund retries and order balance reconciliation](progress/2026-12-1
 | Example brand installation | 1.64.0 | up to `0061` (migrates on build) |
 | Staging (`staging`) | 1.64.0 | up to `0061` |
 
-FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.json`): modules auth, changelog 2.2, console, email 2.2, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell 1.2, sicurezza, tema, ui 1.1.2 and web-push adopted. `guardia` remains deferred: it is outside W7, and the existing monitoring workflows stay as configured.
+FlyLabs Kit 0.35 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
 ## Local acceptance checks (H0-W)
 
@@ -130,3 +134,5 @@ Still to do before a group turns on limited quantities with card payments: a Str
 ## Where the rest of the context lives
 
 The repository is public, so specs with group details, business plans and the maintainer's to-do list are kept outside it, in the maintainer's private notes (see "Context outside the repository" in `AGENTS.md`). An agent without access to them works from this file, `AGENTS.md` and the dated plans in `docs/`, and asks the maintainer for anything else.
+
+Kit compatibility tests cover payment retries with a simulated store, push permissions, theme cookies and health recovery. No runtime changes.

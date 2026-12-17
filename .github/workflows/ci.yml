@@ -41,8 +41,20 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Kit and Guardia (enforced)
+        id: kit
+        run: |
+          status=0
+          node --test .github/kit/test-check.mjs
+          node .github/kit/check.mjs || status=$?
+          if [ "$status" = 2 ]; then
+            echo "::warning::Incomplete Kit check under a warning policy. Review the exception."
+          else
+            exit "$status"
+          fi
+
       - name: Unit tests
-        run: npx vitest run
+        run: npx vitest run --exclude 'lib/guardia/**'
 
       # The browser is cached per Playwright version: on a hit only the system
       # libraries are installed (Actions minutes, 2026-12-05).

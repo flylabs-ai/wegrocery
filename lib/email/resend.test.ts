@@ -79,6 +79,51 @@ describe("sendMail outbound policy wiring", () => {
     expect(keys[2]).not.toBe(keys[0]);
   });
 
+  it("preserves an event key across minutes but rotates a fallback key", async () => {
+    process.env.VERCEL_ENV = "preview";
+    process.env.EMAIL_REDIRECT_TO = "qa@example.invalid";
+    const event = { ...mail, idempotencyKey: "event-1" };
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-01-01T10:00:00Z"));
+      await sendMail(event);
+      await sendMail(mail);
+      vi.advanceTimersByTime(61_000);
+      await sendMail(event);
+      await sendMail(mail);
+      await sendMail({ ...event, idempotencyKey: "event-2" });
+      const keys = send.mock.calls.map(c => ((c as unknown[])[1] as { idempotencyKey: string }).idempotencyKey);
+      expect(keys).toEqual(["event-1", expect.any(String), "event-1", expect.any(String), "event-2"]);
+      expect(keys[1]).not.toBe(keys[3]);
+      for (const call of send.mock.calls) {
+        const payload = (call as unknown[])[0];
+        expect(payload).toMatchObject({ to: ["qa@example.invalid"] });
+        expect(payload).not.toHaveProperty("cc");
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps synthetic login details out of transport logs on preview and refusal", async () => {
+    const logs = (["log", "info", "warn", "error", "debug"] as const).map(
+      method => vi.spyOn(console, method).mockImplementation(() => undefined),
+    );
+    try {
+      const message = { to: "person@example.invalid", subject: "Login", text: "123456 https://example.invalid/login" };
+      process.env.VERCEL_ENV = "preview";
+      process.env.EMAIL_REDIRECT_TO = "qa@example.invalid";
+      send.mockResolvedValueOnce({ data: { id: "preview" }, error: null });
+      expect(await sendMail(message)).toMatchObject({ ok: true });
+      delete process.env.EMAIL_REDIRECT_TO;
+      expect(await sendMail(message)).toHaveProperty("error");
+      expect(send).toHaveBeenCalledTimes(1);
+      for (const log of logs) expect(log).not.toHaveBeenCalled();
+    } finally {
+      for (const log of logs) log.mockRestore();
+    }
+  });
+
   it("uses the caller's key and forwards the headers", async () => {
     process.env.VERCEL_ENV = "production";
     await sendMail({ ...mail, idempotencyKey: "notification-1", headers: { "List-Unsubscribe": "<https://a>" } });
