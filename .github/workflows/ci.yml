@@ -41,14 +41,14 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Kit and Guardia (observation)
+      - name: Kit and Guardia (enforced)
         id: kit
         run: |
           status=0
-          node --test .github/kit/test-check.mjs || status=2
-          node .github/kit/check.mjs --observe || status=$?
+          node --test .github/kit/test-check.mjs
+          node .github/kit/check.mjs || status=$?
           if [ "$status" = 2 ]; then
-            echo "::warning::Incomplete Kit check. Exclude this PR from promotion evidence."
+            echo "::warning::Incomplete Kit check under a warning policy. Review the exception."
           else
             exit "$status"
           fi
