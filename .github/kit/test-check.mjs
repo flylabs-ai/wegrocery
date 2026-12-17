@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { inspect, checkTests, verifyCopy } from "./check.mjs";
-import { realpathSync, cpSync, mkdtempSync, rmSync, appendFileSync } from "node:fs";
+import { assessment, run, validatePolicy, inspect, checkTests, verifyCopy } from "./check.mjs";
+import { readFileSync, writeFileSync, realpathSync, cpSync, mkdtempSync, rmSync, appendFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -49,4 +49,38 @@ test("a missing, skipped or failed test cannot satisfy evidence", () => {
 test("a newer catalog alone is informational", () => {
   assert.deepEqual(errors([], {}, { items: [{ kind: "kit", to: "0.36" }] }), []);
   assert.equal(errors([], {}, { items: [{ kind: "module", name: "ui" }] })[0][0], "drift");
+});
+
+const configured = JSON.parse(readFileSync(join(import.meta.dirname, "../../kit-ci.json"), "utf8"));
+
+test("missing and invalid policies exclude observations and fail enforcement", t => {
+  const dir = mkdtempSync(join(tmpdir(), "kit-policy-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const content of [undefined, "{", "null", "{}"]) {
+    if (content !== undefined) writeFileSync(join(dir, "kit-ci.json"), content);
+    assert.equal(run(dir, true, () => {}), 2);
+    assert.equal(run(dir, false, () => {}), 1);
+  }
+  validatePolicy(configured);
+  for (const patch of [{ rules: {} }, { deferred: [""] }, { templates: null },
+    { rules: { ...configured.rules, evidence: "off" } }, { rules: { ...configured.rules, typo: "warn" } }])
+    assert.throws(() => validatePolicy({ ...configured, ...patch }), /Invalid kit-ci/);
+});
+
+test("each rule can be promoted and rolled back without disabling other failures", () => {
+  for (const id of Object.keys(configured.rules)) {
+    const rules = { ...configured.rules, [id]: "error" };
+    const blocking = assessment({ ...configured, rules }, () => {});
+    blocking.issue(id, "synthetic regression");
+    assert.equal(blocking.finish(), 1, id);
+
+    rules[id] = "warn";
+    const other = id === "drift" ? "tests" : "drift";
+    rules[other] = "error";
+    const restored = assessment({ ...configured, rules }, () => {});
+    restored.issue(id, "one exception");
+    assert.equal(restored.finish(), ["integrity", "execution"].includes(id) ? 2 : 0, id);
+    restored.issue(other, "unrelated regression");
+    assert.equal(restored.finish(), 1, id);
+  }
 });
