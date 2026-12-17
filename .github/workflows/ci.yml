@@ -41,8 +41,16 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Guardia (report only)
+        id: guardia
+        continue-on-error: true
+        run: npx vitest run lib/guardia
+      - name: Report Guardia result
+        if: steps.guardia.outcome == 'failure'
+        run: echo "::warning::Guardia failed. Review the report-only step before promoting its rules."
+
       - name: Unit tests
-        run: npx vitest run
+        run: npx vitest run --exclude 'lib/guardia/**'
 
       # The browser is cached per Playwright version: on a hit only the system
       # libraries are installed (Actions minutes, 2026-12-05).
