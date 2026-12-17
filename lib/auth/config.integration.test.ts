@@ -216,6 +216,16 @@ describeDb("sign-in with an email link", () => {
     expect((await signInWithCode(memberEmail, code!)).status).toBe(400);
   });
 
+  it("accepts only one of two simultaneous confirmations of the same code", async () => {
+    const { code } = await requestLink(memberEmail);
+    expect(code).toBeTruthy();
+    const confirm = () => signInWithCode(memberEmail, code!);
+    const results = await Promise.all([confirm(), confirm()]);
+    expect(results.map(r => r.status).sort()).toEqual([200, 400]);
+    const sessions = await Promise.all(results.map(r => sessionEmail(cookieOf(r))));
+    expect(sessions.filter(Boolean)).toEqual([memberEmail]);
+  });
+
   it("accepts the code of an alias, typed in any case", async () => {
     const { code } = await requestLink(aliasEmail);
     const res = await signInWithCode(aliasEmail.toUpperCase(), code!);
