@@ -134,3 +134,5 @@ Still to do before a group turns on limited quantities with card payments: a Str
 ## Where the rest of the context lives
 
 The repository is public, so specs with group details, business plans and the maintainer's to-do list are kept outside it, in the maintainer's private notes (see "Context outside the repository" in `AGENTS.md`). An agent without access to them works from this file, `AGENTS.md` and the dated plans in `docs/`, and asks the maintainer for anything else.
+
+Kit compatibility tests cover payment retries with a simulated store, push permissions, theme cookies and health recovery. No runtime changes.
