@@ -120,11 +120,22 @@ function compare(root, dir) {
   }
 }
 
-export function run(root) {
-  const policy = json(join(root, "kit-ci.json"));
-  if (!record(policy.rules) || checks.some(key => !Object.hasOwn(policy.rules, key)) ||
+export function validatePolicy(policy) {
+  const validList = items => Array.isArray(items) && items.every(reason) &&
+    new Set(items).size === items.length;
+  if (!record(policy) || !record(policy.rules) ||
+      !["saas", "white-label"].includes(policy.profile) ||
+      !["svg", "inline"].includes(policy.signature) ||
+      !validList(policy.deferred) || !validList(policy.templates) ||
+      checks.some(key => !Object.hasOwn(policy.rules, key)) ||
+      Object.keys(policy.rules).some(key => !checks.includes(key) && !/^guardia\.[a-z-]+$/.test(key)) ||
       Object.values(policy.rules).some(level => !["warn", "error"].includes(level)))
-    throw Error("Invalid kit-ci.json severity");
+    throw Error("Invalid kit-ci.json");
+}
+
+// Exit 2 identifies incomplete observations, which never count towards promotion.
+export function assessment(policy, log = console.log) {
+  validatePolicy(policy);
   let failures = 0, warnings = 0, incomplete = false;
   function issue(id, message) {
     if (id === "integrity" || id === "execution") incomplete = true;
@@ -132,8 +143,27 @@ export function run(root) {
     if (level === "error") failures++;
     else warnings++;
     const safe = String(message).replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
-    console.log("::" + (level === "error" ? "error" : "warning") + "::" + id + " " + safe);
+    log("::" + (level === "error" ? "error" : "warning") + "::" + id + " " + safe);
   }
+  function finish() {
+    log("Kit CI: " + failures + " errors, " + warnings + " warnings");
+    if (failures) return 1;
+    return incomplete ? 2 : 0;
+  }
+  return { issue, finish };
+}
+
+export function run(root, observe = false, log = console.log) {
+  let policy, assessmentResult;
+  try {
+    policy = json(join(root, "kit-ci.json"));
+    assessmentResult = assessment(policy, log);
+  } catch {
+    // Without a readable policy only the workflow knows the rollout stage.
+    log((observe ? "::warning::" : "::error::") + "Missing or invalid kit-ci.json");
+    return observe ? 2 : 1;
+  }
+  const { issue, finish } = assessmentResult;
   const dir = join(root, ".github/kit");
   const app = existsSync(join(root, "web/guardia.config.ts")) ? join(root, "web") : root;
   let tests = new Set();
@@ -155,10 +185,8 @@ export function run(root) {
   } catch (error) {
     issue("execution", error.message);
   }
-  console.log("Kit CI: " + failures + " errors, " + warnings + " warnings");
-  if (failures) return 1;
-  return incomplete ? 2 : 0;
+  return finish();
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  process.exitCode = run(realpathSync(resolve(import.meta.dirname, "../..")));
+  process.exitCode = run(realpathSync(resolve(import.meta.dirname, "../..")), process.argv.includes("--observe"));

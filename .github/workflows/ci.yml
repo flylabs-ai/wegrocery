@@ -46,7 +46,7 @@ jobs:
         run: |
           status=0
           node --test .github/kit/test-check.mjs || status=2
-          node .github/kit/check.mjs || status=$?
+          node .github/kit/check.mjs --observe || status=$?
           if [ "$status" = 2 ]; then
             echo "::warning::Incomplete Kit check. Exclude this PR from promotion evidence."
           else
