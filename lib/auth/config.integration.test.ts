@@ -124,6 +124,24 @@ describeDb("sign-in with an email link", () => {
     expect(cookieOf(again)).not.toContain("session_token=");
   });
 
+  it("keeps the same 30-day session across ordinary requests before renewal", async () => {
+    const start = Date.now();
+    const { url } = await requestLink(memberEmail);
+    const cookie = cookieOf(await verify(url!));
+    const end = Date.now();
+    const read = () => auth.api.getSession({ headers: new Headers({ cookie }) });
+    const first = await read();
+    const next = await read();
+    if (!first || !next) throw new Error("Missing session after sign-in");
+    expect(first.user.email).toBe(memberEmail);
+    expect(next.user.id).toBe(first.user.id);
+    expect(next.session.id).toBe(first.session.id);
+    expect(next.session.expiresAt).toEqual(first.session.expiresAt);
+    const lifetime = 30 * 24 * 60 * 60 * 1000;
+    expect(first.session.expiresAt.getTime()).toBeGreaterThanOrEqual(start + lifetime - 1000);
+    expect(first.session.expiresAt.getTime()).toBeLessThanOrEqual(end + lifetime + 1000);
+  });
+
   it("lets a member in with their alias address", async () => {
     const { kind, url } = await requestLink(aliasEmail);
     expect(kind).toBe("login");
