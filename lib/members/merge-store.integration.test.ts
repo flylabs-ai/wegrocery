@@ -1,3 +1,4 @@
+import { ActionError } from "@/lib/action-error";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { getDb } from "@/lib/db/client";
 import { INVARIANT_CHECKS } from "@/lib/invariants";
@@ -122,6 +123,47 @@ describeDb("member merge", () => {
     const found = await invariantBreaks();
     expect(found).toContain(`member_merge_pairs:${scope.id("mm_out")}`);
     expect(found).toContain(`merged_member_empty:${b}`);
+  });
+
+  it("applies a family invitation only once across concurrent confirmations", async () => {
+    const account = await scope.createExtraMember("family_owner");
+    const person = await scope.createExtraMember("family_person");
+    const inviteId = scope.id("family_parallel");
+    await sql`INSERT INTO family_invites (invite_id, account_id, member_id, invited_by, created_at, expires_at)
+      VALUES (${inviteId}, ${account}, ${person}, 'int-test@example.invalid', now(), now() + interval '7 days')`;
+    const accept = () => mergeMembers(db(), {
+      survivorId: account, absorbedId: person, actingMemberId: person,
+      adminEmail: "int-test@example.invalid", mode: "link", inviteId,
+    });
+    const outcomes = await Promise.allSettled([accept(), accept()]);
+    for (const outcome of outcomes) {
+      if (outcome.status === "rejected") expect(outcome.reason).toBeInstanceOf(ActionError);
+    }
+    expect(outcomes.filter(o => o.status === "fulfilled" && o.value.decision.ok)).toHaveLength(1);
+    const [row] = await sql`SELECT i.status, m.household_of FROM family_invites i
+      JOIN members m ON m.member_id = i.member_id WHERE i.invite_id = ${inviteId}`;
+    expect(row).toMatchObject({ status: "accepted", household_of: account });
+    const audit = await sql`SELECT audit_id FROM audit_log WHERE entity_id = ${account} AND action = 'join_family'`;
+    expect(audit).toHaveLength(1);
+  });
+
+  it.each(["expired", "cancelled", "other"])("rolls back a family link for an %s invitation", async (state) => {
+    const account = await scope.createExtraMember("owner_" + state);
+    const person = await scope.createExtraMember("person_" + state);
+    const recipient = state === "other" ? await scope.createExtraMember("recipient") : person;
+    const inviteId = scope.id("invite_" + state);
+    const status = state === "cancelled" ? "cancelled" : "pending";
+    await sql`INSERT INTO family_invites (invite_id, account_id, member_id, invited_by, status, created_at, expires_at)
+      VALUES (${inviteId}, ${account}, ${recipient}, 'int-test@example.invalid', ${status}, now() - interval '2 days',
+        now() + ${state === "expired" ? -1 : 1} * interval '1 day')`;
+    await expect(mergeMembers(db(), {
+      survivorId: account, absorbedId: person, actingMemberId: person,
+      adminEmail: "int-test@example.invalid", mode: "link", inviteId,
+    })).rejects.toBeInstanceOf(ActionError);
+    const [row] = await sql`SELECT household_of FROM members WHERE member_id = ${person}`;
+    expect(row.household_of).toBeNull();
+    const [invite] = await sql`SELECT status FROM family_invites WHERE invite_id = ${inviteId}`;
+    expect(invite.status).toBe(status);
   });
 
   it("links a person to a family on an accepted invitation: balance and open orders move, the person stays", async () => {

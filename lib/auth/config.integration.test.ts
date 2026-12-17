@@ -182,6 +182,16 @@ describeDb("sign-in with an email link", () => {
     expect(outbox.at(-1)!.url).toContain("/login/conferma");
   });
 
+  it("keeps the generic response and sends no credentials for an ineligible admin invite", async () => {
+    const invite = (email: string) => auth.api.signInMagicLink({
+      body: { email, callbackURL: "/", metadata: { invite: true } },
+      headers: new Headers({ "x-vercel-forwarded-for": nextIp() }),
+    });
+    const admitted = await invite(memberEmail);
+    expect(await invite(strangerEmail)).toEqual(admitted);
+    expect(outbox.at(-1)).toMatchObject({ email: strangerEmail, kind: "notMember", url: null, code: null });
+  });
+
   it("decides and sends after the response, so a member's request takes as long as a stranger's", async () => {
     const tasks: (() => Promise<void>)[] = [];
     auth = build({ defer: (task) => void tasks.push(task) });
