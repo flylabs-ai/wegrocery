@@ -1,9 +1,10 @@
+import { buildLock } from "./provenance.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assessment, run, validatePolicy, inspect, checkTests, verifyCopy } from "./check.mjs";
-import { readFileSync, writeFileSync, realpathSync, cpSync, mkdtempSync, rmSync, appendFileSync } from "node:fs";
+import { files, source, assessment, run, validatePolicy, inspect, checkTests, verifyCopy } from "./check.mjs";
+import { mkdirSync, readFileSync, writeFileSync, realpathSync, mkdtempSync, rmSync, appendFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const policy = { profile: "saas", signature: "svg", templates: ["backup"], deferred: [] };
 const manifest = { profile: "saas", variants: { firma: "svg" }, templates: { backup: "backup.yml" } };
@@ -14,10 +15,23 @@ function errors(rows, changes = {}, report = {}) {
   return issues;
 }
 
+function fixture(t) {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "kit-copy-")));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dir = join(root, ".github/kit");
+  const original = (_, name) => Buffer.from("fixture " + name);
+  for (const name of files) {
+    const file = source(dir, name);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, original(null, name));
+  }
+  const lock = buildLock(dir, "a".repeat(40), original);
+  writeFileSync(join(dir, "lock.json"), JSON.stringify(lock));
+  return { dir, original, lock };
+}
+
 test("a stale vendor file is rejected before use", t => {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "kit-copy-")));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  cpSync(import.meta.dirname, dir, { recursive: true });
+  const { dir } = fixture(t);
   assert.match(verifyCopy(dir), /^[0-9a-f]{40}$/);
   appendFileSync(join(dir, "vendor/scripts/kit-check.mjs"), "// modified");
   assert.throws(() => verifyCopy(dir), /checksum mismatch/);
@@ -83,4 +97,12 @@ test("each rule can be promoted and rolled back without disabling other failures
     restored.issue(other, "unrelated regression");
     assert.equal(restored.finish(), 1, id);
   }
+});
+
+
+test("rebuild the lock from reviewed bytes only, without trusting changed files", t => {
+  const { dir, original, lock } = fixture(t);
+  assert.equal(Object.keys(lock.sha256).length, 6);
+  assert.throws(() => buildLock(dir, "main", original), /full Kit commit/);
+  assert.throws(() => buildLock(dir, lock.commit, () => Buffer.from("changed")), /align/);
 });

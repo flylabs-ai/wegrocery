@@ -6,6 +6,8 @@ Last updated: 2026-12-16 (version 1.64.0).
 
 Kit 0.35 on staging. Inline signature and local adaptations mapped. Guardia 1.0 on staging, report only. Run `node .github/kit/check.mjs` to check the pinned Kit, manifest and declared tests in observation mode. Run `npx vitest run lib/guardia` locally. The existing design guard remains mandatory. A policy that cannot be read excludes the run during observation and fails enforcement. Test the rollback of each rule with `node --test .github/kit/test-check.mjs`.
 
+Verify the six inputs against a reviewed local Kit commit with `node .github/kit/provenance.mjs "$KIT_DIR" "$KIT_SHA"` (full SHA). For updates use a dedicated PR, align only reviewed files, run with `--print` to a temporary file, inspect and replace the lock, verify again and test both apps. Revert the whole update to roll back.
+
 On staging: [refund retries and order balance reconciliation](progress/2026-12-16-refund-retry.md). Follow-up in review: show the excess amount on return from Checkout. No migration or historical adjustment.
 
 ## Versions and migrations
