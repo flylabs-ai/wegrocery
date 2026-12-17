@@ -173,6 +173,10 @@
     "web-push": {
       "version": "0.1",
       "path": "lib/web-push"
+    },
+    "guardia": {
+      "version": "1.0",
+      "path": "lib/guardia"
     }
   },
   "templates": {
@@ -209,7 +213,5 @@
     "tema/tokens.ts": "Keep the dark-mode FlyLabs signature color #a5a8f7, which the app checks in its token tests for white-label themes.",
     "pwa/sw-core.js": "Canonical module path points to the byte-identical core served from public/sw-core.js."
   },
-  "notAdopted": {
-    "guardia": "Outside W7. Keep the existing monitoring workflows as configured."
-  }
+  "notAdopted": {}
 }

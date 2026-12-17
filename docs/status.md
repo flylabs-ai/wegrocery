@@ -4,7 +4,7 @@ The living snapshot of what is released, what waits on `staging` and what is pla
 
 Last updated: 2026-12-16 (version 1.64.0).
 
-Kit 0.35 in review. The manifest maps the inline signature and local adaptations. Rendering tests cover both changelog views. Guardia remains deferred. No runtime change.
+Kit 0.35 on staging. Inline signature and local adaptations mapped. Guardia 1.0 in review, report only. Run `npx vitest run lib/guardia` locally. The existing design guard remains mandatory.
 
 On staging: [refund retries and order balance reconciliation](progress/2026-12-16-refund-retry.md). Follow-up in review: show the excess amount on return from Checkout. No migration or historical adjustment.
 
@@ -17,7 +17,7 @@ On staging: [refund retries and order balance reconciliation](progress/2026-12-1
 | Example brand installation | 1.64.0 | up to `0061` (migrates on build) |
 | Staging (`staging`) | 1.64.0 | up to `0061` |
 
-FlyLabs Kit 0.30 (Playbook 0.29, rule 9.7), profile `white-label` (`flylabs-kit.json`): modules auth, changelog 2.2, console, email 2.2, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell 1.2, sicurezza, tema, ui 1.1.2 and web-push adopted. `guardia` remains deferred: it is outside W7, and the existing monitoring workflows stay as configured.
+FlyLabs Kit 0.35 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
 ## Local acceptance checks (H0-W)
 
