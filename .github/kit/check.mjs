@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-const files = [
+export const files = [
   "kit.json", "scripts/kit-check.mjs", "scripts/kit-adoption.mjs", "scripts/kit-fingerprint.mjs",
   "skills/changelog-digest/SKILL.md", "skills/flylabs-playbook/SKILL.md",
 ];
@@ -16,8 +16,8 @@ const reason = value => typeof value === "string" && value.trim().length > 0;
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
 // Use the two skills already tracked in the app, without vendoring extra copies.
-function source(dir, name) {
-  return name.startsWith("skills/") ? resolve(import.meta.dirname, "../../.claude", name) : join(dir, "vendor", name);
+export function source(dir, name) {
+  return name.startsWith("skills/") ? resolve(dir, "../../.claude", name) : join(dir, "vendor", name);
 }
 
 export function verifyCopy(dir) {
