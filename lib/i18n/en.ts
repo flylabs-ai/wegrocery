@@ -633,7 +633,7 @@ export const en: Strings = {
       categories: {
         payments: {
           label: "Payments and balance",
-          hint: "Orders paid and charged, settlements to pay, top-ups, refunds, membership fee and treasurer entries. Order corrections and changes to weight or shipping stay in the app. You won’t get an email for each change.",
+          hint: "Orders paid and charged, settlements to pay, top-ups, refunds, membership fee and treasurer entries. Order corrections and changes to weight or shipping stay in the app. The closing email shows the final amounts.",
         },
         draft_reminder: {
           label: "Order to confirm",
@@ -2640,6 +2640,11 @@ export const en: Strings = {
     },
     /** Email-only labels: amounts summary and next steps (kit email 2.2). */
     mail: {
+      adjustments: "Weighing, adjustments and write-offs",
+      settled: "Accounts settled",
+      finalCost: (amount: string) => `Your final order cost is ${amount}.`,
+      pendingRefund: "Card refund in progress",
+      history: "You can check the transactions in your history.",
       whatYouPaid: "What you paid",
       whatYouWereCharged: "What you were charged",
       next: "What happens next",

@@ -11,7 +11,7 @@ import type { EmailSection } from "./email-sections";
 import { cycleIdFromHref } from "./cycle-ref";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { members, notifications } from "@/lib/db/schema";
+import { auditLog, members, notifications } from "@/lib/db/schema";
 import { getBrand } from "@/lib/brand/get-brand";
 import { notificationEmail } from "@/lib/email/templates";
 import { getAppBaseUrl } from "@/lib/email/base-url";
@@ -168,6 +168,8 @@ async function dispatchOne(
 
 type BodyItem = {
   directOnly?: boolean;
+  // Email-only settlement attempts are claimed after family expansion.
+  settlementMail?: { cycleId: string; dueCents: number };
   memberId: string;
   email?: string | null;
   title: string;
@@ -219,7 +221,7 @@ export async function prepareNotificationBatch(
   const prefsByMember = await getResolvedPreferences(db, items.map((i) => i.memberId));
 
   const appRows = items
-    .filter((i) => channelsForType(type, prefsByMember.get(i.memberId)!).app)
+    .filter((i) => !i.settlementMail && channelsForType(type, prefsByMember.get(i.memberId)!).app)
     .map((i) => ({
       notificationId: genNotificationId(),
       memberId: i.memberId,
@@ -239,9 +241,27 @@ export async function prepareNotificationBatch(
         await pushNotices(db, appRows.map((row) => ({ notificationId: row.notificationId, memberId: row.memberId, type })));
       }
 
+      const eligible = items.filter((i) => i.email && channelsForType(type, prefsByMember.get(i.memberId)!).email);
+      if (!eligible.length) return;
       const identity = await getBrand();
-      const emailItems = items
-        .filter((i) => i.email && channelsForType(type, prefsByMember.get(i.memberId)!).email)
+      const claims = eligible.flatMap((item) => {
+        if (!item.settlementMail) return [];
+        const { cycleId, dueCents } = item.settlementMail;
+        return [{
+          auditId: emailIdempotencyKey("settlement", cycleId, item.memberId, dueCents),
+          entityId: cycleId, entityType: "cycle", action: "settlement_email_attempt",
+          userEmail: "system:settlement", createdAt,
+        }];
+      });
+      // One attempt even if app notices are disabled or Resend's retry window has expired.
+      const claimed = claims.length
+        ? await db.insert(auditLog).values(claims).onConflictDoNothing().returning({ id: auditLog.auditId })
+        : [];
+      const ids = new Set(claimed.map((row) => row.id));
+      const emailItems = eligible
+        .filter((item) => !item.settlementMail || ids.delete(emailIdempotencyKey(
+          "settlement", item.settlementMail.cycleId, item.memberId, item.settlementMail.dueCents,
+        )))
         .map((i) => {
           const { subject, text, heading } = notificationEmail({ title: emailTitle(i.title, i.cycleTitle), body: i.emailBody ?? i.body, href: i.href, facts: i.facts, sections: i.sections }, identity);
           const headers = memberUnsubscribeHeaders(
@@ -252,7 +272,9 @@ export async function prepareNotificationBatch(
           return { to: i.email as string, subject, text, heading, ...(headers ? { headers } : {}) };
         });
       if (emailItems.length > 0) {
-        const result = await sendMailBatch(emailItems, undefined, emailIdempotencyKey("notifications", type, deliveryKey));
+        const result = await sendMailBatch(emailItems, undefined, claimed.length
+          ? emailIdempotencyKey("closing", ...claimed.map((row) => row.id).sort())
+          : emailIdempotencyKey("notifications", type, deliveryKey));
         if ("error" in result) console.error("[notifications] batch email send failed:", result.error);
       }
     },

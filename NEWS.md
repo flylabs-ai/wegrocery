@@ -3,10 +3,10 @@
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
 ## [in-progress] December 2026
-Versions: 1.56.0 - 1.64.0
+Versions: 1.56.0 - 1.66.0
 
 - ⏱️ **The Order page shows how long is left.** The cycle's dates in a row and a countdown to the close.
-- 🔔 **Simpler notifications, on your phone too.** Four groups: for each you choose app, email and phone. Anything that moves your money also arrives by email.
+- 🧾 **One closing email.** Choose your channels in Profile. For pay-per-order cycles, one summary shows final costs, refunds and amounts due.
 - 👨‍👩‍👧 **Everyone in a family chooses their own notifications.** A person in a family sets app, email and phone alone and gets the notices on their own channels.
 - 📲 **Invites to install the app, kept gentle.** From the installed app we offer phone notifications; if you say no, we leave you alone.
 - 📬 **Shorter notices, by day or by cycle.** Each notice is a title and one line, with the cycle it is about.
