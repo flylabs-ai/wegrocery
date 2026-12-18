@@ -633,7 +633,7 @@ export const it = {
       categories: {
         payments: {
           label: "Pagamenti e saldo",
-          hint: "Ordini pagati e addebitati, conguagli da saldare, ricariche, rimborsi, quota associativa e movimenti della cassa. Le correzioni dell’ordine e gli aggiornamenti di peso e spedizione restano nell’app, senza email.",
+          hint: "Ordini pagati e addebitati, conguagli da saldare, ricariche, rimborsi, quota associativa e movimenti della cassa. Le correzioni dell’ordine e gli aggiornamenti di peso e spedizione restano nell’app. Trovi gli importi finali nel riepilogo di fine ciclo.",
         },
         draft_reminder: {
           label: "Ordine da confermare",
@@ -2649,6 +2649,11 @@ export const it = {
     },
     /** Email-only labels: amounts summary and next steps (kit email 2.2). */
     mail: {
+      adjustments: "Pesate, correzioni e abbuoni",
+      settled: "Conti chiusi",
+      finalCost: (amount: string) => `Il costo finale del tuo ordine è ${amount}.`,
+      pendingRefund: "Rimborso sulla carta in corso",
+      history: "Puoi controllare i movimenti nello storico.",
       whatYouPaid: "Cosa hai pagato",
       whatYouWereCharged: "Cosa ti è stato addebitato",
       next: "Cosa succede ora",

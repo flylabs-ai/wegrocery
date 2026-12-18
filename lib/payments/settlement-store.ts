@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
 import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
-import { dispatchWithBodies, getMemberEmails } from "@/lib/notifications/dispatch";
+import { dispatchWithBodies } from "@/lib/notifications/dispatch";
+import { sendClosingMail } from "./settlement-mail";
 import { reportError } from "@/lib/observability";
 import type { Db } from "./effects";
 import { balanceExcessSql, cycleSettlementSql } from "./settlement-sql";
@@ -146,13 +147,14 @@ export async function settleCycle(
 ): Promise<SettleResult> {
   let preview: SettlementPreview | null = null;
   let writeOffs = 0;
+  let previousClose: string | null = null;
   for (let attempt = 0; attempt < 3 && preview === null; attempt++) {
     const p = await previewSettlement(db, cycleId, { carryShortfall: opts.carryShortfall });
     if (p.cycle.paymentMode !== "per_order" || (p.cycle.status !== "closed" && p.cycle.status !== "cancelled")) {
       throw new Error(`cycle ${cycleId} is not closed or is not paid per order`);
     }
     const statements = [
-      db.execute(sql`SELECT 1 FROM order_cycles WHERE cycle_id = ${cycleId} FOR UPDATE`),
+      db.execute(sql`SELECT settled_at::text AS previous_close FROM order_cycles WHERE cycle_id = ${cycleId} FOR UPDATE`),
       db.execute(sql`
         SELECT 1 / (CASE WHEN
           (SELECT status FROM order_cycles WHERE cycle_id = ${cycleId}) IN ('closed', 'cancelled')
@@ -188,7 +190,8 @@ export async function settleCycle(
     }
     statements.push(db.execute(sql`UPDATE order_cycles SET settled_at = now() WHERE cycle_id = ${cycleId}`));
     try {
-      await db.batch(statements as [(typeof statements)[number], ...(typeof statements)[number][]]);
+      const [locked] = await db.batch(statements as [(typeof statements)[number], ...(typeof statements)[number][]]);
+      previousClose = locked.rows[0].previous_close as string | null;
       preview = p;
       writeOffs = w;
     } catch (e) {
@@ -224,7 +227,7 @@ export async function settleCycle(
 
   const due = preview.members.filter((m) => m.plan.kind === "due");
   try {
-    await notifyDue(db, preview.cycle.cycleId, preview.cycle.title, due, preview.carryShortfall);
+    await notifySettlement(db, cycleId, preview.cycle.title, due, preview.carryShortfall, previousClose, preview.cycle.status === "closed");
   } catch (e) {
     reportError("settlement notices", e, { cycleId });
   }
@@ -240,46 +243,46 @@ export async function settleCycle(
 }
 
 // Each member who owes money hears it once per cycle and amount.
-async function notifyDue(
-  db: Db,
-  cycleId: string,
-  title: string,
-  due: MemberSettlement[],
-  carried: boolean,
-): Promise<void> {
-  if (due.length === 0) return;
-  const href = `/ricarica?cycleId=${cycleId}`;
-  const { rows: told } = await db.execute<{ member_id: string; body: string }>(sql`
-    SELECT member_id, body FROM notifications WHERE type = 'settlement_due' AND href = ${href}`);
+async function notifySettlement(
+  db: Db, cycleId: string, title: string, due: MemberSettlement[], carried: boolean,
+  previousClose: string | null, closed: boolean,
+) {
   const totals = new Map<string, number>();
   for (const m of due) {
     if (m.plan.kind === "due") totals.set(m.memberId, (totals.get(m.memberId) ?? 0) + m.plan.dueCents);
   }
-  const items = [...totals.keys()].map(memberId => ({ memberId }))
-    .map((m) => {
-      const amount = formatMoney((totals.get(m.memberId) ?? 0) / 100);
-      const body = carried
-        ? t.notificationsServer.settlementDueCarriedBody(title, amount)
-        : t.notificationsServer.settlementDueBody(title, amount);
-      return { m, body, amount };
-    })
-    .filter(({ m, body }) => !told.some((r) => r.member_id === m.memberId && r.body === body));
-  if (items.length === 0) return;
-  const emails = await getMemberEmails(db, items.map(({ m }) => m.memberId));
-  await dispatchWithBodies(
-    db,
-    items.map(({ m, body, amount }) => ({
-      memberId: m.memberId,
-      email: emails.get(m.memberId) ?? null,
-      title: t.notificationsServer.settlementDueTitle,
-      cycleTitle: title,
-      body,
-      href,
-      facts: [`${t.notificationsServer.facts.due}: ${amount}`],
-    })),
-    "settlement_due",
-    new Date(),
-  );
+  const bodyFor = (cents: number) => {
+    const amount = formatMoney(cents / 100);
+    return carried
+      ? t.notificationsServer.settlementDueCarriedBody(title, amount)
+      : t.notificationsServer.settlementDueBody(title, amount);
+  };
+  if (totals.size) {
+    const href = `/ricarica?cycleId=${cycleId}`;
+    const { rows: told } = await db.execute<{ member_id: string; body: string }>(sql`
+      SELECT member_id, body FROM notifications WHERE type = 'settlement_due' AND href = ${href}`);
+    const items = [...totals].map(([memberId, cents]) => ({
+      memberId, body: bodyFor(cents), href, title: t.notificationsServer.settlementDueTitle,
+    })).filter((item) => !told.some((r) => r.member_id === item.memberId && r.body === item.body));
+    // A previous release had no email claims. Do not replay old amounts,
+    // including for people who had disabled app notices.
+    if (previousClose) {
+      const { rows } = await db.execute<{ account_id: string }>(sql`
+        SELECT DISTINCT p.account_id FROM ledger_entries l JOIN cycle_positions p
+          ON p.cycle_id = l.cycle_id AND p.payer_id = coalesce(l.order_source,l.member_id)
+        WHERE l.cycle_id = ${cycleId} AND l.created_at > ${previousClose}::timestamptz`);
+      const changed = new Set(rows.map((r) => r.account_id));
+      for (const id of totals.keys()) {
+        if (!changed.has(id) || !items.some((item) => item.memberId === id)) totals.delete(id);
+      }
+    }
+    try {
+      await dispatchWithBodies(db, items, "settlement_due");
+    } catch (error) {
+      reportError("settlement app notices", error, { cycleId });
+    }
+  }
+  await sendClosingMail(db, cycleId, title, closed && !previousClose, totals, bodyFor);
 }
 
 // Where a closed pay-per-order cycle stands, as Admin → Ciclo shows it.

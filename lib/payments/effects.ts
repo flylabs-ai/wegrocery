@@ -40,6 +40,7 @@ export async function notifyMember(
   sections?: (balance: string) => readonly EmailSection[],
   /** The cycle's title, for the email's title (dispatch cycleTitle). */
   cycleTitle?: string,
+  sendEmail = true,
 ): Promise<void> {
   const [member] = await db
     .select({ email: members.email })
@@ -49,7 +50,7 @@ export async function notifyMember(
   const balance = await getMemberBalance(memberId);
   await dispatchNotification(db, {
     memberId,
-    memberEmail: member?.email ?? null,
+    memberEmail: sendEmail ? member?.email ?? null : null,
     type,
     title,
     body: body(formatMoney(balance)),

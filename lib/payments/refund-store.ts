@@ -257,7 +257,7 @@ async function afterTransition(
           : t.notificationsServer.orderRefundBody(amount);
     await notifyMember(db, row.member_id, "order_refund_sent", t.notificationsServer.orderRefundTitle, () => body, cycleHistoryHref, () => [
       `${t.notificationsServer.facts.cardRefund}: ${amount}`,
-    ]);
+    ], undefined, undefined, row.reason !== "settlement");
   }
   if (reversed) {
     const personal = () => notifyMember(db, row.member_id, "refund_failed", t.notificationsServer.refundFailedTitle, (balance) =>
