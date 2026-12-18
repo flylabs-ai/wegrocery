@@ -26,6 +26,14 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 - 📬 **Fewer emails.** Check the app for order corrections, weight changes and delivery cost updates. We reserve email capacity for sign-in codes.
 
+## [1.65.1] - 2026-12-18
+
+*Push retries share database activity windows.*
+
+### Performance
+
+- [tech] 🔔 **Hourly push recovery moves to minute 02 UTC.** Extra sweeps at 05:17 and 17:17 preserve reminder retries. CI flags changes to schedules and polling. No migration or configuration changes are required.
+
 ## [1.65.0] - 2026-12-16
 
 *Clearer refunds and more room for controls on phones.*

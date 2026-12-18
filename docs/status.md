@@ -2,11 +2,11 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-18.
+Last updated: 2026-12-18. Release 1.65.1 prepared for promotion.
 
-Pending review: reserve sign-in email capacity. Order corrections, weighing and shipping adjustments retain app and push notifications only until the cycle summary is approved and implemented. No migration.
+On staging after 1.65.1 preparation: reserve sign-in email capacity. Order corrections, weighing and shipping adjustments remain in app and push pending the closing summary. No migration.
 
-On staging: [Neon compute budget](2026-12-17-neon-compute.md). Move hourly push recovery to :02 UTC while retaining 05:17 and 17:17 for reminder retries. The compute-budget CI job checks schedules and polling before release.
+1.65.1: [Neon compute budget](2026-12-17-neon-compute.md). Move hourly push recovery to :02 UTC while retaining 05:17 and 17:17 for reminder retries. The compute-budget CI job checks schedules and polling before release.
 
 Kit 0.35 and Guardia 1.0 on staging. Run `node --test .github/kit/test-check.mjs` and `node .github/kit/check.mjs` from the repository root. Enabled rules fail CI, including missing policy and integrity failures. The existing design guard remains mandatory. For a reproduced false positive only, change that ID to `warn` in `kit-ci.json` in a reviewed PR with evidence, then observe three relevant PRs before restoring `error`.
 
@@ -18,10 +18,10 @@ On staging: [refund retries and order balance reconciliation](progress/2026-12-1
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.64.0 (2026-12-14) | up to `0061` |
-| Public demo (`main`) | 1.64.0 | up to `0061` |
+| Production (`main`) | 1.65.0 (2026-12-16) | up to `0061` |
+| Public demo (`main`) | 1.65.0 | up to `0061` |
 | Example brand installation | 1.64.0 | up to `0061` (migrates on build) |
-| Staging (`staging`) | 1.64.0 | up to `0061` |
+| Staging (`staging`) | 1.65.1 | up to `0061` |
 
 FlyLabs Kit 0.35 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
