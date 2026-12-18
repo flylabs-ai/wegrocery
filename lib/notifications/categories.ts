@@ -4,6 +4,9 @@
 // values emitted by the server: several legacy types collapse into one
 // category (e.g. order_paid and topup_received are both "payments").
 //
+// Order corrections follow the app preference (including push) but never email.
+const IN_APP_ONLY_TYPES = new Set(["order_corrected", "order_adjusted"]);
+
 // Storage model is sparse: an absent notification_preferences row means "use
 // the default from CATEGORY_DEFAULTS". Nothing is back-filled for existing
 // members; the defaults live here in code.
@@ -15,7 +18,7 @@ export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 export type ChannelPrefs = { app: boolean; email: boolean };
 
 // Per-category defaults. Everything that moves the member's money (payments,
-// charges, refunds, top-ups, order corrections that change the amount) also
+// charges, refunds, top-ups, except the types above) also
 // arrives by email, as does the one useful reminder outside the app (an
 // unconfirmed draft before the deadline). New cycles and pickup news stay in
 // the app: one email per member per cycle weighs on the email quota. Members
@@ -154,5 +157,6 @@ export function channelsForType(
 ): ChannelPrefs {
   const category = categoryForType(type);
   if (category === null) return { app: true, email: false };
-  return resolved[category];
+  const prefs = resolved[category];
+  return IN_APP_ONLY_TYPES.has(type) ? { ...prefs, email: false } : prefs;
 }

@@ -24,6 +24,15 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.66.0] - 2026-12-18
+
+*Fewer emails for each order.*
+
+### Changed
+
+- 🧾 **One closing summary.** If you pay per order, you get a receipt and then one email with the final cost, any card refund and any amount still due.
+- 📬 **Fewer emails.** Check the app for order corrections, weight changes and delivery cost updates. We reserve email capacity for sign-in codes.
+
 ## [1.65.1] - 2026-12-18
 
 *Push retries share database activity windows.*
@@ -1248,3 +1257,4 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 [1.65.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.64.0...v1.65.0
 [1.64.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.63.1...v1.64.0
+[1.66.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.65.1...v1.66.0

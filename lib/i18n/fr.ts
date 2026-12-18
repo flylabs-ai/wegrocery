@@ -633,7 +633,7 @@ export const fr: Strings = {
       categories: {
         payments: {
           label: "Paiements et solde",
-          hint: "Commandes payées et débitées, régularisations à payer, recharges, remboursements, cotisation et mouvements de caisse, corrections de la commande qui en changent le montant.",
+          hint: "Commandes payées et débitées, régularisations à payer, recharges, remboursements, cotisation et mouvements de caisse. Les corrections de commande et les changements de poids ou de livraison restent dans l’application. Le récapitulatif de clôture indique les montants définitifs.",
         },
         draft_reminder: {
           label: "Commande à confirmer",
@@ -2640,6 +2640,11 @@ export const fr: Strings = {
     },
     /** Email-only labels: amounts summary and next steps (kit email 2.2). */
     mail: {
+      adjustments: "Pesées, corrections et remises",
+      settled: "Comptes clôturés",
+      finalCost: (amount: string) => `Le coût final de votre commande est de ${amount}.`,
+      pendingRefund: "Remboursement sur carte en cours",
+      history: "Vous pouvez consulter les mouvements dans votre historique.",
       whatYouPaid: "Ce que vous avez payé",
       whatYouWereCharged: "Ce qui vous a été débité",
       next: "La suite",

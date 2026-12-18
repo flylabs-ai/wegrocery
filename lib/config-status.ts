@@ -81,7 +81,7 @@ function database(env: Env, facts: ConfigFacts): ConfigItem {
 }
 
 function email(env: Env): ConfigItem {
-  const base = { id: "email", required: false, vars: ["RESEND_API_KEY", "MAIL_FROM", "EMAIL_REDIRECT_TO"] } as const;
+  const base = { id: "email", required: false, vars: ["RESEND_API_KEY", "MAIL_FROM", "EMAIL_REDIRECT_TO", "MAIL_DAILY_CAP", "MAIL_LOGIN_RESERVE"] } as const;
   if (!set(env.RESEND_API_KEY) || !set(env.MAIL_FROM)) return { ...base, status: "off" };
   // Outside production every email is redirected; without an address it is
   // refused (lib/email). The demo sends nothing anyway.

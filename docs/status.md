@@ -2,7 +2,9 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-18. Release 1.65.1 prepared for promotion.
+Last updated: 2026-12-18. Release 1.66.0 prepared for promotion.
+
+1.66.0: reserve sign-in email capacity and send one final summary per pay-per-order cycle. Order edits, weighing and shipping changes retain app and push notices. Settlement email attempts use audit_log, including email-only recipients. No migration. Optional MAIL_DAILY_CAP and MAIL_LOGIN_RESERVE default to 100 and 10.
 
 1.65.1: [Neon compute budget](2026-12-17-neon-compute.md). Move hourly push recovery to :02 UTC while retaining 05:17 and 17:17 for reminder retries. The compute-budget CI job checks schedules and polling before release.
 
@@ -16,10 +18,10 @@ On staging: [refund retries and order balance reconciliation](progress/2026-12-1
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.65.0 (2026-12-16) | up to `0061` |
-| Public demo (`main`) | 1.65.0 | up to `0061` |
+| Production (`main`) | 1.65.1 (2026-12-18) | up to `0061` |
+| Public demo (`main`) | 1.65.1 | up to `0061` |
 | Example brand installation | 1.64.0 | up to `0061` (migrates on build) |
-| Staging (`staging`) | 1.65.1 | up to `0061` |
+| Staging (`staging`) | 1.66.0 | up to `0061` |
 
 FlyLabs Kit 0.35 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 

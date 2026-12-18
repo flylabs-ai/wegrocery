@@ -3,10 +3,10 @@
 Ogni mese, le cose nuove che puoi usare. L'elenco completo delle versioni è in CHANGELOG.it.md.
 
 ## [in-corso] Dicembre 2026
-Versioni: 1.56.0 - 1.64.0
+Versioni: 1.56.0 - 1.66.0
 
 - ⏱️ **La pagina Ordine dice quanto manca.** Le date del ciclo in fila e il conto alla rovescia alla chiusura.
-- 🔔 **Notifiche più semplici, anche sul telefono.** Quattro gruppi: per ognuno scegli app, email e telefono. Ciò che muove i tuoi soldi arriva anche via email.
+- 🧾 **Una sola email a conti chiusi.** Scegli i canali nel Profilo. Se paghi per ordine, ricevi un riepilogo con costi finali, rimborsi e conguagli.
 - 👨‍👩‍👧 **Ognuno in famiglia sceglie le sue notifiche.** Chi è in una famiglia imposta da solo app, email e telefono e riceve gli avvisi sui suoi canali.
 - 📲 **Ti invitiamo a installare l'app, senza insistere.** Dall'app installata ti proponiamo le notifiche sul telefono; se dici di no, ti lasciamo in pace.
 - 📬 **Avvisi più brevi, per giorno o per ciclo.** Ogni avviso è un titolo e una riga, con il ciclo a cui si riferisce.

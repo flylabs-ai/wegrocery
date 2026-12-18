@@ -206,7 +206,7 @@ export async function notifyCycleClosed(db: Db, cycleId: string, closed: Committ
       const perOrder = closed.paymentMode === "per_order";
       return {
         memberId: s.memberId,
-        email: emailByMember.get(s.memberId) ?? null,
+        email: closed.paymentMode === "per_order" ? null : emailByMember.get(s.memberId) ?? null,
         title: t.notificationsServer.orderClosedTitle,
         cycleTitle: closed.title,
         body: perOrder ? t.notificationsServer.orderClosedPerOrderBody(total) : t.notificationsServer.orderClosedBody(total),
@@ -241,7 +241,7 @@ export async function notifyCycleClosedWithDistinta(
       const total = formatMoney(finalCosts.get(memberId) ?? 0);
       return {
         memberId,
-        email: emailByMember.get(memberId) ?? null,
+        email: closed.paymentMode === "per_order" ? null : emailByMember.get(memberId) ?? null,
         title: t.notificationsServer.orderClosedTitle,
         cycleTitle: closed.title,
         facts: [`${closed.paymentMode === "per_order" ? t.notificationsServer.facts.amount : t.notificationsServer.facts.charged}: ${total}`],

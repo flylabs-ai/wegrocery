@@ -25,6 +25,15 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.66.0] - 18 dicembre 2026
+
+*Meno email per ogni ordine.*
+
+### Modificato
+
+- 🧾 **Un riepilogo a conti chiusi.** Se paghi per ordine, dopo la ricevuta trovi in una sola email il costo finale, gli eventuali rimborsi e quanto resta da pagare.
+- 📬 **Meno email.** Trovi le correzioni degli ordini e le variazioni di peso e spese di consegna nell’app. Riserviamo spazio per le email con i codici di accesso.
+
 ## [1.65.1] - 18 dicembre 2026
 
 *I nuovi tentativi di invio delle notifiche sfruttano le finestre di attività del database.*
@@ -1251,3 +1260,4 @@ dettagli tecnici", la release su GitHub la tiene.
 
 [1.65.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.64.0...v1.65.0
 [1.64.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.63.1...v1.64.0
+[1.66.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.65.1...v1.66.0

@@ -633,7 +633,7 @@ export const es: Strings = {
       categories: {
         payments: {
           label: "Pagos y saldo",
-          hint: "Pedidos pagados y cargados, ajustes por pagar, recargas, reembolsos, cuota de socio y movimientos de caja, correcciones del pedido que cambian el importe.",
+          hint: "Pedidos pagados y cargados, ajustes por pagar, recargas, reembolsos, cuota de socio y movimientos de caja. Las correcciones del pedido y los cambios de peso o envío se muestran en la aplicación. El resumen de cierre incluye los importes finales.",
         },
         draft_reminder: {
           label: "Pedido por confirmar",
@@ -2640,6 +2640,11 @@ export const es: Strings = {
     },
     /** Email-only labels: amounts summary and next steps (kit email 2.2). */
     mail: {
+      adjustments: "Pesajes, ajustes y condonaciones",
+      settled: "Cuentas cerradas",
+      finalCost: (amount: string) => `El coste final de tu pedido es ${amount}.`,
+      pendingRefund: "Reembolso a la tarjeta en curso",
+      history: "Puedes consultar los movimientos en el historial.",
       whatYouPaid: "Lo que has pagado",
       whatYouWereCharged: "Lo que se te ha cobrado",
       next: "Qué pasa ahora",

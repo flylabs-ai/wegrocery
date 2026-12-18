@@ -48,16 +48,17 @@ export function orderPaidSections(s: PaidOrderParts | null, amountCents: number,
 }
 
 /** "Cosa ti è stato addebitato" for a wallet close with shipping or a fee. */
-export function orderClosedSections(orderCents: number, shippingCents: number, feeCents: number): EmailSection[] {
+export function orderClosedSections(orderCents: number, shippingCents: number, feeCents: number, adjustments = 0): EmailSection[] {
   const m = t.notificationsServer.mail;
   const charged = summary(
     m.whatYouWereCharged,
     [
       [m.order, orderCents],
+      [m.adjustments, adjustments],
       [m.shipping, shippingCents],
       [m.fee, feeCents],
     ],
-    [m.totalCharged, orderCents + shippingCents + feeCents],
+    [m.totalCharged, orderCents + shippingCents + feeCents + adjustments],
   );
   return charged ? [charged] : [];
 }

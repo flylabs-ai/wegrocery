@@ -1,5 +1,12 @@
 # Upgrading an installation
 
+| Optional setting | Default | Effect |
+| --- | --- | --- |
+| `MAIL_DAILY_CAP` | 100 | Daily budget per database, reset at midnight UTC. Reservations include failed attempts. |
+| `MAIL_LOGIN_RESERVE` | 10 | Subtract from the budget for ordinary messages. Sign-in links count but bypass the limit. |
+
+Skipped messages are not queued. Allow for other senders sharing the provider account.
+
 What to do when you move your WeGrocery deploy to a newer version. The app
 itself tells you what is missing: admin → Impostazioni → *Configuration
 status*, or `npm run doctor` from a checkout with your environment.
