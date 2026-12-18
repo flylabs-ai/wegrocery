@@ -25,6 +25,8 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+- 📬 **Meno email.** Trovi le correzioni degli ordini e le variazioni di peso e spese di consegna nell’app. Riserviamo spazio per le email con i codici di accesso.
+
 ## [1.65.1] - 18 dicembre 2026
 
 *I nuovi tentativi di invio delle notifiche sfruttano le finestre di attività del database.*

@@ -1,3 +1,5 @@
+const execute = vi.hoisted(() => vi.fn(async () => ({ rows: [{ count: 1 }] })));
+vi.mock("@/lib/db/client", () => ({ getDb: () => ({ execute }) }));
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Wiring test: resolveOutbound's decision must be what actually reaches the
@@ -231,4 +233,26 @@ describe("branded HTML part (Playbook 7.7)", () => {
       else process.env.APP_BASE_URL = savedBase;
     }
   });
+});
+
+it("shares the daily budget across batches and single messages", async () => {
+  process.env.VERCEL_ENV = "production";
+  execute.mockResolvedValueOnce({ rows: [{ count: 91 }] });
+  expect(await sendMailBatch([mail, mail, mail])).toEqual({ ok: true, sent: 2 });
+  expect(batchSend.mock.calls.at(-1)?.at(0)).toHaveLength(2);
+  execute.mockResolvedValueOnce({ rows: [{ count: 92 }] });
+  expect(await sendMail(mail)).toMatchObject({ code: "daily_cap" });
+  execute.mockResolvedValueOnce({ rows: [{ count: 101 }] });
+  expect(await sendMail({ ...mail, priority: "auth" })).toMatchObject({ ok: true });
+});
+
+it("does not reserve blocked messages", async () => {
+  execute.mockClear();
+  process.env.VERCEL_ENV = "preview";
+  await sendMail(mail);
+  await sendMailBatch([mail]);
+  process.env.DEMO_MODE = "true";
+  await sendMail(mail);
+  await sendMailBatch([mail]);
+  expect(execute).not.toHaveBeenCalled();
 });

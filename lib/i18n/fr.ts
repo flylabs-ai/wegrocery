@@ -633,7 +633,7 @@ export const fr: Strings = {
       categories: {
         payments: {
           label: "Paiements et solde",
-          hint: "Commandes payées et débitées, régularisations à payer, recharges, remboursements, cotisation et mouvements de caisse, corrections de la commande qui en changent le montant.",
+          hint: "Commandes payées et débitées, régularisations à payer, recharges, remboursements, cotisation et mouvements de caisse. Les corrections de commande et les changements de poids ou de livraison restent dans l’application, sans e-mail.",
         },
         draft_reminder: {
           label: "Commande à confirmer",

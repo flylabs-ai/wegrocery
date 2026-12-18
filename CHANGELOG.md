@@ -24,6 +24,8 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+- 📬 **Fewer emails.** Check the app for order corrections, weight changes and delivery cost updates. We reserve email capacity for sign-in codes.
+
 ## [1.65.1] - 2026-12-18
 
 *Push retries share database activity windows.*

@@ -7,6 +7,7 @@ import { emailColors, emailConfig, outboundEnvFromProcess } from "./email.config
 import { emailIdempotencyKey, minuteBucket } from "./idempotency";
 import { emailHtml, emailLogoUrl, type EmailIdentity } from "./layout";
 import { resolveOutbound, resolveOutboundBatch } from "./outbound-policy";
+import { reserveMail, type MailPriority } from "./daily-cap";
 import { sendEmail } from "./send";
 
 type Attachment = {
@@ -15,6 +16,7 @@ type Attachment = {
 };
 
 type SendMailOpts = {
+  priority?: MailPriority;
   to: string;
   cc?: string | string[];
   // Optional override for the From header. When omitted, falls back to
@@ -84,7 +86,7 @@ export function getMailFromDefault(): string | null {
 // the API key) without crashing at startup.
 export async function sendMail(
   opts: SendMailOpts,
-): Promise<{ ok: true; id?: string } | { error: string }> {
+): Promise<{ ok: true; id?: string } | { error: string; code?: "daily_cap" }> {
   if (process.env.DEMO_MODE === "true") {
     return { error: t.errors.demoEmailDisabled };
   }
@@ -98,6 +100,7 @@ export async function sendMail(
   if (!apiKey) return { error: "RESEND_API_KEY non configurata" };
   const from = opts.from?.trim() || process.env.MAIL_FROM;
   if (!from) return { error: "MAIL_FROM non configurata" };
+  if (!(await reserveMail(1, opts.priority))) return { error: t.errors.emailSendFailed, code: "daily_cap" };
   const look = await emailLook();
   // The kit decides the recipient (resolveOutbound), builds the HTML, the
   // idempotency key and the timeout; its errors carry no address or text.
@@ -139,6 +142,7 @@ export async function sendMailBatch(
   from?: string,
   // Names this fan-out; each chunk of 100 derives its own key from it.
   idempotencyKey?: string,
+  priority: MailPriority = "normal",
 ): Promise<{ ok: true; sent: number } | { error: string }> {
   if (items.length === 0) return { ok: true, sent: 0 };
   if (process.env.DEMO_MODE === "true") return { error: t.errors.demoEmailDisabled };
@@ -152,7 +156,6 @@ export async function sendMailBatch(
     t.errors.emailDisabledOutsideProduction,
   );
   if (decision.action === "block") return { error: decision.error };
-  const targets = decision.messages;
   if (decision.suppressed > 0) {
     console.info(`[email] outside production: ${decision.suppressed} redirected batch messages suppressed`);
   }
@@ -160,6 +163,9 @@ export async function sendMailBatch(
   const sender = from?.trim() || process.env.MAIL_FROM;
   if (!apiKey) return { error: "RESEND_API_KEY non configurata" };
   if (!sender) return { error: "MAIL_FROM non configurata" };
+  const allowed = await reserveMail(decision.messages.length, priority);
+  if (!allowed) return { ok: true, sent: 0 };
+  const targets = decision.messages.slice(0, allowed);
   const look = await emailLook();
 
   try {

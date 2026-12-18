@@ -4,6 +4,8 @@ The living snapshot of what is released, what waits on `staging` and what is pla
 
 Last updated: 2026-12-18. Release 1.65.1 prepared for promotion.
 
+On staging after 1.65.1 preparation: reserve sign-in email capacity. Order corrections, weighing and shipping adjustments remain in app and push pending the closing summary. No migration.
+
 1.65.1: [Neon compute budget](2026-12-17-neon-compute.md). Move hourly push recovery to :02 UTC while retaining 05:17 and 17:17 for reminder retries. The compute-budget CI job checks schedules and polling before release.
 
 Kit 0.35 and Guardia 1.0 on staging. Run `node --test .github/kit/test-check.mjs` and `node .github/kit/check.mjs` from the repository root. Enabled rules fail CI, including missing policy and integrity failures. The existing design guard remains mandatory. For a reproduced false positive only, change that ID to `warn` in `kit-ci.json` in a reviewed PR with evidence, then observe three relevant PRs before restoring `error`.
