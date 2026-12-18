@@ -633,7 +633,7 @@ export const en: Strings = {
       categories: {
         payments: {
           label: "Payments and balance",
-          hint: "Orders paid and charged, settlements to pay, top-ups, refunds, membership fee and treasurer entries, order corrections that change the amount.",
+          hint: "Orders paid and charged, settlements to pay, top-ups, refunds, membership fee and treasurer entries. Order corrections and changes to weight or shipping stay in the app. You won’t get an email for each change.",
         },
         draft_reminder: {
           label: "Order to confirm",

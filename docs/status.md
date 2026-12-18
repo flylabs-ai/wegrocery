@@ -2,7 +2,9 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-17.
+Last updated: 2026-12-18.
+
+Pending review: reserve sign-in email capacity. Order corrections, weighing and shipping adjustments retain app and push notifications only until the cycle summary is approved and implemented. No migration.
 
 On staging: [Neon compute budget](2026-12-17-neon-compute.md). Move hourly push recovery to :02 UTC while retaining 05:17 and 17:17 for reminder retries. The compute-budget CI job checks schedules and polling before release.
 

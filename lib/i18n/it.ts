@@ -633,7 +633,7 @@ export const it = {
       categories: {
         payments: {
           label: "Pagamenti e saldo",
-          hint: "Ordini pagati e addebitati, conguagli da saldare, ricariche, rimborsi, quota associativa e movimenti della cassa, correzioni dell'ordine che ne cambiano l'importo.",
+          hint: "Ordini pagati e addebitati, conguagli da saldare, ricariche, rimborsi, quota associativa e movimenti della cassa. Le correzioni dell’ordine e gli aggiornamenti di peso e spedizione restano nell’app, senza email.",
         },
         draft_reminder: {
           label: "Ordine da confermare",

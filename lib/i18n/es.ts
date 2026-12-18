@@ -633,7 +633,7 @@ export const es: Strings = {
       categories: {
         payments: {
           label: "Pagos y saldo",
-          hint: "Pedidos pagados y cargados, ajustes por pagar, recargas, reembolsos, cuota de socio y movimientos de caja, correcciones del pedido que cambian el importe.",
+          hint: "Pedidos pagados y cargados, ajustes por pagar, recargas, reembolsos, cuota de socio y movimientos de caja. Las correcciones del pedido y los cambios de peso o envío se muestran en la aplicación, sin correo electrónico.",
         },
         draft_reminder: {
           label: "Pedido por confirmar",

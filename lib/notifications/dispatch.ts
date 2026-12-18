@@ -162,7 +162,7 @@ async function dispatchOne(
       ...(headers ? { headers } : {}),
       idempotencyKey: emailIdempotencyKey("notification", notificationId),
     });
-    if ("error" in result) console.error("[notifications] email send failed:", result.error);
+    if ("error" in result && result.code !== "daily_cap") console.error("[notifications] email send failed:", result.error);
   }
 }
 
