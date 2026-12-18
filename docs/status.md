@@ -4,6 +4,8 @@ The living snapshot of what is released, what waits on `staging` and what is pla
 
 Last updated: 2026-12-18. Release 1.65.1 prepared for promotion.
 
+Design review pending for one closing email per member and cycle. No implementation or schema change yet.
+
 On staging after 1.65.1 preparation: reserve sign-in email capacity. Order corrections, weighing and shipping adjustments remain in app and push pending the closing summary. No migration.
 
 1.65.1: [Neon compute budget](2026-12-17-neon-compute.md). Move hourly push recovery to :02 UTC while retaining 05:17 and 17:17 for reminder retries. The compute-budget CI job checks schedules and polling before release.
