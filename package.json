@@ -1,6 +1,6 @@
 {
   "name": "wegrocery",
-  "version": "1.65.0",
+  "version": "1.65.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -49,6 +49,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
+    "js-yaml": "^4.3.2",
     "pg": "8.23.0",
     "playwright": "1.62.1",
     "tailwindcss": "^4.1.14",

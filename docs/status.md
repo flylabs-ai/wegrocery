@@ -2,7 +2,9 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-16 (version 1.64.0).
+Last updated: 2026-12-18. Release 1.65.1 prepared for promotion.
+
+1.65.1: [Neon compute budget](2026-12-17-neon-compute.md). Move hourly push recovery to :02 UTC while retaining 05:17 and 17:17 for reminder retries. The compute-budget CI job checks schedules and polling before release.
 
 Kit 0.35 and Guardia 1.0 on staging. Run `node --test .github/kit/test-check.mjs` and `node .github/kit/check.mjs` from the repository root. Enabled rules fail CI, including missing policy and integrity failures. The existing design guard remains mandatory. For a reproduced false positive only, change that ID to `warn` in `kit-ci.json` in a reviewed PR with evidence, then observe three relevant PRs before restoring `error`.
 
@@ -14,10 +16,10 @@ On staging: [refund retries and order balance reconciliation](progress/2026-12-1
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.64.0 (2026-12-14) | up to `0061` |
-| Public demo (`main`) | 1.64.0 | up to `0061` |
+| Production (`main`) | 1.65.0 (2026-12-16) | up to `0061` |
+| Public demo (`main`) | 1.65.0 | up to `0061` |
 | Example brand installation | 1.64.0 | up to `0061` (migrates on build) |
-| Staging (`staging`) | 1.64.0 | up to `0061` |
+| Staging (`staging`) | 1.65.1 | up to `0061` |
 
 FlyLabs Kit 0.35 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
@@ -88,7 +90,7 @@ Migrations 0060 and 0061 are applied on all four installations. Closing orders s
 - W7 adopts Kit 0.25 with PWA 1.1 and Web Push 0.1. The worker URL, scope, offline cache, push payload and queue contracts carry forward. See [PWA and push CI coverage](./pwa-ci-matrix.md).
 
 - W6 provides the Web Push transport, VAPID diagnostics and anonymous daily counters. W5 connects the delivery queue.
-- W5 (WGR-03/04/05/08) books push jobs for draft reminders (holder's consenting devices only), sends them after the reminder run and retries them hourly from `/api/cron/push-deliveries` (`17 * * * *`, Vercel Pro). Transport is `simulated` unless live for that person (`docs/push.md`).
+- W5 (WGR-03/04/05/08) books push jobs for draft reminders (holder's consenting devices only), sends them after the reminder run and retries them hourly from `/api/cron/push-deliveries` (`2 * * * *` plus `17 5,17 * * *` after reminder backoff, Vercel Pro). Transport is `simulated` unless live for that person (`docs/push.md`).
 - W4 (WGR-02/07, DEV-01/02/04/06) adds device notification settings, a personal draft-reminder consent and sign-out cleanup. The settings are visible where the server has a VAPID public key, and delivery is simulated. Migration `0057` is already applied on staging and production.
 
 - W3 (WGR-01) adds migration `0057_push_subscriptions.sql`.

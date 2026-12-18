@@ -213,6 +213,9 @@ describeDb("draft reminder push queue (WGR-03/04/05)", () => {
     expect(await processPushQueue(getDb(), now, first.value)).toMatchObject({ retry: 1 });
     expect((await jobs(cycleId))[0]).toMatchObject({ status: "pending", attempts: 1 });
     expect((await processPushQueue(getDb(), now, deps([]).value)).claimed).toBe(0);
+    // The :02 sweep must leave the reminder pending for the :17 fallback.
+    const early = new Date(now.getTime() + 2 * 60_000);
+    expect((await processPushQueue(getDb(), early, deps([]).value)).claimed).toBe(0);
     const later = new Date(now.getTime() + 5 * 60_000);
     expect(await processPushQueue(getDb(), later, deps(["accepted"]).value)).toMatchObject({ accepted: 1 });
   });

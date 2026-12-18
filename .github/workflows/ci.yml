@@ -8,6 +8,10 @@ name: CI
 # Node matches demo-reset.yml.
 
 on:
+  # The release merge creates a new SHA. Check it before fast-forwarding
+  # staging, which requires compute-budget even for a fast-forward.
+  push:
+    branches: [main]
   pull_request:
     branches: [main, staging]
 
@@ -15,11 +19,24 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
+  compute-budget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node --test scripts/compute-budget.mjs
+
   check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -81,6 +98,7 @@ jobs:
           timeout 120s node --test scripts/pwa-browser-check.mjs
 
   h0:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -100,6 +118,7 @@ jobs:
           npm run test:h0
 
   integration:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Most of the time goes in round trips to Neon (eu-central-1) from the

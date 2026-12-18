@@ -25,6 +25,14 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.65.1] - 18 dicembre 2026
+
+*I nuovi tentativi di invio delle notifiche sfruttano le finestre di attività del database.*
+
+### Performance
+
+- [tecnico] 🔔 **Il recupero orario delle notifiche push passa al minuto 02 UTC.** Restano i passaggi delle 05:17 e 17:17 per i promemoria. La CI segnala modifiche alle pianificazioni e al polling. Nessuna migrazione o configurazione richiesta.
+
 ## [1.65.0] - 16 dicembre 2026
 
 *Rimborsi più chiari e più spazio per i comandi sul telefono.*
