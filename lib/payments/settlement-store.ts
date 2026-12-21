@@ -296,7 +296,9 @@ export async function getSettlementStatus(db: Db, cycleId: string): Promise<Sett
     // moves settled_at past it): the money then goes back from Cassa.
     db.execute<{ waiting: number; failed: number }>(sql`
       SELECT count(*) FILTER (WHERE ${cycleSettlementSql} AND status IN ('requested', 'pending'))::integer AS waiting,
-             count(*) FILTER (WHERE NOT ${balanceExcessSql} AND status = 'failed' AND (c.settled_at IS NULL OR updated_at > c.settled_at))::integer
+             count(*) FILTER (WHERE status = 'failed' AND (
+               (c.settled_at IS NULL AND NOT ${balanceExcessSql}) OR updated_at > c.settled_at
+             ))::integer
                AS failed
       FROM refunds r, (SELECT settled_at FROM order_cycles WHERE cycle_id = ${cycleId}) c
       WHERE cycle_id = ${cycleId}`),
