@@ -25,6 +25,22 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.66.1] - 21 dicembre 2026
+
+*Contatori degli inviti e rimborsi più sicuri.*
+
+### Aggiunto
+
+- [tecnico] 📊 **Contatori degli inviti.** Installazione dell'app e avvisi sul telefono: conteggi anonimi al giorno degli inviti mostrati, accettati, rimandati e rifiutati, in Admin → Statistiche e nei dati per la FlyLabs Console come totali a 30 giorni. Nessuna migrazione.
+
+### Corretto
+
+- 💳 **Un rimborso rifiutato non parte due volte.** Se un socio ha già usato il credito di un ordine a conti chiusi, il rimborso non si riprova più dalla Cassa e va sistemato a mano. Due tentativi sullo stesso pagamento procedono uno alla volta.
+
+### Sicurezza
+
+- [tecnico] 🔒 **Librerie aggiornate.** unzipper 0.12.5 per le importazioni da Excel, Vite 8.3.8 e cross-spawn 7.1.2.
+
 ## [1.66.0] - 18 dicembre 2026
 
 *Meno email per ogni ordine.*

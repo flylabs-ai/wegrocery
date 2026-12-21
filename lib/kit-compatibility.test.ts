@@ -5,33 +5,38 @@ import { deviceState, reconciledState, type DeviceEnv } from "./web-push/device-
 import { isTheme, parseTheme } from "./theme";
 import { checkHealth } from "./health";
 
-it("releases a temporary payment failure, completes once and ignores replay with an event store", async () => {
+it("retries a failed webhook independently and ignores replays of both event IDs", async () => {
   const secret = "synthetic-webhook-fixture";
   const nowSeconds = 1700000000;
-  const body = JSON.stringify({ id: "evt_retry", type: "example.updated", created: nowSeconds, livemode: false, data: { object: {} } });
-  const digest = createHmac("sha256", secret).update(nowSeconds + "." + body).digest("hex");
-  let state: "free" | "running" | "done" = "free";
-  const handle = vi.fn(async () => {}).mockRejectedValueOnce(new Error("synthetic detail"));
+  const states = new Map<string, "running" | "done">();
+  const handle = vi.fn<ReceiveDependencies["handle"]>(async () => {}).mockRejectedValueOnce(new Error("synthetic detail"));
   const report = vi.fn();
   const config: ReceiveDependencies = {
     secret, nowSeconds, livemode: false, handle, report, isPermanentError: () => false,
     store: {
-      async claim() {
+      async claim(id) {
+        const state = states.get(id);
         if (state === "done") return "duplicate";
         if (state === "running") return "in_progress";
-        state = "running";
+        states.set(id, "running");
         return "claimed";
       },
-      async release() { state = "free"; },
-      async markDone() { state = "done"; },
-      async markDoneWithError() { state = "done"; },
+      async release(id) { states.delete(id); },
+      async markDone(id) { states.set(id, "done"); },
+      async markDoneWithError(id) { states.set(id, "done"); },
     },
   };
-  const receive = () => receiveStripeWebhook(body, "t=" + nowSeconds + ",v1=" + digest, config);
-  expect(await receive()).toEqual({ kind: "failed" });
-  expect(await receive()).toEqual({ kind: "processed" });
-  expect(await receive()).toEqual({ kind: "duplicate" });
-  expect(handle).toHaveBeenCalledTimes(2);
+  const receive = (id: string) => {
+    const body = JSON.stringify({ id, type: "example.updated", created: nowSeconds, livemode: false, data: { object: {} } });
+    const digest = createHmac("sha256", secret).update(nowSeconds + "." + body).digest("hex");
+    return receiveStripeWebhook(body, "t=" + nowSeconds + ",v1=" + digest, config);
+  };
+  expect(await receive("evt_retry")).toEqual({ kind: "failed" });
+  expect(await receive("evt_other")).toEqual({ kind: "processed" });
+  expect(await receive("evt_retry")).toEqual({ kind: "processed" });
+  expect(await receive("evt_other")).toEqual({ kind: "duplicate" });
+  expect(await receive("evt_retry")).toEqual({ kind: "duplicate" });
+  expect(handle.mock.calls.map(([event]) => event.id)).toEqual(["evt_retry", "evt_other", "evt_retry"]);
   expect(report.mock.calls).toEqual([[{ code: "handler_failed", eventId: "evt_retry", eventType: "example.updated" }]]);
 });
 

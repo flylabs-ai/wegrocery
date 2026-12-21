@@ -170,6 +170,42 @@ describeDb("refunds requested by the app", () => {
     expect((await state(pay.paymentId)).ledger).toEqual([]);
   });
 
+  it.each(["payout", "manual_charge"])("does not refund released settlement credit again after %s", async type => {
+    const { cycleId } = await scope.createCycle(type, { paymentMode: "per_order" });
+    const pay = await scope.createPaidOrderPayment(type, cycleId, 4000);
+    await scope.addLedger(type + "charge", scope.memberId, "order_charge", -30, cycleId);
+    await sql`UPDATE order_cycles SET status='closed', closed_at=now(), settled_at=now() WHERE cycle_id=${cycleId}`;
+    const id = type === "payout" ? `excess_${pay.paymentId}` : `settle_${pay.paymentId}_1`;
+    await scope.createRequestedRefund(id, pay.paymentId, cycleId, 1000, "settlement");
+    expect(await sendRequestedRefund(id, failingStripe({ type: "StripeInvalidRequestError" }))).toBe("failed");
+    expect(await getSettlementStatus(getDb(), cycleId)).toBe("refund_failed");
+    await scope.addLedger(type + "spent", scope.memberId, type, -10, null);
+    if (type === "payout") await scope.addLedger("unrelated", scope.memberId, "topup", 10, null);
+    const { api, create } = acceptingStripe();
+    const list = vi.fn(async () => ({ data: [] }));
+    Object.assign(api.refunds, { list });
+    expect(await retryFailedRefund(id, "admin@example.invalid", api)).toBe("skipped");
+    expect(await failedRefunds(id)).toEqual([]);
+    expect(list).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+    expect(await sql`SELECT action FROM audit_log WHERE entity_id=${id} AND action='refund_retry'`).toHaveLength(0);
+    expect((await state(pay.paymentId)).refunds).toEqual([`${id} failed -`]);
+  });
+
+  it("does not reserve the same payment twice across different retry IDs", async () => {
+    const pay = await scope.createPaidOrderPayment("competing", cycleId, 1000);
+    const ids = ["first", "second"].map(key => scope.id(key + "Failed"));
+    for (const id of ids) {
+      await scope.createRequestedRefund(id, pay.paymentId, cycleId, 700, "order_cancelled");
+      await sendRequestedRefund(id, failingStripe({ type: "StripeInvalidRequestError" }));
+    }
+    const { api, create } = acceptingStripe();
+    Object.assign(api.refunds, { list: vi.fn(async () => ({ data: [] })) });
+    const results = await Promise.all(ids.map(id => retryFailedRefund(id, "admin@example.invalid", api)));
+    expect(results.sort()).toEqual(["sent", "skipped"]);
+    expect(create).toHaveBeenCalledOnce();
+  });
+
   it("reserves the excess without sending or numbering it as a settlement", async () => {
     const { cycleId } = await scope.createCycle("number", { paymentMode: "per_order" });
     const pay = await scope.createPaidOrderPayment("number", cycleId, 4000);

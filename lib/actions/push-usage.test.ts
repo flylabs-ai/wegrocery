@@ -5,7 +5,10 @@ import { recordUsage } from "@/lib/usage/events";
 import { recordPushClientUsage } from "./push-usage";
 
 vi.mock("@/lib/auth/session", () => ({ requireActiveMember: vi.fn() }));
-vi.mock("@/lib/usage/events", () => ({ recordUsage: vi.fn() }));
+vi.mock("@/lib/usage/events", async (original) => ({
+  ...(await original<typeof import("@/lib/usage/events")>()),
+  recordUsage: vi.fn(),
+}));
 
 beforeEach(() => vi.resetAllMocks());
 
@@ -26,8 +29,7 @@ it("only records explicitly allowed events from authenticated members", async ()
   await expect(recordPushClientUsage("push_opened")).rejects.toThrow("db down");
   expect(recordUsage).not.toHaveBeenCalled();
 
-  for (const event of ["pwa_launch_standalone", "pwa_launch_browser", "push_opened"]) {
-    await recordPushClientUsage(event);
-  }
-  expect(vi.mocked(recordUsage).mock.calls.flat()).toEqual(["pwa_launch_standalone", "pwa_launch_browser", "push_opened"]);
+  const allowed = ["pwa_launch_standalone", "pwa_launch_browser", "push_opened", "invite_install_shown", "invite_push_never"];
+  for (const event of allowed) await recordPushClientUsage(event);
+  expect(vi.mocked(recordUsage).mock.calls.flat()).toEqual(allowed);
 });

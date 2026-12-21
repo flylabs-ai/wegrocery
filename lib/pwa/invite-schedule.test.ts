@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_INVITE, inviteVisible, parseInvite, recordVisit, refuse, snooze } from "./invite-schedule";
+import { EMPTY_INVITE, inviteVisible, parseInvite, recordVisit, refuse, snooze, uncountedRound } from "./invite-schedule";
 
 const DAY = 24 * 60 * 60 * 1000;
 const seen = recordVisit(EMPTY_INVITE);
@@ -20,6 +20,14 @@ describe("invite schedule", () => {
     }
     expect(state.snoozes).toBe(3);
     expect(inviteVisible(state, 1000 * DAY)).toBe(false);
+  });
+
+  it("counts an invite as shown once per round, not per visit", () => {
+    expect(uncountedRound(seen)).toBe(1);
+    const counted = recordVisit({ ...seen, counted: 1 });
+    expect(uncountedRound(counted)).toBeNull();
+    expect(uncountedRound(snooze(counted, 0))).toBe(2);
+    expect(uncountedRound(parseInvite(JSON.stringify(counted)))).toBeNull();
   });
 
   it("never means never", () => {

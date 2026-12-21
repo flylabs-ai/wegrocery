@@ -1,3 +1,4 @@
+import { holdMemberLock } from "@/test/int/member-lock.mjs";
 import { ActionError } from "@/lib/action-error";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { getDb } from "@/lib/db/client";
@@ -135,7 +136,14 @@ describeDb("member merge", () => {
       survivorId: account, absorbedId: person, actingMemberId: person,
       adminEmail: "int-test@example.invalid", mode: "link", inviteId,
     });
-    const outcomes = await Promise.allSettled([accept(), accept()]);
+    const lock = await holdMemberLock(account, person);
+    const attempts = Promise.allSettled([accept(), accept()]);
+    try {
+      await lock.waitForBoth();
+    } finally {
+      try { await lock.release(); } finally { await attempts; }
+    }
+    const outcomes = await attempts;
     for (const outcome of outcomes) {
       if (outcome.status === "rejected") expect(outcome.reason).toBeInstanceOf(ActionError);
     }
