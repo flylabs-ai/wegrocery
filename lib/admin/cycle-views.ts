@@ -121,15 +121,16 @@ export function settlementPending(status: string | null): boolean {
   return status === "to_settle" || status === "needs_update" || status === "refund_failed";
 }
 
-export type CycleGroup = "toSettle" | "open" | "planned" | "others";
+export type CycleGroup = "toSettle" | "open" | "planned" | "delivery" | "others";
 
 /** The list in groups, each keeping its order: accounts to settle, open, planned, the rest. */
-export function groupCycles<T extends { status: string; toSettle: boolean }>(cycles: T[]): { group: CycleGroup; cycles: T[] }[] {
+export function groupCycles<T extends { status: string; toSettle: boolean; inDelivery?: boolean }>(cycles: T[]): { group: CycleGroup; cycles: T[] }[] {
   const groups: { group: CycleGroup; cycles: T[] }[] = [
     { group: "toSettle", cycles: cycles.filter((c) => c.toSettle) },
     { group: "open", cycles: cycles.filter((c) => !c.toSettle && c.status === "open") },
     { group: "planned", cycles: cycles.filter((c) => !c.toSettle && c.status === "planned") },
-    { group: "others", cycles: cycles.filter((c) => !c.toSettle && c.status !== "open" && c.status !== "planned") },
+    { group: "delivery", cycles: cycles.filter((c) => !c.toSettle && c.inDelivery) },
+    { group: "others", cycles: cycles.filter((c) => !c.toSettle && !c.inDelivery && c.status !== "open" && c.status !== "planned") },
   ];
   return groups.filter((g) => g.cycles.length > 0);
 }

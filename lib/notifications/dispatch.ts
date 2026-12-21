@@ -11,7 +11,7 @@ import type { EmailSection } from "./email-sections";
 import { cycleIdFromHref } from "./cycle-ref";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { members, notificationPreferences, notifications } from "@/lib/db/schema";
+import { auditLog, members, notifications } from "@/lib/db/schema";
 import { getBrand } from "@/lib/brand/get-brand";
 import { notificationEmail } from "@/lib/email/templates";
 import { getAppBaseUrl } from "@/lib/email/base-url";
@@ -19,54 +19,15 @@ import { emailIdempotencyKey } from "@/lib/email/idempotency";
 import { sendMail, sendMailBatch } from "@/lib/email/resend";
 import { memberUnsubscribeHeaders } from "@/lib/email/unsubscribe-config";
 import { pushNotices } from "@/lib/push/notification-queue";
-import {
-  categoryForType,
-  channelsForType,
-  resolvePreferences,
-  type ChannelPrefs,
-  type NotificationCategory,
-} from "./categories";
+import { categoryForType, channelsForType } from "./categories";
+import { getResolvedPreferences, type ResolvedPrefs } from "./preferences";
 
 type Db = ReturnType<typeof getDb>;
 
-export type ResolvedPrefs = Record<NotificationCategory, ChannelPrefs>;
+export { getResolvedPreferences, type ResolvedPrefs } from "./preferences";
 
 function genNotificationId(): string {
   return `not_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
-}
-
-// Resolves effective channel preferences for a set of members in a single
-// query. Every requested member gets an entry (defaults filled in for those
-// with no stored rows), so callers can `.get(id)!` safely.
-export async function getResolvedPreferences(
-  db: Db,
-  memberIds: ReadonlyArray<string>,
-): Promise<Map<string, ResolvedPrefs>> {
-  const result = new Map<string, ResolvedPrefs>();
-  const unique = [...new Set(memberIds)];
-  if (unique.length === 0) return result;
-
-  const rows = await db
-    .select({
-      memberId: notificationPreferences.memberId,
-      category: notificationPreferences.category,
-      appEnabled: notificationPreferences.appEnabled,
-      emailEnabled: notificationPreferences.emailEnabled,
-    })
-    .from(notificationPreferences)
-    .where(inArray(notificationPreferences.memberId, unique));
-
-  const byMember = new Map<string, { category: string; appEnabled: boolean; emailEnabled: boolean }[]>();
-  for (const row of rows) {
-    const list = byMember.get(row.memberId) ?? [];
-    list.push({ category: row.category, appEnabled: row.appEnabled, emailEnabled: row.emailEnabled });
-    byMember.set(row.memberId, list);
-  }
-
-  for (const id of unique) {
-    result.set(id, resolvePreferences(byMember.get(id) ?? []));
-  }
-  return result;
 }
 
 // The people who joined these accounts' families (active, not merged), by
@@ -201,11 +162,14 @@ async function dispatchOne(
       ...(headers ? { headers } : {}),
       idempotencyKey: emailIdempotencyKey("notification", notificationId),
     });
-    if ("error" in result) console.error("[notifications] email send failed:", result.error);
+    if ("error" in result && result.code !== "daily_cap") console.error("[notifications] email send failed:", result.error);
   }
 }
 
 type BodyItem = {
+  directOnly?: boolean;
+  // Email-only settlement attempts are claimed after family expansion.
+  settlementMail?: { cycleId: string; dueCents: number };
   memberId: string;
   email?: string | null;
   title: string;
@@ -229,12 +193,27 @@ export async function dispatchWithBodies(
   items: ReadonlyArray<BodyItem>,
   type: string,
   createdAt: Date = new Date(),
+  inAppOnly = false,
 ): Promise<void> {
   if (items.length === 0) return;
+  const prepared = await prepareNotificationBatch(db, items, type, createdAt);
+  if (prepared.appRows.length > 0) await db.insert(notifications).values(prepared.appRows);
+  if (!inAppOnly) await prepared.deliver();
+}
+
+// A transaction can persist app notices alongside the change they describe.
+// Phone and email delivery start only after that transaction has committed.
+export async function prepareNotificationBatch(
+  db: Db,
+  items: ReadonlyArray<BodyItem>,
+  type: string,
+  createdAt: Date,
+  deliveryKey: string | Date = createdAt,
+) {
   if (isFamilyType(type)) {
     // Each person of a family gets the same notice on their own channels.
     const family = await getFamilyRecipients(db, items.map((i) => i.memberId));
-    items = items.flatMap((item) => [
+    items = items.flatMap((item) => item.directOnly ? [item] : [
       item,
       ...(family.get(item.memberId) ?? []).map((person) => ({ ...item, memberId: person.memberId, email: item.email ? person.email : null })),
     ]);
@@ -242,7 +221,7 @@ export async function dispatchWithBodies(
   const prefsByMember = await getResolvedPreferences(db, items.map((i) => i.memberId));
 
   const appRows = items
-    .filter((i) => channelsForType(type, prefsByMember.get(i.memberId)!).app)
+    .filter((i) => !i.settlementMail && channelsForType(type, prefsByMember.get(i.memberId)!).app)
     .map((i) => ({
       notificationId: genNotificationId(),
       memberId: i.memberId,
@@ -255,27 +234,51 @@ export async function dispatchWithBodies(
       readAt: null,
       createdAt,
     }));
-  if (appRows.length > 0) {
-    await db.insert(notifications).values(appRows);
-    await pushNotices(db, appRows.map((row) => ({ notificationId: row.notificationId, memberId: row.memberId, type })));
-  }
+  return {
+    appRows,
+    async deliver() {
+      if (appRows.length > 0) {
+        await pushNotices(db, appRows.map((row) => ({ notificationId: row.notificationId, memberId: row.memberId, type })));
+      }
 
-  const identity = await getBrand();
-  const emailItems = items
-    .filter((i) => i.email && channelsForType(type, prefsByMember.get(i.memberId)!).email)
-    .map((i) => {
-      const { subject, text, heading } = notificationEmail({ title: emailTitle(i.title, i.cycleTitle), body: i.emailBody ?? i.body, href: i.href, facts: i.facts, sections: i.sections }, identity);
-      const headers = memberUnsubscribeHeaders(
-        { memberId: i.memberId, category: categoryForType(type) },
-        getAppBaseUrl(),
-        process.env.AUTH_SECRET,
-      );
-      return { to: i.email as string, subject, text, heading, ...(headers ? { headers } : {}) };
-    });
-  if (emailItems.length > 0) {
-    const result = await sendMailBatch(emailItems, undefined, emailIdempotencyKey("notifications", type, createdAt));
-    if ("error" in result) console.error("[notifications] batch email send failed:", result.error);
-  }
+      const eligible = items.filter((i) => i.email && channelsForType(type, prefsByMember.get(i.memberId)!).email);
+      if (!eligible.length) return;
+      const identity = await getBrand();
+      const claims = eligible.flatMap((item) => {
+        if (!item.settlementMail) return [];
+        const { cycleId, dueCents } = item.settlementMail;
+        return [{
+          auditId: emailIdempotencyKey("settlement", cycleId, item.memberId, dueCents),
+          entityId: cycleId, entityType: "cycle", action: "settlement_email_attempt",
+          userEmail: "system:settlement", createdAt,
+        }];
+      });
+      // One attempt even if app notices are disabled or Resend's retry window has expired.
+      const claimed = claims.length
+        ? await db.insert(auditLog).values(claims).onConflictDoNothing().returning({ id: auditLog.auditId })
+        : [];
+      const ids = new Set(claimed.map((row) => row.id));
+      const emailItems = eligible
+        .filter((item) => !item.settlementMail || ids.delete(emailIdempotencyKey(
+          "settlement", item.settlementMail.cycleId, item.memberId, item.settlementMail.dueCents,
+        )))
+        .map((i) => {
+          const { subject, text, heading } = notificationEmail({ title: emailTitle(i.title, i.cycleTitle), body: i.emailBody ?? i.body, href: i.href, facts: i.facts, sections: i.sections }, identity);
+          const headers = memberUnsubscribeHeaders(
+            { memberId: i.memberId, category: categoryForType(type) },
+            getAppBaseUrl(),
+            process.env.AUTH_SECRET,
+          );
+          return { to: i.email as string, subject, text, heading, ...(headers ? { headers } : {}) };
+        });
+      if (emailItems.length > 0) {
+        const result = await sendMailBatch(emailItems, undefined, claimed.length
+          ? emailIdempotencyKey("closing", ...claimed.map((row) => row.id).sort())
+          : emailIdempotencyKey("notifications", type, deliveryKey));
+        if ("error" in result) console.error("[notifications] batch email send failed:", result.error);
+      }
+    },
+  };
 }
 
 // Batch dispatch with a single shared body for every member (broadcasts:
@@ -284,6 +287,8 @@ export async function dispatchToMembers(
   db: Db,
   targets: ReadonlyArray<{ memberId: string; email?: string | null }>,
   message: {
+    directOnly?: boolean;
+    inAppOnly?: boolean;
     type: string;
     title: string;
     body: string;
@@ -299,6 +304,7 @@ export async function dispatchToMembers(
     db,
     targets.map((tgt) => ({
       memberId: tgt.memberId,
+      directOnly: message.directOnly,
       email: tgt.email,
       title: message.title,
       body: message.body,
@@ -310,5 +316,6 @@ export async function dispatchToMembers(
     })),
     message.type,
     createdAt,
+    message.inAppOnly,
   );
 }

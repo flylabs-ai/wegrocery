@@ -8,6 +8,10 @@ name: CI
 # Node matches demo-reset.yml.
 
 on:
+  # The release merge creates a new SHA. Check it before fast-forwarding
+  # staging, which requires compute-budget even for a fast-forward.
+  push:
+    branches: [main]
   pull_request:
     branches: [main, staging]
 
@@ -15,11 +19,24 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
+  compute-budget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node --test scripts/compute-budget.mjs
+
   check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -41,8 +58,20 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Kit and Guardia (enforced)
+        id: kit
+        run: |
+          status=0
+          node --test .github/kit/test-check.mjs
+          node .github/kit/check.mjs || status=$?
+          if [ "$status" = 2 ]; then
+            echo "::warning::Incomplete Kit check under a warning policy. Review the exception."
+          else
+            exit "$status"
+          fi
+
       - name: Unit tests
-        run: npx vitest run
+        run: npx vitest run --exclude 'lib/guardia/**'
 
       # The browser is cached per Playwright version: on a hit only the system
       # libraries are installed (Actions minutes, 2026-12-05).
@@ -68,7 +97,28 @@ jobs:
           curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:3847/sw.js -o /dev/null
           timeout 120s node --test scripts/pwa-browser-check.mjs
 
+  h0:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Run isolated identity and transport checks
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          command -v initdb
+          npm run test:h0
+
   integration:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Most of the time goes in round trips to Neon (eu-central-1) from the

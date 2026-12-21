@@ -1,7 +1,7 @@
 import type { Strings } from "./it";
 
 export const es: Strings = {
-  pwa: { draftReminder: (deadline: string) => `Confirma el pedido antes de ${deadline}.`, notificationReady: "Notificación lista para abrir", openNotification: "Abrir", offlineTitle: "Estás sin conexión", offlineBody: "Recarga la página cuando vuelva la conexión.", paymentNews: "Hay novedades sobre tu saldo o tu pedido.", testPush: "Notificación de prueba: las notificaciones funcionan en este dispositivo." },
+  pwa: { draftReminder: (deadline: string) => `Confirma el pedido antes de ${deadline}.`, notificationReady: "Notificación lista para abrir", openNotification: "Abrir", offlineTitle: "Estás sin conexión", offlineBody: "Recarga la página cuando vuelva la conexión.", privatePush: "Tienes una nueva notificación. Abre la aplicación para leerla.", testPush: "Notificación de prueba: las notificaciones funcionan en este dispositivo." },
   common: {
     save: "Guardar",
     cancel: "Cancelar",
@@ -163,7 +163,7 @@ export const es: Strings = {
       close: {
         emoji: "📦",
         title: "Proveedor y cierre",
-        body: "Tras la fecha límite envías la hoja del pedido al proveedor desde **Proveedor**. El ciclo no se cierra solo: lo cierras con **Cerrar ciclo…**, subiendo también la hoja con los pesos y precios reales.",
+        body: "Tras la fecha límite envías la hoja del pedido al proveedor desde **Proveedor**. El ciclo no se cierra solo: lo cierras con **Cerrar pedidos…**, subiendo también la hoja con los pesos y precios reales.",
         link: "Cómo cerrar uno",
       },
       treasury: {
@@ -265,6 +265,7 @@ export const es: Strings = {
       confirmed: "Pedido confirmado.",
       verifying: "Pago en verificación: en un momento tu pedido aparecerá como confirmado.",
       paid: "Pago recibido: tu pedido está confirmado.",
+      paidWithExcess: (amount: string) => `Pedido pagado. Te devolvemos ${amount} del saldo que ya habías pagado.`,
       lateRefunded: "El pago llegó cuando el pedido ya no podía aceptarlo: te lo devolvemos íntegro a la tarjeta.",
       payCancelled: "Pago cancelado: no se te ha cobrado nada y tu pedido no ha cambiado.",
       supplement: (cycle: string) => `Suplemento del pedido: ${cycle}`,
@@ -294,7 +295,7 @@ export const es: Strings = {
       awaitingRefused: "Hay un pago tuyo para este pedido pendiente de confirmación del banco, normalmente 3-4 días hábiles. Si no quieres esperar, puedes pagar ahora con tarjeta.",
       payNowByCard: "Pagar ahora con tarjeta",
       payNowTitle: "¿Pagar ahora con tarjeta?",
-      payNowMessage: "Pagas ahora con tarjeta, Satispay u otro método inmediato y el pedido se confirma enseguida. El pago pendiente se te devuelve cuando el banco lo confirme; el saldo anterior que incluyera queda como crédito para el próximo pedido.",
+      payNowMessage: "Pagas ahora con tarjeta, Satispay u otro método inmediato y el pedido se confirma enseguida. El pago pendiente se te devuelve cuando el banco lo confirme. También devolvemos la parte del saldo que ya has pagado.",
       payNowConfirm: "Sí, pagar ahora",
     },
     yourOrder: "Tu pedido",
@@ -580,6 +581,8 @@ export const es: Strings = {
   },
   notifications: {
     push: {
+      showDetails: "Mostrar detalles en las notificaciones",
+      showDetailsHint: "Muestra información como importes, ciclos de pedido y horarios de recogida en la pantalla de bloqueo de tus dispositivos.",
       title: "En el dispositivo",
       enable: "Activar en este dispositivo",
       deviceError: "No se pudo actualizar el dispositivo. Inténtalo de nuevo.",
@@ -624,13 +627,13 @@ export const es: Strings = {
       channelApp: "App",
       channelEmail: "Email",
       channelPhone: "Teléfono",
-      phoneHint: "«Teléfono» solo llega si «App» también está activa y has vinculado un dispositivo abajo. Los avisos de saldo no muestran importes en la pantalla bloqueada.",
+      phoneHint: "Los avisos en el teléfono requieren que App esté activada y que vincules un dispositivo abajo. Al reactivar App se recupera tu opción guardada para Teléfono. Por defecto, los detalles, incluidos los importes, también aparecen en la pantalla de bloqueo. Para ocultarlos, desactiva «Mostrar detalles en las notificaciones».",
       saved: "Preferencias actualizadas",
       error: "No se han podido guardar las preferencias",
       categories: {
         payments: {
           label: "Pagos y saldo",
-          hint: "Pedidos pagados y cargados, ajustes por pagar, recargas, reembolsos, cuota de socio y movimientos de caja, correcciones del pedido que cambian el importe.",
+          hint: "Pedidos pagados y cargados, ajustes por pagar, recargas, reembolsos, cuota de socio y movimientos de caja. Las correcciones del pedido y los cambios de peso o envío se muestran en la aplicación. El resumen de cierre incluye los importes finales.",
         },
         draft_reminder: {
           label: "Pedido por confirmar",
@@ -766,7 +769,7 @@ export const es: Strings = {
   },
   pushInvite: {
     title: "Notificaciones en el móvil",
-    body: "¿Quieres activar las notificaciones push para cuando se abra un ciclo o cambie la recogida?",
+    body: "Vincula tu móvil para recibir avisos sobre la apertura de ciclos, las recogidas, el saldo y los pagos. Por defecto, los importes también aparecen en la pantalla de bloqueo.",
     enable: "Activar",
     later: "Más tarde",
     never: "No, gracias",
@@ -1244,7 +1247,7 @@ export const es: Strings = {
       overdueSteps: [
         "En Pedidos revisa los pedidos y añade a quien llegó tarde.",
         "En Proveedor envía el pedido al proveedor.",
-        "Cerrar ciclo: se cobra a los socios. Después, cada cambio pasa a ser una corrección.",
+        "Cerrar pedidos: se cobra a los socios. Después, cada cambio pasa a ser una corrección.",
       ],
       orderCloseAt: "Cierre de pedidos",
       orderCloseAtLabel: "Cierre de pedidos *",
@@ -1334,7 +1337,7 @@ export const es: Strings = {
       allCollected: "Todos recogidos",
       intro: "Toca la marca cuando un socio recoge: cuenta como ahora. Toca el nombre para cambiar la hora, indicar quién recogió o añadir una nota.",
       openTitle: "Las recogidas se marcan con el ciclo cerrado",
-      openHint: "Mientras el ciclo está abierto los pedidos aún pueden cambiar. Ciérralo con **Cerrar ciclo…** aquí abajo o arriba, y vuelve aquí para marcar quién recoge.",
+      openHint: "Mientras el ciclo está abierto los pedidos aún pueden cambiar. Ciérralo con **Cerrar pedidos…** aquí abajo o arriba, y vuelve aquí para marcar quién recoge.",
       cancelledHint: "El ciclo está anulado: no hay nada que recoger.",
       empty: "Nadie ha pedido en este ciclo.",
       filters: { todo: "Por recoger", done: "Recogidos", all: "Todos" },
@@ -1534,6 +1537,11 @@ export const es: Strings = {
       deleteEntryAria: "Eliminar movimiento",
       cancelEditAria: "Cancelar la edición",
       balancesTitle: (n: number) => `Saldos de los socios (${n})`,
+      retrySent: "Reembolso enviado",
+      retryDeclined: (reason: string) => `Rechazado de nuevo: ${reason}`,
+      retryWaiting: "A la espera de Stripe",
+      retrySkipped: "Ya no se puede reintentar el reembolso",
+      retryRefund: "Reintentar",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 reembolso a la espera de Stripe" : `${n} reembolsos a la espera de Stripe`),
       pendingRefundsHint: "Stripe aún no ha recibido estos reembolsos, normalmente por un error de red. Reintentar es seguro: nadie recibe dos reembolsos.",
       pendingRefundsRetry: "Reintentar los reembolsos",
@@ -1959,8 +1967,8 @@ export const es: Strings = {
       memberCyclesLabel: (n: number) => `${n} ciclo${n === 1 ? "" : "s"}`,
     },
     cycleReview: {
-      openButton: "Cerrar ciclo…",
-      modalTitle: "Cierra el ciclo",
+      openButton: "Cerrar pedidos…",
+      modalTitle: "Cerrar pedidos",
       summary: (members: number) =>
         members === 0
           ? "Ningún socio ha pedido: el ciclo se cierra sin cargos."
@@ -1981,7 +1989,7 @@ export const es: Strings = {
       ordersTotalLabel: "Total productos",
       variationLabel: "Variación",
       confirmCharge: (members: number) =>
-        members === 0 ? "Cerrar el ciclo" : `Cerrar y cobrar a ${members === 1 ? "1 socio" : `${members} socios`}`,
+        members === 0 ? "Cerrar pedidos" : `Cerrar y cobrar a ${members === 1 ? "1 socio" : `${members} socios`}`,
       confirmWithAdjustments: (n: number, delta: string) =>
         `Cerrar con ${n === 1 ? "1 ajuste" : `${n} ajustes`} (${delta})`,
       closing: "Cerrando…",
@@ -2110,7 +2118,7 @@ export const es: Strings = {
       recipientRequired: "Falta la dirección del destinatario",
       subjectRequired: "Falta el asunto",
       uploadSection: "Sube la hoja completada",
-      uploadAtClose: "El ciclo sigue abierto: cuando el proveedor devuelva la hoja completada, súbela desde Cerrar el ciclo, Subir la hoja del proveedor. Así el ciclo se cierra con los costes reales.",
+      uploadAtClose: "El ciclo sigue abierto: cuando el proveedor devuelva la hoja completada, súbela desde Cerrar pedidos, Subir la hoja del proveedor. Así el ciclo se cierra con los costes reales.",
       uploadDescription:
         "Cuando el proveedor devuelva el archivo con los pesos reales, súbelo aquí para aplicar los ajustes. Acepta .xlsx, .ods y .csv (con CSV, la correspondencia se hace por nombre de socio/producto).",
       previewButton: "Vista previa de los cambios",
@@ -2632,6 +2640,11 @@ export const es: Strings = {
     },
     /** Email-only labels: amounts summary and next steps (kit email 2.2). */
     mail: {
+      adjustments: "Pesajes, ajustes y condonaciones",
+      settled: "Cuentas cerradas",
+      finalCost: (amount: string) => `El coste final de tu pedido es ${amount}.`,
+      pendingRefund: "Reembolso a la tarjeta en curso",
+      history: "Puedes consultar los movimientos en el historial.",
       whatYouPaid: "Lo que has pagado",
       whatYouWereCharged: "Lo que se te ha cobrado",
       next: "Qué pasa ahora",
@@ -2700,8 +2713,12 @@ export const es: Strings = {
     orderRefundBody: (amount: string) =>
       `Te reembolsamos ${amount} en la tarjeta con la que pagaste el pedido. Suele tardar 5-10 días.`,
     refundRejectedTitle: "Reembolso rechazado por Stripe",
+    refundReview: "Stripe está revisando la cuenta. Reintenta después de la revisión.",
+    refundDeclined: "Stripe rechazó la solicitud. Comprueba el pago antes de reintentar.",
+    orderExcess: (paid: string, amount: string, sent: boolean) =>
+      sent ? `Pedido confirmado, pagados ${paid}. Te devolvemos ${amount} del saldo que ya habías pagado.` : `Pedido confirmado, pagados ${paid}. Quedan por devolver ${amount} de saldo ya pagado.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
-      `Stripe ha rechazado el reembolso de ${amount} a ${name}. El importe se queda entre los pagos de su pedido: revisa el pago en Stripe y, si hace falta, devuélvelo por transferencia.`,
+      `Reembolso de ${amount} a ${name} rechazado. Puedes reintentarlo en Caja o hacer una transferencia.`,
     topupReceivedBody: (amount: string, balance: string) =>
       `Se ha registrado una recarga de ${amount} en tu saldo. Nuevo saldo: ${balance}.`,
     orderModifiedTitle: "Pedido actualizado",
@@ -2841,6 +2858,7 @@ export const es: Strings = {
     orderPayment: "Pago del pedido",
     orderRefund: "Reembolso a la tarjeta",
     orderRefundCancelled: "Reembolso a la tarjeta: pedido anulado",
+    orderRefundExcess: "Devolución del saldo ya pagado",
     orderRefundLate: "Reembolso a la tarjeta: pago llegado tras el cierre de los pedidos",
     balancePayment: "Saldo pagado",
     walletCreditOut: (cycle: string) =>

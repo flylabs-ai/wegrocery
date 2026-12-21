@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { EMOJI_CATALOG, searchEmoji } from "@/lib/emoji-catalog";
+import { shouldSyncEmojiValue } from "@/lib/products/emoji-picker-state";
 import { t } from "@/lib/i18n";
 import { Input } from "./input";
 
@@ -39,6 +40,7 @@ type Coords = {
  */
 export function EmojiPicker({ name, value, onChange }: Props) {
   const [current, setCurrent] = useState(value || "🛒");
+  const [previousValue, setPreviousValue] = useState(value);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [coords, setCoords] = useState<Coords | null>(null);
@@ -48,10 +50,10 @@ export function EmojiPicker({ name, value, onChange }: Props) {
 
   // Allow the parent to push a new value (e.g. on product-name change the
   // existing auto-suggest logic in prodotti-forms updates the emoji).
-  useEffect(() => {
-    if (value && value !== current) setCurrent(value);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  if (value !== previousValue) {
+    setPreviousValue(value);
+    if (shouldSyncEmojiValue(previousValue, value)) setCurrent(value);
+  }
 
   const reposition = useCallback(() => {
     const btn = triggerRef.current;

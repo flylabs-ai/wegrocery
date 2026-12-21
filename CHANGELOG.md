@@ -24,6 +24,63 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.66.0] - 2026-12-18
+
+*Fewer emails for each order.*
+
+### Changed
+
+- 🧾 **One closing summary.** If you pay per order, you get a receipt and then one email with the final cost, any card refund and any amount still due.
+- 📬 **Fewer emails.** Check the app for order corrections, weight changes and delivery cost updates. We reserve email capacity for sign-in codes.
+
+## [1.65.1] - 2026-12-18
+
+*Push retries share database activity windows.*
+
+### Performance
+
+- [tech] 🔔 **Hourly push recovery moves to minute 02 UTC.** Extra sweeps at 05:17 and 17:17 preserve reminder retries. CI flags changes to schedules and polling. No migration or configuration changes are required.
+
+## [1.65.0] - 2026-12-16
+
+*Clearer refunds and more room for controls on phones.*
+
+### Added
+
+- 💳 **Retry a declined refund in Treasury.** Admins can retry without duplicating a Stripe refund. If you already paid your balance, we refund the excess and include it in your order confirmation.
+
+### Fixed
+
+- 💳 **Order confirmation after payment.** If you already paid your balance, the order page shows how much you’re getting back and confirms the order.
+
+- 📱 **Landscape controls.** In landscape on phones, the loading screen, navigation and order controls stay clear of the screen cutout and home indicator.
+
+## [1.64.0] - 2026-12-14
+
+*Orders, deliveries and pickups now have distinct steps.*
+
+### Added
+
+- 📦 **Complete a cycle after pickup.** Check the delivery and confirm everyone collected. Sending the order through the app is optional.
+- 🧾 **Correct a product across wallet orders.** Preview missing or partial deliveries and each balance change. Undo the latest unchanged batch.
+- 🔔 **See what happened on your phone.** By default, balance and payment alerts show amounts even on the lock screen. Turn off “Show notification details” in Profile under Notifications to hide them.
+- [tech] 🗄️ **Apply `0060_cycle_completion.sql` and `0061_order_accounts.sql` before deployment.** Run both manually on every installation, including the demo. Choose a quiet window. Pause corrections, shipping changes, Treasury operations and settlement until verification is complete. Members can keep placing orders.
+
+### Fixed
+- 👪 **Family orders.** Balance adjustments follow the transferred balance after leaving. Card refunds go back to the original card. New orders after leaving are personal.
+- 🚪 **Sign out even if disconnecting phone alerts stalls.** The app limits how long it waits for the device.
+- 🔔 **Phone alerts follow your App setting.** Turning App off for a group also stops its phone alerts, including queued draft reminders. Turning App back on restores your saved Phone choice.
+
+## [1.63.1] - 2026-12-12
+
+*Order status labels are clearer in History.*
+
+### Fixed
+- 🏷️ **Order statuses are easier to tell apart.** History and Admin use green for open cycles and red for closed ones. In History, amber means you still need to pick up your order and blue means you collected it.
+
+### Changed
+- 🔔 **Your Profile is easier to spot.** The wide sidebar now shows your name, and a dot on Profile marks an unread monthly digest. Notifications and Profile stay at the bottom of the rail and sidebar; on phones the bell and initials stay in the header.
+
 ## [1.63.0] - 2026-12-11
 
 *Notifications for each person of a family, shorter and grouped by day or cycle.*
@@ -1197,3 +1254,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 [1.8.1]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.8.1
 [1.8.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.8.0
 [1.7.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.7.0
+
+[1.65.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.64.0...v1.65.0
+[1.64.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.63.1...v1.64.0
+[1.66.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.65.1...v1.66.0

@@ -3,7 +3,7 @@
 // replaces this: rail or sidebar from md, header and bottom bar on phones.
 export function ShellSkeleton() {
   return (
-    <div className="min-h-dvh bg-background md:flex">
+    <div className="min-h-dvh pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-background md:flex">
       {/* The rail (tablet) or sidebar (PC), without items. */}
       <div className="sticky top-0 hidden h-dvh w-20 shrink-0 border-r border-border bg-card md:block lg:w-56" />
       <div className="flex min-w-0 flex-1 flex-col">

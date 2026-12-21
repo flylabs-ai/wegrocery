@@ -1,7 +1,7 @@
 import type { Strings } from "./it";
 
 export const fr: Strings = {
-  pwa: { draftReminder: (deadline: string) => `Confirmez votre commande avant ${deadline}.`, notificationReady: "Notification prête à ouvrir", openNotification: "Ouvrir", offlineTitle: "Vous êtes hors ligne", offlineBody: "Rechargez la page quand la connexion revient.", paymentNews: "Il y a du nouveau sur votre solde ou votre commande.", testPush: "Notification de test : les notifications fonctionnent sur cet appareil." },
+  pwa: { draftReminder: (deadline: string) => `Confirmez votre commande avant ${deadline}.`, notificationReady: "Notification prête à ouvrir", openNotification: "Ouvrir", offlineTitle: "Vous êtes hors ligne", offlineBody: "Rechargez la page quand la connexion revient.", privatePush: "Vous avez une nouvelle notification. Ouvrez l’application pour la lire.", testPush: "Notification de test : les notifications fonctionnent sur cet appareil." },
   common: {
     save: "Enregistrer",
     cancel: "Annuler",
@@ -163,7 +163,7 @@ export const fr: Strings = {
       close: {
         emoji: "📦",
         title: "Fournisseur et clôture",
-        body: "Après la date limite, vous envoyez le bon de commande au fournisseur depuis **Fournisseur**. Le cycle ne se clôture pas tout seul : vous le clôturez avec **Clôturer le cycle…**, en important aussi le fichier avec les poids et prix réels.",
+        body: "Après la date limite, vous envoyez le bon de commande au fournisseur depuis **Fournisseur**. Le cycle ne se clôture pas tout seul : vous le clôturez avec **Clôturer les commandes…**, en important aussi le fichier avec les poids et prix réels.",
         link: "Comment en clôturer un",
       },
       treasury: {
@@ -265,6 +265,7 @@ export const fr: Strings = {
       confirmed: "Commande confirmée.",
       verifying: "Paiement en cours de vérification : votre commande apparaîtra comme confirmée dans un instant.",
       paid: "Paiement reçu : votre commande est confirmée.",
+      paidWithExcess: (amount: string) => `Commande payée. Nous vous remboursons ${amount} de solde déjà payé.`,
       lateRefunded: "Le paiement est arrivé quand la commande ne pouvait plus l'accepter : nous vous le remboursons intégralement sur votre carte.",
       payCancelled: "Paiement annulé : vous n'avez pas été débité et votre commande n'a pas changé.",
       supplement: (cycle: string) => `Complément de commande : ${cycle}`,
@@ -294,7 +295,7 @@ export const fr: Strings = {
       awaitingRefused: "Un de vos paiements pour cette commande attend la confirmation de la banque, en général 3 à 4 jours ouvrés. Si vous ne voulez pas attendre, vous pouvez payer maintenant par carte.",
       payNowByCard: "Payer maintenant par carte",
       payNowTitle: "Payer maintenant par carte ?",
-      payNowMessage: "Vous payez maintenant par carte, Satispay ou un autre moyen immédiat et la commande est confirmée tout de suite. Le paiement en attente vous est remboursé une fois confirmé par la banque ; l'éventuel solde précédent qu'il comprenait reste en crédit pour votre prochaine commande.",
+      payNowMessage: "Vous payez maintenant par carte, Satispay ou un autre moyen immédiat et la commande est confirmée tout de suite. Le paiement en attente vous est remboursé une fois confirmé par la banque. Nous remboursons aussi la part du solde déjà payée.",
       payNowConfirm: "Oui, payer maintenant",
     },
     yourOrder: "Votre commande",
@@ -580,6 +581,8 @@ export const fr: Strings = {
   },
   notifications: {
     push: {
+      showDetails: "Afficher les détails des notifications",
+      showDetailsHint: "Affiche des informations comme les montants, les cycles de commande et les horaires de retrait sur l’écran de verrouillage de vos appareils.",
       title: "Sur l’appareil",
       enable: "Activer sur cet appareil",
       deviceError: "Impossible de mettre à jour l’appareil. Réessayez.",
@@ -624,13 +627,13 @@ export const fr: Strings = {
       channelApp: "App",
       channelEmail: "Email",
       channelPhone: "Téléphone",
-      phoneHint: "« Téléphone » n’arrive que si « App » est aussi activé et que vous avez associé un appareil ci-dessous. Les avis sur le solde n’affichent aucun montant sur l’écran verrouillé.",
+      phoneHint: "Les alertes sur le téléphone nécessitent que l’option App soit activée et qu’un appareil soit associé ci-dessous. Réactiver App rétablit votre choix enregistré pour Téléphone. Par défaut, les détails, y compris les montants, apparaissent aussi sur l’écran de verrouillage. Pour les masquer, désactivez « Afficher les détails des notifications ».",
       saved: "Préférences mises à jour",
       error: "Impossible d'enregistrer les préférences",
       categories: {
         payments: {
           label: "Paiements et solde",
-          hint: "Commandes payées et débitées, régularisations à payer, recharges, remboursements, cotisation et mouvements de caisse, corrections de la commande qui en changent le montant.",
+          hint: "Commandes payées et débitées, régularisations à payer, recharges, remboursements, cotisation et mouvements de caisse. Les corrections de commande et les changements de poids ou de livraison restent dans l’application. Le récapitulatif de clôture indique les montants définitifs.",
         },
         draft_reminder: {
           label: "Commande à confirmer",
@@ -766,7 +769,7 @@ export const fr: Strings = {
   },
   pushInvite: {
     title: "Notifications sur le téléphone",
-    body: "Veux-tu activer les notifications push pour quand un cycle s'ouvre ou que le retrait change ?",
+    body: "Associez votre téléphone pour recevoir des alertes sur les ouvertures de cycles, les retraits, le solde et les paiements. Par défaut, les montants apparaissent aussi sur l’écran de verrouillage.",
     enable: "Activer",
     later: "Plus tard",
     never: "Non merci",
@@ -1244,7 +1247,7 @@ export const fr: Strings = {
       overdueSteps: [
         "Dans Commandes, vérifiez les commandes et ajoutez les retardataires.",
         "Dans Fournisseur, envoyez la commande au fournisseur.",
-        "Clôturer le cycle : les membres sont débités. Ensuite, chaque modification devient une correction.",
+        "Clôturer les commandes : les membres sont débités. Ensuite, chaque modification devient une correction.",
       ],
       orderCloseAt: "Clôture des commandes",
       orderCloseAtLabel: "Clôture des commandes *",
@@ -1334,7 +1337,7 @@ export const fr: Strings = {
       allCollected: "Toutes retirées",
       intro: "Touchez la coche quand un membre retire : l'heure est maintenant. Touchez le nom pour changer l'heure, indiquer qui a retiré ou ajouter une note.",
       openTitle: "Les retraits se marquent une fois le cycle clôturé",
-      openHint: "Tant que le cycle est ouvert, les commandes peuvent encore changer. Clôturez-le avec **Clôturer le cycle…** ci-dessous ou en haut, puis revenez ici marquer qui retire.",
+      openHint: "Tant que le cycle est ouvert, les commandes peuvent encore changer. Clôturez-le avec **Clôturer les commandes…** ci-dessous ou en haut, puis revenez ici marquer qui retire.",
       cancelledHint: "Le cycle est annulé : il n'y a rien à retirer.",
       empty: "Personne n'a commandé dans ce cycle.",
       filters: { todo: "À retirer", done: "Retirées", all: "Toutes" },
@@ -1534,6 +1537,11 @@ export const fr: Strings = {
       deleteEntryAria: "Supprimer le mouvement",
       cancelEditAria: "Annuler la modification",
       balancesTitle: (n: number) => `Soldes des membres (${n})`,
+      retrySent: "Remboursement envoyé",
+      retryDeclined: (reason: string) => `Nouveau refus: ${reason}`,
+      retryWaiting: "En attente de Stripe",
+      retrySkipped: "Ce remboursement ne peut plus être relancé",
+      retryRefund: "Réessayer",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 remboursement en attente de Stripe" : `${n} remboursements en attente de Stripe`),
       pendingRefundsHint: "Stripe n'a pas encore reçu ces remboursements, en général à cause d'une erreur réseau. Relancer est sans risque : personne n'est remboursé deux fois.",
       pendingRefundsRetry: "Relancer les remboursements",
@@ -1959,8 +1967,8 @@ export const fr: Strings = {
       memberCyclesLabel: (n: number) => `${n} cycle${n === 1 ? "" : "s"}`,
     },
     cycleReview: {
-      openButton: "Clôturer le cycle…",
-      modalTitle: "Clôturer le cycle",
+      openButton: "Clôturer les commandes…",
+      modalTitle: "Clôturer les commandes",
       summary: (members: number) =>
         members === 0
           ? "Aucun membre n'a commandé : le cycle se clôture sans prélèvement."
@@ -1981,7 +1989,7 @@ export const fr: Strings = {
       ordersTotalLabel: "Total produits",
       variationLabel: "Variation",
       confirmCharge: (members: number) =>
-        members === 0 ? "Clôturer le cycle" : `Clôturer et prélever ${members === 1 ? "1 membre" : `${members} membres`}`,
+        members === 0 ? "Clôturer les commandes" : `Clôturer et prélever ${members === 1 ? "1 membre" : `${members} membres`}`,
       confirmWithAdjustments: (n: number, delta: string) =>
         `Clôturer avec ${n === 1 ? "1 ajustement" : `${n} ajustements`} (${delta})`,
       closing: "Clôture…",
@@ -2110,7 +2118,7 @@ export const fr: Strings = {
       recipientRequired: "Adresse du destinataire requise",
       subjectRequired: "Objet requis",
       uploadSection: "Importez le fichier complété",
-      uploadAtClose: "Le cycle est encore ouvert : quand le fournisseur renvoie le fichier complété, importez-le depuis Clôturer le cycle, Importer le fichier du fournisseur. Le cycle se clôture alors avec les coûts réels.",
+      uploadAtClose: "Le cycle est encore ouvert : quand le fournisseur renvoie le fichier complété, importez-le depuis Clôturer les commandes, Importer le fichier du fournisseur. Le cycle se clôture alors avec les coûts réels.",
       uploadDescription:
         "Quand le fournisseur renvoie le fichier avec les poids réels, importez-le ici pour appliquer les ajustements. Formats acceptés : .xlsx, .ods et .csv (avec le CSV, la correspondance se fait par nom de membre/produit).",
       previewButton: "Aperçu des modifications",
@@ -2632,6 +2640,11 @@ export const fr: Strings = {
     },
     /** Email-only labels: amounts summary and next steps (kit email 2.2). */
     mail: {
+      adjustments: "Pesées, corrections et remises",
+      settled: "Comptes clôturés",
+      finalCost: (amount: string) => `Le coût final de votre commande est de ${amount}.`,
+      pendingRefund: "Remboursement sur carte en cours",
+      history: "Vous pouvez consulter les mouvements dans votre historique.",
       whatYouPaid: "Ce que vous avez payé",
       whatYouWereCharged: "Ce qui vous a été débité",
       next: "La suite",
@@ -2700,8 +2713,12 @@ export const fr: Strings = {
     orderRefundBody: (amount: string) =>
       `Nous vous remboursons ${amount} sur la carte avec laquelle vous avez payé votre commande. Cela prend en général 5 à 10 jours.`,
     refundRejectedTitle: "Remboursement refusé par Stripe",
+    refundReview: "Stripe vérifie le compte. Réessayez après la vérification.",
+    refundDeclined: "Stripe a refusé la demande. Vérifiez le paiement avant de réessayer.",
+    orderExcess: (paid: string, amount: string, sent: boolean) =>
+      sent ? `Commande confirmée, ${paid} payés. Nous vous remboursons ${amount} de solde déjà payé.` : `Commande confirmée, ${paid} payés. Il reste à rembourser ${amount} de solde déjà payé.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
-      `Stripe a refusé le remboursement de ${amount} à ${name}. Le montant reste parmi les paiements de sa commande : vérifiez le paiement sur Stripe et, si besoin, rendez-le par virement.`,
+      `Remboursement de ${amount} à ${name} refusé. Réessayez dans Caisse ou faites un virement.`,
     topupReceivedBody: (amount: string, balance: string) =>
       `Une recharge de ${amount} a été enregistrée sur votre solde. Nouveau solde : ${balance}.`,
     orderModifiedTitle: "Commande mise à jour",
@@ -2841,6 +2858,7 @@ export const fr: Strings = {
     orderPayment: "Paiement de la commande",
     orderRefund: "Remboursement sur la carte",
     orderRefundCancelled: "Remboursement sur la carte : commande annulée",
+    orderRefundExcess: "Remboursement du solde déjà payé",
     orderRefundLate: "Remboursement sur la carte : paiement arrivé après la fermeture des commandes",
     balancePayment: "Solde réglé",
     walletCreditOut: (cycle: string) =>

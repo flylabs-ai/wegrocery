@@ -124,6 +124,24 @@ describeDb("sign-in with an email link", () => {
     expect(cookieOf(again)).not.toContain("session_token=");
   });
 
+  it("keeps the same 30-day session across ordinary requests before renewal", async () => {
+    const start = Date.now();
+    const { url } = await requestLink(memberEmail);
+    const cookie = cookieOf(await verify(url!));
+    const end = Date.now();
+    const read = () => auth.api.getSession({ headers: new Headers({ cookie }) });
+    const first = await read();
+    const next = await read();
+    if (!first || !next) throw new Error("Missing session after sign-in");
+    expect(first.user.email).toBe(memberEmail);
+    expect(next.user.id).toBe(first.user.id);
+    expect(next.session.id).toBe(first.session.id);
+    expect(next.session.expiresAt).toEqual(first.session.expiresAt);
+    const lifetime = 30 * 24 * 60 * 60 * 1000;
+    expect(first.session.expiresAt.getTime()).toBeGreaterThanOrEqual(start + lifetime - 1000);
+    expect(first.session.expiresAt.getTime()).toBeLessThanOrEqual(end + lifetime + 1000);
+  });
+
   it("lets a member in with their alias address", async () => {
     const { kind, url } = await requestLink(aliasEmail);
     expect(kind).toBe("login");
@@ -164,6 +182,16 @@ describeDb("sign-in with an email link", () => {
     expect(outbox.at(-1)!.url).toContain("/login/conferma");
   });
 
+  it("keeps the generic response and sends no credentials for an ineligible admin invite", async () => {
+    const invite = (email: string) => auth.api.signInMagicLink({
+      body: { email, callbackURL: "/", metadata: { invite: true } },
+      headers: new Headers({ "x-vercel-forwarded-for": nextIp() }),
+    });
+    const admitted = await invite(memberEmail);
+    expect(await invite(strangerEmail)).toEqual(admitted);
+    expect(outbox.at(-1)).toMatchObject({ email: strangerEmail, kind: "notMember", url: null, code: null });
+  });
+
   it("decides and sends after the response, so a member's request takes as long as a stranger's", async () => {
     const tasks: (() => Promise<void>)[] = [];
     auth = build({ defer: (task) => void tasks.push(task) });
@@ -196,6 +224,18 @@ describeDb("sign-in with an email link", () => {
     expect(first.status).toBe(200);
     expect(await sessionEmail(cookieOf(first))).toBe(memberEmail);
     expect((await signInWithCode(memberEmail, code!)).status).toBe(400);
+  });
+
+  it("accepts only one of two simultaneous confirmations of the same code", async () => {
+    const { code } = await requestLink(memberEmail);
+    expect(code).toBeTruthy();
+    const confirm = () => signInWithCode(memberEmail, code!);
+    const results = await Promise.all([confirm(), confirm()]);
+    const [accepted, rejected] = results.sort((a, b) => a.status - b.status);
+    expect([accepted.status, rejected.status]).toEqual([200, 400]);
+    expect(await sessionEmail(cookieOf(accepted))).toBe(memberEmail);
+    expect(cookieOf(rejected)).not.toContain("session_token=");
+    expect(await sessionEmail(cookieOf(rejected))).toBeNull();
   });
 
   it("accepts the code of an alias, typed in any case", async () => {

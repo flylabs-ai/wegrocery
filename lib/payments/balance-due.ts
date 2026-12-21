@@ -1,3 +1,4 @@
+import { responsibleAccount } from "@/lib/members/order-account";
 import { sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { t } from "@/lib/i18n";
@@ -5,7 +6,7 @@ import { formatMoney } from "@/lib/i18n/format";
 import { reportError } from "@/lib/observability";
 import { audit, notifyMember, type Db } from "./effects";
 import { NO_WALLET_OFFSET, walletOffset, type WalletOffset } from "./order-payment";
-import { unsettledForMemberSql } from "./settlement-sql";
+import { walletReserves } from "./settlement-sql";
 
 // "Da saldare" in pay-per-order (spec, "Principio contabile" and "Da
 // saldare"). The consolidated balance is the member's balance without the
@@ -17,14 +18,10 @@ import { unsettledForMemberSql } from "./settlement-sql";
 // The consolidated balance in SQL, in cents, for the writes that must check
 // it in the same transaction.
 export function consolidatedBalanceCentsSql(memberId: string): SQL {
-  const unsettled = (cycleColumn: string) => unsettledForMemberSql(sql`${memberId}`, sql.raw(cycleColumn));
   return sql`(
-      coalesce((SELECT round(sum(l.amount) * 100) FROM ledger_entries l
-                WHERE l.member_id = ${memberId} AND NOT ${unsettled("l.cycle_id")}), 0)
-      - coalesce((SELECT sum(r.amount_cents) FROM refunds r
-                  WHERE r.member_id = ${memberId} AND r.status = 'requested'
-                    AND NOT ${unsettled("r.cycle_id")}), 0)
-    )::integer`;
+    coalesce((SELECT round(sum(amount)*100) FROM ledger_entries WHERE member_id=${memberId}),0)
+    - coalesce((SELECT sum(cents) FROM (${walletReserves(sql`${memberId}`)}) reserved),0)
+  )::integer`;
 }
 
 export async function getConsolidatedBalanceCents(db: Db, memberId: string): Promise<number> {
@@ -75,30 +72,26 @@ export async function getWalletBalance(db: Db, memberId: string, paysOffline: bo
   return (await getConsolidatedBalanceCents(db, memberId)) / 100;
 }
 
-export type BalancePart = { cycleId: string | null; cents: number };
+export type BalancePart = { cycleId: string | null; payer?: string; cents: number };
 
 // How a payment of the amount due is booked: on the settled per_order cycles
 // that still owe, oldest first, so each one goes back to zero; the rest
 // (debts from wallet mode, Cassa charges) outside any cycle.
 export async function balanceDueParts(db: Db, memberId: string, amountCents: number): Promise<BalancePart[]> {
-  const { rows } = await db.execute<{ cycle_id: string; owed: number }>(sql`
-    SELECT c.cycle_id, (-(
-      coalesce((SELECT round(sum(l.amount) * 100) FROM ledger_entries l
-                WHERE l.member_id = ${memberId} AND l.cycle_id = c.cycle_id), 0)
-      - coalesce((SELECT sum(r.amount_cents) FROM refunds r
-                  WHERE r.member_id = ${memberId} AND r.cycle_id = c.cycle_id AND r.status = 'requested'), 0)
-    ))::integer AS owed
-    FROM order_cycles c
-    WHERE c.payment_mode = 'per_order' AND c.settled_at IS NOT NULL
-      AND EXISTS (SELECT 1 FROM ledger_entries l WHERE l.member_id = ${memberId} AND l.cycle_id = c.cycle_id)
-    ORDER BY c.closed_at NULLS LAST, c.cycle_id`);
+  const { rows } = await db.execute<{ cycle_id: string; payer: string; owed: number }>(sql`
+    SELECT c.cycle_id, pos.payer_id AS payer, (-pos.net_cents +
+      coalesce((SELECT sum(r.amount_cents) FROM refunds r WHERE r.member_id=pos.payer_id
+        AND r.cycle_id=c.cycle_id AND r.status='requested'),0))::integer AS owed
+    FROM cycle_positions pos JOIN order_cycles c ON pos.cycle_id=c.cycle_id
+    WHERE pos.account_id=${memberId} AND c.payment_mode='per_order' AND c.settled_at IS NOT NULL
+    ORDER BY c.closed_at NULLS LAST,c.cycle_id,pos.payer_id`);
   const parts: BalancePart[] = [];
   let left = amountCents;
   for (const r of rows) {
     if (left <= 0) break;
     if (r.owed <= 0) continue;
     const cents = Math.min(left, r.owed);
-    parts.push({ cycleId: r.cycle_id, cents });
+    parts.push({ cycleId: r.cycle_id, cents, ...(r.payer === memberId ? {} : { payer: r.payer }) });
     left -= cents;
   }
   if (left > 0) parts.push({ cycleId: null, cents: left });
@@ -124,7 +117,7 @@ export type BalanceCreditAction = {
 export async function applyBalanceCredit(a: BalanceCreditAction): Promise<void> {
   const db = getDb();
   const { rows: found } = await db.execute<{ member_id: string }>(sql`
-    SELECT member_id FROM payments WHERE payment_id = ${a.paymentId} AND kind = 'balance'`);
+    SELECT balance_after_transfer(member_id,created_at) AS member_id FROM payments WHERE payment_id = ${a.paymentId} AND kind = 'balance'`);
   const owner = found[0]?.member_id;
   const parts = owner ? await balanceDueParts(db, owner, a.amountCents) : [];
   const { rows } = await db.execute<{ member_id: string }>(sql`
@@ -142,14 +135,14 @@ export async function applyBalanceCredit(a: BalanceCreditAction): Promise<void> 
         AND amount_cents = ${a.amountCents}
         AND currency = ${a.currency}
         AND NOT EXISTS (SELECT 1 FROM ledger_entries WHERE payment_id = ${a.paymentId} AND type = 'balance_payment')
-      RETURNING payment_id, member_id
+      RETURNING payment_id, member_id, created_at
     )
     INSERT INTO ledger_entries
-      (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at, payment_id)
-    SELECT 'led_' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12), upd.member_id, now(),
+      (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at, payment_id, order_source)
+    SELECT 'led_' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12), ${responsibleAccount(sql`upd.member_id`, sql`p."cycleId"`, sql`upd.created_at`)}, now(),
            'balance_payment', p.cents::numeric / 100, p."cycleId", ${t.ledger.balancePayment}, 'stripe', now(),
-           upd.payment_id
-    FROM upd, jsonb_to_recordset(${JSON.stringify(parts)}::jsonb) AS p("cycleId" text, cents integer)
+           upd.payment_id, p.payer
+    FROM upd, jsonb_to_recordset(${JSON.stringify(parts)}::jsonb) AS p("cycleId" text, cents integer, payer text)
     RETURNING member_id`);
   const memberId = rows[0]?.member_id;
   if (!memberId) {

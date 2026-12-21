@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import { installHint } from "@/lib/pwa/install-hint";
 import { inviteVisible, refuse, snooze } from "@/lib/pwa/invite-schedule";
 import { countVisit, invitesEnabled, readInvite, writeInvite } from "@/lib/pwa/invite-storage";
+import { INSTALL_PROMPT_STATE_EVENT, subscribeInstallPromptState } from "@/lib/pwa/install-prompt-store";
 
 // Invites a member on a phone to add the app to the home screen: the
 // browser's own dialog where there is one (Android), the share-sheet steps on
@@ -25,17 +26,16 @@ function readBrowser(minVisits: number): string {
   return JSON.stringify([navigator.userAgent, navigator.maxTouchPoints, standalone, inviteVisible(readInvite("install"), Date.now(), minVisits)]);
 }
 
-const subscribeNever = () => () => {};
+const subscribeBrowser = (callback: () => void) => subscribeInstallPromptState(window, callback);
 
 export function InstallPrompt({ inDialog = false }: { inDialog?: boolean }) {
-  const browser = useSyncExternalStore(subscribeNever, () => readBrowser(inDialog ? 1 : 2), () => null);
-  const [, setTick] = useState(0);
+  const browser = useSyncExternalStore(subscribeBrowser, () => readBrowser(inDialog ? 1 : 2), () => null);
   const [prompt, setPrompt] = useState<InstallEvent | null>(null);
   const [closed, setClosed] = useState(false);
 
   useEffect(() => {
     countVisit();
-    setTick((n) => n + 1);
+    window.dispatchEvent(new Event(INSTALL_PROMPT_STATE_EVENT));
     const onPrompt = (event: Event) => {
       event.preventDefault();
       setPrompt(event as InstallEvent);

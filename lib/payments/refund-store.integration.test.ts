@@ -45,6 +45,10 @@ describeDb("stripe refunds on the database", () => {
 
   beforeAll(async () => {
     await scope.createMember();
+    const admin = await scope.createExtraMember("admin");
+    const relative = await scope.createExtraMember("relative");
+    await sql`UPDATE members SET role='admin' WHERE member_id=${admin}`;
+    await sql`UPDATE members SET household_of=${admin} WHERE member_id=${relative}`;
     a = await scope.createPaidTopup("a", 1000);
     b = await scope.createPaidTopup("b", 1000);
     c = await scope.createPaidTopup("c", 1000);
@@ -101,6 +105,9 @@ describeDb("stripe refunds on the database", () => {
   });
 
   it("tells the member once and each admin once about the failed refund", async () => {
+    const leaks = await sql`SELECT 1 FROM notifications WHERE member_id=${scope.prefix + "_mem_relative"}
+      AND type='refund_failed' AND href='/admin?tab=cassa'`;
+    expect(leaks).toEqual([]);
     const [{ n: admins }] = await sql`SELECT count(*)::int AS n FROM members WHERE active AND role = 'admin'`;
     const rows = await sql`SELECT (member_id = ${scope.memberId}) AS own, count(*)::int AS n FROM notifications
       WHERE type = 'refund_failed' AND created_at >= ${start}

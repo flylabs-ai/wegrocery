@@ -27,6 +27,9 @@
   --warning: #b45309; /* warning fills with white text, and warning text (AA, checked in the tests) */
   --warning-foreground: #ffffff;
   --warning-bg: #fef5ea;
+  --warning-text: #b45309;
+  --collected: #1e50a0;
+  --collected-bg: #e7f1ff;
   --success: #2b7a3d;
   --success-bg: #e9f6ec;
   --border: rgba(88, 89, 91, 0.1);
@@ -97,6 +100,9 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-warning-bg: var(--warning-bg);
+  --color-warning-text: var(--warning-text);
+  --color-collected: var(--collected);
+  --color-collected-bg: var(--collected-bg);
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
   --color-inverse: var(--inverse);

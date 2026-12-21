@@ -1,16 +1,16 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 import { Agent } from "node:https";
-import webpush from "web-push";
+import { sendNotification, type PushSubscription, type RequestOptions } from "web-push";
 import { resolveTransport, type TransportPolicy } from "./config";
 import { pushEndpointHost, type SubscriptionInput } from "./subscription";
 
 export type PushOutcome = "accepted" | "expired" | "rejected" | "config_error" | "transient" | "rejected_host" | "simulated";
 export type PushResult = { outcome: PushOutcome; code: number | null };
 export type Sender = (
-  subscription: webpush.PushSubscription,
+  subscription: PushSubscription,
   payload: string,
-  options: webpush.RequestOptions,
+  options: RequestOptions,
 ) => Promise<{ statusCode: number }>;
 
 const REQUEST_TIMEOUT_MS = 5_000;
@@ -42,7 +42,7 @@ export function simulatePush(): PushResult {
 export async function sendPush(target: SubscriptionInput, serialized: string, opts: {
   ttl: number;
   topic: string;
-  urgency?: webpush.RequestOptions["urgency"];
+  urgency?: RequestOptions["urgency"];
   policy?: TransportPolicy;
   send?: Sender;
 }): Promise<PushResult> {
@@ -56,7 +56,7 @@ export async function sendPush(target: SubscriptionInput, serialized: string, op
   if (remaining <= 0) return { outcome: "transient", code: null };
   const timeout = Math.min(REQUEST_TIMEOUT_MS, remaining);
   const agent = new Agent();
-  const send = opts.send ?? webpush.sendNotification;
+  const send = opts.send ?? sendNotification;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const deadline = new Promise<null>((resolve) => {

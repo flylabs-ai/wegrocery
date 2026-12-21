@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { describeDb, makeScope } from "@/test/int/fixtures";
 import { requireActiveMember, requireUserSession } from "@/lib/auth/session";
 import { updateNotificationPreference } from "@/lib/actions/notifications";
-import { readPushConsentAction, writePushConsentAction } from "@/lib/actions/push-consents";
+import { readPushConsentAction, readPushSettingsAction, writePushConsentAction, writePushDetailsAction } from "@/lib/actions/push-consents";
 
 vi.mock("@/lib/auth/session", () => ({
   requireActiveMember: vi.fn(),
@@ -67,5 +67,16 @@ describeDb("push consent (WGR-02)", () => {
     expect(await readPushConsentAction(category)).toBe(true);
     expect(await writePushConsentAction(category, false)).toEqual({ ok: true });
     expect(await prefs()).toEqual(priorPrefs);
+  });
+
+  it("shows details by default and stores an opt-out for the signed-in person", async () => {
+    signInAs(relativeId);
+    expect((await readPushSettingsAction()).showDetails).toBe(true);
+    expect(await writePushDetailsAction("false")).toEqual({ ok: false });
+    expect(await writePushDetailsAction(false)).toEqual({ ok: true });
+    expect((await readPushSettingsAction()).showDetails).toBe(false);
+
+    signInAs(scope.memberId);
+    expect((await readPushSettingsAction()).showDetails).toBe(true);
   });
 });

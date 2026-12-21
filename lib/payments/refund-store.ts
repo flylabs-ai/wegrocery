@@ -8,6 +8,7 @@ import { dispatchToMembers } from "@/lib/notifications/dispatch";
 import { selectCycleAccessMembers } from "@/lib/notifications/reminder";
 import { audit, genId, notifyMember, type Db } from "./effects";
 import {
+  refundAudience,
   planRefundTransition,
   refundedCentsDelta,
   refundInputOf,
@@ -100,7 +101,7 @@ async function ensureRefundNotEarly(db: Db, paymentIntentId: string): Promise<vo
   if (rows.length > 0) throw new Error(`refund for ${paymentId} arrived before its credit`);
 }
 
-// ONE statement: the guarded write of the refund row, then its ledger row and
+// After locking the member rows, one statement handles the guarded write of the refund row, then its ledger row and
 // the payment's refunded_cents, which move only when the ledger row is new.
 // null = another event for the same refund changed it first.
 async function writeTransition(
@@ -109,7 +110,7 @@ async function writeTransition(
   isNew: boolean,
   input: StripeRefundInput,
   plan: RefundTransition,
-): Promise<{ posted: boolean } | null> {
+): Promise<{ posted: boolean; account?: string } | null> {
   // A refund first seen on Stripe is born in its state: never 'requested',
   // which from B2.2 means "the app asked, Stripe has not answered".
   const head = isNew
@@ -137,18 +138,29 @@ async function writeTransition(
 
   const ledger = refundLedgerRow(row.cycle_id, input.amountCents, plan.movement);
   const delta = refundedCentsDelta(plan.movement, input.amountCents);
-  const note = REFUND_NOTES[refundNoteKind(row.cycle_id, row.reason, plan.movement)]();
-  const { rows } = await db.execute<{ posted: number }>(sql`
+  const reason = row.refund_id === `excess_${row.payment_id}` ? "balance_excess" : row.reason;
+  const note = REFUND_NOTES[refundNoteKind(row.cycle_id, reason, plan.movement)]();
+  // Serialize with mergeMembers. A statement that waits on the FK alone
+  // already has its snapshot. Read the handoff in the NEXT statement of
+  // the same READ COMMITTED transaction, after the join commits.
+  const lock = db.execute(sql`
+    SELECT member_id FROM members
+    WHERE member_id IN (${row.member_id}, balance_after_transfer(${row.member_id},
+      (SELECT created_at FROM payments WHERE payment_id = ${row.payment_id})))
+    ORDER BY member_id FOR SHARE`);
+  const post = db.execute<{ posted: number; account: string }>(sql`
     WITH r AS (${head}),
     led AS (
       INSERT INTO ledger_entries
         (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at,
-         payment_id, refund_id)
-      SELECT ${genId("led")}, member_id, now(), ${ledger.type}, ${ledger.amountCents}::numeric / 100,
-             cycle_id, ${note}, 'stripe', now(), payment_id, refund_id
+         payment_id, refund_id, order_source)
+      SELECT ${genId("led")}, balance_after_transfer(r.member_id,
+               (SELECT payment.created_at FROM payments payment WHERE payment.payment_id = r.payment_id)),
+             now(), ${ledger.type}, ${ledger.amountCents}::numeric / 100,
+             cycle_id, ${note}, 'stripe', now(), payment_id, refund_id, r.member_id
       FROM r
       ON CONFLICT DO NOTHING
-      RETURNING payment_id
+      RETURNING payment_id, member_id
     ),
     pay AS (
       UPDATE payments p
@@ -163,10 +175,11 @@ async function writeTransition(
       WHERE p.payment_id = led.payment_id
       RETURNING p.payment_id
     )
-    SELECT (SELECT count(*) FROM led)::int AS posted FROM r
+    SELECT (SELECT count(*) FROM led)::int AS posted, (SELECT member_id FROM led) AS account FROM r
   `);
+  const [, { rows }] = await db.batch([lock, post]);
   const written = rows[0];
-  return written ? { posted: written.posted > 0 } : null;
+  return written ? { posted: written.posted > 0, account: written.account } : null;
 }
 
 const REFUND_NOTES: Record<RefundNoteKind, () => string> = {
@@ -174,16 +187,18 @@ const REFUND_NOTES: Record<RefundNoteKind, () => string> = {
   failed: () => t.topup.refundFailedLedgerNote,
   order: () => t.ledger.orderRefund,
   orderCancelled: () => t.ledger.orderRefundCancelled,
+  balanceExcess: () => t.ledger.orderRefundExcess,
   latePayment: () => t.ledger.orderRefundLate,
 };
 
-// Every active admin (the audience of an admin-only cycle) is told about a
+// An active admin handles their own refund. Otherwise admins see a
 // refund that needs a person: `body` gets the member's name.
 export async function notifyAdminsOfRefund(
   db: Db,
   memberId: string,
   title: string,
   body: (memberName: string) => string,
+  personalNotice?: () => Promise<void>,
 ): Promise<void> {
   const rows = await db
     .select({
@@ -196,10 +211,13 @@ export async function notifyAdminsOfRefund(
     .from(members);
   const name = rows.find((m) => m.memberId === memberId)?.fullName ?? memberId;
   const admins = selectCycleAccessMembers(rows, "admin");
+  const own = admins.some(a => a.memberId === memberId);
+  if (personalNotice && !own) await personalNotice();
   await dispatchToMembers(
     db,
-    admins.map((a) => ({ memberId: a.memberId, email: a.email })),
-    { type: "refund_failed", title, body: body(name), href: "/admin?tab=cassa" },
+    refundAudience(admins, memberId),
+    // This is an administrative notice about a third party, never a family payment.
+    { directOnly: true, inAppOnly: !own, type: "refund_failed", title, body: body(name), href: "/admin?tab=cassa" },
   );
 }
 
@@ -220,6 +238,9 @@ async function afterTransition(
   });
   if (!posted) return;
   const amount = formatMoney(input.amountCents / 100);
+  const cycleHistoryHref = row.cycle_id
+    ? `/storico?${new URLSearchParams({ tab: "movimenti", cycleId: row.cycle_id })}`
+    : undefined;
   if (plan.movement === "debit" && row.cycle_id === null) {
     await notifyMember(db, row.member_id, "topup_received", t.notificationsServer.onlineRefundTitle, (balance) =>
       t.notificationsServer.onlineRefundBody(amount, balance),
@@ -227,25 +248,25 @@ async function afterTransition(
       (balance) => [`${t.notificationsServer.facts.cardRefund}: ${amount}`, `${t.notificationsServer.facts.newBalance}: ${balance}`],
     );
   }
-  if (plan.movement === "debit" && row.cycle_id !== null) {
+  if (plan.movement === "debit" && row.cycle_id !== null && row.refund_id !== `excess_${row.payment_id}`) {
     const body =
       row.reason === "order_cancelled"
         ? t.notificationsServer.orderRefundCancelledBody(amount)
         : row.reason === "late_payment"
           ? t.notificationsServer.orderRefundLateBody(amount)
           : t.notificationsServer.orderRefundBody(amount);
-    await notifyMember(db, row.member_id, "order_refund_sent", t.notificationsServer.orderRefundTitle, () => body, undefined, () => [
+    await notifyMember(db, row.member_id, "order_refund_sent", t.notificationsServer.orderRefundTitle, () => body, cycleHistoryHref, () => [
       `${t.notificationsServer.facts.cardRefund}: ${amount}`,
-    ]);
+    ], undefined, undefined, row.reason !== "settlement");
   }
   if (reversed) {
-    await notifyMember(db, row.member_id, "refund_failed", t.notificationsServer.refundFailedTitle, (balance) =>
+    const personal = () => notifyMember(db, row.member_id, "refund_failed", t.notificationsServer.refundFailedTitle, (balance) =>
       t.notificationsServer.refundFailedBody(amount, balance),
-      undefined,
+      cycleHistoryHref,
       (balance) => [`${t.notificationsServer.facts.credited}: ${amount}`, `${t.notificationsServer.facts.newBalance}: ${balance}`],
     );
     await notifyAdminsOfRefund(db, row.member_id, t.notificationsServer.refundFailedTitle, (name) =>
-      t.notificationsServer.refundFailedAdminBody(amount, name),
+      t.notificationsServer.refundFailedAdminBody(amount, name), personal,
     );
   }
 }
@@ -286,7 +307,7 @@ export async function upsertStripeRefund(input: StripeRefundInput): Promise<void
       // would retry an event that has nothing left to write, and the notices
       // would be lost anyway.
       try {
-        await afterTransition(db, row, input, plan, written.posted);
+        await afterTransition(db, { ...row, member_id: written.account ?? row.member_id }, input, plan, written.posted);
       } catch (e) {
         reportError("stripe refund notices", e, { refundId: row.refund_id, paymentId: row.payment_id });
       }

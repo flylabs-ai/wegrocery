@@ -22,18 +22,21 @@ export const DEFAULT_EMAIL_CAPS: EmailCaps = {
 
 type Db = ReturnType<typeof getDb>;
 
-// Counts one more in the window and says whether it is still within `max`.
-async function take(db: Db, key: string, windowSeconds: number, max: number): Promise<boolean> {
+export async function incrementWindow(db: Db, key: string, windowSeconds: number, amount: number) {
   const now = Date.now();
   const { rows } = await db.execute<{ count: number }>(sql`
     INSERT INTO auth_rate_limits (id, key, count, last_request)
-    VALUES (gen_random_uuid()::text, ${key}, 1, ${now})
+    VALUES (gen_random_uuid()::text, ${key}, ${amount}, ${now})
     ON CONFLICT (key) DO UPDATE SET
-      count = CASE WHEN auth_rate_limits.last_request < ${now - windowSeconds * 1000} THEN 1 ELSE auth_rate_limits.count + 1 END,
+      count = CASE WHEN auth_rate_limits.last_request < ${now - windowSeconds * 1000} THEN excluded.count ELSE auth_rate_limits.count + excluded.count END,
       last_request = CASE WHEN auth_rate_limits.last_request < ${now - windowSeconds * 1000} THEN ${now} ELSE auth_rate_limits.last_request END
     RETURNING count
   `);
-  return (rows[0]?.count ?? 1) <= max;
+  return rows[0].count;
+}
+
+async function take(db: Db, key: string, windowSeconds: number, max: number): Promise<boolean> {
+  return (await incrementWindow(db, key, windowSeconds, 1)) <= max;
 }
 
 const hash = (email: string) => createHash("sha256").update(email.trim().toLowerCase()).digest("hex").slice(0, 32);

@@ -25,6 +25,63 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.66.0] - 18 dicembre 2026
+
+*Meno email per ogni ordine.*
+
+### Modificato
+
+- 🧾 **Un riepilogo a conti chiusi.** Se paghi per ordine, dopo la ricevuta trovi in una sola email il costo finale, gli eventuali rimborsi e quanto resta da pagare.
+- 📬 **Meno email.** Trovi le correzioni degli ordini e le variazioni di peso e spese di consegna nell’app. Riserviamo spazio per le email con i codici di accesso.
+
+## [1.65.1] - 18 dicembre 2026
+
+*I nuovi tentativi di invio delle notifiche sfruttano le finestre di attività del database.*
+
+### Performance
+
+- [tecnico] 🔔 **Il recupero orario delle notifiche push passa al minuto 02 UTC.** Restano i passaggi delle 05:17 e 17:17 per i promemoria. La CI segnala modifiche alle pianificazioni e al polling. Nessuna migrazione o configurazione richiesta.
+
+## [1.65.0] - 16 dicembre 2026
+
+*Rimborsi più chiari e più spazio per i comandi sul telefono.*
+
+### Aggiunto
+
+- 💳 **Riprova un rimborso rifiutato da Cassa.** Gli admin possono riprovare senza duplicare il rimborso su Stripe. Se hai già saldato il debito, ti restituiamo la differenza e lo indichiamo nella conferma dell’ordine.
+
+### Risolto
+
+- 💳 **Conferma dopo il pagamento.** Se avevi già saldato il debito, la pagina dell’ordine conferma il pagamento e indica quanto ti restituiamo.
+
+- 📱 **Comandi in orizzontale.** Con il telefono in orizzontale, la schermata di caricamento, la navigazione e i comandi di Ordine lasciano spazio alla fotocamera e alla barra di sistema.
+
+## [1.64.0] - 14 dicembre 2026
+
+*Ordini, consegne e ritiri hanno passaggi distinti.*
+
+### Aggiunto
+
+- 📦 **Completa il ciclo dopo i ritiri.** Verifica la consegna e conferma che tutti hanno ritirato. L’invio dell’ordine dall’app è facoltativo.
+- 🧾 **Rettifica per prodotto negli ordini a saldo.** Vedi in anteprima le quantità mancanti e le variazioni di saldo. Puoi annullare l’ultima rettifica di gruppo se le righe sono rimaste invariate.
+- 🔔 **Leggi cosa è successo sul telefono.** Gli avvisi su saldo e pagamenti mostrano gli importi anche sulla schermata di blocco. Per nasconderli disattiva «Mostra dettagli nelle notifiche» in Profilo, sotto Notifiche.
+- [tecnico] 🗄️ **Applica `0060_cycle_completion.sql` e `0061_order_accounts.sql` prima del deploy.** Su ogni installazione, demo inclusa, applicale a mano in un orario tranquillo. Sospendi rettifiche, spedizioni, operazioni di Cassa e conguagli fino a verifica conclusa. I soci possono continuare a ordinare.
+
+### Risolto
+- 👪 **Ordini in famiglia.** Le rettifiche seguono il saldo trasferito anche dopo l’uscita. I rimborsi su carta tornano alla carta che ha pagato. I nuovi ordini dopo l’uscita sono personali.
+- 🚪 **Puoi uscire anche se il telefono non risponde.** L’app limita l’attesa per scollegare le notifiche.
+- 🔔 **Gli avvisi sul telefono seguono l’impostazione App.** Se disattivi App per un gruppo, si fermano anche gli avvisi sul telefono, compresi i promemoria già in coda. Riattivando App ritrovi la scelta salvata per Telefono.
+
+## [1.63.1] - 2026-12-12
+
+*Le etichette degli ordini si distinguono meglio nello Storico.*
+
+### Risolto
+- 🏷️ **Gli stati degli ordini si distinguono meglio.** In Storico e in Admin i cicli aperti sono verdi e quelli chiusi rossi. In Storico gli ordini da ritirare sono color ambra e quelli ritirati blu.
+
+### Modificato
+- 🔔 **Il Profilo è più riconoscibile.** Nella sidebar ampia compare anche il tuo nome e un pallino sul Profilo segnala un riepilogo mensile da leggere. Notifiche e Profilo restano in fondo alla sidebar; sul telefono campanella e iniziali restano nell’intestazione.
+
 ## [1.63.0] - 2026-12-11
 
 *Notifiche per ogni persona della famiglia, più brevi e raggruppate per giorno o per ciclo.*
@@ -1200,3 +1257,7 @@ dettagli tecnici", la release su GitHub la tiene.
 [1.8.1]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.8.1
 [1.8.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.8.0
 [1.7.0]: https://github.com/federicodecillia/wegrocery/releases/tag/v1.7.0
+
+[1.65.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.64.0...v1.65.0
+[1.64.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.63.1...v1.64.0
+[1.66.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.65.1...v1.66.0

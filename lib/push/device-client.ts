@@ -23,13 +23,24 @@ function currentEnv(): DeviceEnv {
   };
 }
 
-export async function existingSubscription(): Promise<PushSubscription | null> {
-  if (!("serviceWorker" in navigator)) return null;
-  const registration = await navigator.serviceWorker.getRegistration("/");
-  return (await registration?.pushManager.getSubscription()) ?? null;
+// Keep only the device already seen in this page, never an endpoint in storage.
+let observed: PushSubscription | null = null;
+
+export function takeObservedDevice() {
+  const device = observed;
+  observed = null;
+  return device;
 }
 
-async function clearBadge(): Promise<void> {
+export async function existingSubscription(remember = true): Promise<PushSubscription | null> {
+  if (!("serviceWorker" in navigator)) return null;
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  const subscription = (await registration?.pushManager.getSubscription()) ?? null;
+  if (remember) observed = subscription;
+  return subscription;
+}
+
+export async function clearBadge(): Promise<void> {
   const nav = navigator as Navigator & { clearAppBadge?: () => Promise<void> };
   await nav.clearAppBadge?.().catch(() => {});
 }
@@ -52,28 +63,11 @@ export async function readDeviceState(status?: (endpoint: string) => Promise<Dev
     return local;
   }
   if (owner === "other") {
+    observed = null;
     await subscription.unsubscribe().catch(() => false);
     await clearBadge();
   }
   return reconciledState(local, owner);
-}
-
-// DEV-04, before the session ends (`unbind` is removePushDeviceAction): the
-// server forgets this browser for this person, then the browser drops the
-// subscription and the badge. Waits at most 3 s for the server, never throws,
-// never blocks the sign-out: without a network the next reconciliation
-// (DEV-03) closes the server's side. The person's other devices stay on.
-export async function signOutDevice(unbind: (endpoint: string) => Promise<unknown>): Promise<void> {
-  try {
-    const subscription = await existingSubscription();
-    if (subscription) {
-      await Promise.race([unbind(subscription.endpoint).catch(() => {}), new Promise((resolve) => setTimeout(resolve, 3000))]);
-      await subscription.unsubscribe().catch(() => false);
-    }
-    await clearBadge();
-  } catch {
-    // Nothing here may stop the sign-out.
-  }
 }
 
 // DEV-01: call straight from the tap, with no network call before it, so
@@ -87,6 +81,7 @@ export async function subscribeDevice(publicKey: string): Promise<{ subscription
   const subscription =
     (await registration.pushManager.getSubscription()) ??
     (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) }));
+  observed = subscription;
   return { subscription: subscription.toJSON() };
 }
 
@@ -95,6 +90,7 @@ export async function unsubscribeDevice(): Promise<string | null> {
   const subscription = await existingSubscription();
   if (!subscription) return null;
   const endpoint = subscription.endpoint;
+  observed = null;
   await subscription.unsubscribe();
   return endpoint;
 }

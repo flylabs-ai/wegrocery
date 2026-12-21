@@ -2,22 +2,52 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-11 (version 1.63.0).
+Last updated: 2026-12-18. Release 1.66.0 prepared for promotion.
+
+1.66.0: reserve sign-in email capacity and send one final summary per pay-per-order cycle. Order edits, weighing and shipping changes retain app and push notices. Settlement email attempts use audit_log, including email-only recipients. No migration. Optional MAIL_DAILY_CAP and MAIL_LOGIN_RESERVE default to 100 and 10.
+
+1.65.1: [Neon compute budget](2026-12-17-neon-compute.md). Move hourly push recovery to :02 UTC while retaining 05:17 and 17:17 for reminder retries. The compute-budget CI job checks schedules and polling before release.
+
+Kit 0.35 and Guardia 1.0 on staging. Run `node --test .github/kit/test-check.mjs` and `node .github/kit/check.mjs` from the repository root. Enabled rules fail CI, including missing policy and integrity failures. The existing design guard remains mandatory. For a reproduced false positive only, change that ID to `warn` in `kit-ci.json` in a reviewed PR with evidence, then observe three relevant PRs before restoring `error`.
+
+Verify the six inputs against a reviewed local Kit commit with `node .github/kit/provenance.mjs "$KIT_DIR" "$KIT_SHA"` (full SHA). For updates use a dedicated PR, align only reviewed files, run with `--print` to a temporary file, inspect and replace the lock, verify again and test both apps. Revert the whole update to roll back.
+
+On staging: [refund retries and order balance reconciliation](progress/2026-12-16-refund-retry.md). Follow-up in review: show the excess amount on return from Checkout. No migration or historical adjustment.
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.63.0 (2026-12-11) | up to `0059` |
-| Public demo (`main`) | 1.63.0 | up to `0059` |
-| Example brand installation | 1.63.0 | up to `0059` (migrates on build) |
-| Staging (`staging`) | 1.63.0 | up to `0059` (Neon branch `staging`) |
+| Production (`main`) | 1.65.1 (2026-12-18) | up to `0061` |
+| Public demo (`main`) | 1.65.1 | up to `0061` |
+| Example brand installation | 1.64.0 | up to `0061` (migrates on build) |
+| Staging (`staging`) | 1.66.0 | up to `0061` |
 
-FlyLabs Kit 0.26, profile `white-label` (`flylabs-kit.json`): modules auth, changelog, console, email, firma, guida, i18n, ics, migrazioni, pagamenti, pwa, shell, sicurezza, tema, ui and web-push adopted.
+FlyLabs Kit 0.35 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
-## Waiting on `staging` for the next release
+## Local acceptance checks (H0-W)
 
-Nothing yet.
+See [test/h0](../test/h0/README.md) for the disposable PostgreSQL and browser fixture. Run `npm run test:h0` after installing its prerequisites. No application deployment settings or database migrations are required for this change.
+
+## In 1.64.0
+
+The first family keeps corrections after unlinking, including joins with zero balance. Original lines stay in place. Each card refund goes to the card used for that payment. New orders after leaving are personal. Historical data is unchanged. See `scripts/audit-family-balances.sql`.
+
+- Balance alerts explain lock-screen amounts before linking a phone. Sign-out continues even if removing the device stalls. Apply 0060 and 0061 manually where pending, with writes suspended until the new deployment passes checks. Verify hidden card balances before migration and after rollback. See docs/upgrading.md for rollback.
+
+- Web Push transport uses the named ESM export in web-push 4. No migration or subscription reset.
+- Phone alerts require each recipient’s effective App setting at booking and again when processing the queue. Turning App back on restores the saved Phone choice. The holder’s draft reminder is booked atomically. Queued reminders for the family also stop after confirmation or when payment starts. The separate lock-screen detail setting does not enable delivery. No additional migration for phone preferences.
+
+Migrations 0060 and 0061 are applied on all four installations. Closing orders still charges once. Delivery verification, pickup attestation and completion are separate audited actions. The migration keeps previously inactive deliveries available for review without completing them. Product-level batch corrections and undo are for wallet cycles only. Push previews show event details by default, with a personal opt-out.
+
+## In 1.63.1
+
+- History and Admin share cycle badges with distinct pickup states (#549, #550). Profile shows the name in the wide sidebar and marks unread digests (Kit 0.30, #552). React Hooks lint checks state updates in effects again (#551). No migration.
+
+## In 1.63.0
+
+- Notifications per person of a family (no migration): `dispatch` writes one notice and one email per active person of the account's family (`getFamilyRecipients`; every group, unknown/admin types stay with the holder), each on that person's own App/Email/Phone choices; the Notifications page and its saves use `personId`; a relative's bell reads only their own notices (`notificationOwners`). The holder's draft-reminder push keeps `bookDraftReminderPushes`; a relative's rides on their notice. Spec `idee/spec-notifiche-famiglia.md`.
+- Short notifications grouped by day or cycle: migration `0059_notification_cycle` (`notifications.cycle_id`, nullable, backfilled from the link). 7-day totals in `/api/instance-stats`. History accounting view keeps the signs of payments and refunds.
 
 ## In 1.63.0
 
@@ -67,7 +97,7 @@ Nothing yet.
 - W7 adopts Kit 0.25 with PWA 1.1 and Web Push 0.1. The worker URL, scope, offline cache, push payload and queue contracts carry forward. See [PWA and push CI coverage](./pwa-ci-matrix.md).
 
 - W6 provides the Web Push transport, VAPID diagnostics and anonymous daily counters. W5 connects the delivery queue.
-- W5 (WGR-03/04/05/08) books push jobs for draft reminders (holder's consenting devices only), sends them after the reminder run and retries them hourly from `/api/cron/push-deliveries` (`17 * * * *`, Vercel Pro). Transport is `simulated` unless live for that person (`docs/push.md`).
+- W5 (WGR-03/04/05/08) books push jobs for draft reminders (holder's consenting devices only), sends them after the reminder run and retries them hourly from `/api/cron/push-deliveries` (`2 * * * *` plus `17 5,17 * * *` after reminder backoff, Vercel Pro). Transport is `simulated` unless live for that person (`docs/push.md`).
 - W4 (WGR-02/07, DEV-01/02/04/06) adds device notification settings, a personal draft-reminder consent and sign-out cleanup. The settings are visible where the server has a VAPID public key, and delivery is simulated. Migration `0057` is already applied on staging and production.
 
 - W3 (WGR-01) adds migration `0057_push_subscriptions.sql`.
@@ -109,8 +139,9 @@ Still to do before a group turns on limited quantities with card payments: a Str
 
 - Issue #383: Dependabot advisories that do not affect the app (tracking).
 - Issue #111: ESLint 10, blocked upstream by `eslint-config-next`.
-- Issue #199: turn `set-state-in-effect` back on.
 
 ## Where the rest of the context lives
 
 The repository is public, so specs with group details, business plans and the maintainer's to-do list are kept outside it, in the maintainer's private notes (see "Context outside the repository" in `AGENTS.md`). An agent without access to them works from this file, `AGENTS.md` and the dated plans in `docs/`, and asks the maintainer for anything else.
+
+Kit compatibility tests cover payment retries with a simulated store, push permissions, theme cookies and health recovery. No runtime changes.

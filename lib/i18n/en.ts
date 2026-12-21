@@ -1,7 +1,7 @@
 import type { Strings } from "./it";
 
 export const en: Strings = {
-  pwa: { draftReminder: (deadline: string) => `Confirm your order by ${deadline}.`, notificationReady: "Notification ready to open", openNotification: "Open", offlineTitle: "You are offline", offlineBody: "Reload this page when your connection returns.", paymentNews: "There is news about your balance or your order.", testPush: "Test notification: notifications work on this device." },
+  pwa: { draftReminder: (deadline: string) => `Confirm your order by ${deadline}.`, notificationReady: "Notification ready to open", openNotification: "Open", offlineTitle: "You are offline", offlineBody: "Reload this page when your connection returns.", privatePush: "You have a new notification. Open the app to read it.", testPush: "Test notification: notifications work on this device." },
   common: {
     save: "Save",
     cancel: "Cancel",
@@ -163,7 +163,7 @@ export const en: Strings = {
       close: {
         emoji: "📦",
         title: "Supplier and closing",
-        body: "After the deadline you send the order sheet to the supplier from **Supplier**. The cycle does not close by itself: you close it with **Close cycle…**, also uploading the sheet with real weights and prices.",
+        body: "After the deadline you send the order sheet to the supplier from **Supplier**. The cycle does not close by itself: you close it with **Close orders…**, also uploading the sheet with real weights and prices.",
         link: "How to close one",
       },
       treasury: {
@@ -265,6 +265,7 @@ export const en: Strings = {
       confirmed: "Order confirmed.",
       verifying: "Payment being verified: your order will show as confirmed in a moment.",
       paid: "Payment received: your order is confirmed.",
+      paidWithExcess: (amount: string) => `Order paid. We’re refunding ${amount} of the balance you already paid.`,
       lateRefunded: "The payment arrived when the order could no longer take it: we are refunding it in full to your card.",
       payCancelled: "Payment cancelled: you were not charged and your order did not change.",
       supplement: (cycle: string) => `Order supplement: ${cycle}`,
@@ -294,7 +295,7 @@ export const en: Strings = {
       awaitingRefused: "A payment of yours for this order is waiting for the bank to confirm it, usually 3-4 business days. If you do not want to wait, you can pay now by card.",
       payNowByCard: "Pay now by card",
       payNowTitle: "Pay now by card?",
-      payNowMessage: "You pay now by card, Satispay or another instant method and the order is confirmed right away. The waiting payment comes back to you once the bank confirms it; any previous balance it included stays as credit for your next order.",
+      payNowMessage: "You pay now by card, Satispay or another instant method and the order is confirmed right away. The waiting payment comes back to you once the bank confirms it. We also refund any balance you have already paid.",
       payNowConfirm: "Yes, pay now",
     },
     yourOrder: "Your order",
@@ -580,6 +581,8 @@ export const en: Strings = {
   },
   notifications: {
     push: {
+      showDetails: "Show notification details",
+      showDetailsHint: "Show information like amounts, order cycles and pickup times on your devices’ lock screens.",
       title: "On your device",
       enable: "Enable on this device",
       deviceError: "Could not update the device. Try again.",
@@ -624,13 +627,13 @@ export const en: Strings = {
       channelApp: "App",
       channelEmail: "Email",
       channelPhone: "Phone",
-      phoneHint: "“Phone” only arrives if “App” is on too and you linked a device below. Balance notices show no amounts on the lock screen.",
+      phoneHint: "Phone alerts require App to be on and a device linked below. Turning App back on restores your saved Phone choice. By default, details including amounts also appear on your lock screen. To hide them, turn off “Show notification details”.",
       saved: "Preferences updated",
       error: "Couldn't save preferences",
       categories: {
         payments: {
           label: "Payments and balance",
-          hint: "Orders paid and charged, settlements to pay, top-ups, refunds, membership fee and treasurer entries, order corrections that change the amount.",
+          hint: "Orders paid and charged, settlements to pay, top-ups, refunds, membership fee and treasurer entries. Order corrections and changes to weight or shipping stay in the app. The closing email shows the final amounts.",
         },
         draft_reminder: {
           label: "Order to confirm",
@@ -766,7 +769,7 @@ export const en: Strings = {
   },
   pushInvite: {
     title: "Phone notifications",
-    body: "Do you want to turn on push notifications for when a cycle opens or the pickup changes?",
+    body: "Link your phone for alerts about new order cycles, pickups, your balance and payments. By default, amounts also appear on your lock screen.",
     enable: "Turn on",
     later: "Later",
     never: "No thanks",
@@ -1244,7 +1247,7 @@ export const en: Strings = {
       overdueSteps: [
         "In Orders check the orders and add anyone who came in late.",
         "In Supplier send the order to the supplier.",
-        "Close cycle: members are charged. After that, every change becomes a correction.",
+        "Close orders: members are charged. After that, every change becomes a correction.",
       ],
       orderCloseAt: "Order closing",
       orderCloseAtLabel: "Order closing *",
@@ -1334,7 +1337,7 @@ export const en: Strings = {
       allCollected: "All collected",
       intro: "Tap the tick when a member collects: it counts as now. Tap the name to change the time, say who collected or add a note.",
       openTitle: "Pickups are marked once the cycle is closed",
-      openHint: "While the cycle is open the orders can still change. Close it with **Close cycle…** below or at the top, then come back here to mark who collects.",
+      openHint: "While the cycle is open the orders can still change. Close it with **Close orders…** below or at the top, then come back here to mark who collects.",
       cancelledHint: "The cycle is cancelled: there is nothing to collect.",
       empty: "Nobody ordered in this cycle.",
       filters: { todo: "To collect", done: "Collected", all: "All" },
@@ -1534,6 +1537,11 @@ export const en: Strings = {
       deleteEntryAria: "Delete movement",
       cancelEditAria: "Cancel the edit",
       balancesTitle: (n: number) => `Member balances (${n})`,
+      retrySent: "Refund sent",
+      retryDeclined: (reason: string) => `Declined again: ${reason}`,
+      retryWaiting: "Waiting for Stripe",
+      retrySkipped: "Refund no longer eligible for retry",
+      retryRefund: "Retry",
       pendingRefundsTitle: (n: number) => (n === 1 ? "1 refund waiting for Stripe" : `${n} refunds waiting for Stripe`),
       pendingRefundsHint: "Stripe has not received these refunds yet, usually because of a network error. Retrying is safe: nobody is refunded twice.",
       pendingRefundsRetry: "Retry the refunds",
@@ -1959,8 +1967,8 @@ export const en: Strings = {
       memberCyclesLabel: (n: number) => `${n} cycle${n === 1 ? "" : "s"}`,
     },
     cycleReview: {
-      openButton: "Close cycle…",
-      modalTitle: "Close the cycle",
+      openButton: "Close orders…",
+      modalTitle: "Close orders",
       summary: (members: number) =>
         members === 0
           ? "No member has ordered: the cycle closes with no charges."
@@ -1981,7 +1989,7 @@ export const en: Strings = {
       ordersTotalLabel: "Products total",
       variationLabel: "Variation",
       confirmCharge: (members: number) =>
-        members === 0 ? "Close the cycle" : `Close and charge ${members === 1 ? "1 member" : `${members} members`}`,
+        members === 0 ? "Close orders" : `Close and charge ${members === 1 ? "1 member" : `${members} members`}`,
       confirmWithAdjustments: (n: number, delta: string) =>
         `Close with ${n === 1 ? "1 adjustment" : `${n} adjustments`} (${delta})`,
       closing: "Closing…",
@@ -2110,7 +2118,7 @@ export const en: Strings = {
       recipientRequired: "Recipient address required",
       subjectRequired: "Subject required",
       uploadSection: "Upload the completed sheet",
-      uploadAtClose: "The cycle is still open: when the supplier sends back the completed sheet, upload it from Close the cycle, Upload the supplier sheet. The cycle then closes with the real costs.",
+      uploadAtClose: "The cycle is still open: when the supplier sends back the completed sheet, upload it from Close orders, Upload the supplier sheet. The cycle then closes with the real costs.",
       uploadDescription:
         "When the supplier sends back the file with actual weights, upload it here to apply adjustments. Accepts .xlsx, .ods and .csv (with CSV, matching is by member/product name).",
       previewButton: "Preview changes",
@@ -2632,6 +2640,11 @@ export const en: Strings = {
     },
     /** Email-only labels: amounts summary and next steps (kit email 2.2). */
     mail: {
+      adjustments: "Weighing, adjustments and write-offs",
+      settled: "Accounts settled",
+      finalCost: (amount: string) => `Your final order cost is ${amount}.`,
+      pendingRefund: "Card refund in progress",
+      history: "You can check the transactions in your history.",
       whatYouPaid: "What you paid",
       whatYouWereCharged: "What you were charged",
       next: "What happens next",
@@ -2700,8 +2713,12 @@ export const en: Strings = {
     orderRefundBody: (amount: string) =>
       `We are refunding ${amount} to the card you paid your order with. It usually takes 5-10 days.`,
     refundRejectedTitle: "Refund rejected by Stripe",
+    refundReview: "Stripe is reviewing the account. Retry after the review.",
+    refundDeclined: "Stripe declined the request. Check the payment before retrying.",
+    orderExcess: (paid: string, amount: string, sent: boolean) =>
+      sent ? `Order confirmed, ${paid} paid. We’re refunding ${amount} of your previously paid balance.` : `Order confirmed, ${paid} paid. A refund of ${amount} for your previously paid balance is outstanding.`,
     refundRejectedAdminBody: (amount: string, name: string) =>
-      `Stripe rejected the refund of ${amount} to ${name}. The amount stays among the payments of their order: check the payment on Stripe and, if needed, return it by bank transfer.`,
+      `Refund of ${amount} to ${name} declined. Retry in Treasury or use a bank transfer.`,
     topupReceivedBody: (amount: string, balance: string) =>
       `A top-up of ${amount} has been recorded on your balance. New balance: ${balance}.`,
     orderModifiedTitle: "Order updated",
@@ -2841,6 +2858,7 @@ export const en: Strings = {
     orderPayment: "Order payment",
     orderRefund: "Refund to card",
     orderRefundCancelled: "Refund to card: order cancelled",
+    orderRefundExcess: "Refund of balance already paid",
     orderRefundLate: "Refund to card: payment arrived after orders closed",
     balancePayment: "Balance paid",
     walletCreditOut: (cycle: string) => (cycle ? `Wallet credit used for the order: ${cycle}` : "Wallet credit used for an order"),

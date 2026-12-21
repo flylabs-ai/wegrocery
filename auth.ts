@@ -1,3 +1,4 @@
+import { carriesLink } from "@/lib/auth/email-kind";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { findMemberById, findMemberByLoginEmail } from "@/lib/auth/admission";
@@ -49,11 +50,12 @@ const buildInstance = () => createAuth(getDb(), {
   async sendAuthEmail(message) {
     const brand = await getBrand();
     const result = await sendMail({
+      priority: carriesLink(message.kind) ? "auth" : "normal",
       to: message.email,
       subject: t.authEmail.subject(message.kind, brand.appName),
       text: authEmailText(message, brand),
     });
-    if ("error" in result) reportError("auth email", new Error(result.error), { kind: message.kind });
+    if ("error" in result && result.code !== "daily_cap") reportError("auth email", new Error(result.error), { kind: message.kind });
   },
 });
 

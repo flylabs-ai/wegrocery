@@ -1,9 +1,11 @@
 import { sql } from "drizzle-orm";
 import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
-import { dispatchWithBodies, getMemberEmails } from "@/lib/notifications/dispatch";
+import { dispatchWithBodies } from "@/lib/notifications/dispatch";
+import { sendClosingMail } from "./settlement-mail";
 import { reportError } from "@/lib/observability";
 import type { Db } from "./effects";
+import { balanceExcessSql, cycleSettlementSql } from "./settlement-sql";
 import { orderPartCents } from "./order-payment";
 import { sendRequestedRefund, type RefundApi } from "./refund-request";
 import { planMemberSettlement, type SettlementPayment, type SettlementPlan } from "./settlement";
@@ -15,6 +17,7 @@ import { planMemberSettlement, type SettlementPayment, type SettlementPlan } fro
 // already on its way, and a written-off cycle nets to zero.
 
 export type MemberSettlement = {
+  payer: string;
   memberId: string;
   fullName: string;
   netCents: number;
@@ -31,7 +34,7 @@ export type SettlementPreview = {
   snapshot: Record<string, string>;
 };
 
-type MemberRow = { member_id: string; full_name: string; pays_offline: boolean; net: number; requested: number };
+type MemberRow = { payer: string; member_id: string; full_name: string; pays_offline: boolean; net: number; requested: number };
 type PaymentRow = {
   payment_id: string;
   member_id: string;
@@ -45,16 +48,14 @@ type PaymentRow = {
 
 function memberNetsSql(cycleId: string) {
   return sql`
-    SELECT m.member_id, m.full_name, m.pays_offline,
-      coalesce((SELECT round(sum(l.amount) * 100) FROM ledger_entries l
-                WHERE l.member_id = m.member_id AND l.cycle_id = ${cycleId}), 0)::integer AS net,
+    SELECT x.payer, m.member_id, m.full_name, m.pays_offline,
+      coalesce(pos.net_cents,0)::integer AS net,
       coalesce((SELECT sum(r.amount_cents) FROM refunds r
-                WHERE r.member_id = m.member_id AND r.cycle_id = ${cycleId} AND r.status = 'requested'), 0)::integer AS requested
-    FROM members m
-    WHERE m.member_id IN (
-      SELECT member_id FROM ledger_entries WHERE cycle_id = ${cycleId}
-      UNION SELECT member_id FROM payments WHERE cycle_id = ${cycleId}
-    )`;
+                WHERE r.member_id=x.payer AND r.cycle_id=${cycleId} AND r.status='requested'),0)::integer AS requested
+    FROM (SELECT payer_id AS payer FROM cycle_positions WHERE cycle_id=${cycleId}
+          UNION SELECT member_id FROM payments WHERE cycle_id=${cycleId}) x
+    LEFT JOIN cycle_positions pos ON pos.payer_id=x.payer AND pos.cycle_id=${cycleId}
+    JOIN members m ON m.member_id=coalesce(pos.account_id,x.payer)`;
 }
 
 // `carryShortfall` is read from app_settings unless given (tests).
@@ -103,6 +104,7 @@ export async function previewSettlement(
   }
   const members = memberRows
     .map((m) => ({
+      payer: m.payer,
       memberId: m.member_id,
       fullName: m.full_name,
       netCents: m.net,
@@ -112,7 +114,7 @@ export async function previewSettlement(
         netCents: m.net,
         requestedCents: m.requested,
         paysOffline: m.pays_offline,
-        payments: paymentsByMember.get(m.member_id) ?? [],
+        payments: paymentsByMember.get(m.payer) ?? [],
         carryShortfall,
       }),
     }))
@@ -121,7 +123,7 @@ export async function previewSettlement(
     cycle: { cycleId: c.cycle_id, title: c.title, status: c.status, paymentMode: c.payment_mode, settledAt: c.settled_at },
     members,
     carryShortfall,
-    snapshot: Object.fromEntries(memberRows.map((m) => [m.member_id, `${m.net}:${m.requested}`])),
+    snapshot: Object.fromEntries(memberRows.map((m) => [m.payer, `${m.member_id}:${m.net}:${m.requested}`])),
   };
 }
 
@@ -145,17 +147,18 @@ export async function settleCycle(
 ): Promise<SettleResult> {
   let preview: SettlementPreview | null = null;
   let writeOffs = 0;
+  let previousClose: string | null = null;
   for (let attempt = 0; attempt < 3 && preview === null; attempt++) {
     const p = await previewSettlement(db, cycleId, { carryShortfall: opts.carryShortfall });
     if (p.cycle.paymentMode !== "per_order" || (p.cycle.status !== "closed" && p.cycle.status !== "cancelled")) {
       throw new Error(`cycle ${cycleId} is not closed or is not paid per order`);
     }
     const statements = [
-      db.execute(sql`SELECT 1 FROM order_cycles WHERE cycle_id = ${cycleId} FOR UPDATE`),
+      db.execute(sql`SELECT settled_at::text AS previous_close FROM order_cycles WHERE cycle_id = ${cycleId} FOR UPDATE`),
       db.execute(sql`
         SELECT 1 / (CASE WHEN
           (SELECT status FROM order_cycles WHERE cycle_id = ${cycleId}) IN ('closed', 'cancelled')
-          AND (SELECT coalesce(jsonb_object_agg(n.member_id, n.net || ':' || n.requested), '{}'::jsonb)
+          AND (SELECT coalesce(jsonb_object_agg(n.payer, n.member_id || ':' || n.net || ':' || n.requested), '{}'::jsonb)
                FROM (${memberNetsSql(cycleId)}) n) = ${JSON.stringify(p.snapshot)}::jsonb
         THEN 1 ELSE 0 END) AS settle_guard`),
     ];
@@ -169,8 +172,8 @@ export async function settleCycle(
                 (refund_id, payment_id, member_id, cycle_id, amount_cents, status, reason, stripe_refund_id,
                  created_by, created_at, updated_at)
               SELECT 'settle_' || ${r.paymentId} || '_' || (
-                       SELECT count(*) + 1 FROM refunds WHERE payment_id = ${r.paymentId} AND reason = 'settlement'),
-                     ${r.paymentId}, ${m.memberId}, ${cycleId}, ${r.amountCents}, 'requested', 'settlement', NULL,
+                       SELECT count(*) + 1 FROM refunds r WHERE r.payment_id = ${r.paymentId} AND ${cycleSettlementSql}),
+                     ${r.paymentId}, (SELECT member_id FROM payments WHERE payment_id = ${r.paymentId}), ${cycleId}, ${r.amountCents}, 'requested', 'settlement', NULL,
                      ${opts.by}, now(), now()`),
           );
         }
@@ -179,15 +182,16 @@ export async function settleCycle(
         w++;
         statements.push(
           db.execute(sql`
-            INSERT INTO ledger_entries (entry_id, member_id, entry_date, type, amount, cycle_id, note, created_by, created_at)
+            INSERT INTO ledger_entries (entry_id, member_id, entry_date, type, amount, cycle_id, order_source, note, created_by, created_at)
             VALUES (${`led_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`}, ${m.memberId}, now(), 'correction',
-                    ${m.plan.cents}::numeric / 100, ${cycleId}, ${t.ledger.writeOff}, ${opts.by}, now())`),
+                    ${m.plan.cents}::numeric / 100, ${cycleId}, ${m.payer}, ${t.ledger.writeOff}, ${opts.by}, now())`),
         );
       }
     }
     statements.push(db.execute(sql`UPDATE order_cycles SET settled_at = now() WHERE cycle_id = ${cycleId}`));
     try {
-      await db.batch(statements as [(typeof statements)[number], ...(typeof statements)[number][]]);
+      const [locked] = await db.batch(statements as [(typeof statements)[number], ...(typeof statements)[number][]]);
+      previousClose = locked.rows[0].previous_close as string | null;
       preview = p;
       writeOffs = w;
     } catch (e) {
@@ -202,7 +206,7 @@ export async function settleCycle(
   const started = Date.now();
   const budget = opts.budgetMs ?? 240_000;
   const { rows: waiting } = await db.execute<{ refund_id: string }>(sql`
-    SELECT refund_id FROM refunds WHERE cycle_id = ${cycleId} AND reason = 'settlement' AND status = 'requested'
+    SELECT refund_id FROM refunds r WHERE cycle_id = ${cycleId} AND ${cycleSettlementSql} AND status = 'requested'
     ORDER BY created_at, refund_id`);
   let sent = 0;
   let left = 0;
@@ -223,7 +227,7 @@ export async function settleCycle(
 
   const due = preview.members.filter((m) => m.plan.kind === "due");
   try {
-    await notifyDue(db, preview.cycle.cycleId, preview.cycle.title, due, preview.carryShortfall);
+    await notifySettlement(db, cycleId, preview.cycle.title, due, preview.carryShortfall, previousClose, preview.cycle.status === "closed");
   } catch (e) {
     reportError("settlement notices", e, { cycleId });
   }
@@ -239,42 +243,46 @@ export async function settleCycle(
 }
 
 // Each member who owes money hears it once per cycle and amount.
-async function notifyDue(
-  db: Db,
-  cycleId: string,
-  title: string,
-  due: MemberSettlement[],
-  carried: boolean,
-): Promise<void> {
-  if (due.length === 0) return;
-  const href = `/ricarica?cycleId=${cycleId}`;
-  const { rows: told } = await db.execute<{ member_id: string; body: string }>(sql`
-    SELECT member_id, body FROM notifications WHERE type = 'settlement_due' AND href = ${href}`);
-  const items = due
-    .map((m) => {
-      const amount = formatMoney((m.plan.kind === "due" ? m.plan.dueCents : 0) / 100);
-      const body = carried
-        ? t.notificationsServer.settlementDueCarriedBody(title, amount)
-        : t.notificationsServer.settlementDueBody(title, amount);
-      return { m, body, amount };
-    })
-    .filter(({ m, body }) => !told.some((r) => r.member_id === m.memberId && r.body === body));
-  if (items.length === 0) return;
-  const emails = await getMemberEmails(db, items.map(({ m }) => m.memberId));
-  await dispatchWithBodies(
-    db,
-    items.map(({ m, body, amount }) => ({
-      memberId: m.memberId,
-      email: emails.get(m.memberId) ?? null,
-      title: t.notificationsServer.settlementDueTitle,
-      cycleTitle: title,
-      body,
-      href,
-      facts: [`${t.notificationsServer.facts.due}: ${amount}`],
-    })),
-    "settlement_due",
-    new Date(),
-  );
+async function notifySettlement(
+  db: Db, cycleId: string, title: string, due: MemberSettlement[], carried: boolean,
+  previousClose: string | null, closed: boolean,
+) {
+  const totals = new Map<string, number>();
+  for (const m of due) {
+    if (m.plan.kind === "due") totals.set(m.memberId, (totals.get(m.memberId) ?? 0) + m.plan.dueCents);
+  }
+  const bodyFor = (cents: number) => {
+    const amount = formatMoney(cents / 100);
+    return carried
+      ? t.notificationsServer.settlementDueCarriedBody(title, amount)
+      : t.notificationsServer.settlementDueBody(title, amount);
+  };
+  if (totals.size) {
+    const href = `/ricarica?cycleId=${cycleId}`;
+    const { rows: told } = await db.execute<{ member_id: string; body: string }>(sql`
+      SELECT member_id, body FROM notifications WHERE type = 'settlement_due' AND href = ${href}`);
+    const items = [...totals].map(([memberId, cents]) => ({
+      memberId, body: bodyFor(cents), href, title: t.notificationsServer.settlementDueTitle,
+    })).filter((item) => !told.some((r) => r.member_id === item.memberId && r.body === item.body));
+    // A previous release had no email claims. Do not replay old amounts,
+    // including for people who had disabled app notices.
+    if (previousClose) {
+      const { rows } = await db.execute<{ account_id: string }>(sql`
+        SELECT DISTINCT p.account_id FROM ledger_entries l JOIN cycle_positions p
+          ON p.cycle_id = l.cycle_id AND p.payer_id = coalesce(l.order_source,l.member_id)
+        WHERE l.cycle_id = ${cycleId} AND l.created_at > ${previousClose}::timestamptz`);
+      const changed = new Set(rows.map((r) => r.account_id));
+      for (const id of totals.keys()) {
+        if (!changed.has(id) || !items.some((item) => item.memberId === id)) totals.delete(id);
+      }
+    }
+    try {
+      await dispatchWithBodies(db, items, "settlement_due");
+    } catch (error) {
+      reportError("settlement app notices", error, { cycleId });
+    }
+  }
+  await sendClosingMail(db, cycleId, title, closed && !previousClose, totals, bodyFor);
 }
 
 // Where a closed pay-per-order cycle stands, as Admin → Ciclo shows it.
@@ -287,10 +295,12 @@ export async function getSettlementStatus(db: Db, cycleId: string): Promise<Sett
     // A failed refund shows until the admin runs Chiudi i conti again (which
     // moves settled_at past it): the money then goes back from Cassa.
     db.execute<{ waiting: number; failed: number }>(sql`
-      SELECT count(*) FILTER (WHERE reason = 'settlement' AND status IN ('requested', 'pending'))::integer AS waiting,
-             count(*) FILTER (WHERE status = 'failed' AND (c.settled_at IS NULL OR updated_at > c.settled_at))::integer
+      SELECT count(*) FILTER (WHERE ${cycleSettlementSql} AND status IN ('requested', 'pending'))::integer AS waiting,
+             count(*) FILTER (WHERE status = 'failed' AND (
+               (c.settled_at IS NULL AND NOT ${balanceExcessSql}) OR updated_at > c.settled_at
+             ))::integer
                AS failed
-      FROM refunds, (SELECT settled_at FROM order_cycles WHERE cycle_id = ${cycleId}) c
+      FROM refunds r, (SELECT settled_at FROM order_cycles WHERE cycle_id = ${cycleId}) c
       WHERE cycle_id = ${cycleId}`),
   ]);
   // Money the card payments can still take back. What goes beyond them is

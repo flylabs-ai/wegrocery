@@ -1,6 +1,7 @@
 "use client";
 
 import { editedOrderPreview } from "@/lib/closed-order-preview";
+import { initialOrderQuantities } from "@/lib/admin/edit-closed-order-state";
 import { groupCycleProducts, OTHER_CATEGORY } from "@/lib/products/cycle-order";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
@@ -40,8 +41,12 @@ type Props = {
  * a single `correction` ledger entry with the delta; on an open one
  * `adminSaveOpenOrder`, which only replaces the lines (the close charges them).
  */
-export function EditClosedOrderModal({ cycleId, cycleTitle, mode, cycleOpen = false, onClose, onSaved }: Props) {
-  const [loading, setLoading] = useState(true);
+export function EditClosedOrderModal(props: Props) {
+  const target = props.mode.kind === "edit" ? props.mode.memberId : null;
+  return <OrderEditor key={JSON.stringify([props.cycleId, target])} {...props} />;
+}
+
+function OrderEditor({ cycleId, cycleTitle, mode, cycleOpen = false, onClose, onSaved }: Props) {
   const [bootstrap, setBootstrap] = useState<EditClosedOrderBootstrap | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [note, setNote] = useState("");
@@ -53,7 +58,6 @@ export function EditClosedOrderModal({ cycleId, cycleTitle, mode, cycleOpen = fa
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     const target = mode.kind === "edit" ? mode.memberId : null;
     adminGetEditClosedOrderBootstrap(cycleId, target).then((res) => {
       if (cancelled) return;
@@ -63,10 +67,7 @@ export function EditClosedOrderModal({ cycleId, cycleTitle, mode, cycleOpen = fa
         return;
       }
       setBootstrap(res.data);
-      const initial: Record<string, number> = {};
-      for (const l of res.data.memberLines) initial[l.productId] = l.quantity;
-      setQuantities(initial);
-      setLoading(false);
+      setQuantities(initialOrderQuantities(res.data.memberLines));
     });
     return () => {
       cancelled = true;
@@ -287,7 +288,7 @@ export function EditClosedOrderModal({ cycleId, cycleTitle, mode, cycleOpen = fa
           </p>
         </>
       )}
-      {loading || !bootstrap ? (
+      {!bootstrap ? (
         <div className="py-20 text-center text-secondary-foreground">{t.admin.common.loading}</div>
       ) : picking ? (
         <OrderMemberPicker

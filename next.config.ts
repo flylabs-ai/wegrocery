@@ -4,6 +4,8 @@ import { securityHeaderRules } from "./lib/security/headers";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Keep unzipper's optional S3 client lazy. ExcelJS reads local workbooks only.
+  serverExternalPackages: ["unzipper"],
   // On every path, pages, API routes and static files alike: see
   // lib/security/headers.ts for what each one is for.
   async headers() {

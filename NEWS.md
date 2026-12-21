@@ -3,19 +3,19 @@
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
 ## [in-progress] December 2026
-Versions: 1.56.0 - 1.63.0
+Versions: 1.56.0 - 1.66.0
 
 - ⏱️ **The Order page shows how long is left.** The cycle's dates in a row and a countdown to the close.
-- 🔔 **Simpler notifications, on your phone too.** Four groups: for each you choose app, email and phone. Anything that moves your money also arrives by email.
+- 🧾 **One closing email.** Choose your channels in Profile. For pay-per-order cycles, one summary shows final costs, refunds and amounts due.
 - 👨‍👩‍👧 **Everyone in a family chooses their own notifications.** A person in a family sets app, email and phone alone and gets the notices on their own channels.
 - 📲 **Invites to install the app, kept gentle.** From the installed app we offer phone notifications; if you say no, we leave you alone.
 - 📬 **Shorter notices, by day or by cycle.** Each notice is a title and one line, with the cycle it is about.
 - 🏦 **Bank debit without surprises.** Offered only when the cycle closes late enough, and the order says the payment is pending.
 - 🧾 **The real order total on Home.** Preparation and shipping costs included, as on the Order page.
-- 📒 **History is clearer.** Each movement says which order it belongs to and reads from your side.
+- 📒 **History is clearer.** Each movement names its order. Amber marks orders awaiting pickup, blue marks collected orders.
 - 📧 **Clearer emails, in dark mode too.** The fact that matters, like pickup, amount or balance, sits in a highlighted box.
 - 🌐 **The producer's website.** On the Order page you find a link to the supplier's site, if an admin added it.
-- [admin] 🔕 **No automatic notices for unconfirmed pickups.** When you save a changed pickup, the app asks whether to tell members.
+- [admin] 📦 **Check deliveries before pickup.** Balance corrections follow the transferred balance. Refunds return to the paying card.
 - [admin] 🏦 **Drafts paid by bank debit.** In Orders, Drafts you see who already paid and is waiting for the bank.
 
 ## [2026-12-01] November 2026

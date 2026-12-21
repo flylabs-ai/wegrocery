@@ -1,7 +1,7 @@
 "use client";
 
 import { EmptyIcon } from "@/components/ui-icon";
-import { Badge } from "@/components/ui/badge";
+import { CycleStatusBadge } from "@/components/cycle-status-badge";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { t } from "@/lib/i18n";
@@ -17,12 +17,13 @@ import { Sheet } from "@/components/app-ui/sheet";
 import { BankReceipt } from "@/components/ricarica/bank-receipt";
 import { CopyField } from "@/components/ricarica/copy-field";
 import type { OrderBankReferences } from "@/lib/payments/order-reference";
+import { shouldScrollToCycle, type HistoryTab } from "@/lib/history-scroll";
 import Link from "next/link";
 import { MovementDetailDialog, MovementDetailPanel, type MovementDetail } from "./movement-detail";
 
 type LedgerEntry = MovementDetail & { entryId: string; correctedAt?: string | null };
 
-type Tab = "ordini" | "movimenti";
+type Tab = HistoryTab;
 const TABS: Tab[] = ["ordini", "movimenti"];
 
 type HistoryItem = CycleHistoryEntry & { badge: HistoryBadge; pickedUpAt: string | null; collectedBy: string | null };
@@ -76,9 +77,12 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
   const cycleRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
   useEffect(() => {
-    if (!scrollTarget || tab !== "ordini") return;
-    cycleRefs.current.get(scrollTarget)?.scrollIntoView({ behavior: "smooth", block: "center" });
-    setScrollTarget(null);
+    if (!shouldScrollToCycle(scrollTarget, tab)) return;
+    const frame = window.requestAnimationFrame(() => {
+      cycleRefs.current.get(scrollTarget)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setScrollTarget(null);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [scrollTarget, tab]);
 
   // The tab is in the URL (?tab=movimenti), so a link or a reload opens it.
@@ -184,7 +188,7 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
                           .join(" · ")}
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
                       {/* Not charged yet: what the order costs, muted and unsigned
                           until the close moves the balance. */}
                       <span
@@ -194,9 +198,9 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
                       >
                         {o.charged ? formatEur(o.cost) : formatEur(o.productsTotal)}
                       </span>
-                      <Badge variant={o.badge === "cancelled" ? "destructive" : "accent"}>
+                      <CycleStatusBadge status={o.badge}>
                         {t.history[o.badge]}
-                      </Badge>
+                      </CycleStatusBadge>
                     </div>
                   </button>
                 </div>

@@ -26,6 +26,12 @@ import { parsePriceCell, resolvePricePerKg } from "@/lib/csv/pack-weight";
 import { formatEur, guessProductCategory, isGenericCategoryLabel } from "@/lib/utils";
 import { productEmojiKey, resolveProductEmoji, rowsWithSameName } from "@/lib/products/emoji";
 import { t } from "@/lib/i18n";
+import {
+  createListingWizardState,
+  getListingSheetDefaults,
+  getSuggestedSupplierSelection,
+  uniqueProductNames,
+} from "@/lib/csv/listing-wizard-state";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -41,67 +47,59 @@ type Props = {
 
 type Step = 1 | 2 | 3;
 
-export function ImportListingWizard({ open, onClose, cycleId, cycleTitle }: Props) {
-  const [step, setStep] = useState<Step>(1);
-  const [pending, startTransition] = useTransition();
-  const [filename, setFilename] = useState("");
-  const [inspection, setInspection] = useState<WizardInspectionResult | null>(null);
-  const [sheetIdx, setSheetIdx] = useState(0);
-  const [supplierMode, setSupplierMode] = useState<"existing" | "new">("existing");
-  const [existingSupplierId, setExistingSupplierId] = useState<string>("");
-  const [newSupplierName, setNewSupplierName] = useState("");
-  const [mapping, setMapping] = useState<Partial<Record<TargetField, number>>>({});
-  const [selectedIndexes, setSelectedIndexes] = useState<Set<number>>(new Set());
-  const [emojiOverrides, setEmojiOverrides] = useState<Record<number, string>>({});
-  const [addToCycle, setAddToCycle] = useState<boolean>(!!cycleId);
-  const [updatePriceOnDup, setUpdatePriceOnDup] = useState<boolean>(true);
-  const [computePpk, setComputePpk] = useState<boolean>(true);
-  const [replaceSuspectPpk, setReplaceSuspectPpk] = useState<boolean>(false);
+export function ImportListingWizard(props: Props) {
+  if (!props.open) return null;
+  return <ImportListingWizardSession onClose={props.onClose} cycleId={props.cycleId} cycleTitle={props.cycleTitle} />;
+}
 
-  useEffect(() => {
-    if (!open) {
-      // reset on close
-      setStep(1);
-      setFilename("");
-      setInspection(null);
-      setSheetIdx(0);
-      setSupplierMode("existing");
-      setExistingSupplierId("");
-      setNewSupplierName("");
-      setMapping({});
-      setSelectedIndexes(new Set());
-      setEmojiOverrides({});
-      setAddToCycle(!!cycleId);
-      setUpdatePriceOnDup(true);
-      setComputePpk(true);
-      setReplaceSuspectPpk(false);
-    }
-  }, [open, cycleId]);
+function ImportListingWizardSession({ onClose, cycleId, cycleTitle }: Omit<Props, "open">) {
+  const initialState = createListingWizardState(cycleId);
+  const [step, setStep] = useState<Step>(initialState.step);
+  const [pending, startTransition] = useTransition();
+  const [filename, setFilename] = useState(initialState.filename);
+  const [inspection, setInspection] = useState<WizardInspectionResult | null>(initialState.inspection);
+  const [sheetIdx, setSheetIdx] = useState(initialState.sheetIdx);
+  const [supplierMode, setSupplierMode] = useState(initialState.supplierMode);
+  const [existingSupplierId, setExistingSupplierId] = useState(initialState.existingSupplierId);
+  const [newSupplierName, setNewSupplierName] = useState(initialState.newSupplierName);
+  const [mapping, setMapping] = useState(initialState.mapping);
+  const [selectedIndexes, setSelectedIndexes] = useState(initialState.selectedIndexes);
+  const [emojiOverrides, setEmojiOverrides] = useState(initialState.emojiOverrides);
+  const [addToCycle, setAddToCycle] = useState<boolean>(initialState.addToCycle);
+  const [updatePriceOnDup, setUpdatePriceOnDup] = useState<boolean>(initialState.updatePriceOnDup);
+  const [computePpk, setComputePpk] = useState<boolean>(initialState.computePpk);
+  const [replaceSuspectPpk, setReplaceSuspectPpk] = useState<boolean>(initialState.replaceSuspectPpk);
 
   const sheet = inspection?.inspection.sheets[sheetIdx] ?? null;
-
-  // When the sheet selection changes, seed mapping + selection from server suggestion.
-  useEffect(() => {
-    if (!inspection || !sheet) return;
-    const suggested = { ...(inspection.suggestedMappings[sheetIdx] ?? {}) };
-    // Without a cycle the limit fields are hidden: they must not hold a column.
-    if (!cycleId) for (const f of STOCK_FIELDS) delete suggested[f];
-    setMapping(suggested);
-    setSelectedIndexes(new Set(sheet.rows.map((_, i) => i)));
-    setEmojiOverrides({});
-    setReplaceSuspectPpk(false);
-  }, [inspection, sheetIdx, sheet, cycleId]);
-
-  // When the inspection arrives, preselect the suggested supplier.
-  useEffect(() => {
-    if (!inspection) return;
-    if (inspection.suggestedSupplierId) {
+  const [previousInspection, setPreviousInspection] = useState<WizardInspectionResult | null>(null);
+  if (inspection && inspection !== previousInspection) {
+    setPreviousInspection(inspection);
+    const suggestedSupplier = getSuggestedSupplierSelection(inspection);
+    if (suggestedSupplier?.mode === "existing") {
       setSupplierMode("existing");
-      setExistingSupplierId(inspection.suggestedSupplierId);
-    } else if (inspection.suppliers.length === 0) {
+      setExistingSupplierId(suggestedSupplier.supplierId);
+    } else if (suggestedSupplier?.mode === "new") {
       setSupplierMode("new");
     }
-  }, [inspection]);
+  }
+
+  const [previousSheet, setPreviousSheet] = useState<{
+    inspection: WizardInspectionResult;
+    sheetIdx: number;
+    cycleId?: string | null;
+  } | null>(null);
+  if (
+    inspection &&
+    sheet &&
+    (previousSheet?.inspection !== inspection || previousSheet.sheetIdx !== sheetIdx || previousSheet.cycleId !== cycleId)
+  ) {
+    setPreviousSheet({ inspection, sheetIdx, cycleId });
+    const defaults = getListingSheetDefaults(inspection, sheetIdx, cycleId);
+    setMapping(defaults.mapping);
+    setSelectedIndexes(defaults.selectedIndexes);
+    setEmojiOverrides(defaults.emojiOverrides);
+    setReplaceSuspectPpk(defaults.replaceSuspectPpk);
+  }
 
   function handleFile(file: File) {
     const reader = new FileReader();
@@ -189,7 +187,7 @@ export function ImportListingWizard({ open, onClose, cycleId, cycleTitle }: Prop
 
   return (
     <Sheet
-      open={open}
+      open={true}
       onRequestClose={() => void requestClose()}
       size="lg"
       title={
@@ -561,16 +559,13 @@ function Step3Review({
     () => sheet.rows.map((r) => (mapping.name === undefined ? "" : (r[mapping.name] ?? "").trim())),
     [sheet.rows, mapping.name],
   );
+  const wanted = useMemo(() => uniqueProductNames(names), [names]);
   // The icons the group already uses for these names: the import keeps them,
   // so the preview shows them instead of the guess from the name.
   const [savedEmojis, setSavedEmojis] = useState<Record<string, string>>({});
   useEffect(() => {
     let cancelled = false;
-    const wanted = Array.from(new Set(names.filter(Boolean)));
-    if (wanted.length === 0) {
-      setSavedEmojis({});
-      return;
-    }
+    if (wanted.length === 0) return;
     adminSavedProductEmojis(wanted)
       .then((res) => {
         if (!cancelled && res.data) setSavedEmojis(res.data);
@@ -582,11 +577,13 @@ function Step3Review({
     return () => {
       cancelled = true;
     };
-  }, [names]);
+  }, [wanted]);
+
+  const visibleSavedEmojis = wanted.length === 0 ? {} : savedEmojis;
 
   function rowEmoji(i: number) {
     const name = names[i] ?? "";
-    return resolveProductEmoji(name, emojiOverrides[i], savedEmojis[productEmojiKey(name)]);
+    return resolveProductEmoji(name, emojiOverrides[i], visibleSavedEmojis[productEmojiKey(name)]);
   }
 
   // Picking an icon on one row picks it for every row with the same name.

@@ -6,7 +6,9 @@ import { isAboveMaxBalance } from "@/lib/payments/settings";
 import { CassaInlineList, CassaSummaryCards, type BalanceFilter } from "./cassa-forms";
 import { MovementForm } from "./cassa-movement-form";
 import { StaleCyclesNotice } from "./stale-cycles-notice";
-import { PendingRefundsNotice } from "./pending-refunds-notice";
+import { failedRefunds } from "@/lib/payments/refund-request";
+import { formatMoney, formatDate } from "@/lib/i18n/format";
+import { FailedRefundRetry, PendingRefundsNotice } from "./pending-refunds-notice";
 
 type Props = {
   balanceFilter?: BalanceFilter;
@@ -14,12 +16,13 @@ type Props = {
 };
 
 export async function TabCassa({ balanceFilter, memberId }: Props) {
-  const [allBalances, ledgerByMember, { maxBalance }, requestedRefunds, staleCycles] = await Promise.all([
+  const [allBalances, ledgerByMember, { maxBalance }, requestedRefunds, staleCycles, rejected] = await Promise.all([
     getAllMembersWithBalances(),
     getAllMembersLedger(),
     getPaymentSettings(),
     getRequestedRefundCount(),
     getStaleOpenCycles(),
+    failedRefunds(),
   ]);
 
   // A person who joined a family has no money of their own (it lives on the
@@ -71,6 +74,14 @@ export async function TabCassa({ balanceFilter, memberId }: Props) {
         activeFilter={filter}
       />
 
+      {rejected.map(row => (
+        <Card key={row.refund_id} className="space-y-2 p-4">
+          <p className="font-bold">{t.notificationsServer.refundRejectedTitle}</p>
+          <p>{row.full_name} · {formatMoney(row.amount_cents / 100)} · {formatDate(row.created_at)}</p>
+          {row.reason && <p>{row.reason}</p>}
+          <FailedRefundRetry id={row.refund_id} />
+        </Card>
+      ))}
       {requestedRefunds > 0 && <PendingRefundsNotice count={requestedRefunds} />}
       {staleCycles.length > 0 && <StaleCyclesNotice cycles={staleCycles} />}
 

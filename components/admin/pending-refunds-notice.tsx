@@ -2,7 +2,8 @@
 
 import { useTransition } from "react";
 import { toast } from "@/components/app-ui/toast";
-import { adminRetryRequestedRefunds } from "@/lib/actions/admin";
+import { Button } from "@/components/ui/button";
+import { adminRetryFailedRefund, adminRetryRequestedRefunds } from "@/lib/actions/admin";
 import { t } from "@/lib/i18n";
 
 // Shown in Cassa while refunds the app asked for are still waiting for
@@ -34,5 +35,26 @@ export function PendingRefundsNotice({ count }: { count: number }) {
         {isPending ? t.admin.treasury.pendingRefundsRetrying : t.admin.treasury.pendingRefundsRetry}
       </button>
     </div>
+  );
+}
+
+export function FailedRefundRetry({ id }: { id: string }) {
+  const [busy, start] = useTransition();
+  return (
+    <Button
+      disabled={busy}
+      onClick={() =>
+        start(async () => {
+          const result = await adminRetryFailedRefund(id);
+          if (result.error) return void toast.error(result.error);
+          const copy = t.admin.treasury;
+          if (result.outcome === "sent") toast.success(copy.retrySent);
+          else if (result.outcome === "failed") toast.error(copy.retryDeclined(result.reason ?? t.notificationsServer.refundDeclined));
+          else toast.error(result.outcome === "retry" ? copy.retryWaiting : copy.retrySkipped);
+        })
+      }
+    >
+      {busy ? t.admin.treasury.pendingRefundsRetrying : t.admin.treasury.retryRefund}
+    </Button>
   );
 }

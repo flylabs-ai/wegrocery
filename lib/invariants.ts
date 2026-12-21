@@ -230,6 +230,19 @@ export const INVARIANT_CHECKS: InvariantCheck[] = [
         )`,
   },
   {
+    name: "order_balance_refund",
+    description: "late payments return everything except debt paid and open orders return the excess balance",
+    query: sql`
+      SELECT p.payment_id AS id FROM payments p
+      LEFT JOIN refunds r ON r.payment_id=p.payment_id AND (r.reason='late_payment' OR r.refund_id='excess_' || p.payment_id)
+      WHERE p.kind='order' AND (
+        (r.reason='late_payment' AND r.amount_cents <> p.amount_cents-p.balance_cents)
+        OR (p.order_snapshot ? 'checkoutBalanceCents' AND
+          (r.refund_id IS NULL OR (r.reason <> 'late_payment' AND
+            r.amount_cents+p.balance_cents <> (p.order_snapshot->>'checkoutBalanceCents')::integer)))
+      )`,
+  },
+  {
     name: "order_refund_cap",
     description: "the refunds of an order payment on its cycle never go beyond its order part",
     query: sql`
@@ -262,9 +275,9 @@ export const INVARIANT_CHECKS: InvariantCheck[] = [
     description: "after a settlement no member keeps money on a pay-per-order cycle that could go back to the card",
     query: sql`
       SELECT mc.cycle_id || ':' || mc.member_id AS id
-      FROM (SELECT DISTINCT l.cycle_id, l.member_id FROM ledger_entries l
+      FROM (SELECT l.cycle_id, l.payer_id AS member_id FROM cycle_positions l
             JOIN order_cycles c ON c.cycle_id = l.cycle_id
-            WHERE c.payment_mode = 'per_order' AND c.settled_at IS NOT NULL) mc
+            WHERE l.net_cents>0 AND c.payment_mode = 'per_order' AND c.settled_at IS NOT NULL) mc
       WHERE ${owedBackToCardSql(sql.raw("mc.member_id"), sql.raw("mc.cycle_id"))}`,
   },
   {

@@ -29,7 +29,13 @@ export const DARK = DEFAULT_TOKEN_CONFIG.dark;
  */
 const CONFIG = {
   ...DEFAULT_TOKEN_CONFIG,
-  darkExtra: { ...DEFAULT_TOKEN_CONFIG.darkExtra, "--destructive-foreground": DARK.card },
+  darkExtra: {
+    ...DEFAULT_TOKEN_CONFIG.darkExtra,
+    "--destructive-foreground": DARK.card,
+    "--warning-text": "#ffbd70",
+    "--collected": "#9ecaff",
+    "--collected-bg": "#172f51",
+  },
 };
 
 export function resolvePalette(theme: BrandTheme): Palette {

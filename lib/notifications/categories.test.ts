@@ -53,6 +53,7 @@ describe("categoryForType", () => {
   });
 
   it("returns null for unknown and retired types", () => {
+    expect(categoryForType("constructor")).toBeNull();
     expect(categoryForType("shipping_charge")).toBeNull();
     expect(categoryForType("something_new")).toBeNull();
     expect(categoryForType("cycle_closing_reminder")).toBeNull();
@@ -151,4 +152,12 @@ describe("channelsForType", () => {
   it("delivers unknown types in-app only, never by email", () => {
     expect(channelsForType("shipping_charge", resolved)).toEqual({ app: true, email: false });
   });
+});
+
+it.each(["order_adjusted", "order_corrected"])("%s respects app preferences and suppresses email", (type) => {
+  for (const app of [true, false]) {
+    const prefs = { ...CATEGORY_DEFAULTS, payments: { app, email: true } };
+    expect(channelsForType(type, prefs)).toEqual({ app, email: false });
+    expect(channelsForType("order_paid", prefs)).toEqual({ app, email: true });
+  }
 });
