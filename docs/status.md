@@ -49,11 +49,6 @@ Migrations 0060 and 0061 are applied on all four installations. Closing orders s
 - Notifications per person of a family (no migration): `dispatch` writes one notice and one email per active person of the account's family (`getFamilyRecipients`; every group, unknown/admin types stay with the holder), each on that person's own App/Email/Phone choices; the Notifications page and its saves use `personId`; a relative's bell reads only their own notices (`notificationOwners`). The holder's draft-reminder push keeps `bookDraftReminderPushes`; a relative's rides on their notice. Spec `idee/spec-notifiche-famiglia.md`.
 - Short notifications grouped by day or cycle: migration `0059_notification_cycle` (`notifications.cycle_id`, nullable, backfilled from the link). 7-day totals in `/api/instance-stats`. History accounting view keeps the signs of payments and refunds.
 
-## In 1.63.0
-
-- Notifications per person of a family (no migration): `dispatch` writes one notice and one email per active person of the account's family (`getFamilyRecipients`; every group, unknown/admin types stay with the holder), each on that person's own App/Email/Phone choices; the Notifications page and its saves use `personId`; a relative's bell reads only their own notices (`notificationOwners`). The holder's draft-reminder push keeps `bookDraftReminderPushes`; a relative's rides on their notice. Spec `idee/spec-notifiche-famiglia.md`.
-- Short notifications grouped by day or cycle: migration `0059_notification_cycle` (`notifications.cycle_id`, nullable, backfilled from the link). 7-day totals in `/api/instance-stats`. History accounting view keeps the signs of payments and refunds.
-
 ## In 1.62.0
 
 - Web manifest `launch_handler: { client_mode: ["navigate-existing", "auto"] }` (Chromium only): a link opened from outside reuses the installed app window. Push is inert on production until `VAPID_*`, `PWA_SW_ENABLED`, `PUSH_TRANSPORT` (and `PUSH_PILOT_MEMBER_IDS` for a pilot) are set there; the one-time "phone alerts" notice waits for that.
