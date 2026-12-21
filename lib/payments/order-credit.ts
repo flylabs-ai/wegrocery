@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
 import { reportError } from "@/lib/observability";
 import { sameOrderLines } from "@/lib/order-draft";
-import { balanceDueParts, consolidatedBalanceCentsSql, getConsolidatedBalanceCents, walletCreditAvailableCentsSql, type BalancePart } from "./balance-due";
+import { balanceDueParts, balancePartsSql, consolidatedBalanceCentsSql, getConsolidatedBalanceCents, walletCreditAvailableCentsSql, type BalancePart } from "./balance-due";
 import { audit, genId, notifyMember, type Db } from "./effects";
 import { collectibleBalance, type OrderSnapshot } from "./order-payment";
 import { walletTransferSql } from "./wallet-transfer";
@@ -104,9 +104,10 @@ async function debtParts(db: Db, payment: PaymentRow): Promise<BalancePart[]> {
 // Serialize competing order credits and recheck after acquiring the lock.
 // A changed debt aborts the transaction so Stripe redelivery recomputes it.
 function debtGuard(db: Db, payment: PaymentRow, parts: BalancePart[]) {
-  const lock = db.execute(sql`SELECT member_id FROM members WHERE member_id=${payment.member_id} FOR NO KEY UPDATE`);
+  const lock = db.execute(sql`SELECT member_id FROM members WHERE member_id=${payment.member_id} FOR UPDATE`);
   const check = db.execute(sql`SELECT 1 / CASE WHEN
     least(${payment.balance_cents},greatest(0,-${consolidatedBalanceCentsSql(payment.member_id)}))=${collected(parts)}
+    AND ${balancePartsSql(payment.member_id, collected(parts))} = ${JSON.stringify(parts)}::jsonb
     THEN 1 ELSE 0 END`);
   return [lock,check] as const;
 }
@@ -182,7 +183,9 @@ async function creditBatch(db: Db, a: OrderCreditAction, payment: PaymentRow, pa
   );
   try {
     if (payment.balance_cents) {
-      await db.batch([lock, guard, ...debtGuard(db,payment,parts), deleteOrder, insertOrder, credit, transfer]);
+      // Match mergeMembers: member first, then cycle, then a fresh split.
+      const [memberLock, splitGuard] = debtGuard(db, payment, parts);
+      await db.batch([memberLock, lock, guard, splitGuard, deleteOrder, insertOrder, credit, transfer]);
     } else {
       await db.batch([lock, guard, deleteOrder, insertOrder, credit, transfer]);
     }
