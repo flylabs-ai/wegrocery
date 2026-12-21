@@ -98,6 +98,15 @@ server state): the install banner (from the second visit, also a row in the
 invite for 14 days and it returns at most twice, "No thanks" for good
 (`lib/pwa/invite-schedule.ts`). `NEXT_PUBLIC_INVITE_MEMBERS=false` turns them off.
 
+Both invites add to anonymous daily counters in `usage_events`
+(`invite_install_*` and `invite_push_*`: `shown`, `accepted`, `later`,
+`never`), listed in Admin → Statistics and sent to the FlyLabs Console as
+30-day totals (`inviteInstallShown30d` ...). "Shown" is counted once per
+device each time an invite is offered, not on every visit. Closing the
+browser's permission request counts as "later". On iPhone Safari does not
+report an install, so "accepted" there is the first Home visit of the app opened
+from the icon, including installs made without the invite.
+
 ## Families
 
 Notices of the four groups (payments, draft reminder, cycles, pickup) are

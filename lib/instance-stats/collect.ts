@@ -3,7 +3,7 @@ import { getConfigStatus } from "@/lib/config-status-server";
 import { getDb } from "@/lib/db/client";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
 import { pushState, type PushState } from "@/lib/push/config";
-import { getPushTotalsLastDays, getPushTotalsToday } from "@/lib/usage/events";
+import { getInviteTotalsLastDays, getPushTotalsLastDays, getPushTotalsToday } from "@/lib/usage/events";
 import packageJson from "@/package.json";
 import type { ConfigItemStatus } from "./stats";
 
@@ -31,13 +31,15 @@ export type WeGroceryInstanceStats = {
   pushToday?: Awaited<ReturnType<typeof getPushTotalsToday>>;
   // The same counters over the last 7 days, today included: the console reads once a day, so "today" alone is nearly empty at that hour.
   pushLast7Days?: Awaited<ReturnType<typeof getPushTotalsLastDays>>;
+  // 30 days: an invite put off comes back after 14, so a week says too little.
+  invitesLast30Days?: Awaited<ReturnType<typeof getInviteTotalsLastDays>>;
 };
 
 const iso = (v: unknown) => (v == null ? null : new Date(v as string).toISOString());
 
 export async function collectInstanceStats(now: Date): Promise<WeGroceryInstanceStats> {
   const db = getDb();
-  const [counts, config, payments, pushToday, pushLast7Days] = await Promise.all([
+  const [counts, config, payments, pushToday, pushLast7Days, invitesLast30Days] = await Promise.all([
     db.execute<{
       installed_at: string | null;
       active: number;
@@ -68,6 +70,7 @@ export async function collectInstanceStats(now: Date): Promise<WeGroceryInstance
     getPaymentSettings(),
     getPushTotalsToday().catch(() => ({})),
     getPushTotalsLastDays(7).catch(() => ({})),
+    getInviteTotalsLastDays(30).catch(() => undefined),
   ]);
   const row = counts.rows[0];
   const database = config.find((c) => c.id === "database");
@@ -86,5 +89,6 @@ export async function collectInstanceStats(now: Date): Promise<WeGroceryInstance
     push: pushState(),
     pushToday,
     pushLast7Days,
+    invitesLast30Days,
   };
 }

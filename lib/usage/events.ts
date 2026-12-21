@@ -22,6 +22,21 @@ const PUSH_USAGE_EVENTS = [
 
 export type PushUsageEvent = (typeof PUSH_USAGE_EVENTS)[number];
 
+// The invites on Home to install the app and to turn on phone alerts: once per
+// device for each time an invite is offered, then what the member did with it.
+export const INVITE_USAGE_EVENTS = [
+  "invite_install_shown",
+  "invite_install_accepted",
+  "invite_install_later",
+  "invite_install_never",
+  "invite_push_shown",
+  "invite_push_accepted",
+  "invite_push_later",
+  "invite_push_never",
+] as const;
+
+export type InviteUsageEvent = (typeof INVITE_USAGE_EVENTS)[number];
+
 export const USAGE_EVENTS = [
   "login",
   "order_saved",
@@ -32,6 +47,7 @@ export const USAGE_EVENTS = [
   "cycle_closed",
   "welcome_closed",
   ...PUSH_USAGE_EVENTS,
+  ...INVITE_USAGE_EVENTS,
 ] as const;
 
 export type UsageEvent = (typeof USAGE_EVENTS)[number];
@@ -65,14 +81,24 @@ export async function getPushTotalsToday(): Promise<Partial<Record<PushUsageEven
   return Object.fromEntries(rows.map(({ name, count }) => [name, count]));
 }
 
-/** Push and installed-app counters summed over the last `days` days, today included (UTC). */
-export async function getPushTotalsLastDays(days: number): Promise<Partial<Record<PushUsageEvent, number>>> {
+/** The named counters summed over the last `days` days, today included (UTC). */
+async function totalsLastDays<E extends UsageEvent>(names: readonly E[], days: number): Promise<Partial<Record<E, number>>> {
   const rows = await getDb()
     .select({ name: usageEvents.name, total: sql<number>`sum(${usageEvents.count})::int` })
     .from(usageEvents)
-    .where(and(gte(usageEvents.day, sql`(now() at time zone 'UTC')::date - ${days - 1}::int`), inArray(usageEvents.name, PUSH_USAGE_EVENTS)))
+    .where(and(gte(usageEvents.day, sql`(now() at time zone 'UTC')::date - ${days - 1}::int`), inArray(usageEvents.name, names)))
     .groupBy(usageEvents.name);
-  return Object.fromEntries(rows.map(({ name, total }) => [name, total]));
+  return Object.fromEntries(rows.map(({ name, total }) => [name, total])) as Partial<Record<E, number>>;
+}
+
+/** Push and installed-app counters over the last `days` days. */
+export function getPushTotalsLastDays(days: number): Promise<Partial<Record<PushUsageEvent, number>>> {
+  return totalsLastDays(PUSH_USAGE_EVENTS, days);
+}
+
+/** Invite counters over the last `days` days. */
+export function getInviteTotalsLastDays(days: number): Promise<Partial<Record<InviteUsageEvent, number>>> {
+  return totalsLastDays(INVITE_USAGE_EVENTS, days);
 }
 
 /** Counts one occurrence today (UTC). Never throws; a no-op in the demo. */
