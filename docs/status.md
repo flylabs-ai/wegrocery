@@ -2,7 +2,9 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-18. Release 1.66.0 prepared for promotion.
+Last updated: 2026-12-21. Release 1.66.1 prepared for promotion.
+
+1.66.1: anonymous 30-day invite counters (`invite_install_*`, `invite_push_*` in `usage_events`), shown by the FlyLabs Console ([push.md](push.md)). Refund retries are blocked once settled credit becomes spendable (#599). Dependency updates (#592, #593, #595, #596). No migration or new variable.
 
 1.66.0: reserve sign-in email capacity and send one final summary per pay-per-order cycle. Order edits, weighing and shipping changes retain app and push notices. Settlement email attempts use audit_log, including email-only recipients. No migration. Optional MAIL_DAILY_CAP and MAIL_LOGIN_RESERVE default to 100 and 10.
 
@@ -18,10 +20,10 @@ On staging: [refund retries and order balance reconciliation](progress/2026-12-1
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.65.1 (2026-12-18) | up to `0061` |
-| Public demo (`main`) | 1.65.1 | up to `0061` |
-| Example brand installation | 1.64.0 | up to `0061` (migrates on build) |
-| Staging (`staging`) | 1.66.0 | up to `0061` |
+| Production (`main`) | 1.66.1 (2026-12-21) | up to `0061` |
+| Public demo (`main`) | 1.66.1 | up to `0061` |
+| Example brand installation | 1.66.1 | up to `0061` (migrates on build) |
+| Staging (`staging`) | 1.66.1 | up to `0061` |
 
 FlyLabs Kit 0.35 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 

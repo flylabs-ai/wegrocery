@@ -24,9 +24,21 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.66.1] - 2026-12-21
+
+*Counters for the invites and a safer refund retry.*
+
 ### Added
 
 - [tech] 📊 **Invite counters.** Installing the app and turning on phone alerts: anonymous daily counts of invites shown, accepted, put off and declined, in Admin → Statistics and in the FlyLabs Console feed as 30-day totals. No migration.
+
+### Fixed
+
+- 💳 **A declined refund is never paid twice.** Once a member has used the credit of a settled order, the refund can no longer be retried from Treasury and must be reconciled by hand. Two retries on the same payment run one at a time.
+
+### Security
+
+- [tech] 🔒 **Updated libraries.** unzipper 0.12.5 for Excel imports, Vite 8.3.8 and cross-spawn 7.1.2.
 
 ## [1.66.0] - 2026-12-18
 
