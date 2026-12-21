@@ -231,9 +231,11 @@ describeDb("sign-in with an email link", () => {
     expect(code).toBeTruthy();
     const confirm = () => signInWithCode(memberEmail, code!);
     const results = await Promise.all([confirm(), confirm()]);
-    expect(results.map(r => r.status).sort()).toEqual([200, 400]);
-    const sessions = await Promise.all(results.map(r => sessionEmail(cookieOf(r))));
-    expect(sessions.filter(Boolean)).toEqual([memberEmail]);
+    const [accepted, rejected] = results.sort((a, b) => a.status - b.status);
+    expect([accepted.status, rejected.status]).toEqual([200, 400]);
+    expect(await sessionEmail(cookieOf(accepted))).toBe(memberEmail);
+    expect(cookieOf(rejected)).not.toContain("session_token=");
+    expect(await sessionEmail(cookieOf(rejected))).toBeNull();
   });
 
   it("accepts the code of an alias, typed in any case", async () => {
