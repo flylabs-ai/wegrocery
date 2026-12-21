@@ -1,4 +1,4 @@
-import type { PushUsageEvent } from "@/lib/usage/events";
+import type { InviteUsageEvent, PushUsageEvent } from "@/lib/usage/events";
 import type { WeGroceryInstanceStats } from "./collect";
 import type { InstanceStats } from "./stats";
 
@@ -41,6 +41,19 @@ const pushWeekNames: Partial<Record<PushUsageEvent, string>> = {
   push_opened: "pushOpened7d",
 };
 
+// Last 30 days. Sent even when zero, so the Console can tell "nobody yet" from
+// a version that does not count invites.
+const inviteMonthNames: Record<InviteUsageEvent, string> = {
+  invite_install_shown: "inviteInstallShown30d",
+  invite_install_accepted: "inviteInstallAccepted30d",
+  invite_install_later: "inviteInstallLater30d",
+  invite_install_never: "inviteInstallNever30d",
+  invite_push_shown: "invitePushShown30d",
+  invite_push_accepted: "invitePushAccepted30d",
+  invite_push_later: "invitePushLater30d",
+  invite_push_never: "invitePushNever30d",
+};
+
 export function toFlyLabsStats(s: WeGroceryInstanceStats): WeGroceryFlyLabsStats {
   return {
     app: APP_ID,
@@ -63,6 +76,9 @@ export function toFlyLabsStats(s: WeGroceryInstanceStats): WeGroceryFlyLabsStats
         const count = s.pushLast7Days?.[event as PushUsageEvent];
         return count === undefined ? [] : [[name, count]];
       })),
+      ...(s.invitesLast30Days
+        ? Object.fromEntries(Object.entries(inviteMonthNames).map(([event, name]) => [name, s.invitesLast30Days?.[event as InviteUsageEvent] ?? 0]))
+        : {}),
     },
     config: s.config,
     pendingMigrations: s.pendingMigrations,

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 import { installHint } from "@/lib/pwa/install-hint";
 import { inviteVisible, refuse, snooze } from "@/lib/pwa/invite-schedule";
-import { countVisit, invitesEnabled, readInvite, writeInvite } from "@/lib/pwa/invite-storage";
+import { countVisit, invitesEnabled, readInvite, recordInvite, recordInviteShown, writeInvite } from "@/lib/pwa/invite-storage";
 import { INSTALL_PROMPT_STATE_EVENT, subscribeInstallPromptState } from "@/lib/pwa/install-prompt-store";
 
 // Invites a member on a phone to add the app to the home screen: the
@@ -24,6 +24,11 @@ function readBrowser(minVisits: number): string {
     window.matchMedia("(display-mode: standalone)").matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true;
   return JSON.stringify([navigator.userAgent, navigator.maxTouchPoints, standalone, inviteVisible(readInvite("install"), Date.now(), minVisits)]);
+}
+
+function hintFor(browser: string, canPrompt: boolean) {
+  const [userAgent, maxTouchPoints, standalone, visible] = JSON.parse(browser) as [string, number, boolean, boolean];
+  return installHint({ userAgent, maxTouchPoints, standalone, dismissed: !visible, canPrompt });
 }
 
 const subscribeBrowser = (callback: () => void) => subscribeInstallPromptState(window, callback);
@@ -49,18 +54,23 @@ export function InstallPrompt({ inDialog = false }: { inDialog?: boolean }) {
     };
   }, []);
 
-  if (!browser || closed || !invitesEnabled()) return null;
-  const [userAgent, maxTouchPoints, standalone, visible] = JSON.parse(browser) as [string, number, boolean, boolean];
-  const hint = installHint({ userAgent, maxTouchPoints, standalone, dismissed: !visible, canPrompt: prompt !== null });
+  const hint = browser && !closed && invitesEnabled() ? hintFor(browser, prompt !== null) : null;
+  const shown = hint !== null;
+  useEffect(() => {
+    if (shown) void recordInviteShown("install");
+  }, [shown]);
+
   if (!hint) return null;
 
   function later() {
     writeInvite("install", snooze(readInvite("install"), Date.now()));
+    recordInvite("install", "later");
     setClosed(true);
   }
 
   function never() {
     writeInvite("install", refuse(readInvite("install")));
+    recordInvite("install", "never");
     setClosed(true);
   }
 
@@ -69,7 +79,9 @@ export function InstallPrompt({ inDialog = false }: { inDialog?: boolean }) {
     await prompt.prompt();
     const { outcome } = await prompt.userChoice;
     setPrompt(null);
-    if (outcome === "accepted") setClosed(true);
+    if (outcome !== "accepted") return;
+    recordInvite("install", "accepted");
+    setClosed(true);
   }
 
   return (

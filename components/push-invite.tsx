@@ -8,7 +8,7 @@ import { t } from "@/lib/i18n";
 import { subscribeDevice, unsubscribeDevice } from "@/lib/push/device-client";
 import { reconcilePushDevice } from "@/lib/push/reconcile-client";
 import { inviteVisible, refuse, snooze } from "@/lib/pwa/invite-schedule";
-import { countVisit, invitesEnabled, readInvite, writeInvite } from "@/lib/pwa/invite-storage";
+import { countVisit, invitesEnabled, readInvite, recordInvite, recordInviteShown, writeInvite } from "@/lib/pwa/invite-storage";
 
 // Second step of the invite: once the member opens the app from the home
 // screen, one card on Home offers phone alerts. The browser's permission is
@@ -33,7 +33,9 @@ export function PushInvite({ publicKey }: { publicKey: string }) {
     let active = true;
     void reconcilePushDevice()
       .then((state) => {
-        if (active && state === "off") setShow(true);
+        if (!active || state !== "off") return;
+        setShow(true);
+        void recordInviteShown("push");
       })
       .catch(() => {});
     return () => {
@@ -51,6 +53,7 @@ export function PushInvite({ publicKey }: { publicKey: string }) {
       if ("state" in outcome) {
         // Refused or closed: treat as "later", the settings page explains the rest.
         writeInvite("push", snooze(readInvite("push"), Date.now()));
+        recordInvite("push", "later");
         setShow(false);
         return;
       }
@@ -62,6 +65,7 @@ export function PushInvite({ publicKey }: { publicKey: string }) {
         return;
       }
       writeInvite("push", refuse(readInvite("push")));
+      recordInvite("push", "accepted");
       setDone(true);
     } catch {
       setFailed(true);
@@ -72,11 +76,13 @@ export function PushInvite({ publicKey }: { publicKey: string }) {
 
   function later() {
     writeInvite("push", snooze(readInvite("push"), Date.now()));
+    recordInvite("push", "later");
     setShow(false);
   }
 
   function never() {
     writeInvite("push", refuse(readInvite("push")));
+    recordInvite("push", "never");
     setShow(false);
   }
 

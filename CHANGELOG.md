@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Added
+
+- [tech] 📊 **Invite counters.** Installing the app and turning on phone alerts: anonymous daily counts of invites shown, accepted, put off and declined, in Admin → Statistics and in the FlyLabs Console feed as 30-day totals. No migration.
+
 ## [1.66.0] - 2026-12-18
 
 *Fewer emails for each order.*

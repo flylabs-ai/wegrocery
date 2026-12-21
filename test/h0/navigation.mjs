@@ -48,6 +48,7 @@ const mocks = {
   "next/navigation": 'const router={refresh(){window.events.push("refresh")}}; export const useRouter=()=>router,usePathname=()=>window.path,useSearchParams=()=>new URLSearchParams()',
   "next/link": 'export default ({href,children,...props})=><a {...props} href={href} onClick={e=>{props.onClick?.(e);e.preventDefault();window.show(href)}}>{children}</a>',
   "next/image": 'export default ({src,alt})=><img src={src} alt={alt}/>',
+  "@/lib/actions/push-usage": 'export async function recordPushClientUsage(){}',
   "@/lib/actions/order": 'export async function saveOrderDraft(id,lines){window.events.push("save");window.saved={lines,dropped:0};return {ok:true}} export async function discardOrderDraft(){window.events.push("discard")} export function loadLastOrderForPrefill(){}',
 };
 const browser = await chromium.launch();

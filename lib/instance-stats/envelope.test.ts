@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { USAGE_EVENTS } from "@/lib/usage/events";
 import type { WeGroceryInstanceStats } from "./collect";
 import { toFlyLabsStats } from "./envelope";
 
@@ -55,6 +56,26 @@ describe("toFlyLabsStats", () => {
       pwaLaunchBrowser7d: 40,
       pushDeviceOn7d: 5,
     });
+  });
+
+  it("adds the 30-day invite totals, zeros included, within the 40 counts the Console accepts", () => {
+    const totals = { invite_install_shown: 12, invite_push_accepted: 3 };
+    const { counts } = toFlyLabsStats({ ...legacy, invitesLast30Days: totals });
+    expect(counts).toEqual({
+      ...toFlyLabsStats(legacy).counts,
+      inviteInstallShown30d: 12,
+      inviteInstallAccepted30d: 0,
+      inviteInstallLater30d: 0,
+      inviteInstallNever30d: 0,
+      invitePushShown30d: 0,
+      invitePushAccepted30d: 3,
+      invitePushLater30d: 0,
+      invitePushNever30d: 0,
+    });
+
+    const every = Object.fromEntries(USAGE_EVENTS.map((name) => [name, 1]));
+    const full = toFlyLabsStats({ ...legacy, pushToday: every, pushLast7Days: every, invitesLast30Days: every });
+    expect(Object.keys(full.counts).length).toBeLessThanOrEqual(40);
   });
 
   it("keeps every count a finite number", () => {
