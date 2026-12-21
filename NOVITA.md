@@ -3,7 +3,7 @@
 Ogni mese, le cose nuove che puoi usare. L'elenco completo delle versioni è in CHANGELOG.it.md.
 
 ## [in-corso] Dicembre 2026
-Versioni: 1.56.0 - 1.66.0
+Versioni: 1.56.0 - 1.66.1
 
 - ⏱️ **La pagina Ordine dice quanto manca.** Le date del ciclo in fila e il conto alla rovescia alla chiusura.
 - 🧾 **Una sola email a conti chiusi.** Scegli i canali nel Profilo. Se paghi per ordine, ricevi un riepilogo con costi finali, rimborsi e conguagli.

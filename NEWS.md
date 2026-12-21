@@ -3,7 +3,7 @@
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
 ## [in-progress] December 2026
-Versions: 1.56.0 - 1.66.0
+Versions: 1.56.0 - 1.66.1
 
 - ⏱️ **The Order page shows how long is left.** The cycle's dates in a row and a countdown to the close.
 - 🧾 **One closing email.** Choose your channels in Profile. For pay-per-order cycles, one summary shows final costs, refunds and amounts due.
