@@ -96,6 +96,15 @@ describe("readStoredOverrides", () => {
 });
 
 describe("mergeIdentity", () => {
+  it("drops WeGrocery's colours once the admins name the group in the app", () => {
+    expect(mergeIdentity(DEFAULT_BRAND, { appName: "GAS Esempio" }, null).theme).toEqual({});
+    expect(mergeIdentity(DEFAULT_BRAND, { appName: "GAS Esempio", theme: { accent: "#112233" } }, null).theme).toEqual({ accent: "#112233" });
+    expect(mergeIdentity(DEFAULT_BRAND, { supportEmail: "a@example.com" }, null).theme).toEqual(DEFAULT_BRAND.theme);
+    const own = { ...DEFAULT_BRAND, appName: "GAS Esempio", theme: { primary: "#000000" } };
+    expect(mergeIdentity(own, { appName: "Altro" }, null).theme).toEqual({ primary: "#000000" });
+  });
+
+
   it("lays overrides and the logo over the brand JSON", () => {
     const base = { ...DEFAULT_BRAND, theme: { primary: "#000000", accent: "#00a896" } };
     const merged = mergeIdentity(base, { appName: "Riva", theme: { primary: "#237032" } }, {

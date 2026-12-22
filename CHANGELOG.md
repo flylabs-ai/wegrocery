@@ -24,8 +24,18 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Added
+
+- 🎬 **A guided demo.** "See one cycle in 90 seconds" follows one order from the member to the accounts, in five steps.
+- 🪞 **See the demo with your name.** Type your group's name, pick a colour, and the demo wears them, in your browser only.
+- 🇮🇹 **A demo in Italian too.** With 25 members, 30 products and months of history, so it looks like a real group.
+
 ### Changed
 
+- 🧭 **Same header on every admin page.** Title, help and the main action, such as "New cycle", are always in the same place.
+- 📊 **Easier Statistics.** Calmer tiles, clear icons and bars you can compare at a glance.
+- 🔘 **Buttons that look alike.** The main action has the same shape and colour everywhere.
+- 🧺 **One WeGrocery look.** The basket is the logo everywhere, with a green palette. Groups with their own name keep their colours.
 - ⏰ **A warning before closing early.** If you close a cycle before its deadline, the confirmation says so and shows the date.
 - 🎨 **Calmer cycle colours.** Amber while in delivery, grey once completed. Red is only for cancelled cycles.
 - 📤 **Clearer supplier email form.** The hints say in plain words which address the order is sent from.

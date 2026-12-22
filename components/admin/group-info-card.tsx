@@ -7,6 +7,7 @@ import { adminUpdateGroupInfo } from "@/lib/actions/admin-settings";
 import { GROUP_INFO_MAX, GROUP_INFO_SLUG, normalizeGroupInfo } from "@/lib/guide/group-info";
 import { t } from "@/lib/i18n";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 
 // Impostazioni: "Il nostro gruppo", the group's own text at the top of the
 // members' guide (/guida).
@@ -52,14 +53,13 @@ export function GroupInfoCard({ initial }: { initial: string | null }) {
         </span>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <button
+        <Button
           type="button"
           onClick={handleSave}
           disabled={isPending || unchanged || tooLong}
-          className="rounded-xl bg-primary px-4 py-2 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
         >
           {isPending ? t.admin.common.saving : s.save}
-        </button>
+        </Button>
         {initial && (
           <a href={`/guida#${GROUP_INFO_SLUG}`} className="text-[12px] font-bold text-primary-text hover:underline">
             {s.preview}

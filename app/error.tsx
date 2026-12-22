@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { t } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
 
 export default function Error({
   error,
@@ -26,12 +27,12 @@ export default function Error({
         </div>
         <p className="text-[15px] font-semibold text-foreground">{t.common.somethingWentWrong}</p>
         <p className="mt-1 text-[13px] text-secondary-foreground">{error.message || t.common.unexpectedError}</p>
-        <button
+        <Button
           onClick={reset}
-          className="mt-4 w-full rounded-xl bg-primary py-2.5 text-[13px] font-bold text-primary-foreground"
+          block className="mt-4"
         >
           {t.common.retry}
-        </button>
+        </Button>
       </div>
     </div>
   );

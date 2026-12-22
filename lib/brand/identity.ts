@@ -1,3 +1,4 @@
+import { DEFAULT_BRAND, WEGROCERY_THEME, groupTheme } from "./default";
 import type { BrandConfig, BrandTheme } from "./types";
 
 // The group's identity as its admins edit it in the app (first-run setup and
@@ -150,9 +151,22 @@ export type StoredLogo = { type: LogoType; updatedAt: Date };
 
 // The brand in force: the deploy's brand JSON, then the admins' overrides,
 // then the uploaded logo.
+/**
+ * The colours the overrides are laid over: the brand JSON's, or the neutral
+ * ones when only the admins named the group (same rule as groupTheme).
+ */
+export function baseTheme(base: BrandConfig, overrides: IdentityOverrides): BrandTheme {
+  const named = overrides.appName !== undefined && base.appName === DEFAULT_BRAND.appName;
+  if (!named) return base.theme;
+  const start = groupTheme(overrides.appName);
+  return Object.fromEntries(
+    THEME_KEYS.map((k) => [k, base.theme[k] === WEGROCERY_THEME[k] ? start[k] : base.theme[k]]).filter(([, v]) => v),
+  );
+}
+
 export function mergeIdentity(base: BrandConfig, overrides: IdentityOverrides, logo: StoredLogo | null): BrandConfig {
   const { theme, ...fields } = overrides;
-  const merged: BrandConfig = { ...base, ...fields, theme: { ...base.theme, ...(theme as BrandTheme | undefined) } };
+  const merged: BrandConfig = { ...base, ...fields, theme: { ...baseTheme(base, overrides), ...(theme as BrandTheme | undefined) } };
   if (logo) merged.logoUrl = logoPath(logo);
   return merged;
 }

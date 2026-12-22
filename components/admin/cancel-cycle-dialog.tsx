@@ -18,12 +18,12 @@ export function CancelCycleButton({ cycleId, cycleTitle }: { cycleId: string; cy
 
   return (
     <>
-      <button
+      <Button
         onClick={() => setOpen(true)}
-        className="rounded-lg bg-destructive/10 px-3 py-1 text-label font-bold text-destructive hover:bg-destructive/20"
+        variant="destructive-soft" size="sm"
       >
         {t.admin.cycleCancel.openButton}
-      </button>
+      </Button>
       <CancelCycleDialog open={open} onOpenChange={setOpen} cycleId={cycleId} cycleTitle={cycleTitle} />
     </>
   );

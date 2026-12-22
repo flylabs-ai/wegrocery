@@ -48,7 +48,7 @@ Demo behaviour is **not** a branch or a fork. It lives behind the `DEMO_MODE`
 flag:
 
 - `auth.ts` registers the `demo-login` Credentials provider only when `DEMO_MODE=true`.
-- `components/demo-banner.tsx` renders the banner only when the flag is on.
+- `components/demo/demo-banner.tsx` renders the banner only when the flag is on.
 - `lib/email/resend.ts` short-circuits `sendMail` in demo so no mail is sent.
 
 With the flag unset (production) none of that code path is reachable.

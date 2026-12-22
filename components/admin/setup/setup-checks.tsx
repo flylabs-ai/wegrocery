@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "@/components/app-ui/toast";
 import { adminCheckStripeWebhook, adminSendTestEmail, type StripeSetupCheck } from "@/lib/actions/admin-identity";
 import { t } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
 
 // First-run setup → Verifiche: try the email and the Stripe webhook with the
 // deploy's own keys. Nothing is stored or shown but the outcome.
@@ -29,14 +30,13 @@ export function SetupChecks({ adminEmail, webhookUrl }: { adminEmail: string; we
     <section className="space-y-4 rounded-xl border border-border bg-card p-4">
       <p className="text-[13px] text-secondary-foreground">{s.intro}</p>
       <div>
-        <button
+        <Button
           type="button"
           onClick={sendTest}
           disabled={sending}
-          className="min-h-11 rounded-xl bg-primary px-4 py-2 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
         >
           {sending ? t.admin.common.sending : s.testEmail}
-        </button>
+        </Button>
         <p className="mt-1 text-[12px] text-secondary-foreground">{s.testEmailHint(adminEmail)}</p>
       </div>
       <div>

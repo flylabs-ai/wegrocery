@@ -14,6 +14,7 @@ import { getConfigStatus } from "@/lib/config-status-server";
 import { getAppBaseUrl } from "@/lib/email/base-url";
 import { t } from "@/lib/i18n";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
+import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: `${t.admin.setup.pageTitle} · Admin` };
 
@@ -67,7 +68,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           <span />
         )}
         {next && (
-          <Link href={setupHref(next)} className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-2 text-[14px] font-bold text-primary-foreground">
+          <Link href={setupHref(next)} className={buttonVariants()}>
             {s.next}
           </Link>
         )}

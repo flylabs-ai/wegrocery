@@ -14,7 +14,7 @@ name, logo, colors, and language, configured by a single environment variable.
 | 🟢 **In production** | [gas.portamoneta.org](https://gas.portamoneta.org) — a Milan residents' association, members only |
 | 📋 **Changelog** | [English](./CHANGELOG.md) · [Italiano](./CHANGELOG.it.md) |
 
-![WeGrocery — member and admin walkthrough](./docs/demo.gif)
+![WeGrocery: member and admin walkthrough](./docs/demo.gif)
 
 ---
 
@@ -54,12 +54,16 @@ by the brand config); code, identifiers, comments, and docs are all in English.
 [**wegrocery-demo.vercel.app**](https://wegrocery-demo.vercel.app) is a fully
 interactive demo running on fake data:
 
-1. **One-click login, no signup.** Choose **"Enter as User (demo)"** for the member
+1. **"See one cycle in 90 seconds"** walks you through one: a member orders,
+   the group sends one summary to the producer, balances settle themselves.
+2. **Or look around, no signup.** Choose **"Enter as User (demo)"** for the member
    view, or **"Enter as Admin (demo)"** for the admin panel.
-2. **As a member:** place an order in the open cycle, then browse your balance,
+3. **As a member:** place an order in the open cycle, then browse your balance,
    order history, ledger movements, and notifications.
-3. **As an admin:** manage the cycle and products, record a top-up in the
+4. **As an admin:** manage the cycle and products, record a top-up in the
    Treasury tab, review members, and open the analytics dashboard.
+5. **"See it with your name"** shows the app with your group's name and colour,
+   in your browser only.
 
 Data is **fake and reset automatically every night**, so click around freely —
 nothing you do is permanent.

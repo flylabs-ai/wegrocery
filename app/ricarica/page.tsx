@@ -21,6 +21,7 @@ import { getOrderBankReferences } from "@/lib/payments/order-reference";
 import { SETTLEMENT_MIN_DUE_CENTS } from "@/lib/payments/settlement";
 import { HelpLink } from "@/components/guide/help-link";
 import type { Metadata } from "next";
+import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: t.topup.title };
 
@@ -106,7 +107,7 @@ export default async function RicaricaPage({
                 ? t.balance.smallDueCarried(formatMoney(-cents / 100))
                 : t.balance.nothingDue}
             </span>
-            <Link href="/ordine" className="rounded-full bg-primary px-4 py-2.5 text-[14px] font-bold text-primary-foreground">
+            <Link href="/ordine" className={buttonVariants()}>
               {t.balance.goToOrder}
             </Link>
           </div>

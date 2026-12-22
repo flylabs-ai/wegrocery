@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { BrandLogo } from "@/components/brand-logo";
@@ -42,7 +44,6 @@ export default async function PublicGroupPage() {
     : [[], new Set<string>()];
   const join = joinAction(settings.signupMode);
 
-  const button = "inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-4 text-[15px] font-bold";
   const when = (d: Date | null) => (d ? formatDateTime(d, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : null);
   const pickup = cycle?.pickupDate
     ? `${formatDate(cycle.pickupDate, { weekday: "long", day: "numeric", month: "long" })}, ${formatTime(cycle.pickupDate)}${cycle.pickupEndTime ? `-${cycle.pickupEndTime}` : ""}`
@@ -57,11 +58,11 @@ export default async function PublicGroupPage() {
       </header>
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/login" className={`${button} bg-primary text-primary-foreground`}>
+        <Link href="/login" className={cn(buttonVariants(), "min-h-11 flex-1")}>
           {s.signIn}
         </Link>
         {join ? (
-          <Link href="/aderisci" className={`${button} border border-border bg-card text-foreground`}>
+          <Link href="/aderisci" className={cn(buttonVariants({ variant: "outline" }), "min-h-11 flex-1")}>
             {join === "request" ? s.askToJoin : s.signUp}
           </Link>
         ) : null}

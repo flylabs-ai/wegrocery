@@ -6,6 +6,7 @@ import { adminDismissDuplicate } from "@/lib/actions/admin-members";
 import type { DuplicatePair } from "@/lib/members/duplicates";
 import { getRoleLabel } from "@/lib/roles";
 import { t } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
 
 type PairMember = { memberId: string; fullName: string; email: string; aliasEmail: string | null; role: string };
 
@@ -65,12 +66,12 @@ export function DuplicateMembers({
             {line(absorbed)}
             <p className="text-label text-muted-foreground">{d.reasons[pair.reason]}</p>
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
                 onClick={() => onMerge(pair)}
-                className="min-h-[36px] rounded-full bg-primary px-3 text-label font-bold text-primary-foreground"
+                size="sm"
               >
                 {d.merge}
-              </button>
+              </Button>
               <button
                 onClick={() => dismiss(pair)}
                 disabled={isPending}

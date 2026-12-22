@@ -172,6 +172,35 @@ describe("design guard", () => {
     expect(hits(/focus(-visible)?:(outline-none|ring-)/)).toEqual([]);
   });
 
+  it("draws every filled button with Button or buttonVariants, so they are one family", () => {
+    // A <button> or link painted by hand drifts in height, radius and weight.
+    // What is not an action stays listed: skip links, chips and switches,
+    // steppers, the avatar, two-line links.
+    const allowed = new Set([
+      "app/admin/avvio/page.tsx",
+      "app/ordine/category-bar.tsx",
+      "app/ordine/order-form.tsx",
+      "app/ordine/page.tsx",
+      "app/storico/storico-tabs.tsx",
+      "app/notifiche/view-switch.tsx",
+      "components/admin/cycle-list.tsx",
+      "components/admin/cycle-orders-content.tsx",
+      "components/changelog-view.tsx",
+      "components/news-view.tsx",
+      "components/guide/guide-contact.tsx",
+      "components/profile/profile-avatar.tsx",
+      "components/shell/app-shell.tsx",
+      "components/shell/public-shell.tsx",
+    ]);
+    const tag = /<(?:button|Link|a)\b(?:[^>{]|=>|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*>/g;
+    const fill = /(?<![\w:-])bg-(?:primary|accent|danger|destructive|inverse)(?![\w/-])/;
+    const offenders = files.filter((f) => !f.startsWith("components/ui/") && !allowed.has(f)).flatMap((f) => {
+      const src = readFileSync(f, "utf8");
+      return [...src.matchAll(tag)].filter((m) => fill.test(m[0])).map((m) => `${f}:${src.slice(0, m.index).split("\n").length}`);
+    });
+    expect(offenders).toEqual([]);
+  });
+
   it("asks through ConfirmDialog, never the browser's window.confirm", () => {
     expect(hits(/window\.confirm\(/)).toEqual([]);
   });
@@ -196,7 +225,7 @@ describe("design guard", () => {
     // Hand-drawn SVG stays for domain icons (movements), the charts and the
     // "by flylabs.ai" wordmark (FlyLabs Kit module `firma`).
     const drawn = files.filter(
-      (f) => /<svg[\s>]/.test(readFileSync(f, "utf8")) && !/components\/(movement-icon|admin\/tab-statistiche|by-flylabs)\.tsx$/.test(f),
+      (f) => /<svg[\s>]/.test(readFileSync(f, "utf8")) && !/components\/(movement-icon|by-flylabs)\.tsx$/.test(f),
     );
     expect(drawn).toEqual([]);
     // Close, more and edit are lucide icons, not text glyphs.

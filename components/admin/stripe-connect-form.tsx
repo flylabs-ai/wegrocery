@@ -8,6 +8,7 @@ import { adminConnectStripe, adminDisconnectStripe } from "@/lib/actions/admin-s
 import { t } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/app-ui/label";
+import { Button } from "@/components/ui/button";
 
 const helpCls = "mt-1 text-label leading-snug text-secondary-foreground";
 
@@ -86,13 +87,13 @@ export function StripeConnectForm({
             aria-invalid={error ? true : undefined}
             className="min-h-11 min-w-0 flex-1 tabular-nums"
           />
-          <button
+          <Button
             type="submit"
             disabled={isPending}
-            className="min-h-11 shrink-0 rounded-xl bg-accent px-4 py-2 text-[13px] font-bold text-accent-foreground disabled:opacity-60"
+            variant="accent"
           >
             {isPending && running === "connect" ? s.connecting : mode === "connect" ? s.connect : s.reconnect}
-          </button>
+          </Button>
         </div>
         <p id="stripe-key-help" className={helpCls}>
           {help}

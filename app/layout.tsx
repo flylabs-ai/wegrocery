@@ -87,6 +87,8 @@ export default async function RootLayout({
     >
       <head>
         <style dangerouslySetInnerHTML={{ __html: roleVarsCss(b.theme) }} />
+        {/* The tab icon is the group's logo too, not a file of the app. */}
+        <link rel="icon" type="image/png" sizes="192x192" href="/icons/192.png" />
         <link rel="apple-touch-icon" sizes={pwaIcons.appleTouch.sizes} href={pwaIcons.appleTouch.url} />
       </head>
       <body className="text-foreground flex min-h-full flex-col">

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { t } from "@/lib/i18n";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 
 export default function NotFound() {
   return (
@@ -12,7 +14,7 @@ export default function NotFound() {
         <p className="mt-1 text-[15px] font-semibold text-foreground">{t.common.pageNotFound}</p>
         <Link
           href="/"
-          className="mt-4 block w-full rounded-xl bg-primary py-2.5 text-[13px] font-bold text-primary-foreground"
+          className={cn(buttonVariants({ block: true }), "mt-4 block")}
         >
           {t.common.backToHome}
         </Link>

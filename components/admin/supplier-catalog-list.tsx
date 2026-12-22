@@ -12,6 +12,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { labelClass } from "@/components/app-ui/label";
 import { Input } from "@/components/ui/input";
 import { filterCatalogProducts } from "@/lib/catalog-filter";
+import { Button } from "@/components/ui/button";
 
 type SupplierWithCatalog = {
   supplier: {
@@ -144,16 +145,16 @@ export function SupplierCatalogList({
               {t.admin.products.filteredCount(filtered.length, allProducts.length)}
             </p>
           </div>
-          <button
+          <Button
             onClick={() => {
               setEditingId(null);
               setAddingSupplierId(defaultAddSupplierId || suppliers[0]?.supplierId || null);
             }}
             disabled={suppliers.length === 0}
-            className="rounded-lg bg-accent px-3 py-1.5 text-label font-bold text-accent-foreground disabled:opacity-50"
+            variant="accent" size="sm"
           >
             {t.admin.products.addButton}
-          </button>
+          </Button>
         </div>
 
         <div className="grid gap-3">

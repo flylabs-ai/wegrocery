@@ -2,12 +2,19 @@
 // everything first. Refuses to run unless DEMO_MODE=true so it can never be
 // pointed at production by accident (prod never sets that variable).
 //
+// DEMO_LOCALE=it|en picks the language of the data (scripts/demo-data.ts);
+// it goes with the "locale" of the deploy's brand JSON.
+//
 // Local:  npm run db:seed:demo   (reads .env.demo.local)
 // CI:     DATABASE_URL=$DEMO_DATABASE_URL DEMO_MODE=true npx tsx scripts/seed-demo.ts
 import crypto from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import {
+  appSettings,
+  authUsers,
+  cyclePickups,
+  groupIdentity,
   ledgerEntries,
   members,
   notifications,
@@ -17,6 +24,16 @@ import {
   suppliers,
   supplierProducts,
 } from "../lib/db/schema";
+import { APP_TIME_ZONE } from "../lib/i18n/format";
+import { DEMO_LOGIN_EMAILS } from "../lib/auth/plugins";
+import { DEMO_DELIVERY_CYCLE_ID, DEMO_OPEN_CYCLE_ID } from "../lib/demo/tour";
+import {
+  DEMO_ADMIN, DEMO_CYCLES, DEMO_MEMBER, DEMO_OTHERS, DEMO_PRODUCTS, DEMO_SUPPLIERS, DEMO_TEXT,
+  demoBaskets, demoLocale, seededRandom, type SupplierKey,
+} from "./demo-data";
+
+// The times below are the group's (pickup at 18:00), whatever machine runs this.
+process.env.TZ = APP_TIME_ZONE;
 
 if (process.env.DEMO_MODE !== "true") {
   console.error("Refusing to run: DEMO_MODE is not 'true'. This script WIPES the target database.");
@@ -30,277 +47,277 @@ if (!process.env.DATABASE_URL) {
 const sql = neon(process.env.DATABASE_URL);
 const db = drizzle({ client: sql });
 
+const lang = demoLocale(process.env.DEMO_LOCALE);
 const id = (prefix: string) => `${prefix}_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
-const daysFromNow = (d: number, hour = 12) => {
-  const date = new Date(Date.now() + d * 86_400_000);
-  date.setHours(hour, 0, 0, 0);
+const euros = (cents: number) => (cents / 100).toFixed(2);
+const daysFromNow = (d: number, hour = 12, minute = 0) => {
+  const date = new Date();
+  date.setDate(date.getDate() + d);
+  date.setHours(hour, minute, 0, 0);
   return date;
 };
+
+const SHIPPING_CENTS = 150;
+const CREATED_BY = DEMO_LOGIN_EMAILS.admin;
 
 async function main() {
   console.log("Truncating demo tables…");
   await sql`TRUNCATE TABLE orders, order_drafts, ledger_entries, products, supplier_products,
     order_cycles, suppliers, notifications, audit_log, app_settings, members CASCADE`;
 
+  const random = seededRandom(2026);
+
   // ── Members ────────────────────────────────────────────────────────
   const now = new Date();
-  const mk = (fullName: string, email: string, role: string) => ({
+  const mk = (fullName: string, email: string, role: string, ordersReferent = false, lastLoginAt: Date | null = null) => ({
     memberId: id("mem"),
     fullName,
     email,
     aliasEmail: null,
     role,
+    ordersReferent,
     active: true,
-    createdAt: daysFromNow(-90),
+    lastLoginAt,
+    createdAt: daysFromNow(-150),
     updatedAt: now,
   });
-  const demoAdmin = mk("Alice Smith (Admin)", "demo.admin@example.com", "admin");
-  const demoSocio = mk("Sofia Brown (Member)", "demo.socio@example.com", "utenti");
-  const others = [
-    mk("James Miller", "james.miller@example.com", "attivi"),
-    mk("Emma Johnson", "emma.johnson@example.com", "utenti"),
-    mk("Oliver Taylor", "oliver.taylor@example.com", "attivi"),
-    mk("Sophia Williams", "sophia.williams@example.com", "utenti"),
-    mk("Lucas Martin", "lucas.martin@example.com", "utenti"),
-    mk("Isabella Garcia", "isabella.garcia@example.com", "attivi"),
-  ];
-  const allMembers = [demoAdmin, demoSocio, ...others];
+  const demoAdmin = mk(DEMO_ADMIN[lang], DEMO_LOGIN_EMAILS.admin, "admin");
+  const demoMember = mk(DEMO_MEMBER[lang], DEMO_LOGIN_EMAILS.user, "utenti");
+  const others = DEMO_OTHERS.map((m) =>
+    mk(
+      m.name[lang],
+      `${m.name[lang].toLowerCase().replace(/[^a-z]+/g, ".")}@example.com`,
+      m.role,
+      m.referent,
+      m.habit ? daysFromNow(-Math.ceil((11 - m.habit) * (1 + random() * 3)), 20) : null,
+    ),
+  );
+  const allMembers = [demoAdmin, demoMember, ...others];
+  const habits = [7, 9, ...DEMO_OTHERS.map((m) => m.habit)];
   await db.insert(members).values(allMembers);
+  // The two sign-in identities exist before anyone enters, so two visitors
+  // arriving together right after the reset do not both try to create them.
+  await db
+    .insert(authUsers)
+    .values([demoAdmin, demoMember].map((m) => ({ id: id("usr"), email: m.email, name: "", emailVerified: true })))
+    .onConflictDoNothing();
   console.log(`Inserted ${allMembers.length} members`);
 
   // ── Suppliers + catalog ────────────────────────────────────────────
-  const mkSupplier = (name: string, macroCategory: string, email: string) => ({
-    supplierId: id("sup"),
-    name,
-    macroCategory,
-    contactName: null,
-    phone: null,
-    email,
-    address: null,
-    notes: null,
-    active: true,
-    createdAt: daysFromNow(-90),
-  });
-  const ortofrutta = mkSupplier("Green Valley Farm", "Fruit & Veg", "orders@greenvalley.example.com");
-  const forno = mkSupplier("Hillside Bakery", "Bakery", "info@hillsidebakery.example.com");
-  const apicoltura = mkSupplier("Riverside Organics", "Pantry", "contact@riversidemiel.example.com");
-  await db.insert(suppliers).values([ortofrutta, forno, apicoltura]);
-
-  type CatalogItem = {
-    supplierId: string; supplierName: string; name: string; format: string | null;
-    unit: string | null; unitPrice: string; category: string; emoji: string;
-  };
-  const catalog: CatalogItem[] = [
-    { supplierId: ortofrutta.supplierId, supplierName: ortofrutta.name, name: "Cherry Tomatoes", format: "Crate 1 kg", unit: "kg", unitPrice: "3.50", category: "Vegetables", emoji: "🍅" },
-    { supplierId: ortofrutta.supplierId, supplierName: ortofrutta.name, name: "Zucchini", format: "1 kg", unit: "kg", unitPrice: "2.80", category: "Vegetables", emoji: "🥒" },
-    { supplierId: ortofrutta.supplierId, supplierName: ortofrutta.name, name: "Butter Lettuce", format: "head", unit: "pcs", unitPrice: "1.50", category: "Vegetables", emoji: "🥬" },
-    { supplierId: ortofrutta.supplierId, supplierName: ortofrutta.name, name: "Peaches", format: "2 kg", unit: "kg", unitPrice: "5.40", category: "Fruit", emoji: "🍑" },
-    { supplierId: ortofrutta.supplierId, supplierName: ortofrutta.name, name: "Untreated Lemons", format: "1 kg", unit: "kg", unitPrice: "3.20", category: "Fruit", emoji: "🍋" },
-    { supplierId: forno.supplierId, supplierName: forno.name, name: "Rustic Bread", format: "loaf 1 kg", unit: "pcs", unitPrice: "4.50", category: "Bakery", emoji: "🍞" },
-    { supplierId: forno.supplierId, supplierName: forno.name, name: "Olive Focaccia", format: "tray", unit: "pcs", unitPrice: "6.00", category: "Bakery", emoji: "🫓" },
-    { supplierId: apicoltura.supplierId, supplierName: apicoltura.name, name: "Wildflower Honey", format: "jar 500 g", unit: "pcs", unitPrice: "8.50", category: "Pantry", emoji: "🍯" },
-    { supplierId: apicoltura.supplierId, supplierName: apicoltura.name, name: "Acacia Honey", format: "jar 500 g", unit: "pcs", unitPrice: "10.00", category: "Pantry", emoji: "🍯" },
-  ];
+  const supplierIds = Object.fromEntries(Object.keys(DEMO_SUPPLIERS).map((k) => [k, id("sup")])) as Record<SupplierKey, string>;
+  await db.insert(suppliers).values(
+    Object.entries(DEMO_SUPPLIERS).map(([key, s]) => ({
+      supplierId: supplierIds[key as SupplierKey],
+      name: s.name[lang],
+      macroCategory: s.category[lang],
+      contactName: null,
+      phone: null,
+      email: s.email,
+      address: null,
+      notes: s.notes[lang],
+      active: true,
+      createdAt: daysFromNow(-150),
+    })),
+  );
   await db.insert(supplierProducts).values(
-    catalog.map((c) => ({
+    DEMO_PRODUCTS.map((p) => ({
       catalogProductId: id("cat"),
-      supplierId: c.supplierId,
-      name: c.name,
+      supplierId: supplierIds[p.supplier],
+      name: p.name[lang],
       variant: null,
-      format: c.format,
-      unit: c.unit,
-      unitPrice: c.unitPrice,
+      format: p.format[lang],
+      unit: p.unit[lang],
+      unitPrice: p.price.toFixed(2),
       pricePerKg: null,
       notes: null,
-      category: c.category,
-      emoji: c.emoji,
+      category: p.category[lang],
+      emoji: p.emoji,
       active: true,
-      createdAt: daysFromNow(-90),
+      createdAt: daysFromNow(-150),
       archivedAt: null,
     })),
   );
-  console.log(`Inserted 3 suppliers, ${catalog.length} catalog products`);
+  console.log(`Inserted ${Object.keys(supplierIds).length} suppliers, ${DEMO_PRODUCTS.length} catalog products`);
 
-  // ── Cycles ─────────────────────────────────────────────────────────
-  const mkCycle = (title: string, openDay: number, closeDay: number, status: "open" | "closed") => ({
-    cycleId: id("cyc"),
-    title,
-    pickupDate: daysFromNow(closeDay + 2, 17),
-    pickupEndTime: "19:00",
-    pickup2Date: null,
-    pickup2EndTime: null,
-    shippingCostPerMember: "1.50",
-    shippingMode: "fixed_per_member",
-    shippingTotal: null,
-    orderOpenAt: daysFromNow(openDay, 9),
-    orderCloseAt: daysFromNow(closeDay, 22),
-    status,
-    accessLevel: "utenti",
-    notes: null,
-    createdBy: demoAdmin.email,
-    createdAt: daysFromNow(openDay, 9),
-    closedAt: status === "closed" ? daysFromNow(closeDay, 22) : null,
-    supplierId: null,
-  });
-  const cycleOld = mkCycle("Vegetables and Bread — Cycle 1", -16, -14, "closed");
-  const cyclePrev = mkCycle("Vegetables and Honey — Cycle 2", -9, -7, "closed");
-  const cycleOpen = mkCycle("Vegetables and Bread — This week", -1, 5, "open");
-  await db.insert(orderCycles).values([cycleOld, cyclePrev, cycleOpen]);
-
-  // Per-cycle products copied from the catalog (first 7 items per cycle).
-  const cycleProducts = new Map<string, { productId: string; unitPrice: string }[]>();
-  for (const cycle of [cycleOld, cyclePrev, cycleOpen]) {
-    const rows = catalog.slice(0, 7).map((c, i) => ({
-      productId: id("prd"),
-      cycleId: cycle.cycleId,
-      name: c.name,
-      variant: null,
-      format: c.format,
-      unitPrice: c.unitPrice,
-      pricePerKg: null,
-      unit: c.unit,
-      supplier: c.supplierName,
-      notes: null,
-      sortOrder: i,
-      active: true,
-      supplierId: c.supplierId,
-      category: c.category,
-      emoji: c.emoji,
-    }));
-    await db.insert(products).values(rows);
-    cycleProducts.set(cycle.cycleId, rows.map((r) => ({ productId: r.productId, unitPrice: r.unitPrice })));
-  }
-  console.log("Inserted 3 cycles with products");
-
-  // ── Orders ─────────────────────────────────────────────────────────
-  // whoOrders[i] orders (i % 3 + 1) product lines with quantity (i % 2) + 1.
+  // ── Cycles, orders, ledger ─────────────────────────────────────────
+  const cycleRows: (typeof orderCycles.$inferInsert)[] = [];
+  const productRows: (typeof products.$inferInsert)[] = [];
   const orderRows: (typeof orders.$inferInsert)[] = [];
-  const charges = new Map<string, Map<string, number>>(); // cycleId -> memberId -> total
-  const addOrders = (cycleId: string, when: Date, whoOrders: (typeof allMembers)[number][]) => {
-    const prods = cycleProducts.get(cycleId)!;
-    const byMember = new Map<string, number>();
-    whoOrders.forEach((member, i) => {
+  const pickupRows: (typeof cyclePickups.$inferInsert)[] = [];
+  const ledgerRows: (typeof ledgerEntries.$inferInsert)[] = [];
+  const balance = new Map<string, number>();
+  const move = (memberId: string, when: Date, type: string, cents: number, note: string, cycleId: string | null = null) => {
+    balance.set(memberId, (balance.get(memberId) ?? 0) + cents);
+    ledgerRows.push({
+      entryId: id("led"), memberId, entryDate: when, type, amount: euros(cents), cycleId, note,
+      createdBy: CREATED_BY, createdAt: when, updatedAt: null, updatedBy: null,
+    });
+  };
+  // Everyone who orders starts with a top-up, and tops up again when the
+  // balance runs low, except one member who forgets and goes into debt.
+  const forgets = others[7].memberId;
+  allMembers.forEach((m, i) => {
+    if (habits[i] > 0) move(m.memberId, daysFromNow(-115, 10), "topup", m.memberId === forgets ? 5000 : 10000, DEMO_TEXT.topup[lang]);
+  });
+
+  for (const c of DEMO_CYCLES) {
+    // Fixed for the two cycles the guided tour opens (lib/demo/tour.ts).
+    const cycleId = c.state === "open" ? DEMO_OPEN_CYCLE_ID : c.state === "delivery" ? DEMO_DELIVERY_CYCLE_ID : id("cyc");
+    const closed = c.state === "completed" || c.state === "delivery";
+    const closeAt = daysFromNow(c.close, 22);
+    cycleRows.push({
+      cycleId,
+      title: c.title[lang],
+      pickupDate: daysFromNow(c.pickup, 18),
+      pickupEndTime: "19:30",
+      pickup2Date: null,
+      pickup2EndTime: null,
+      shippingCostPerMember: euros(SHIPPING_CENTS),
+      shippingMode: "fixed_per_member",
+      shippingTotal: null,
+      orderOpenAt: daysFromNow(c.open, 9),
+      orderCloseAt: closeAt,
+      status: closed ? "closed" : c.state,
+      accessLevel: "utenti",
+      notes: null,
+      createdBy: CREATED_BY,
+      createdAt: daysFromNow(Math.min(c.open, 0), 9),
+      closedAt: closed ? closeAt : null,
+      supplierExternalAt: c.state === "completed" ? closeAt : null,
+      deliveryVerifiedAt: c.state === "completed" ? daysFromNow(c.pickup, 21) : null,
+      completedAt: c.state === "completed" ? daysFromNow(c.pickup, 21) : null,
+      supplierId: c.suppliers.length === 1 ? supplierIds[c.suppliers[0]] : null,
+    });
+
+    const items = DEMO_PRODUCTS.filter((p) => c.suppliers.includes(p.supplier));
+    const itemIds = items.map(() => id("prd"));
+    items.forEach((p, i) =>
+      productRows.push({
+        productId: itemIds[i],
+        cycleId,
+        name: p.name[lang],
+        variant: null,
+        format: p.format[lang],
+        unitPrice: p.price.toFixed(2),
+        pricePerKg: null,
+        unit: p.unit[lang],
+        supplier: DEMO_SUPPLIERS[p.supplier].name[lang],
+        notes: null,
+        sortOrder: i,
+        active: true,
+        supplierId: supplierIds[p.supplier],
+        category: p.category[lang],
+        emoji: p.emoji,
+      }),
+    );
+
+    for (const [member, basket] of demoBaskets(random, habits, items, c.turnout)) {
+      const m = allMembers[member];
+      // The open cycle waits for the visitor's own order.
+      if (c.state === "open" && (m === demoMember || m === demoAdmin)) continue;
+      const when = closed ? daysFromNow(c.close - 1, 9 + (member % 12), (member * 7) % 60) : new Date(now.getTime() - (member + 1) * 3_600_000 / 2);
       let total = 0;
-      for (let line = 0; line <= i % 3; line += 1) {
-        const product = prods[(i + line * 2) % prods.length];
-        const quantity = (i % 2) + 1;
-        const lineTotal = quantity * parseFloat(product.unitPrice);
-        total += lineTotal;
+      for (const line of basket) {
+        const cents = Math.round(items[line.product].price * 100) * line.quantity;
+        total += cents;
         orderRows.push({
           orderLineId: id("ord"),
           cycleId,
-          memberId: member.memberId,
-          productId: product.productId,
-          quantity,
-          unitPriceSnapshot: product.unitPrice,
-          lineTotal: lineTotal.toFixed(2),
+          memberId: m.memberId,
+          productId: itemIds[line.product],
+          quantity: line.quantity,
+          unitPriceSnapshot: items[line.product].price.toFixed(2),
+          lineTotal: euros(cents),
           actualQuantity: null,
           actualLineTotal: null,
           updatedAt: when,
         });
       }
-      byMember.set(member.memberId, total);
-    });
-    charges.set(cycleId, byMember);
-  };
-  addOrders(cycleOld.cycleId, daysFromNow(-15), [demoSocio, ...others.slice(0, 4)]);
-  addOrders(cyclePrev.cycleId, daysFromNow(-8), [demoSocio, ...others.slice(1, 5)]);
-  addOrders(cycleOpen.cycleId, daysFromNow(0, 10), [demoSocio, others[0], others[3]]);
-  await db.insert(orders).values(orderRows);
-  console.log(`Inserted ${orderRows.length} order lines`);
-
-  // ── Ledger ─────────────────────────────────────────────────────────
-  // Everyone gets an opening top-up; closed cycles charge order + shipping.
-  const ledgerRows: (typeof ledgerEntries.$inferInsert)[] = [];
-  for (const member of allMembers) {
-    ledgerRows.push({
-      entryId: id("led"),
-      memberId: member.memberId,
-      entryDate: daysFromNow(-30),
-      type: "topup",
-      amount: "100.00",
-      cycleId: null,
-      note: "Initial top-up",
-      createdBy: demoAdmin.email,
-      createdAt: daysFromNow(-30),
-      updatedAt: null,
-      updatedBy: null,
-    });
-  }
-  for (const cycle of [cycleOld, cyclePrev]) {
-    const byMember = charges.get(cycle.cycleId)!;
-    for (const [memberId, total] of byMember) {
-      if (total <= 0) continue;
-      ledgerRows.push({
-        entryId: id("led"),
-        memberId,
-        entryDate: cycle.closedAt!,
-        type: "order_charge",
-        amount: (-total).toFixed(2),
-        cycleId: cycle.cycleId,
-        note: "Order charge",
-        createdBy: demoAdmin.email,
-        createdAt: cycle.closedAt!,
-        updatedAt: null,
-        updatedBy: null,
-      });
-      ledgerRows.push({
-        entryId: id("led"),
-        memberId,
-        entryDate: cycle.closedAt!,
-        type: "shipping_charge",
-        amount: "-1.50",
-        cycleId: cycle.cycleId,
-        note: "Shipping",
-        createdBy: demoAdmin.email,
-        createdAt: cycle.closedAt!,
-        updatedAt: null,
-        updatedBy: null,
-      });
+      if (!closed) continue;
+      if (m.memberId !== forgets && (balance.get(m.memberId) ?? 0) - total - SHIPPING_CENTS < 1000) {
+        move(m.memberId, daysFromNow(c.close - 1, 9), "topup", total > 6000 ? 15000 : 10000, DEMO_TEXT.topup[lang]);
+      }
+      move(m.memberId, closeAt, "order_charge", -total, DEMO_TEXT.orderCharge[lang], cycleId);
+      move(m.memberId, closeAt, "shipping_charge", -SHIPPING_CENTS, DEMO_TEXT.shipping[lang], cycleId);
+      if (c.state === "completed") {
+        const at = daysFromNow(c.pickup, 18, (member * 3) % 80);
+        pickupRows.push({ cycleId, memberId: m.memberId, pickedUpAt: at, collectedBy: null, note: null, recordedBy: CREATED_BY, recordedAt: at });
+      }
     }
   }
+  await db.insert(orderCycles).values(cycleRows);
+  await db.insert(products).values(productRows);
+  await db.insert(orders).values(orderRows);
   await db.insert(ledgerEntries).values(ledgerRows);
-  console.log(`Inserted ${ledgerRows.length} ledger entries`);
+  await db.insert(cyclePickups).values(pickupRows);
+  console.log(`Inserted ${cycleRows.length} cycles, ${productRows.length} products, ${orderRows.length} order lines, ${ledgerRows.length} ledger entries`);
 
   // ── Notifications ──────────────────────────────────────────────────
+  const last = DEMO_CYCLES.findIndex((c) => c.state === "delivery");
+  const open = DEMO_CYCLES.findIndex((c) => c.state === "open");
   await db.insert(notifications).values([
     {
       notificationId: id("not"),
-      memberId: demoSocio.memberId,
+      memberId: demoMember.memberId,
       role: null,
       type: "topup_received",
-      title: "Transfer received",
-      body: "Your transfer of 100.00 EUR has been received.",
+      title: DEMO_TEXT.topup[lang],
+      body: DEMO_TEXT.topupBody[lang],
       href: "/storico",
-      readAt: daysFromNow(-29),
-      createdAt: daysFromNow(-30),
+      readAt: daysFromNow(-114),
+      createdAt: daysFromNow(-115),
     },
     {
       notificationId: id("not"),
-      memberId: demoSocio.memberId,
+      memberId: demoMember.memberId,
       role: null,
       type: "order_closed",
-      title: "Order closed",
-      body: `"${cyclePrev.title}" has been closed. Check the history for details.`,
-      href: `/storico?cycleId=${cyclePrev.cycleId}`,
+      title: DEMO_TEXT.closedTitle[lang],
+      body: DEMO_TEXT.closedBody(cycleRows[last].title)[lang],
+      href: `/storico?cycleId=${cycleRows[last].cycleId}`,
       readAt: null,
-      createdAt: cyclePrev.closedAt!,
+      createdAt: cycleRows[last].closedAt!,
+    },
+    {
+      notificationId: id("not"),
+      memberId: demoMember.memberId,
+      role: null,
+      type: "cycle_opened",
+      title: DEMO_TEXT.openTitle[lang],
+      body: DEMO_TEXT.openBody(cycleRows[open].title)[lang],
+      href: "/ordine",
+      readAt: null,
+      createdAt: cycleRows[open].orderOpenAt!,
     },
   ]);
 
-  // ── Contact ────────────────────────────────────────────────────────
-  // Who to write to, shown on Login, Profile and Join. Only when given: a
-  // demo of another installation keeps the address of its own brand.
+  // ── Settings and identity ──────────────────────────────────────────
+  await db.insert(appSettings).values({
+    id: 1,
+    // The IBAN every manual uses as its example, with a holder that says so.
+    bankTransferEnabled: true,
+    bankHolder: DEMO_TEXT.bankHolder[lang],
+    bankIban: "IT60X0542811101000000123456",
+    onlinePaymentsEnabled: false,
+    groupInfo: DEMO_TEXT.groupInfo[lang],
+    updatedAt: now,
+    updatedBy: "system:seed-demo",
+  });
+  // Back to the deploy's own brand every night: a visitor who enters as admin
+  // may have changed name, logo or colours. The setup counts as done, or every
+  // admin would be asked to finish it. The contact is who to write to, on
+  // Login, Profile and Join; without one the brand JSON's stays.
   const contact = process.env.DEMO_CONTACT_EMAIL?.trim();
-  if (contact) {
-    const identity = JSON.stringify({ supportEmail: contact, techEmail: contact });
-    await sql`INSERT INTO group_identity (id, overrides, updated_at, updated_by)
-      VALUES (1, ${identity}::jsonb, now(), 'system:seed-demo')
-      ON CONFLICT (id) DO UPDATE
-      SET overrides = group_identity.overrides || excluded.overrides,
-          updated_at = excluded.updated_at, updated_by = excluded.updated_by`;
-    console.log("Demo contact set");
-  }
+  const identity = {
+    overrides: contact ? { supportEmail: contact, techEmail: contact } : {},
+    logoBase64: null,
+    logoType: null,
+    logoUpdatedAt: null,
+    setupCompletedAt: daysFromNow(-150),
+    updatedAt: now,
+    updatedBy: "system:seed-demo",
+  };
+  await db.insert(groupIdentity).values({ id: 1, ...identity }).onConflictDoUpdate({ target: groupIdentity.id, set: identity });
 
   console.log("Demo seed completed ✔");
 }

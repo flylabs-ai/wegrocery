@@ -7,7 +7,12 @@ Part of [AGENTS.md](../../AGENTS.md). Read it before touching the interface.
 Brand colours come from the brand JSON (`theme`), never from the code.
 `lib/brand/roles.ts` derives the CSS variables, `app/layout.tsx` sets them on
 `<html>`, and `app/globals.css` maps them to Tailwind 4 `@theme` colours.
-Defaults below are the WeGrocery palette (`DEFAULT_PALETTE`).
+Defaults below are the neutral palette (`DEFAULT_PALETTE`), used by a group
+with its own name and no colours. WeGrocery's own colours (`WEGROCERY_THEME` in
+`lib/brand/default.ts`: the logo's two greens) dress only a deploy that keeps
+the WeGrocery name, so they can change without repainting any group
+(`groupTheme`). The logo's terracotta stays in the logo: as `accent` it made a
+positive balance and an open cycle look like errors.
 
 Token names are the shadcn ones of Playbook 2.2, plus the roles shadcn lacks.
 The convention: `X-foreground` is the text on an `X` fill, `X-text` is
@@ -57,6 +62,9 @@ Rules (enforced by `lib/brand/design-guard.test.ts`):
   zooms the page on smaller fields), so do not size fields below that.
 
 Key patterns:
+- **Admin header** (`components/admin/admin-nav.tsx`): every section has the same one, title, "Come si fa?" and at most one main action (`adminCreate` in `lib/admin/nav.ts`; `new=1` opens its form). A new section adds its action there, not a button of its own
+- **Filled buttons** are `Button` or `buttonVariants`, never a hand-painted `<button>`; `design-guard.test.ts` lists the exceptions (chips, switches, steppers, avatar)
+- **Figures and charts**: `StatTile` (neutral surface, lucide icon) and `BarSeries` (HTML bars, no distortion) in `components/ui/`; a fill colour never says good or bad
 - **Cycle status colours** (`components/cycle-status-badge.tsx`, dots in `components/admin/cycle-list.tsx`): green open, amber in delivery or to pick up, neutral closed or completed, red only for a cancelled cycle
 - **Home balance** (`components/home/home-balance.tsx`): one compact line at the bottom (card payments keep it near zero); a negative balance goes on top with `danger-bg` and a "Ricarica" button; "Dopo questi ordini avrai" only when the open orders take it below zero
 - **Pill steppers** in order form: zero-state (single + btn) vs has-qty state (−/qty/+)
@@ -66,7 +74,7 @@ Key patterns:
 - **Gestures** (`components/ui/use-swipe.ts`, Pointer Events, no library): drag down on a `Sheet`'s handle or header closes it on phones (`swipeToClose={false}` on the cycle-close review), a confirm's drag is "Annulla"; off with reduced motion, never from the left edge. `components/app-refresh.tsx` refreshes the page after 5 minutes in the background and shows the offline line; tapping the current bottom-bar item scrolls up and refreshes. Neither ever runs on `/ordine` (`lib/ui/refresh.ts`)
 - Shell: on a phone a card `max-w-[480px]`, centred on `bg-frame` from `sm`; from `md` no card, the side navigation plus the content filling the screen. Inside, `<AppShell layout="reading">` (the default) keeps a 640 px column (Guida, Profilo, Notifiche, Changelog, Ricarica); `layout="wide"` goes up to 1120 px (Home's two columns, Admin). Main's padding is `px-4` on a phone, `px-6` from `md` (the kit's shell): full-bleed bars (`category-bar.tsx`, `order-totals.tsx`) use the matching negative margin. Widths live in `shell-width.ts`, mirrored by `ShellSkeleton`
 - Member pages: reading text is 14px, prices and notification bodies included (Inter, `tabular-nums`); titles (h1 to h3) are Geist; JetBrains Mono is only for uppercase labels of at most four words at 12px or more (`text-label`, `label-caps`); totals, prices, the one-time code and code-like values (IBAN, addresses: `break-all`) are Inter with `tabular-nums`. Fonts load with `next/font` in `app/layout.tsx`; `design-guard.test.ts` checks the fonts, the mono uses and the word count of the mono labels in both languages (Playbook 2.1)
-- **Icons**: interface icons come from `lucide-react` (`NavIcon`, `UiIcon`, close `X`, more `Ellipsis`, edit `Pencil`), always `aria-hidden` with a label on the button; `design-guard.test.ts` refuses inline `<svg>` outside `movement-icon.tsx` and the Statistiche chart, `@radix-ui`, and ✕ / ⋯ / ✎ as icons. Dialogs are `Sheet` and `ConfirmDialog` on Base UI (`@base-ui/react/dialog`): a Sheet ignores the Esc and taps that belong to a confirm opened over it (`isInConfirmDialog`)
+- **Icons**: interface icons come from `lucide-react` (`NavIcon`, `UiIcon`, close `X`, more `Ellipsis`, edit `Pencil`), always `aria-hidden` with a label on the button; `design-guard.test.ts` refuses inline `<svg>` outside `movement-icon.tsx`, `@radix-ui`, and ✕ / ⋯ / ✎ as icons. Dialogs are `Sheet` and `ConfirmDialog` on Base UI (`@base-ui/react/dialog`): a Sheet ignores the Esc and taps that belong to a confirm opened over it (`isInConfirmDialog`)
 - **Fields**: text-like inputs, textareas and selects are `Input`, `Textarea` and `NativeSelect` from `components/ui/` (shared `fieldBase` in `input.tsx`: `border-input` on `bg-card`, 14px, `min-h-(--control-h)`, `disabled:` and `aria-invalid:` on tokens), with `Label` for the caption. A field with its own look (a 44 px table cell, a compact 12px popover search, a round search with an icon) adds classes through `className`; a `NativeSelect` takes its layout (margin, `flex-1`) on `wrapperClassName`. `design-guard.test.ts` refuses raw `<input>` (other than checkbox, radio, file, hidden, colour, range), `<textarea>` and `<select>` outside `components/ui/`
 - Small header controls (bell, avatar, "?") keep their look and get a 44 px touch area with the `hit-44` utility
 - The header holds the bell and the Profile avatar (initials, `lib/profile/summary.ts`); the email, sign-out and personal settings are on `/profilo`, whose rows hide what the deploy has not switched on

@@ -20,6 +20,7 @@ Web Push is live in production and off on the demo and the example brand ([push.
 ## On staging, not released
 
 - Launch, first batch (no migration): the app deploys on Vercel's Hobby plan as it is (the hourly push retry moved from `crons` to `schedules`), a warning when closing before the deadline, calmer status colours, debts with their sign, a Statistics fix, a real contact on the demo. At the release check that `push-deliveries-hourly` appears among the project's schedules and that `[push_deliveries] ok` is logged at minute 02 or 03 in production.
+- Launch, second batch (no migration): one brand and a green default palette (only for a deployment still named WeGrocery; a group with its own name keeps its colours), one header and one button family in the admin pages, clearer Statistics, a demo with 25 members, Italian or English data, a guided tour and "See it with your name". At the release decide whether the public demo turns Italian (`locale` of its brand JSON plus the repository variable `DEMO_LOCALE=it`) or gets an Italian twin, then check the nightly reset.
 - The agent instructions are shorter and split by subject (`AGENTS.md`, `docs/agents/`).
 
 ## Checks to know about
