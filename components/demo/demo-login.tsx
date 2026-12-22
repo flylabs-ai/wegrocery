@@ -14,8 +14,6 @@ const ICONS = [ClipboardList, Scale, WalletCards];
 export function DemoLogin({ brand, children }: { brand: BrandConfig; children?: React.ReactNode }) {
   const s = t.demo.login;
   const shot = brand.locale === "it" ? "it" : "en";
-  // The same demo in another language, when there is one.
-  const other = process.env.DEMO_OTHER_LANGUAGE_URL?.trim();
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col items-center justify-center p-4 sm:p-6 lg:max-w-[1080px]">
       <div className="w-full overflow-hidden rounded-card border border-border bg-card shadow-card">
@@ -43,13 +41,6 @@ export function DemoLogin({ brand, children }: { brand: BrandConfig; children?: 
             </div>
             <p className="mt-5 mb-2 text-[13px] text-secondary-foreground">{s.orEnter}</p>
             <ShortcutButtons demo dev={false} />
-            {other ? (
-              <p className="mt-4 text-[13px]">
-                <a href={other} className="inline-flex min-h-11 items-center text-secondary-foreground underline">
-                  {s.otherLanguage}
-                </a>
-              </p>
-            ) : null}
           </div>
           <div className="flex items-end justify-center overflow-hidden border-t border-border bg-primary-bg px-6 pt-8 lg:border-t-0 lg:border-l">
             <Image

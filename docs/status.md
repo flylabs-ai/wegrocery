@@ -24,7 +24,7 @@ Nothing.
 ## Just released, to check
 
 - 1.67.0: `push-deliveries-hourly` appears among the production project's schedules and logs `[push_deliveries] ok`; the demo's nightly reset runs with the new data.
-- The public demo in Italian: how the visitor picks the language is being decided, the data (`DEMO_LOCALE=it`) is ready.
+- The public demo in Italian (`docs/agents/operations.md`): a twin deployment reached from the language switch in the banner, set up right after this release.
 
 ## Checks to know about
 

@@ -6,6 +6,7 @@ import { es } from "@/lib/i18n/es";
 import { fr } from "@/lib/i18n/fr";
 import { it as itStrings } from "@/lib/i18n/it";
 import { DEMO_COLORS, demoLogo, parseDemoBrand, withDemoBrand } from "./brand";
+import { demoLanguages } from "./language";
 import { onTourPage, parseTourStep, TOUR_STEPS } from "./tour";
 
 describe("the visitor's own brand", () => {
@@ -59,5 +60,21 @@ describe("the guided tour", () => {
     expect(onTourPage(cassa, "/admin", "tab=cassa&balance=negative")).toBe(true);
     expect(onTourPage(cassa, "/admin", "tab=soci")).toBe(false);
     expect(onTourPage(cassa, "/", "")).toBe(false);
+  });
+});
+
+describe("the language switch", () => {
+  const url = "https://demo.example.com";
+  it("links the other language only", () => {
+    expect(demoLanguages("en", url)).toEqual([
+      { code: "it", name: "Italiano", href: "https://demo.example.com/" },
+      { code: "en", name: "English", href: null },
+    ]);
+    expect(demoLanguages("it", url)!.map((l) => l.href)).toEqual([null, "https://demo.example.com/"]);
+  });
+
+  it("stays away without a twin demo, with a bad address or in a third language", () => {
+    for (const bad of [undefined, "", "demo", "http://demo.example.com", "javascript:alert(1)"]) expect(demoLanguages("en", bad)).toBeNull();
+    expect(demoLanguages("fr", url)).toBeNull();
   });
 });

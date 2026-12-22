@@ -849,6 +849,7 @@ export const it = {
   },
   demo: {
     banner: "Demo con dati finti, si azzera ogni notte.",
+    language: "Lingua della demo",
     failed: "Accesso alla demo non riuscito. Riprova tra poco.",
     login: {
       title: "Il gestionale per il tuo gruppo d'acquisto",
@@ -858,7 +859,6 @@ export const it = {
         "Il saldo di ognuno si aggiorna da solo.",
       ],
       orEnter: "Oppure entra e gira da solo, senza registrazione:",
-      otherLanguage: "Try the demo in English",
       screenshotAlt: "La pagina dell'ordine sul telefono: prodotti, quantità e totale",
     },
     tour: {

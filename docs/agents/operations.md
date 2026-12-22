@@ -118,8 +118,9 @@ The demo speaks one language per deployment (the `locale` of its brand JSON,
 read at build time). Its data follows `DEMO_LOCALE` (`en` or `it`, repository
 variable for the nightly reset); a second demo in Italian is another Vercel
 project with its own Neon database, reset through the secret
-`DEMO_IT_DATABASE_URL`, and the two link each other with
-`DEMO_OTHER_LANGUAGE_URL`. The data is in `scripts/demo-data.ts`; the guided
+`DEMO_IT_DATABASE_URL`, and the language switch in
+the banner (`lib/demo/language.ts`) goes from one to the other through
+`DEMO_OTHER_LANGUAGE_URL`, so visitors see one demo in two languages. The data is in `scripts/demo-data.ts`; the guided
 tour (`lib/demo/tour.ts`) links two cycles by their fixed ids. "See it with
 your name" is a cookie of the visitor, read only under `DEMO_MODE`.
 
