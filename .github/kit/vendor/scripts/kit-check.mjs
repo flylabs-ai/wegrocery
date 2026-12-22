@@ -250,6 +250,14 @@ function main() {
   const changelog = existsSync(changelogPath) ? readFileSync(changelogPath, "utf8") : "";
   const modules = Object.fromEntries(Object.entries(app.modules ?? {}).map(([name, value]) => [name, moduleDeclaration(value)]));
   const adoption = adoptionReport(kit, app, args.app, modules, hash);
+  const conflicts = adoption.files.filter(row => row.variantConflict);
+  for (const row of conflicts) {
+    const file = "by-flylabs.tsx";
+    const existing = files.find(item => item.module === row.module && item.file === file && item.path === row.path);
+    const conflict = { module: row.module, file, path: row.path, status: "variant mismatch", reason: row.reason };
+    if (existing) Object.assign(existing, conflict);
+    else files.push(conflict);
+  }
   if (args.json) {
     process.stdout.write(`${JSON.stringify({
       kit: kit.version, app: app.kit ?? null, profile: app.profile ?? null,
@@ -264,7 +272,8 @@ function main() {
       process.stdout.write(markdown);
     } else process.stdout.write(markdown + details);
   }
-  const strictDrift = args.strict && [...files, ...templateFiles].some((file) => ["modified locally", "missing in app"].includes(file.status));
+  const strictDrift = args.strict && (conflicts.length > 0 ||
+    [...files, ...templateFiles].some((file) => ["modified locally", "missing in app"].includes(file.status)));
   process.exitCode = items.length > 0 || strictDrift ? 1 : 0;
 }
 

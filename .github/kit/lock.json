@@ -1,9 +1,9 @@
 {
-  "commit": "feab7179727dec7df9d590e1e59fdce06499ac77",
+  "commit": "5be25980af0dea017246ff1ada1ba8c8f0832500",
   "sha256": {
-    "kit.json": "ac7b05c83e8f4b6ed76867e692b7403f259d3da889c4055e1855b35e403aae53",
-    "scripts/kit-check.mjs": "aff2b761cfdc021d46cbaf596ab0eb33edb25b7d6d040183475f6735fa4af468",
-    "scripts/kit-adoption.mjs": "bb3fd58216cb5ecf70660cf5a8538765b90be0bc336c9475caed7908ec3b8110",
+    "kit.json": "15aeb5420bcaeb6696e03d3d7be01b3d990fdf3b5cdadb95151a043b71ba5eaa",
+    "scripts/kit-check.mjs": "8db0a0e3e97e82a5db616e9968a5f94d88cd6864b656faba9b719e109d6c899e",
+    "scripts/kit-adoption.mjs": "f688cd28e6dc7f92f584a1c97edca8d7adbf4a519d29ac83acd68c09dd8de8a2",
     "scripts/kit-fingerprint.mjs": "8237b138ad4d02222d67ee7e2bbc51238b771ec69604a12edae99681b1d0a9dc",
     "skills/changelog-digest/SKILL.md": "80632255a603ad1c69a4a3760af37adf09fd33471e38fb68bdd2c1109dfa89c8",
     "skills/flylabs-playbook/SKILL.md": "0f04807892499a1d6e2c1cf4e0be79637997a1be36a2ea35ed111e5a5c4462ab"
