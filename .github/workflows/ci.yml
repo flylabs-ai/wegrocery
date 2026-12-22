@@ -9,7 +9,7 @@ name: CI
 
 on:
   # The release merge creates a new SHA. Check it before fast-forwarding
-  # staging, which requires compute-budget even for a fast-forward.
+  # staging, which needs a green status on the new SHA even for a fast-forward.
   push:
     branches: [main]
   pull_request:
@@ -33,7 +33,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: node --test scripts/compute-budget.mjs
+      - run: node --test scripts/compute-budget.mjs scripts/ci-workflows.mjs
 
   check:
     if: github.event_name == 'pull_request'
@@ -245,3 +245,18 @@ jobs:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
         run: npx -y neonctl@7.0.1 branches delete "${{ steps.branch.outputs.name }}" --project-id "$NEON_PROJECT_ID"
+
+  ci-required:
+    if: always()
+    needs: [compute-budget, check, h0, integration]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify all job results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -e --arg event "$GITHUB_EVENT_NAME" '
+            .["compute-budget"].result == "success" and
+            all(.[]; .result == "success" or ($event == "push" and .result == "skipped"))
+          ' <<< "$NEEDS"
