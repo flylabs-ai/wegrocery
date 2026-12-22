@@ -77,25 +77,35 @@ export type BalancePart = { cycleId: string | null; payer?: string; cents: numbe
 // How a payment of the amount due is booked: on the settled per_order cycles
 // that still owe, oldest first, so each one goes back to zero; the rest
 // (debts from wallet mode, Cassa charges) outside any cycle.
+export function balancePartsSql(memberId: string, amountCents: number): SQL {
+  return sql`(
+    WITH debts AS (
+      SELECT c.closed_at, c.cycle_id, pos.payer_id,
+        -pos.net_cents + coalesce((SELECT sum(r.amount_cents) FROM refunds r
+          WHERE r.member_id=pos.payer_id AND r.cycle_id=c.cycle_id AND r.status='requested'),0) AS owed
+      FROM cycle_positions pos JOIN order_cycles c ON pos.cycle_id=c.cycle_id
+      WHERE pos.account_id=${memberId} AND c.payment_mode='per_order' AND c.settled_at IS NOT NULL
+    ), allocated AS (
+      SELECT *, least(owed, greatest(0, ${amountCents}::integer - coalesce(sum(owed) OVER (
+        ORDER BY closed_at NULLS LAST, cycle_id, payer_id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+      ),0)))::integer AS cents
+      FROM debts WHERE owed > 0
+    ), split AS (
+      SELECT coalesce(jsonb_agg(
+        jsonb_build_object('cycleId', cycle_id, 'cents', cents) ||
+        CASE WHEN payer_id=${memberId} THEN '{}'::jsonb ELSE jsonb_build_object('payer',payer_id) END
+        ORDER BY closed_at NULLS LAST, cycle_id, payer_id
+      ), '[]'::jsonb) AS parts, ${amountCents}::integer - coalesce(sum(cents),0) AS remainder
+      FROM allocated WHERE cents > 0
+    )
+    SELECT parts || CASE WHEN remainder > 0 THEN jsonb_build_array(
+      jsonb_build_object('cycleId',NULL,'cents',remainder)) ELSE '[]'::jsonb END FROM split
+  )`;
+}
+
 export async function balanceDueParts(db: Db, memberId: string, amountCents: number): Promise<BalancePart[]> {
-  const { rows } = await db.execute<{ cycle_id: string; payer: string; owed: number }>(sql`
-    SELECT c.cycle_id, pos.payer_id AS payer, (-pos.net_cents +
-      coalesce((SELECT sum(r.amount_cents) FROM refunds r WHERE r.member_id=pos.payer_id
-        AND r.cycle_id=c.cycle_id AND r.status='requested'),0))::integer AS owed
-    FROM cycle_positions pos JOIN order_cycles c ON pos.cycle_id=c.cycle_id
-    WHERE pos.account_id=${memberId} AND c.payment_mode='per_order' AND c.settled_at IS NOT NULL
-    ORDER BY c.closed_at NULLS LAST,c.cycle_id,pos.payer_id`);
-  const parts: BalancePart[] = [];
-  let left = amountCents;
-  for (const r of rows) {
-    if (left <= 0) break;
-    if (r.owed <= 0) continue;
-    const cents = Math.min(left, r.owed);
-    parts.push({ cycleId: r.cycle_id, cents, ...(r.payer === memberId ? {} : { payer: r.payer }) });
-    left -= cents;
-  }
-  if (left > 0) parts.push({ cycleId: null, cents: left });
-  return parts;
+  const { rows } = await db.execute<{ parts: BalancePart[] }>(sql`SELECT ${balancePartsSql(memberId, amountCents)} AS parts`);
+  return rows[0].parts;
 }
 
 // A paid Checkout Session of an amount due (payments.kind = 'balance').
@@ -110,7 +120,8 @@ export type BalanceCreditAction = {
 
 // The split is worked out when the money lands, from the debts as they are
 // then (a correction or a new settlement may have moved them since the
-// Checkout opened). Then ONE statement: the guarded payment update and a
+// Checkout opened). Lock both accounts, then check the split in a fresh
+// snapshot before the guarded payment update and a
 // balance_payment row per part. A row closed as failed or expired whose
 // session was paid anyway is credited too (no order hangs on it); a replayed
 // event finds the payment already credited and writes nothing.
@@ -120,7 +131,20 @@ export async function applyBalanceCredit(a: BalanceCreditAction): Promise<void> 
     SELECT balance_after_transfer(member_id,created_at) AS member_id FROM payments WHERE payment_id = ${a.paymentId} AND kind = 'balance'`);
   const owner = found[0]?.member_id;
   const parts = owner ? await balanceDueParts(db, owner, a.amountCents) : [];
-  const { rows } = await db.execute<{ member_id: string }>(sql`
+  if (!owner) return;
+  const lock = db.execute(sql`
+    SELECT member_id FROM members
+    WHERE member_id IN (${owner}, (SELECT member_id FROM payments WHERE payment_id = ${a.paymentId}))
+    ORDER BY member_id FOR UPDATE`);
+  // A concurrent handoff or a reallocation invalidates the snapshot. Abort
+  // for redelivery, rather than acknowledging the event as a mismatch.
+  const guard = db.execute(sql`
+    SELECT 1 / CASE WHEN balance_after_transfer(member_id,created_at) = ${owner}
+      AND ${balancePartsSql(owner, a.amountCents)} = ${JSON.stringify(parts)}::jsonb
+      THEN 1 ELSE 0 END
+    FROM payments WHERE payment_id = ${a.paymentId} AND kind = 'balance'
+      AND status IN ('pending','failed','expired')`);
+  const credit = db.execute<{ member_id: string }>(sql`
     WITH upd AS (
       UPDATE payments
       SET status = 'succeeded',
@@ -144,6 +168,7 @@ export async function applyBalanceCredit(a: BalanceCreditAction): Promise<void> 
            upd.payment_id, p.payer
     FROM upd, jsonb_to_recordset(${JSON.stringify(parts)}::jsonb) AS p("cycleId" text, cents integer, payer text)
     RETURNING member_id`);
+  const [, , { rows }] = await db.batch([lock, guard, credit]);
   const memberId = rows[0]?.member_id;
   if (!memberId) {
     const { rows: existing } = await db.execute<{ status: string; amount_cents: number; currency: string }>(

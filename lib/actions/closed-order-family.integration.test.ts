@@ -1,3 +1,4 @@
+import { holdMemberLock } from "@/test/int/member-lock.mjs";
 import { afterAll, expect, it, vi } from "vitest";
 import { applyBalanceCredit } from "@/lib/payments/balance-due";
 import { applyOrderCredit } from "@/lib/payments/order-credit";
@@ -400,6 +401,67 @@ describeDb("closed orders after joining a family", () => {
         await check();
       }
     }
+  });
+
+  it("cancels the same transferred order only once across simultaneous requests", async () => {
+    const s = await closedOrder("cancel_parallel");
+    await s.join();
+    const cancel = () => adminCancelClosedCycle(s.cycleId, { refundShipping: true, reason: "test" });
+    const results = await Promise.all([cancel(), cancel()]);
+    expect(results.filter(result => "refundedMembers" in result)).toHaveLength(1);
+    expect(results.filter(result => "error" in result)).toHaveLength(1);
+    await s.check(0, 1);
+  });
+
+  it.each(["join", "credit"])("serializes the family handoff and credit with %s first", async first => {
+    const s = await closedOrder("join_credit_" + first, 0, "per_order");
+    await sql`UPDATE order_cycles SET settled_at = now() WHERE cycle_id = ${s.cycleId}`;
+    // A pending payment blocks joining. An expired session can still be paid late.
+    const id = scope.id("concurrent_balance_" + first);
+    await sql`INSERT INTO payments(payment_id,member_id,provider,status,amount_cents,currency,refunded_cents,created_at,updated_at,kind)
+      VALUES (${id},${s.person},'stripe','expired',1000,'eur',0,now(),now(),'balance')`;
+    const action = { kind: "balance_credit" as const, paymentId: id, sessionId: scope.id("cs_concurrent_" + first),
+      amountCents: 1000, currency: "eur", paymentIntentId: scope.id("pi_concurrent_" + first) };
+    const inviteId = scope.id("concurrent_invite_" + first);
+    await sql`INSERT INTO family_invites (invite_id, account_id, member_id, invited_by, created_at, expires_at)
+      VALUES (${inviteId}, ${s.holder}, ${s.person}, 'int-test@example.invalid', now(), now() + interval '7 days')`;
+    const lock = await holdMemberLock(s.person, s.person);
+    const join = () => mergeMembers(getDb(), {
+      survivorId: s.holder, absorbedId: s.person, actingMemberId: s.person,
+      adminEmail: "int-test@example.invalid", mode: "link", inviteId,
+    });
+    const credit = () => applyBalanceCredit(action);
+    const operations = first === "join" ? [join, credit] : [credit, join];
+    const attempts: Promise<PromiseSettledResult<unknown>[]>[] = [];
+    try {
+      for (const operation of operations) {
+        attempts.push(Promise.allSettled([operation()]));
+        await lock.waitForWaiters(attempts.length);
+      }
+    } finally {
+      try { await lock.release(); } finally { await Promise.all(attempts); }
+    }
+    const [winner, loser] = (await Promise.all(attempts)).flat();
+    expect(winner.status).toBe("fulfilled");
+    expect(loser.status).toBe("rejected");
+    if (first === "credit") {
+      expect((await join()).decision.ok).toBe(true);
+      await credit();
+      expect(await sql`SELECT member_id, amount::text FROM ledger_entries WHERE payment_id=${id}`)
+        .toEqual([{ member_id: s.person, amount: "10.00" }]);
+      expect(await sql`SELECT audit_id FROM audit_log WHERE entity_id=${id} AND action='stripe_balance_payment'`).toHaveLength(1);
+      await s.balances(0, 0);
+      return;
+    }
+    expect(loser.status === "rejected" && loser.reason.message).toMatch(/22012|division by zero/);
+    expect(await sql`SELECT status FROM payments WHERE payment_id=${id}`).toEqual([{ status: "expired" }]);
+    expect(await sql`SELECT entry_id FROM ledger_entries WHERE payment_id=${id}`).toHaveLength(0);
+    await applyBalanceCredit(action);
+    await applyBalanceCredit(action);
+    expect(await sql`SELECT member_id, order_source, amount::text FROM ledger_entries WHERE payment_id=${id}`)
+      .toEqual([{ member_id: s.holder, order_source: s.person, amount: "10.00" }]);
+    expect(await sql`SELECT audit_id FROM audit_log WHERE entity_id=${id} AND action='stripe_balance_payment'`).toHaveLength(1);
+    await s.balances(0);
   });
 
   it("keeps a single payer's card for the transferred settlement", async () => {

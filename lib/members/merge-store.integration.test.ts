@@ -139,7 +139,7 @@ describeDb("member merge", () => {
     const lock = await holdMemberLock(account, person);
     const attempts = Promise.allSettled([accept(), accept()]);
     try {
-      await lock.waitForBoth();
+      await lock.waitForWaiters(2);
     } finally {
       try { await lock.release(); } finally { await attempts; }
     }

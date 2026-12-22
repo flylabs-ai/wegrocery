@@ -18,7 +18,7 @@ export async function holdMemberLock(account, person) {
       [account, person],
     );
     return {
-      async waitForBoth() {
+      async waitForWaiters(count) {
         const deadline = Date.now() + 10000;
         while (Date.now() < deadline) {
           // A new connection can join after our first statistics snapshot.
@@ -34,10 +34,10 @@ export async function holdMemberLock(account, person) {
             )
             SELECT count(*)::int AS waiting FROM blocked WHERE pid <> pg_backend_pid()
           `);
-          if (rows[0].waiting >= 2) return;
+          if (rows[0].waiting >= count) return;
           await delay(50);
         }
-        throw new Error("Both family confirmations must reach the row lock");
+        throw new Error(`Expected ${count} waiting family operations`);
       },
       async release() {
         try { await client.query("ROLLBACK"); } finally { await client.end(); }

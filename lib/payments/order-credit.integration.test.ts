@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { describeDb, makeScope } from "@/test/int/fixtures";
+import { getDb } from "@/lib/db/client";
 import { applyOrderCredit } from "./order-credit";
 import type { RefundApi } from "./refund-request";
 import { planWebhookAction } from "./webhook";
@@ -8,6 +9,51 @@ import { planWebhookAction } from "./webhook";
 // checkout.session.completed for an order payment, on a real database: the
 // order is written from the paid snapshot, a replay changes nothing, and a
 // payment that can no longer become an order is refunded in full.
+describeDb("debt allocation during order credit", () => {
+  it.each([false, true])("rolls back a stale split even when the total is unchanged (late %s)", async late => {
+    const scope = makeScope(late ? "latesplit" : "split");
+    const { sql, memberId } = scope;
+    await scope.createMember();
+    const db = getDb();
+    const batch = db.batch.bind(db);
+    const spy = vi.spyOn(db, "batch");
+    try {
+      const first = await scope.createCycle("first", { paymentMode: "per_order" });
+      const second = await scope.createCycle("second", { paymentMode: "per_order" });
+      await sql`UPDATE order_cycles SET status='closed', closed_at=now(), settled_at=now()
+        WHERE cycle_id IN (${first.cycleId}, ${second.cycleId})`;
+      await scope.addLedger("old", memberId, "order_charge", -2, first.cycleId);
+      const { cycleId, productIds } = await scope.createCycle("new", {
+        paymentMode: "per_order", products: [{ name: "Rice", unitPrice: 5 }],
+      });
+      const pay = await scope.createPendingOrderPayment("debt", cycleId, 700,
+        [{ productId: productIds[0], quantity: 1, unitPriceCents: 500 }]);
+      await sql`UPDATE payments SET balance_cents=200 WHERE payment_id=${pay.paymentId}`;
+      if (late) await sql`UPDATE order_cycles SET status='closed', closed_at=now() WHERE cycle_id=${cycleId}`;
+      const action = { kind: "order_credit" as const, cycleId, ...pay, amountCents: 700, currency: "eur" };
+      // Commit the competing movement between the split read and the guarded batch.
+      if (late) spy.mockImplementationOnce(batch);
+      spy.mockImplementationOnce(async statements => {
+        await scope.addLedger("cancel", memberId, "correction", 2, first.cycleId);
+        await scope.addLedger("new", memberId, "order_charge", -2, second.cycleId);
+        return batch(statements);
+      });
+      await expect(applyOrderCredit(action, null)).rejects.toThrow();
+      expect(await sql`SELECT status FROM payments WHERE payment_id=${pay.paymentId}`).toEqual([{ status: "pending" }]);
+      expect(await sql`SELECT entry_id FROM ledger_entries WHERE payment_id=${pay.paymentId}`).toHaveLength(0);
+      expect(await sql`SELECT refund_id FROM refunds WHERE payment_id=${pay.paymentId}`).toHaveLength(0);
+      await applyOrderCredit(action, null);
+      await applyOrderCredit(action, null);
+      expect(await sql`SELECT cycle_id, amount::text FROM ledger_entries WHERE payment_id=${pay.paymentId}
+        AND type='balance_payment'`).toEqual([{ cycle_id: second.cycleId, amount: "2.00" }]);
+      expect(await sql`SELECT refund_id FROM refunds WHERE payment_id=${pay.paymentId}`).toHaveLength(late ? 1 : 0);
+    } finally {
+      spy.mockRestore();
+      await scope.cleanup();
+    }
+  });
+});
+
 describeDb("order payment credit", () => {
   const scope = makeScope("ordcred");
   const { sql } = scope;
