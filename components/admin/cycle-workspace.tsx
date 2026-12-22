@@ -46,7 +46,7 @@ import {
 } from "./ciclo-forms";
 import { CycleAccountsView } from "./cycle-accounts-view";
 import { SupplierSteps } from "./supplier-steps";
-import { CycleList, CyclePicker, NewCycleLink, type CycleListItem, type SettleState } from "./cycle-list";
+import { CycleList, CyclePicker, type CycleListItem, type SettleState } from "./cycle-list";
 import { CycleOrdersView } from "./cycle-orders-view";
 import { CycleDraftsSummary } from "./cycle-drafts-card";
 import { CyclePickupsView } from "./cycle-pickups-view";
@@ -103,6 +103,7 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
       supplierName: c.supplierName,
       status: c.status,
       phaseLabel: phaseLabel(c, now),
+      completed: c.completedAt != null,
       inDelivery: c.status === "closed" && !c.completedAt && !c.deliveryLegacy,
       perOrder: c.paymentMode === "per_order",
       toSettle: settle != null,
@@ -168,7 +169,6 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
           <div className="min-w-36 flex-1">
             <CyclePicker cycles={listItems} selectedId={selectedId} view={view} />
           </div>
-          {!creating && <NewCycleLink />}
         </div>
       )}
       <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-5">
@@ -318,7 +318,7 @@ async function SelectedCycle({
       <header className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap gap-1.5">
-            <CycleStatusBadge status={isOpen ? "open" : isPlanned ? "planned" : c.status === "cancelled" ? "cancelled" : "closed"}>
+            <CycleStatusBadge status={isOpen ? "open" : isPlanned ? "planned" : c.status === "cancelled" ? "cancelled" : c.completedAt ? "done" : "delivery"}>
               {phaseLabel(c, new Date()) ?? (isOpen
                 ? t.admin.cycle.openBadge
                 : isPlanned

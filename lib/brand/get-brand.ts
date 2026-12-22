@@ -1,6 +1,8 @@
 import { cache } from "react";
 import { unstable_rethrow } from "next/navigation";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { DEMO_BRAND_COOKIE, parseDemoBrand, withDemoBrand, type DemoBrand } from "@/lib/demo/brand";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { groupIdentity } from "@/lib/db/schema";
@@ -56,7 +58,18 @@ export const getGroupIdentity = cache(async (): Promise<GroupIdentityState> => {
 // stays right for locale and currency, fixed per deploy.
 export const getBrand = cache(async (): Promise<BrandConfig> => {
   const identity = await getGroupIdentity();
-  return mergeIdentity(brand, identity.overrides, identity.logo);
+  return withDemoBrand(mergeIdentity(brand, identity.overrides, identity.logo), await getDemoBrand());
+});
+
+/** The name and colour this visitor tries on the public demo; null everywhere else. */
+export const getDemoBrand = cache(async (): Promise<DemoBrand | null> => {
+  if (process.env.DEMO_MODE !== "true") return null;
+  try {
+    return parseDemoBrand((await cookies()).get(DEMO_BRAND_COOKIE)?.value ?? null);
+  } catch (e) {
+    unstable_rethrow(e);
+    return null;
+  }
 });
 
 // The uploaded logo's bytes, for the route that serves it.

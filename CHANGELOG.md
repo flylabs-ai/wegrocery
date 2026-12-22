@@ -24,6 +24,33 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.67.0] - 2026-12-22
+
+*A guided demo, tidier admin pages and one look.*
+
+### Added
+
+- 🎬 **A guided demo.** "See one cycle in 90 seconds" follows one order from the member to the accounts, in five steps.
+- 🪞 **See the demo with your name.** Type your group's name, pick a colour, and the demo wears them, in your browser only.
+- 🌱 **A demo that looks like a real group.** 25 members, 30 products and months of history, in English or in Italian.
+
+### Changed
+
+- 🧭 **Same header on every admin page.** Title, help and the main action, such as "New cycle", are always in the same place.
+- 📊 **Easier Statistics.** Calmer tiles, clear icons and bars you can compare at a glance.
+- 🔘 **Buttons that look alike.** The main action has the same shape and colour everywhere.
+- 🧺 **One WeGrocery look.** The basket is the logo everywhere, with a green palette. Groups with their own name keep their colours.
+- ⏰ **A warning before closing early.** If you close a cycle before its deadline, the confirmation says so and shows the date.
+- 🎨 **Calmer cycle colours.** Amber while in delivery, grey once completed. Red is only for cancelled cycles.
+- 📤 **Clearer supplier email form.** The hints say in plain words which address the order is sent from.
+- [tech] 🚀 **Deploys on Vercel's free plan as it is.** The hourly push retry moved from cron jobs to Vercel Schedules, so nothing has to be removed from `vercel.json`.
+- [tech] 📮 **A real contact on the demo.** The nightly reset sets it from `DEMO_CONTACT_EMAIL`.
+
+### Fixed
+
+- 💶 **Debts are easy to spot in Treasury.** A negative balance shows the minus sign and the words "in debt".
+- 📊 **Statistics shows the right number.** The most ordered product shows the quantity ordered, not a number of cycles.
+
 ## [1.66.2] - 2026-12-22
 
 *Up-to-date shares during payment.*

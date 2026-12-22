@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { Check, ChevronDown, CreditCard, List, Search } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/app-ui/sheet";
 import { completionText } from "@/lib/i18n/cycle-completion";
 import { t } from "@/lib/i18n";
@@ -21,6 +20,7 @@ export type CycleListItem = {
   supplierName: string | null;
   status: string;
   phaseLabel?: string;
+  completed?: boolean;
   inDelivery?: boolean;
   perOrder: boolean;
   /** Card cycle whose accounts ask the admin to act: shown first, under "Conti da chiudere". */
@@ -43,7 +43,8 @@ const STATUS: Record<string, string> = {
 const DOT: Record<string, string> = {
   planned: "bg-primary",
   open: "bg-success",
-  closed: "bg-destructive",
+  closed: "bg-warning",
+  completed: "bg-neutral",
   cancelled: "border border-destructive bg-card",
 };
 
@@ -71,7 +72,6 @@ export function CycleList({
 
   return (
     <div>
-      {!onNavigate && <NewCycleLink block className="mb-3" />}
       <div className="relative">
         <label className="sr-only" htmlFor={`${id}-search`}>{w.search}</label>
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-secondary-foreground" />
@@ -163,7 +163,7 @@ function CycleGroupSection({
                   current ? "bg-primary-bg" : "hover:bg-tint/5"
                 }`}
               >
-                <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${c.toSettle ? "bg-primary" : (DOT[c.status] ?? DOT.closed)}`} />
+                <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${c.toSettle ? "bg-primary" : (c.completed ? DOT.completed : (DOT[c.status] ?? DOT.closed))}`} />
                 <span className="min-w-0 flex-1">
                   <span className={`block text-sm wrap-anywhere ${current ? "font-bold" : "font-medium"} text-foreground`}>
                     {c.title}
@@ -182,17 +182,6 @@ function CycleGroupSection({
         })}
       </ul>
     </section>
-  );
-}
-
-export function NewCycleLink({ block, className }: { block?: boolean; className?: string }) {
-  return (
-    <Link
-      href={adminHref("ciclo", null, { new: "1" })}
-      className={cn(buttonVariants({ size: "sm", block }), "min-h-11", className)}
-    >
-      {t.admin.workspace.newCycle}
-    </Link>
   );
 }
 

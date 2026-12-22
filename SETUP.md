@@ -80,8 +80,8 @@ CI also applies every migration to an empty database and runs
 ## Conventions
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to propose a change and open
-a pull request. [AGENTS.md](AGENTS.md) has the architecture, the conventions
-and what to update with each kind of change (migrations, environment
+a pull request. [AGENTS.md](AGENTS.md) and [docs/agents/](docs/agents/) have the architecture,
+the conventions and what to update with each kind of change (migrations, environment
 variables, CHANGELOG).
 
 ## Demo mode

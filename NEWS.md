@@ -3,7 +3,7 @@
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
 ## [in-progress] December 2026
-Versions: 1.56.0 - 1.66.2
+Versions: 1.56.0 - 1.67.0
 
 - 💳 **Payments cover the right shares.** If the split changes during payment, the app checks each share again even when the total stays the same.
 - ⏱️ **Dates and producer on the Order page.** See the countdown, cycle dates and the producer’s website when available.
@@ -12,9 +12,9 @@ Versions: 1.56.0 - 1.66.2
 - 📲 **Invites to install the app, kept gentle.** From the installed app we offer phone notifications; if you say no, we leave you alone.
 - 📬 **Shorter notices, by day or by cycle.** Each notice is a title and one line, with the cycle it is about.
 - 🏦 **Bank debit without surprises.** Offered only when the cycle closes late enough, and the order says the payment is pending.
-- 🧾 **The real order total on Home.** Preparation and shipping costs included, as on the Order page.
-- 📒 **History is clearer.** Each movement names its order. Amber marks orders awaiting pickup, blue marks collected orders.
+- 📒 **Clearer Home and History.** Home shows the total with all costs included. In History each movement names its order.
 - 📧 **Clearer emails, in dark mode too.** The fact that matters, like pickup, amount or balance, sits in a highlighted box.
+- [admin] 🧭 **Tidier Admin pages.** Title, help and main action are always at the top. Closing a cycle early now shows a warning.
 - [admin] 📦 **Check deliveries before pickup.** Balance corrections follow the transferred balance. Refunds return to the paying card.
 - [admin] 🏦 **Drafts paid by bank debit.** In Orders, Drafts you see who already paid and is waiting for the bank.
 

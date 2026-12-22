@@ -10,6 +10,7 @@ import type { BrandConfig } from "@/lib/brand/types";
 import { t } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 
 // The group's identity as its admins edit it (first-run setup and
 // Impostazioni): "identity" is names, logo and colours, "contacts" the
@@ -179,14 +180,14 @@ function IdentitySection({ defaults, current, logoUrl, uploadedLogo }: Props) {
         </div>
       )}
 
-      <button
+      <Button
         type="button"
         onClick={handleSave}
         disabled={isPending}
-        className="mt-4 rounded-xl bg-primary px-4 py-2 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
+        className="mt-4"
       >
         {isPending ? t.admin.common.saving : s.save}
-      </button>
+      </Button>
     </section>
   );
 }
@@ -329,14 +330,14 @@ function ContactsSection({ defaults, current }: Props) {
         <Field id="identity-terms" type="url" title={s.termsUrl} value={termsUrl} onChange={setTerms} placeholder="https://" />
         <Field id="identity-membership" type="url" title={s.membershipUrl} value={membershipUrl} onChange={setMembership} placeholder="https://" />
       </div>
-      <button
+      <Button
         type="button"
         onClick={() => save({ supportEmail, techEmail, archiveCcEmail, privacyUrl, termsUrl, membershipUrl })}
         disabled={isPending}
-        className="mt-4 rounded-xl bg-primary px-4 py-2 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
+        className="mt-4"
       >
         {isPending ? t.admin.common.saving : s.save}
-      </button>
+      </Button>
     </section>
   );
 }

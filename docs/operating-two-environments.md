@@ -17,7 +17,7 @@ staging, in the Git branch they build from).
 
 The staging deployment, local dev and ordinary PR previews all use the Neon
 branch `staging` (called `dev` until 2026-11-06), which is why a reset of that
-branch resets all three (see AGENTS.md → "Database environments & access").
+branch resets all three (see [operations.md](./agents/operations.md), "Database environments & access").
 
 ## Names
 
@@ -48,7 +48,7 @@ Demo behaviour is **not** a branch or a fork. It lives behind the `DEMO_MODE`
 flag:
 
 - `auth.ts` registers the `demo-login` Credentials provider only when `DEMO_MODE=true`.
-- `components/demo-banner.tsx` renders the banner only when the flag is on.
+- `components/demo/demo-banner.tsx` renders the banner only when the flag is on.
 - `lib/email/resend.ts` short-circuits `sendMail` in demo so no mail is sent.
 
 With the flag unset (production) none of that code path is reachable.

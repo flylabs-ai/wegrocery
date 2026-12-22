@@ -188,14 +188,14 @@ export function CycleOrdersByMember({
                       </span>
                     </button>
                     {canEditOrders && (
-                      <button
+                      <Button
                         type="button"
                         onClick={() => setEditTarget({ kind: "edit", memberId, memberName })}
                         aria-label={c.editOrderAria(memberName)}
-                        className="hit-44 shrink-0 rounded-full bg-primary/10 px-3 py-1.5 text-label font-bold text-primary-text hover:bg-primary/20"
+                        variant="secondary" size="sm"
                       >
                         {c.editQtyButton}
-                      </button>
+                      </Button>
                     )}
                   </div>
                   {open && (
@@ -469,14 +469,14 @@ function OrderLineEditForm({
         </label>
       </div>
       <div className="flex gap-1.5">
-        <button
+        <Button
           type="button"
           onClick={handleSave}
           disabled={isPending}
-          className="min-h-(--control-h) flex-1 rounded-md bg-primary px-3 py-1.5 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
+          className="flex-1"
         >
           {isPending ? t.admin.common.saving : t.admin.common.save}
-        </button>
+        </Button>
         <button
           type="button"
           onClick={onCancel}

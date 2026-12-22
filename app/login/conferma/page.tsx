@@ -3,6 +3,7 @@ import { nextAfterLogin } from "@/lib/auth/hosts";
 import { loginErrorUrl } from "@/lib/auth/login-url";
 import { t } from "@/lib/i18n";
 import type { Metadata } from "next";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: t.login.pageTitle };
 
@@ -27,12 +28,12 @@ export default async function ConfirmSignInPage({
             <input type="hidden" name="token" value={token} />
             <input type="hidden" name="callbackURL" value={callbackURL} />
             <input type="hidden" name="errorCallbackURL" value={loginErrorUrl("LinkInvalid", callbackURL)} />
-            <button
+            <Button
               type="submit"
-              className="w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground"
+              block
             >
               {t.login.confirmButton}
-            </button>
+            </Button>
           </form>
         ) : (
           <p className="mt-4 text-sm text-secondary-foreground">{t.login.linkInvalid}</p>

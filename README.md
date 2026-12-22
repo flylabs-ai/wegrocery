@@ -14,7 +14,7 @@ name, logo, colors, and language, configured by a single environment variable.
 | 🟢 **In production** | [gas.portamoneta.org](https://gas.portamoneta.org) — a Milan residents' association, members only |
 | 📋 **Changelog** | [English](./CHANGELOG.md) · [Italiano](./CHANGELOG.it.md) |
 
-![WeGrocery — member and admin walkthrough](./docs/demo.gif)
+![WeGrocery: member and admin walkthrough](./docs/demo.gif)
 
 ---
 
@@ -25,7 +25,7 @@ within a time-boxed window, the system tracks each member's prepaid balance
 like a ledger, and an admin closes the cycle, charges everyone, splits
 shipping, and emails the order to the supplier.
 
-It is **not a toy demo**: it has been in production since 2025 for
+It is **not a toy demo**: it has been in production since 2026 for
 [Porta Moneta](https://www.portamoneta.org), a Milan residents' association
 running a food-buying group (GAS, *Gruppo di Acquisto Solidale*) that uses it
 every week — real money math,
@@ -44,7 +44,7 @@ on serverless Postgres, deployed on Vercel.
   Drizzle / Neon example to learn from — contributions welcome.
 - **Anyone evaluating the work** — recruiters, collaborators, potential clients.
 
-The app ships in **English and Italian** (one language per deployment, picked
+The app ships in **English, Italian, Spanish and French** (one language per deployment, picked
 by the brand config); code, identifiers, comments, and docs are all in English.
 
 ---
@@ -54,12 +54,16 @@ by the brand config); code, identifiers, comments, and docs are all in English.
 [**wegrocery-demo.vercel.app**](https://wegrocery-demo.vercel.app) is a fully
 interactive demo running on fake data:
 
-1. **One-click login, no signup.** Choose **"Enter as Member"** for the member
-   view, or **"Enter as Admin"** for the admin panel.
-2. **As a member:** place an order in the open cycle, then browse your balance,
+1. **"See one cycle in 90 seconds"** walks you through one: a member orders,
+   the group sends one summary to the producer, balances settle themselves.
+2. **Or look around, no signup.** Choose **"Enter as User (demo)"** for the member
+   view, or **"Enter as Admin (demo)"** for the admin panel.
+3. **As a member:** place an order in the open cycle, then browse your balance,
    order history, ledger movements, and notifications.
-3. **As an admin:** manage the cycle and products, record a top-up in the
+4. **As an admin:** manage the cycle and products, record a top-up in the
    Treasury tab, review members, and open the analytics dashboard.
+5. **"See it with your name"** shows the app with your group's name and colour,
+   in your browser only.
 
 Data is **fake and reset automatically every night**, so click around freely —
 nothing you do is permanent.
@@ -118,8 +122,9 @@ The full operating model is documented in
 - **Tailwind CSS v4** with a custom theme (orange/teal/warm white)
 - **Vercel** for hosting and CI/CD (auto-deploy on push to `main`)
 
-No charting library, no UI kit, no state-management library. The whole admin
-analytics dashboard is rendered with pure CSS and inline SVG.
+No charting library and no state-management library: the admin analytics
+dashboard is pure CSS and inline SVG. Components are shadcn-style, on
+[Base UI](https://base-ui.com).
 
 ---
 
@@ -234,9 +239,9 @@ trend, bar ranking, and a categorical split — using only Tailwind utilities
 and inline SVG with a `viewBox`. Total bundle cost: zero.
 
 ### Brand layer and i18n
-All user-facing strings live in typed language packs (`lib/i18n/it.ts` /
-`en.ts` — the English pack is type-checked against the Italian source, so a
-missing translation fails the build). Branding (name, logo, colors, locale,
+All user-facing strings live in typed language packs (`lib/i18n/`:
+Italian is the source, English, Spanish and French are type-checked against it,
+so a missing translation fails the build). Branding (name, logo, colors, locale,
 currency, support emails) comes from `NEXT_PUBLIC_BRAND_JSON`, validated
 fail-fast at build time in `lib/brand`. Dates and money are formatted with
 `Intl` using the deployment's locale and currency. The codebase itself
@@ -312,6 +317,7 @@ brand JSON.
 **Or get it done for you.** I set up turnkey, white-label instances — your
 logo, colors, language, and domain, like the Porta Moneta deployment — and
 build custom features on top. Get in touch:
+[info@flylabs.ai](mailto:info@flylabs.ai) ·
 [LinkedIn](https://www.linkedin.com/in/federicodecillia) ·
 [GitHub](https://github.com/federicodecillia)
 

@@ -2,7 +2,7 @@
 
 ## First experiment
 
-Move hourly push recovery from :17 to :02 UTC to share an existing hourly wake window. Keep 05:17 and 17:17 because reminders run on the hour and transient failures wait five minutes. This adds two calls per day. Notification dispatch still runs immediately via after(). Four or six hour polling would leave fewer attempts within the 12 hour notification lifetime and could miss draft jobs that expire one hour before close. A local pending flag cannot reliably coordinate serverless instances.
+Move hourly push recovery from :17 to :02 UTC to share an existing hourly wake window. The hourly run is in `schedules` of `vercel.json` and not in `crons`, which must stay daily for the Hobby plan; the check reads both. Keep 05:17 and 17:17 because reminders run on the hour and transient failures wait five minutes. This adds two calls per day. Notification dispatch still runs immediately via after(). Four or six hour polling would leave fewer attempts within the 12 hour notification lifetime and could miss draft jobs that expire one hour before close. A local pending flag cannot reliably coordinate serverless instances.
 
 Estimate savings as displaced isolated windows times five minutes times minimum CU divided by 60, less extensions of shared windows. Recheck after monitor changes. Compare claimed, retry, left and expired jobs, reminder latency and wake counts against the previous week. Restore the former hourly schedule if delivery degrades or wake time grows.
 

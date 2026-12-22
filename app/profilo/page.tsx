@@ -188,7 +188,7 @@ export default async function ProfilePage() {
       <LogoutButton appName={brand.appName} action={signOutAction} />
       {/* The only place in the signed-in app with "by flylabs.ai": small, next
           to the version (Playbook 2.11, kept off the main pages on Federico's
-          call, see AGENTS.md). */}
+          call, see docs/agents/kit.md). */}
       <p className="mt-3 text-center text-label text-muted-foreground">
         {t.profile.version(packageJson.version)}
         {brand.flylabsSignature ? (

@@ -1,9 +1,9 @@
 import { getAllSuppliersAdmin, getAllCatalogProducts } from "@/lib/db/queries";
-import { t } from "@/lib/i18n";
-import { CreateToggle } from "./create-toggle";
+import { adminHref } from "@/lib/admin/nav";
+import { CreatePanel } from "./create-toggle";
 import { FornitoriForm, FornitoriList } from "./fornitori-forms";
 
-export async function TabFornitori() {
+export async function TabFornitori({ creating }: { creating: boolean }) {
   const [suppliers, catalogBySupplier] = await Promise.all([
     getAllSuppliersAdmin(),
     getAllCatalogProducts(),
@@ -14,9 +14,11 @@ export async function TabFornitori() {
 
   return (
     <div className="space-y-4">
-      <CreateToggle label={t.admin.suppliers.addSupplier}>
-        <FornitoriForm />
-      </CreateToggle>
+      {creating && (
+        <CreatePanel backHref={adminHref("catalogo", "fornitori")}>
+          <FornitoriForm />
+        </CreatePanel>
+      )}
       <FornitoriList suppliers={suppliers} productCounts={productCounts} />
     </div>
   );

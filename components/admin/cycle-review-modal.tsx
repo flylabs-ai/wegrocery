@@ -66,12 +66,12 @@ export function CycleReviewCloseButton(props: Props) {
 
   return (
     <>
-      <button
+      <Button
         onClick={() => setOpen(true)}
-        className="rounded-xl bg-primary px-4 py-2 text-[12px] font-bold text-primary-foreground"
+        size="sm"
       >
         {t.admin.cycleReview.openButton}
-      </button>
+      </Button>
       {open && <CycleReviewModal {...props} onClose={() => setOpen(false)} />}
     </>
   );

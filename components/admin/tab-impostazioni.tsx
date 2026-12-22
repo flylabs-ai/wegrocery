@@ -16,6 +16,7 @@ import type { SettingsView } from "@/lib/admin/nav";
 import { configBlocking, configIssues, ibanTail, stripeSummary } from "@/lib/admin/settings-summary";
 import { getStripeCredentials } from "@/lib/payments/stripe-credentials";
 import { IdentityForm } from "./identity-form";
+import { baseTheme } from "@/lib/brand/identity";
 import { CardSettlesWalletCard } from "./card-settles-wallet-card";
 import { WalletTopupsCard } from "./wallet-topups-card";
 import { ConfigStatusCard } from "./config-status-card";
@@ -239,7 +240,7 @@ export async function IdentitySection({ section }: { section: "identity" | "cont
       // A save remounts the form with the values as stored.
       key={JSON.stringify(identity.overrides) + (identity.logo?.updatedAt.getTime() ?? "")}
       section={section}
-      defaults={brand}
+      defaults={{ ...brand, theme: baseTheme(brand, identity.overrides) }}
       current={identity.overrides}
       logoUrl={current.logoUrl}
       uploadedLogo={identity.logo !== null}

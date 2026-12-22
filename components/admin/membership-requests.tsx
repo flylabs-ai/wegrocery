@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/app-ui/toast";
@@ -32,7 +33,6 @@ export function MembershipRequests({ requests, mode }: { requests: RequestRow[];
     });
   }
 
-  const button = "min-h-11 rounded-xl px-4 py-2 text-[13px] font-bold disabled:opacity-60";
   return (
     <section id="richieste" aria-labelledby="richieste-title" className="rounded-xl border border-border bg-card p-4">
       <h2 id="richieste-title" className="text-[15px] font-bold text-foreground">
@@ -51,24 +51,23 @@ export function MembershipRequests({ requests, mode }: { requests: RequestRow[];
               {r.note ? <p className="mt-1 whitespace-pre-line text-[13px] text-foreground">{r.note}</p> : null}
               <p className="mt-1 text-[12px] text-secondary-foreground">{s.sentAt(r.createdLabel)}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button
+                <Button
                   type="button"
                   disabled={isPending}
                   onClick={() => run("approve", r.requestId)}
-                  className={`${button} bg-primary text-primary-foreground`}
                   aria-label={s.approveAria(r.fullName)}
                 >
                   {s.approve}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   disabled={isPending}
                   onClick={() => run("reject", r.requestId)}
-                  className={`${button} border border-border text-foreground`}
+                  variant="outline"
                   aria-label={s.rejectAria(r.fullName)}
                 >
                   {s.reject}
-                </button>
+                </Button>
               </div>
             </li>
           ))}

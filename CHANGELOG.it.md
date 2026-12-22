@@ -25,6 +25,33 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.67.0] - 2026-12-22
+
+*Una demo guidata, pagine Admin più ordinate e un solo aspetto.*
+
+### Aggiunte
+
+- 🎬 **Una demo guidata.** "Guarda un ciclo in 90 secondi" segue un ordine dal socio ai conti, in cinque passi.
+- 🪞 **La demo con il tuo nome.** Scrivi il nome del gruppo, scegli un colore e la demo li indossa, solo nel tuo browser.
+- 🌱 **Una demo che sembra un gruppo vero.** 25 soci, 30 prodotti e mesi di storico, in inglese o in italiano.
+
+### Modificato
+
+- 🧭 **Stessa testata in tutte le pagine Admin.** Titolo, aiuto e azione principale, come "Nuovo ciclo", sono sempre nello stesso punto.
+- 📊 **Statistiche più facili da leggere.** Riquadri più tranquilli, icone chiare e barre che si confrontano a colpo d'occhio.
+- 🔘 **Pulsanti tutti uguali.** L'azione principale ha la stessa forma e lo stesso colore ovunque.
+- 🧺 **Un solo aspetto per WeGrocery.** Il cesto è il logo ovunque, con una palette verde. I gruppi con un nome proprio tengono i loro colori.
+- ⏰ **Un avviso prima di chiudere in anticipo.** Se chiudi un ciclo prima della scadenza, la conferma te lo dice e mostra la data.
+- 🎨 **Colori dei cicli più tranquilli.** Ambra durante la consegna, grigio quando è completato. Il rosso resta solo per i cicli annullati.
+- 📤 **Email al fornitore più chiara.** Le indicazioni spiegano con parole semplici da quale indirizzo parte l'ordine.
+- [tecnico] 🚀 **Si installa sul piano gratuito di Vercel così com'è.** Il recupero orario delle notifiche passa dai cron job ai Vercel Schedules: non c'è nulla da togliere da `vercel.json`.
+- [tecnico] 📮 **Un contatto vero nella demo.** Il ripristino notturno lo imposta da `DEMO_CONTACT_EMAIL`.
+
+### Risolto
+
+- 💶 **I debiti si riconoscono subito in Cassa.** Un saldo negativo mostra il segno meno e la scritta "in debito".
+- 📊 **Il numero giusto nelle Statistiche.** Il prodotto più ordinato mostra la quantità ordinata, non un numero di cicli.
+
 ## [1.66.2] - 22 dicembre 2026
 
 *Quote aggiornate anche durante il pagamento.*

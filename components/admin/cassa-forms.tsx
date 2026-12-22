@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "@/components/app-ui/toast";
 import { adminDeleteLedgerEntry, adminUpdateLedgerEntry } from "@/lib/actions/admin";
 import { brand } from "@/lib/brand";
-import { formatDate, formatEur } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { DEFAULT_ROLE, normalizeRole, type Role } from "@/lib/roles";
 import { t } from "@/lib/i18n";
 import { formatMoney, formatSignedMoney } from "@/lib/i18n/format";
@@ -70,7 +70,7 @@ export function CassaSummaryCards({
           totalBalance >= 0 ? "text-foreground" : "text-destructive"
         }`}
       >
-        {formatEur(totalBalance)}
+        {formatMoney(totalBalance)}
       </div>
       <div className="mt-0.5 tabular-nums text-label text-muted-foreground">
         {t.admin.treasury.activeMembersHint}
@@ -89,7 +89,7 @@ export function CassaSummaryCards({
         <span className="text-[14px] leading-none">💳</span>
       </div>
       <div className="text-[18px] font-black tabular-nums tracking-[-0.02em] text-foreground">
-        {formatEur(inTransitTotal)}
+        {formatMoney(inTransitTotal)}
       </div>
       <div className="mt-0.5 tabular-nums text-label text-muted-foreground">
         {t.admin.treasury.inTransitHint}
@@ -449,8 +449,8 @@ export function CassaInlineList({
   function renderBalance(balance: number) {
     return (
       <span className={`tabular-nums text-[13px] font-bold ${balance >= 0 ? "text-accent-text" : "text-destructive"}`}>
-        {balance >= 0 ? "+" : ""}
-        {formatMoney(Math.abs(balance))}
+        {balance < 0 && <span className="mr-1.5 text-label font-medium">{t.admin.treasury.inDebt}</span>}
+        {formatSignedMoney(balance)}
       </span>
     );
   }

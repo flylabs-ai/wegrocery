@@ -83,7 +83,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
 
   return (
     <AppShell email={session.user.email} name={session.user.fullName} admin={adminAccess(session.user)} memberId={session.user.memberId!} personId={session.user.personId} layout="wide">
-      <h1 className="sr-only">{`Admin: ${adminTitle(tabParam, viewParam, filterMemberId, cycleId)}`}</h1>
       <Suspense fallback={null}>
         <AdminNav access={access} />
       </Suspense>
@@ -108,9 +107,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           />
         )}
         {view === "prodotti" && <TabProdotti supplierId={filterSupplierId} />}
-        {view === "fornitori" && <TabFornitori />}
+        {view === "fornitori" && <TabFornitori creating={newParam === "1"} />}
         {section === "cassa" && <TabCassa balanceFilter={balanceFilter} memberId={filterMemberId} />}
-        {section === "soci" && <TabSoci memberId={referent ? undefined : filterMemberId} readOnly={referent} />}
+        {section === "soci" && <TabSoci memberId={referent ? undefined : filterMemberId} readOnly={referent} creating={newParam === "1"} />}
         {section === "statistiche" && (
           <TabStatistiche
             cycleIds={parseCsvParam(cycleId)}

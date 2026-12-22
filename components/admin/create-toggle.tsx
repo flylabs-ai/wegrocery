@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 const CloseCreate = createContext<(() => void) | undefined>(undefined);
@@ -7,6 +8,13 @@ const CloseCreate = createContext<(() => void) | undefined>(undefined);
 /** Inside a CreateToggle: folds it again (after saving, or on "Annulla"). */
 export function useCloseCreate(): (() => void) | undefined {
   return useContext(CloseCreate);
+}
+
+// The form the header's main action opens (`new=1`, lib/admin/nav.ts
+// adminCreate): folding it goes back to the section without the parameter.
+export function CreatePanel({ backHref, children }: { backHref: string; children: ReactNode }) {
+  const router = useRouter();
+  return <CloseCreate.Provider value={() => router.replace(backHref)}>{children}</CloseCreate.Provider>;
 }
 
 // A create form used now and then (a new member, a new supplier) stays closed

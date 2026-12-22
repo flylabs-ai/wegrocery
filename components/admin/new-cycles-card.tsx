@@ -22,6 +22,7 @@ import type {
   NewCyclePaymentChoice,
 } from "@/lib/payments/new-cycle-defaults";
 import type { PaymentMode } from "@/lib/payments/settings";
+import { Button } from "@/components/ui/button";
 
 const CHOICES: NewCyclePaymentChoice[] = ["wallet_only", "wallet_default", "card_default"];
 // The order the preview is worked out on, in euros.
@@ -309,13 +310,13 @@ export function NewCyclesCard({
         ))}
       </div>
 
-      <button
+      <Button
         type="submit"
         disabled={isPending}
-        className="mt-4 w-full rounded-xl bg-accent py-2.5 text-[13px] font-bold text-accent-foreground disabled:opacity-60"
+        variant="accent" block className="mt-4"
       >
         {isPending ? t.admin.common.saving : t.admin.common.save}
-      </button>
+      </Button>
     </form>
   );
 }

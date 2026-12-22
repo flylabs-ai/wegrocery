@@ -8,6 +8,7 @@ import { adminSetPublicPage } from "@/lib/actions/admin-settings";
 import { GROUP_INFO_MAX, normalizeGroupInfo } from "@/lib/guide/group-info";
 import { t } from "@/lib/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 
 type Value = { enabled: boolean; productsPreview: boolean; indexable: boolean; intro: string };
 
@@ -79,14 +80,13 @@ export function PublicPageCard({
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button
+        <Button
           type="button"
           onClick={handleSave}
           disabled={isPending || unchanged || tooLong}
-          className="min-h-11 rounded-xl bg-primary px-4 py-2 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
         >
           {isPending ? t.admin.common.saving : s.save}
-        </button>
+        </Button>
         {saved.enabled ? (
           <a href="/gruppo" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[13px] font-bold text-primary-text underline">
             {s.open}

@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { brandUnknownFields, parseBrandConfig } from "./parse";
 import { brandContrastWarnings } from "./roles";
-import { DEFAULT_BRAND } from "./default";
+import { DEFAULT_BRAND, WEGROCERY_THEME } from "./default";
+import { DEFAULT_PALETTE, resolvePalette } from "./roles";
 
 describe("parseBrandConfig", () => {
   it("returns default brand when env is undefined", () => {
@@ -114,6 +115,24 @@ describe("parseBrandConfig", () => {
       parseBrandConfig(JSON.stringify({ bankTransfer: { holder: "X", iban: "not an iban" } })),
     ).toThrow(/bankTransfer/);
     expect(() => parseBrandConfig(JSON.stringify({ bankTransfer: "IT60..." }))).toThrow(/bankTransfer/);
+  });
+});
+
+describe("WeGrocery's colours", () => {
+  it("are the product's: a deploy without its own name gets them", () => {
+    expect(parseBrandConfig(undefined).theme).toEqual(WEGROCERY_THEME);
+    expect(parseBrandConfig('{"locale":"it"}').theme).toEqual(WEGROCERY_THEME);
+  });
+
+  it("never repaint a group with its own name and no colours", () => {
+    // It keeps the neutral palette it had before WeGrocery's own changed.
+    expect(parseBrandConfig('{"appName":"GAS Esempio"}').theme).toEqual({});
+    expect(resolvePalette(parseBrandConfig('{"appName":"GAS Esempio"}').theme)).toEqual(DEFAULT_PALETTE);
+    expect(parseBrandConfig('{"appName":"GAS Esempio","theme":{"primary":"#123456"}}').theme).toEqual({ primary: "#123456" });
+  });
+
+  it("read well in both themes", () => {
+    expect(brandContrastWarnings(WEGROCERY_THEME)).toEqual([]);
   });
 });
 

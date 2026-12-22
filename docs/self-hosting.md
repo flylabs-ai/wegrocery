@@ -104,7 +104,7 @@ the app is built.
   | `privacyUrl`, `termsUrl`, `membershipUrl` | Absolute links to the privacy notice, the terms of service and the membership page, or `null`. Admins can ask members to accept the privacy notice and terms on their next sign-in (Impostazioni > Gruppo) |
   | `minBalance` | Default credit limit (e.g. `-50`), or `null`; admins can change it in Impostazioni |
   | `bankTransfer` | `{ "holder": "...", "iban": "..." }` shown on the top-up page, or `null` |
-  | `theme` | Hex colours: `primary`, `primaryLight`, `accent`, `accentLight`, `background`, `frame` |
+  | `theme` | Hex colours: `primary`, `primaryLight`, `accent`, `accentLight`, `background`, `frame`. Without it, a group with its own `appName` gets the neutral orange and teal; the WeGrocery green is only for the WeGrocery name |
 
   The text colour on buttons is computed for readability. A field the app
   does not know (a typo), a colour that is hard to read or a value of the
@@ -200,9 +200,11 @@ Both app and email channels are on by default for this category; members can
 change them in Profile → Notifications. No email is sent without the usual
 email configuration. Without `CRON_SECRET`, the route answers 404.
 
-There are three daily cycle and reminder entries and one post-reminder retry schedule, plus the hourly push delivery entry (see Web Push). Vercel supports multiple entries
-on the same route, and Hobby allows up to 100 jobs per project, each daily;
-on Hobby each may run at any minute of its scheduled hour. See the official
+`crons` in `vercel.json` holds only daily entries (cycles, reminders and two
+retries after the reminders), because the Hobby plan refuses the deploy when a
+cron job runs more than once a day. The hourly push retry is under `schedules`
+(see Web Push). Vercel supports multiple entries on the same route, and Hobby
+allows up to 100 jobs per project; each may run at any minute of its hour. See the official
 [cron configuration](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs#reading-the-cron-schedule-header)
 and [limits](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing).
 
@@ -212,10 +214,12 @@ Push requires the service worker, a VAPID key pair and contact, and a permitted
 deployment. See [Web Push operations](./push.md) for the environment variables
 and pilot controls. The draft reminder run books one push job per consenting
 device of the account holder and sends it right away; `/api/cron/push-deliveries`
-(hourly, `2 * * * *` plus `17 5,17 * * *` after reminder backoff, same `CRON_SECRET`) retries what is still pending. Hourly
-crons need the Vercel Pro plan: on Hobby, remove that entry from `vercel.json`
-(Vercel refuses the deploy otherwise) and pending jobs are retried on the next
-draft-reminder run, while their deadline allows. Jobs stop one hour before the
+(hourly, plus 05:17 and 17:17 UTC after the reminders, same `CRON_SECRET`)
+retries what is still pending. The hourly run is a
+[Vercel Schedule](https://vercel.com/docs/schedules) (`schedules` in
+`vercel.json`), which Hobby accepts up to every 15 minutes; if it does not run,
+the two daily retries remain. There is nothing to remove from `vercel.json` on
+either plan. Jobs stop one hour before the
 order deadline, and rows older than 30 days are removed.
 
 ### Membership card check (WallyFor)

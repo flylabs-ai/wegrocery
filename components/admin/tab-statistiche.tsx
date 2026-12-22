@@ -8,7 +8,10 @@ import {
   getProductRankings,
   getSupplierStats,
 } from "@/lib/db/queries";
-import { formatEur, getProductEmoji } from "@/lib/utils";
+import { Banknote, CalendarCheck, ChartColumn, Trophy, Users } from "lucide-react";
+import { BarSeries } from "@/components/ui/bar-series";
+import { StatTile } from "@/components/ui/stat-tile";
+import { formatDateShort, formatEur, getProductEmoji } from "@/lib/utils";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { StatsFilters } from "./statistiche-client";
 import { getUsageTotals } from "@/lib/usage/events";
@@ -20,9 +23,8 @@ type Props = {
   memberIds?: string[];
 };
 
-// Admin analytics dashboard. All charts are rendered with pure CSS and
-// inline SVG — no third-party charting library — so the bundle stays
-// lean and the visual style matches the rest of the app perfectly.
+// Admin analytics dashboard. All charts are plain HTML and CSS, no
+// charting library, so the bundle stays lean and they follow the theme.
 export async function TabStatistiche({ cycleIds, supplierIds, memberIds }: Props) {
   const filters = { cycleIds, supplierIds, memberIds };
   const [overview, products, trend, members, suppliers, allCycles, allSuppliers, allMembers] =
@@ -57,10 +59,10 @@ export async function TabStatistiche({ cycleIds, supplierIds, memberIds }: Props
       <div className="space-y-4">
         <StatsFilters {...filterOptions} />
         <UsageCard usage={usage} />
-        <Card className="mb-3.5 mb-3.5">
+        <Card className="mb-3.5">
           <CardContent>
             <div className="py-12 text-center">
-              <div className="mb-2 text-4xl">📊</div>
+              <ChartColumn aria-hidden className="mx-auto mb-2 size-8 text-muted-foreground" />
               <h2 className="text-[15px] font-bold text-foreground">
                 {hasFilters ? t.admin.stats.noDataFiltered : t.admin.stats.noDataTitle}
               </h2>
@@ -94,63 +96,18 @@ function OverviewCards({
 }: {
   overview: Awaited<ReturnType<typeof getAnalyticsOverview>>;
 }) {
-  const cards = [
-    {
-      label: t.admin.stats.overviewClosedCycles,
-      value: overview.closedCycles.toString(),
-      icon: "🛒",
-      tone: "orange" as const,
-    },
-    {
-      label: t.admin.stats.overviewActiveMembers,
-      value: overview.activeMembers.toString(),
-      icon: "👥",
-      tone: "teal" as const,
-      hint: t.admin.stats.overviewActiveMembersHint,
-    },
-    {
-      label: t.admin.stats.overviewTotalSpend,
-      value: formatEur(overview.totalRevenue),
-      icon: "💰",
-      tone: "orange" as const,
-      hint: t.admin.stats.overviewTotalSpendHint,
-    },
-    {
-      label: t.admin.stats.overviewTopProduct,
-      value: overview.topProductName ?? "-",
-      icon: getProductEmoji(overview.topProductName ?? ""),
-      tone: "teal" as const,
-      hint: overview.topProductQty > 0 ? t.admin.stats.cyclesCountLabel(overview.topProductQty) : undefined,
-    },
-  ];
-
+  const o = t.admin.stats;
   return (
-    <div className="grid grid-cols-2 gap-3">
-      {cards.map((c) => (
-        <div
-          key={c.label}
-          className={`rounded-xl p-3 ${
-            c.tone === "orange"
-              ? "border border-primary-mid bg-primary-bg"
-              : "border border-accent/20 bg-accent-bg"
-          }`}
-        >
-          <div className="mb-1 flex items-center justify-between">
-            <span className="font-mono text-label uppercase tracking-wide text-secondary-foreground">
-              {c.label}
-            </span>
-            <span className="text-[16px] leading-none">{c.icon}</span>
-          </div>
-          <div className="truncate text-[18px] font-black tracking-[-0.02em] text-foreground">
-            {c.value}
-          </div>
-          {c.hint && (
-            <div className="mt-0.5 tabular-nums text-label leading-tight text-muted-foreground">
-              {c.hint}
-            </div>
-          )}
-        </div>
-      ))}
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatTile icon={CalendarCheck} label={o.overviewClosedCycles} value={overview.closedCycles} />
+      <StatTile icon={Users} label={o.overviewActiveMembers} value={overview.activeMembers} hint={o.overviewActiveMembersHint} />
+      <StatTile icon={Banknote} label={o.overviewTotalSpend} value={formatEur(overview.totalRevenue)} hint={o.overviewTotalSpendHint} />
+      <StatTile
+        icon={Trophy}
+        label={o.overviewTopProduct}
+        value={overview.topProductName ?? "-"}
+        hint={overview.topProductQty > 0 ? o.orderedQtyLabel(overview.topProductQty) : undefined}
+      />
     </div>
   );
 }
@@ -165,7 +122,7 @@ function ProductRankingsCard({
   const maxQty = Math.max(1, ...rankings.map((r) => r.totalQty));
 
   return (
-    <Card className="mb-3.5 mb-3.5">
+    <Card className="mb-3.5">
       <CardHeader>
         <h3 className="text-[13px] font-bold text-foreground">
           {t.admin.stats.topProductsTitle}
@@ -227,130 +184,54 @@ function ProductRankingsCard({
   );
 }
 
-// ── Revenue trend — inline SVG area + line chart ─────────────────────────────
+// ── Spend per cycle ──────────────────────────────────────────────────────────
 
 function RevenueTrendCard({
   trend,
 }: {
   trend: Awaited<ReturnType<typeof getCycleRevenueTrend>>;
 }) {
-  if (trend.length === 0) {
-    return null;
-  }
-
-  const W = 320;
-  const H = 100;
-  const PAD = 8;
-  const innerW = W - PAD * 2;
-  const innerH = H - PAD * 2;
-  const maxVal = Math.max(1, ...trend.map((p) => p.total));
-
-  // Point coordinates in the SVG viewBox.
-  const points = trend.map((p, idx) => {
-    const x = trend.length === 1 ? W / 2 : PAD + (idx * innerW) / (trend.length - 1);
-    const y = PAD + innerH - (p.total / maxVal) * innerH;
-    return { x, y, ...p };
-  });
-
-  const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
-  // Close the path back along the baseline to form the filled area.
-  const areaPath = `${linePath} L ${points[points.length - 1].x} ${H - PAD} L ${points[0].x} ${H - PAD} Z`;
-
-  const lastPoint = points[points.length - 1];
-  const prevPoint = points.length >= 2 ? points[points.length - 2] : null;
-  const trendDelta =
-    prevPoint && prevPoint.total > 0
-      ? ((lastPoint.total - prevPoint.total) / prevPoint.total) * 100
-      : null;
+  if (trend.length === 0) return null;
+  const o = t.admin.stats;
+  const totals = trend.map((p) => p.total);
+  const last = totals[totals.length - 1];
+  const prev = totals[totals.length - 2] ?? 0;
+  const delta = prev > 0 ? Math.round(((last - prev) / prev) * 100) : null;
+  const figures = [
+    // How it moved is a fact, not good or bad news: no green or red.
+    { label: o.trendLast, value: formatEur(last), note: delta === null ? null : `${delta >= 0 ? "+" : ""}${delta}%` },
+    { label: o.trendMax, value: formatEur(Math.max(...totals)), note: null },
+    { label: o.trendAvg, value: formatEur(totals.reduce((sum, v) => sum + v, 0) / totals.length), note: null },
+  ];
 
   return (
-    <Card className="mb-3.5 mb-3.5">
+    <Card className="mb-3.5">
       <CardHeader>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="text-[13px] font-bold text-foreground">
-              {t.admin.stats.trendTitle}
-            </h3>
-            <p className="mt-0.5 text-label text-secondary-foreground">
-              {t.admin.stats.trendSubtitle(trend.length)}
-            </p>
-          </div>
-          {trendDelta !== null && (
-            <span
-              className={`shrink-0 rounded-full px-2 py-0.5 tabular-nums text-label font-bold ${
-                trendDelta >= 0
-                  ? "bg-accent-bg text-accent-text"
-                  : "bg-danger-bg text-destructive"
-              }`}
-            >
-              {trendDelta >= 0 ? "+" : ""}
-              {trendDelta.toFixed(0)}%
-            </span>
-          )}
-        </div>
+        <h3 className="text-[13px] font-bold text-foreground">{o.trendTitle}</h3>
+        <p className="mt-0.5 text-label text-secondary-foreground">{o.trendSubtitle(trend.length)}</p>
       </CardHeader>
       <CardContent>
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          className="w-full"
-          style={{ height: H }}
-          preserveAspectRatio="none"
-          role="img"
-          aria-label={t.admin.stats.trendAriaLabel}
-        >
-          <defs>
-            <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.30" />
-              <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path d={areaPath} fill="url(#revenueGradient)" />
-          <path
-            d={linePath}
-            fill="none"
-            stroke="var(--color-primary)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {points.map((p) => (
-            <circle
-              key={p.cycleId}
-              cx={p.x}
-              cy={p.y}
-              r="2.5"
-              fill="var(--color-primary)"
-            >
-              <title>
-                {p.title}: {formatEur(p.total)} ({p.orderCount} {t.admin.stats.filterMembers})
-              </title>
-            </circle>
+        <BarSeries
+          caption={o.trendAriaLabel}
+          points={trend.map((p) => ({
+            id: p.cycleId,
+            value: p.total,
+            label: formatEur(p.total),
+            tick: formatDateShort(p.closedAt),
+            title: `${p.title}: ${formatEur(p.total)} (${p.orderCount} ${o.filterMembers.toLowerCase()})`,
+          }))}
+        />
+        <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+          {figures.map((f) => (
+            <div key={f.label}>
+              <dt className="text-label text-muted-foreground">{f.label}</dt>
+              <dd className="text-[13px] font-bold text-foreground tabular-nums">
+                {f.value}
+                {f.note && <span className="ml-1 font-normal text-secondary-foreground">{f.note}</span>}
+              </dd>
+            </div>
           ))}
-        </svg>
-        <div className="mt-2 flex justify-between tabular-nums text-label text-muted-foreground">
-          <span>{trend[0].title}</span>
-          <span>{trend[trend.length - 1].title}</span>
-        </div>
-        <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-          <div>
-            <div className="font-mono text-label uppercase text-muted-foreground">{t.admin.stats.trendLast}</div>
-            <div className="tabular-nums text-[12px] font-bold text-foreground">
-              {formatEur(lastPoint.total)}
-            </div>
-          </div>
-          <div>
-            <div className="font-mono text-label uppercase text-muted-foreground">{t.admin.stats.trendMax}</div>
-            <div className="tabular-nums text-[12px] font-bold text-foreground">
-              {formatEur(maxVal)}
-            </div>
-          </div>
-          <div>
-            <div className="font-mono text-label uppercase text-muted-foreground">{t.admin.stats.trendAvg}</div>
-            <div className="tabular-nums text-[12px] font-bold text-foreground">
-              {formatEur(trend.reduce((s, p) => s + p.total, 0) / trend.length)}
-            </div>
-          </div>
-        </div>
+        </dl>
       </CardContent>
     </Card>
   );
@@ -360,7 +241,7 @@ function RevenueTrendCard({
 
 function UsageCard({ usage }: { usage: Awaited<ReturnType<typeof getUsageTotals>> }) {
   return (
-    <Card className="mb-3.5 mb-3.5">
+    <Card className="mb-3.5">
       <CardHeader>
         <h2 className="text-[13px] font-bold text-foreground">{t.admin.stats.usageTitle}</h2>
       </CardHeader>
@@ -395,7 +276,7 @@ function SupplierStatsCard({
   const maxRevenue = Math.max(1, ...withActivity.map((s) => s.totalRevenue));
 
   return (
-    <Card className="mb-3.5 mb-3.5">
+    <Card className="mb-3.5">
       <CardHeader>
         <h3 className="text-[13px] font-bold text-foreground">{t.admin.stats.supplierStatsTitle}</h3>
         <p className="mt-0.5 text-label text-secondary-foreground">{t.admin.stats.supplierStatsSubtitle}</p>
@@ -448,7 +329,7 @@ function MemberParticipationCard({
   const dormant = members.filter((m) => m.cyclesOrdered === 0);
 
   return (
-    <Card className="mb-3.5 mb-3.5">
+    <Card className="mb-3.5">
       <CardHeader>
         <h3 className="text-[13px] font-bold text-foreground">{t.admin.stats.memberParticipationTitle}</h3>
         <p className="mt-0.5 text-label text-secondary-foreground">
@@ -456,22 +337,10 @@ function MemberParticipationCard({
         </p>
       </CardHeader>
       <CardContent>
-        <div className="mb-3 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-lg bg-accent-bg p-2">
-            <div className="font-mono text-label uppercase text-accent-text">{t.admin.stats.participationActive}</div>
-            <div className="text-[18px] font-black text-foreground">{heavy.length}</div>
-            <div className="tabular-nums text-label text-muted-foreground">{t.admin.stats.participationActiveHint}</div>
-          </div>
-          <div className="rounded-lg bg-primary-bg p-2">
-            <div className="font-mono text-label uppercase text-primary-text">{t.admin.stats.participationOccasional}</div>
-            <div className="text-[18px] font-black text-foreground">{occasional.length}</div>
-            <div className="tabular-nums text-label text-muted-foreground">{t.admin.stats.participationOccasionalHint}</div>
-          </div>
-          <div className="rounded-lg bg-tint/[0.05] p-2">
-            <div className="font-mono text-label uppercase text-secondary-foreground">{t.admin.stats.participationDormant}</div>
-            <div className="text-[18px] font-black text-foreground">{dormant.length}</div>
-            <div className="tabular-nums text-label text-muted-foreground">{t.admin.stats.participationDormantHint}</div>
-          </div>
+        <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <StatTile label={t.admin.stats.participationActive} value={heavy.length} hint={t.admin.stats.participationActiveHint} />
+          <StatTile label={t.admin.stats.participationOccasional} value={occasional.length} hint={t.admin.stats.participationOccasionalHint} />
+          <StatTile label={t.admin.stats.participationDormant} value={dormant.length} hint={t.admin.stats.participationDormantHint} />
         </div>
 
         <details className="text-[12px]">

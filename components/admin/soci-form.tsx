@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { nameNeedsCompleting } from "@/lib/members/name";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 
 type Member = {
   memberId: string;
@@ -226,13 +227,13 @@ export function SociForm({
           </label>
         )}
       </div>
-      <button
+      <Button
         type="submit"
         disabled={isPending}
-        className="mt-4 w-full rounded-xl bg-primary py-2 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
+        block className="mt-4"
       >
         {isPending ? t.admin.common.saving : isEdit ? t.admin.members.submitEdit : t.admin.members.submitAdd}
-      </button>
+      </Button>
     </form>
   );
 }

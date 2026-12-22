@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { formatSignedMoney } from "@/lib/i18n/format";
+import { buttonVariants } from "@/components/ui/button";
 
 // Home → Saldo e movimenti: the wallet balance on one line. With orders paid
 // by card it stays near zero, so it is no longer the page's hero; red, with
@@ -37,7 +38,7 @@ export function HomeBalance({
         </div>
         {topups &&
           (negative ? (
-            <Link href="/ricarica" className="flex min-h-11 shrink-0 items-center rounded-full bg-danger px-4 text-[14px] font-bold text-danger-foreground">
+            <Link href="/ricarica" className={buttonVariants({ variant: "destructive" })}>
               {t.home.rechargeLink}
             </Link>
           ) : (
