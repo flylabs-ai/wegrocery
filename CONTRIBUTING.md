@@ -28,7 +28,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
   that describes the problem your group has, not only the solution.
 - **Improve the docs**: typos, unclear steps in [SETUP.md](SETUP.md) or
   [docs/self-hosting.md](docs/self-hosting.md), missing explanations.
-- **Translate**: the UI ships in Italian and English (`lib/i18n/`). A new
+- **Translate**: the UI ships in Italian, English, Spanish and French (`lib/i18n/`). A new
   language is a new pack typed against the Italian one.
 - **Write code**: fix a bug or build something agreed on in an issue.
 - **Run it for your group**: tell us about your setup in an issue. Real usage
@@ -82,12 +82,13 @@ runs in production with real members and real money.
    12 px. `lib/brand/design-guard.test.ts` enforces most of it.
 6. **Languages.** Code, identifiers, comments, commit messages, PR
    descriptions and docs are in English. UI strings live in the language
-   packs (`lib/i18n/it.ts` is the source, `en.ts` is type-checked against it),
+   packs (`lib/i18n/it.ts` is the source, the others are type-checked against it),
    never inline in components.
 
-[AGENTS.md](AGENTS.md) is the full reference: architecture, data model,
-business rules and what to update with each kind of change. Read the sections
-that touch your change before writing code.
+[AGENTS.md](AGENTS.md) has the rules in short and a table that points to the
+reference for each subject in [docs/agents/](docs/agents/): architecture, data
+model, money, design, operations. Read the files that touch your change before
+writing code.
 
 ## Development setup
 
@@ -112,7 +113,8 @@ Never point a development environment at a real group's database.
    happen in Server Components (`lib/db/queries.ts`), writes in Server
    Actions guarded by `requireActiveMember()` / `requireAdmin()`, followed by
    `revalidatePath()`. Expected refusals are returned as values, not thrown
-   (see "Key Business Rules" in AGENTS.md).
+   (see "Key Business Rules" in
+   docs/agents/money.md).
 4. **Test it.**
    - Pure logic gets a unit test next to the source (`*.test.ts`, Vitest,
      no database). Unit tests import `.ts` files only.
@@ -132,7 +134,7 @@ Never point a development environment at a real group's database.
    - user-visible behaviour: an entry under `## [Unreleased]` in
      [CHANGELOG.md](CHANGELOG.md) and the same entry in
      [CHANGELOG.it.md](CHANGELOG.it.md), in plain words for members and
-     admins (house style in AGENTS.md). If you do not write Italian, add the
+     admins (house style in docs/agents/changelog.md). If you do not write Italian, add the
      English one and say so in the PR: the maintainer translates it;
    - a new environment variable: `.env.example`, `lib/config-status.ts` and
      `docs/upgrading.md`, plus `docs/self-hosting.md` if a new installation

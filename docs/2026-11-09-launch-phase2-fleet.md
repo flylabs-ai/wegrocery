@@ -2,7 +2,7 @@
 
 Status: ready to execute, written 2026-11-09 on top of 1.45.0. Each work package (WP) below is meant to be carried out as written, one PR to `staging` per WP (or per repository, where a WP spans two). Decisions still open are marked **[default]**: the default is what to build, unless the maintainer has said otherwise in `docs/status.md` or in the PR. Steps marked **Maintainer** need a person (a secret, a purchase, a DNS record, a production operation): stop there, open the PR with everything else done, and list the step in the PR description.
 
-Phase 1 (released in 1.45.0) is in [2026-11-07-launch-phase1.md](./2026-11-07-launch-phase1.md).
+Phase 1 was released in 1.45.0 (see `CHANGELOG.md`).
 
 ## Why
 

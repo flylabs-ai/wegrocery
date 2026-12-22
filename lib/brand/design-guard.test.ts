@@ -29,7 +29,7 @@ function lineAt(hit: string): string {
   return readFileSync(f, "utf8").split("\n")[Number(n) - 1];
 }
 
-// Keeps the UI on role tokens (see "Design System" in AGENTS.md): a class
+// Keeps the UI on role tokens (see docs/agents/design.md): a class
 // listed here fails WCAG AA or hard-codes one group's palette.
 describe("design guard", () => {
   it("has no palette-named classes", () => {

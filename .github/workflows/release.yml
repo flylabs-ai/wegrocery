@@ -2,7 +2,7 @@ name: GitHub Release
 
 # Creates the tag vX.Y.Z and its GitHub release when a merge to main brings a
 # version (package.json) that has no tag yet. The notes are that version's
-# entry in CHANGELOG.md, so cutting a release stays what AGENTS.md describes:
+# entry in CHANGELOG.md, so cutting a release stays what docs/agents/changelog.md describes:
 # move [Unreleased] to a version heading, bump package.json, merge to main.
 #
 # Runs only in the upstream repository: an installation that pulls main
