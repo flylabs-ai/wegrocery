@@ -2,7 +2,9 @@
 
 The living snapshot of what is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the same PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. Keep it short; the detail lives in `CHANGELOG.md`, the dated plans in `docs/` and the PRs.
 
-Last updated: 2026-12-21. Release 1.66.1 prepared for promotion.
+Last updated: 2026-12-22. Release 1.66.2 prepared for promotion.
+
+1.66.2 checks the current payment split after locking (#600) and requires an explicit push pilot list in demo and outside production (#604). No migration.
 
 1.66.1: anonymous 30-day invite counters (`invite_install_*`, `invite_push_*` in `usage_events`), shown by the FlyLabs Console ([push.md](push.md)). Refund retries are blocked once settled credit becomes spendable (#599). Dependency updates (#592, #593, #595, #596). No migration or new variable.
 
