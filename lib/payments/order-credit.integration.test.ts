@@ -1,3 +1,4 @@
+import { holdMemberLock } from "@/test/int/member-lock.mjs";
 import type Stripe from "stripe";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { describeDb, makeScope } from "@/test/int/fixtures";
@@ -10,6 +11,34 @@ import { planWebhookAction } from "./webhook";
 // order is written from the paid snapshot, a replay changes nothing, and a
 // payment that can no longer become an order is refunded in full.
 describeDb("debt allocation during order credit", () => {
+  it("waits for the member before crediting an order with debt", async () => {
+    const scope = makeScope("debtlock");
+    await scope.createMember();
+    try {
+      await scope.addLedger("old", scope.memberId, "manual_charge", -2, null);
+      const { cycleId, productIds } = await scope.createCycle("new", {
+        paymentMode: "per_order", products: [{ name: "Rice", unitPrice: 5 }],
+      });
+      const pay = await scope.createPendingOrderPayment("debt", cycleId, 700,
+        [{ productId: productIds[0], quantity: 1, unitPriceCents: 500 }]);
+      await scope.sql`UPDATE payments SET balance_cents=200 WHERE payment_id=${pay.paymentId}`;
+      // Foreign-key KEY SHARE must remain possible: only the explicit member lock should wait.
+      const lock = await holdMemberLock(scope.memberId, scope.memberId, { allowKeyShare: true });
+      const pending = Promise.allSettled([applyOrderCredit({
+        kind: "order_credit", cycleId, ...pay, amountCents: 700, currency: "eur",
+      }, null)]);
+      try {
+        await lock.waitForWaiters(1);
+      } finally {
+        try { await lock.release(); } finally { await pending; }
+      }
+      expect((await pending)[0].status).toBe("fulfilled");
+      expect(await scope.sql`SELECT status FROM payments WHERE payment_id=${pay.paymentId}`).toEqual([{ status: "succeeded" }]);
+    } finally {
+      await scope.cleanup();
+    }
+  });
+
   it.each([false, true])("rolls back a stale split even when the total is unchanged (late %s)", async late => {
     const scope = makeScope(late ? "latesplit" : "split");
     const { sql, memberId } = scope;
