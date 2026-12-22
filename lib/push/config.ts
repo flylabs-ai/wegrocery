@@ -47,7 +47,8 @@ function allowsLive(env: Env): boolean {
 }
 
 function environmentAllowed(env: Env): boolean {
-  return (env.VERCEL_ENV === "production" && env.DEMO_MODE !== "true") || segregatedOriginMatches(env);
+  if (env.VERCEL_ENV === "production" && env.DEMO_MODE !== "true") return true;
+  return segregatedOriginMatches(env) && Boolean(pilotMembers(env)?.length);
 }
 
 function pilotMembers(env: Env): string[] | undefined {
