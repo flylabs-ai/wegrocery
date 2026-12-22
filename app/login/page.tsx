@@ -120,7 +120,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       ) : null}
       {/* "by flylabs.ai" in small plain text under the card, never above it:
           the page carries the group's brand (Playbook 2.11, kept discreet on
-          Federico's call, see AGENTS.md). A new tab, so an installed app
+          Federico's call, see docs/agents/kit.md). A new tab, so an installed app
           keeps its sign-in page. It sits on the frame, where muted-foreground
           is not checked: the secondary text colour, like the privacy link
           above, keeps it at 4.5:1 (the `!` beats the kit module's own). */}

@@ -158,7 +158,7 @@ jobs:
           echo "RESTORE_URL=$URL" >> "$GITHUB_ENV"
 
       # The branch starts as a copy of the project's default branch: wipe it,
-      # then load the dump as the restore procedure in AGENTS.md does.
+      # then load the dump as the restore procedure in docs/agents/operations.md does.
       - name: Restore the dump
         run: |
           set -euo pipefail
