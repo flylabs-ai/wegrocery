@@ -22,7 +22,10 @@ installation on Vercel, use the branch origin (`VERCEL_BRANCH_URL`, for
 example `https://<project>-git-staging-<team>.vercel.app`), which stays the
 same across deploys; the single deployment origin (`VERCEL_URL`) also matches.
 For self-hosting, use the exact origin configured in `APP_BASE_URL`.
-Keep the segregated instance's database and VAPID keys separate.
+Keep the segregated instance's database and VAPID keys separate. Use only
+synthetic or sanitized data. Outside non-demo Production, an exact origin
+also requires a non-empty `PUSH_PILOT_MEMBER_IDS` list. Only a listed person's
+devices are eligible. Without the list, delivery stays simulated.
 
 ## What is sent
 
@@ -56,7 +59,7 @@ to the person's own devices, at most one a minute (`lib/push/test-send.ts`).
 
 ## Production pilot
 
-Configure `PUSH_PILOT_MEMBER_IDS` in Production only. Start with the test
+Configure `PUSH_PILOT_MEMBER_IDS` separately in Production. Start with the test
 account holders for Federico and Cesare. Enter their signed-in person IDs
 as a comma-separated list in the hosting dashboard. Observe daily delivery
 and failure totals for 7–14 days. With approval, remove the variable and

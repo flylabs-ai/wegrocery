@@ -49,15 +49,15 @@ describe("transport policy", () => {
     [{ VERCEL_ENV: "Production" }, "simulated"],
     [{ VERCEL_ENV: undefined }, "simulated"],
     [{ DEMO_MODE: "true" }, "simulated"],
-    [{ DEMO_MODE: "true", VERCEL_URL: "demo.example.test", PUSH_SEGREGATED_ORIGIN: "https://demo.example.test" }, "live"],
+    [{ DEMO_MODE: "true", VERCEL_URL: "demo.example.test", PUSH_PILOT_MEMBER_IDS: "test-person", PUSH_SEGREGATED_ORIGIN: "https://demo.example.test" }, "live"],
     [{ VERCEL_ENV: "preview" }, "simulated"],
-    [{ VERCEL_ENV: "preview", APP_BASE_URL: "https://coop.example.test", PUSH_SEGREGATED_ORIGIN: "https://coop.example.test" }, "simulated"],
-    [{ VERCEL_ENV: "preview", VERCEL_URL: "preview.example.test", PUSH_SEGREGATED_ORIGIN: "https://preview.example.test" }, "live"],
-    [{ VERCEL_ENV: "preview", VERCEL_URL: "preview.example.test", PUSH_SEGREGATED_ORIGIN: "https://preview.example.test/path" }, "simulated"],
-    [{ VERCEL_ENV: "preview", VERCEL_URL: "abc123.example.test", VERCEL_BRANCH_URL: "app-git-staging.example.test", PUSH_SEGREGATED_ORIGIN: "https://app-git-staging.example.test" }, "live"],
-    [{ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "app-git-other.example.test", PUSH_SEGREGATED_ORIGIN: "https://app-git-staging.example.test" }, "simulated"],
-    [{ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "app-git-staging.example.test", APP_BASE_URL: "https://coop.example.test", PUSH_SEGREGATED_ORIGIN: "https://coop.example.test" }, "simulated"],
-    [{ VERCEL_ENV: undefined, APP_BASE_URL: "https://isolated.example.test", PUSH_SEGREGATED_ORIGIN: "https://isolated.example.test" }, "live"],
+    [{ VERCEL_ENV: "preview", APP_BASE_URL: "https://coop.example.test", PUSH_PILOT_MEMBER_IDS: "test-person", PUSH_SEGREGATED_ORIGIN: "https://coop.example.test" }, "simulated"],
+    [{ VERCEL_ENV: "preview", VERCEL_URL: "preview.example.test", PUSH_PILOT_MEMBER_IDS: "test-person", PUSH_SEGREGATED_ORIGIN: "https://preview.example.test" }, "live"],
+    [{ VERCEL_ENV: "preview", VERCEL_URL: "preview.example.test", PUSH_PILOT_MEMBER_IDS: "test-person", PUSH_SEGREGATED_ORIGIN: "https://preview.example.test/path" }, "simulated"],
+    [{ VERCEL_ENV: "preview", VERCEL_URL: "abc123.example.test", VERCEL_BRANCH_URL: "app-git-staging.example.test", PUSH_PILOT_MEMBER_IDS: "test-person", PUSH_SEGREGATED_ORIGIN: "https://app-git-staging.example.test" }, "live"],
+    [{ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "app-git-other.example.test", PUSH_PILOT_MEMBER_IDS: "test-person", PUSH_SEGREGATED_ORIGIN: "https://app-git-staging.example.test" }, "simulated"],
+    [{ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "app-git-staging.example.test", APP_BASE_URL: "https://coop.example.test", PUSH_PILOT_MEMBER_IDS: "test-person", PUSH_SEGREGATED_ORIGIN: "https://coop.example.test" }, "simulated"],
+    [{ VERCEL_ENV: undefined, APP_BASE_URL: "https://isolated.example.test", PUSH_PILOT_MEMBER_IDS: "test-person", PUSH_SEGREGATED_ORIGIN: "https://isolated.example.test" }, "live"],
     [{ PUSH_PILOT_MEMBER_IDS: "someone, test-person , another" }, "live"],
     [{ PUSH_PILOT_MEMBER_IDS: "test-person-other" }, "simulated"],
     [{ PUSH_PILOT_MEMBER_IDS: "" }, "simulated"],
@@ -67,6 +67,25 @@ describe("transport policy", () => {
     [{ VAPID_SUBJECT: "https://user@example.test" }, "simulated"],
   ])("enforces exact activation and person eligibility %#", (overrides, result) => {
     expect(resolveTransport({ ...env, ...overrides }, target.personId)).toBe(result);
+  });
+
+  it.each([
+    { VERCEL_ENV: "preview", VERCEL_URL: "lab.example.test" },
+    { VERCEL_ENV: "production", DEMO_MODE: "true", VERCEL_URL: "lab.example.test" },
+    { VERCEL_ENV: undefined, APP_BASE_URL: "https://lab.example.test" },
+  ])("requires a named pilot on a segregated origin: %j", async overrides => {
+    const isolated = { ...env, ...overrides, PUSH_SEGREGATED_ORIGIN: "https://lab.example.test" };
+    const send = vi.fn();
+    for (const list of [undefined, "", ", ", "test-person-other"]) {
+      const config = { ...isolated, PUSH_PILOT_MEMBER_IDS: list };
+      expect(pushState(config)).toBe(list === "test-person-other" ? "live" : "simulated");
+      await expect(sendPush(target, payload, { ...opts, env: config, send }))
+        .resolves.toEqual({ outcome: "simulated", code: null });
+    }
+    expect(send).not.toHaveBeenCalled();
+    const pilot = { ...isolated, PUSH_PILOT_MEMBER_IDS: "test-person" };
+    expect(resolveTransport(pilot, target.personId)).toBe("live");
+    expect(resolveTransport(pilot, "other")).toBe("simulated");
   });
 
   it("exposes the four operational states and rejects an incoherent pair", () => {
