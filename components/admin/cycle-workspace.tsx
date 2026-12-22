@@ -103,6 +103,7 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
       supplierName: c.supplierName,
       status: c.status,
       phaseLabel: phaseLabel(c, now),
+      completed: c.completedAt != null,
       inDelivery: c.status === "closed" && !c.completedAt && !c.deliveryLegacy,
       perOrder: c.paymentMode === "per_order",
       toSettle: settle != null,
@@ -318,7 +319,7 @@ async function SelectedCycle({
       <header className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap gap-1.5">
-            <CycleStatusBadge status={isOpen ? "open" : isPlanned ? "planned" : c.status === "cancelled" ? "cancelled" : "closed"}>
+            <CycleStatusBadge status={isOpen ? "open" : isPlanned ? "planned" : c.status === "cancelled" ? "cancelled" : c.completedAt ? "done" : "delivery"}>
               {phaseLabel(c, new Date()) ?? (isOpen
                 ? t.admin.cycle.openBadge
                 : isPlanned

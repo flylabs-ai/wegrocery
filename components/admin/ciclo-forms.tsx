@@ -83,9 +83,12 @@ function AccessLevelOptions({ current }: { current?: string }) {
 
 export type CycleStats = { orderCount: number; grandTotal: number; unpaidDrafts?: number; pendingPayments?: number };
 
-// What to say before closing: unpaid card drafts, and the fee (a typo shows
+// What to say before closing: that the deadline is still ahead, unpaid card
+// drafts, and the fee (a typo shows
 // here, not on the charges).
 function closeWarnings(cycle: SerializedCycle, stats: CycleStats) {
+  const earlyWarning =
+    cycle.orderCloseAt && !cycle.isOverdue ? t.admin.cycle.earlyCloseWarning(formatDeadline(cycle.orderCloseAt)) : null;
   const perOrderWarning =
     cycle.paymentMode === "per_order" && ((stats.unpaidDrafts ?? 0) > 0 || (stats.pendingPayments ?? 0) > 0)
       ? t.admin.cycle.perOrderCloseWarning(stats.unpaidDrafts ?? 0, stats.pendingPayments ?? 0)
@@ -95,7 +98,7 @@ function closeWarnings(cycle: SerializedCycle, stats: CycleStats) {
     handlingFeeValue: cycle.handlingFeeValue ?? null,
   });
   const closeWarning =
-    [perOrderWarning, fee && fee.value > 0 ? t.admin.cycle.closeFeeNote(formatHandlingFee(fee)) : null].filter(Boolean).join("\n\n") ||
+    [earlyWarning, perOrderWarning, fee && fee.value > 0 ? t.admin.cycle.closeFeeNote(formatHandlingFee(fee)) : null].filter(Boolean).join("\n\n") ||
     null;
   return { perOrderWarning, closeWarning };
 }

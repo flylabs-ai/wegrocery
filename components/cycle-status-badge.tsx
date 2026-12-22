@@ -1,13 +1,17 @@
-import { Ban, CalendarDays, CheckCheck, Lock, LockOpen, Package, PackageCheck } from "lucide-react";
+import { Ban, CalendarDays, CheckCheck, Lock, LockOpen, Package, PackageCheck, Truck } from "lucide-react";
 import type { HistoryBadge } from "@/lib/cycle-history";
 import { Badge } from "@/components/ui/badge";
 
-type Status = HistoryBadge | "planned";
+type Status = HistoryBadge | "planned" | "delivery";
+
+// Red is only for a cancelled cycle: a closed one is a normal step, amber
+// while it is being delivered and neutral once there is nothing left to do.
 
 const styles = {
   planned: { variant: "brand", icon: CalendarDays },
   open: { variant: "success", icon: LockOpen },
-  closed: { variant: "destructive", icon: Lock },
+  closed: { variant: "default", icon: Lock },
+  delivery: { variant: "warning", icon: Truck, className: "text-warning-text" },
   cancelled: { variant: "destructive", icon: Ban, className: "bg-card border-destructive" },
   toPickUp: { variant: "warning", icon: Package, className: "text-warning-text" },
   pickedUp: { variant: "default", icon: PackageCheck, className: "bg-collected-bg text-collected" },

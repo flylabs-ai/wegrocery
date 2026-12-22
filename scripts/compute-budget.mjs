@@ -10,12 +10,15 @@ const expected = [
   "/api/cron/draft-reminders 0 5 * * *",
   "/api/cron/draft-reminders 0 17 * * *",
   "/api/cron/push-deliveries 2 * * * *",
-  "/api/cron/push-deliveries 17 5,17 * * *",
+  "/api/cron/push-deliveries 17 5 * * *",
+  "/api/cron/push-deliveries 17 17 * * *",
 ].sort();
 function checkCron(jobs) {
   assert.deepEqual(jobs.map(job => job.path + " " + job.schedule).sort(), expected, review);
 }
-const jobs = JSON.parse(read("vercel.json")).crons;
+// Daily jobs are in `crons`, the hourly one in `schedules` (Hobby refuses it in `crons`).
+const vercel = JSON.parse(read("vercel.json"));
+const jobs = [...vercel.crons, ...Object.values(vercel.schedules)];
 test("only reviewed Vercel wake windows", () => checkCron(jobs));
 
 function schedules(file, source) {

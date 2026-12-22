@@ -24,6 +24,19 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Changed
+
+- ⏰ **A warning before closing early.** If you close a cycle before its deadline, the confirmation says so and shows the date.
+- 🎨 **Calmer cycle colours.** Amber while in delivery, grey once completed. Red is only for cancelled cycles.
+- 📤 **Clearer supplier email form.** The hints say in plain words which address the order is sent from.
+- [tech] 🚀 **Deploys on Vercel's free plan as it is.** The hourly push retry moved from cron jobs to Vercel Schedules, so nothing has to be removed from `vercel.json`.
+- [tech] 📮 **A real contact on the demo.** The nightly reset sets it from `DEMO_CONTACT_EMAIL`.
+
+### Fixed
+
+- 💶 **Debts are easy to spot in Treasury.** A negative balance shows the minus sign and the words "in debt".
+- 📊 **Statistics shows the right number.** The most ordered product shows the quantity ordered, not a number of cycles.
+
 ## [1.66.2] - 2026-12-22
 
 *Up-to-date shares during payment.*
