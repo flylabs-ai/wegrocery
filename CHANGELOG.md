@@ -24,6 +24,15 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.66.2] - 2026-12-22
+
+*Up-to-date shares during payment.*
+
+### Fixed
+
+- 💳 **Payments cover the right shares.** If the split changes during payment, the app checks each share again even when the total stays the same.
+- [tech] 🔔 **Phone notification testing.** Demo and non-production deliveries require an explicit list of approved recipients.
+
 ## [1.66.1] - 2026-12-21
 
 *Counters for the invites and a safer refund retry.*
@@ -1274,3 +1283,4 @@ A bullet that only matters to whoever hosts, runs or develops the app
 [1.65.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.64.0...v1.65.0
 [1.64.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.63.1...v1.64.0
 [1.66.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.65.1...v1.66.0
+[1.66.2]: https://github.com/flylabs-ai/wegrocery/compare/v1.66.1...v1.66.2

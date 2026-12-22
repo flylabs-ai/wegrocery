@@ -25,6 +25,15 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.66.2] - 22 dicembre 2026
+
+*Quote aggiornate anche durante il pagamento.*
+
+### Corretto
+
+- 💳 **Ogni pagamento copre le quote giuste.** Se la ripartizione cambia mentre paghi, il sistema ricontrolla le quote anche quando il totale resta uguale.
+- [tecnico] 🔔 **Prove degli avvisi sul telefono.** In demo e fuori produzione gli invii richiedono un elenco esplicito di destinatari autorizzati.
+
 ## [1.66.1] - 21 dicembre 2026
 
 *Contatori degli inviti e rimborsi più sicuri.*
@@ -1277,3 +1286,4 @@ dettagli tecnici", la release su GitHub la tiene.
 [1.65.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.64.0...v1.65.0
 [1.64.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.63.1...v1.64.0
 [1.66.0]: https://github.com/flylabs-ai/wegrocery/compare/v1.65.1...v1.66.0
+[1.66.2]: https://github.com/flylabs-ai/wegrocery/compare/v1.66.1...v1.66.2
