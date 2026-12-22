@@ -849,6 +849,7 @@ export const fr: Strings = {
   },
   demo: {
     banner: "Démo avec des données fictives, remise à zéro chaque nuit.",
+    language: "Langue de la démo",
     failed: "Impossible d'entrer dans la démo. Réessayez dans un instant.",
     login: {
       title: "L'application pour gérer votre groupement d'achat",
@@ -858,7 +859,6 @@ export const fr: Strings = {
         "Le solde de chacun se met à jour tout seul.",
       ],
       orEnter: "Ou entrez et explorez à votre rythme, sans inscription :",
-      otherLanguage: "Try the demo in English",
       screenshotAlt: "La page de commande sur téléphone : produits, quantités et total",
     },
     tour: {

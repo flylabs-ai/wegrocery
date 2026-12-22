@@ -849,6 +849,7 @@ export const en: Strings = {
   },
   demo: {
     banner: "Demo with fake data, reset every night.",
+    language: "Demo language",
     failed: "Could not enter the demo. Try again in a moment.",
     login: {
       title: "The app that runs your buying group",
@@ -858,7 +859,6 @@ export const en: Strings = {
         "Everyone's balance updates by itself.",
       ],
       orEnter: "Or enter and look around, no sign-up:",
-      otherLanguage: "Prova la demo in italiano",
       screenshotAlt: "The order page on a phone: products, quantities and total",
     },
     tour: {

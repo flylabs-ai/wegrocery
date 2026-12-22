@@ -25,11 +25,15 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
-### Aggiunto
+## [1.67.0] - 2026-12-22
+
+*Una demo guidata, pagine Admin più ordinate e un solo aspetto.*
+
+### Aggiunte
 
 - 🎬 **Una demo guidata.** "Guarda un ciclo in 90 secondi" segue un ordine dal socio ai conti, in cinque passi.
 - 🪞 **La demo con il tuo nome.** Scrivi il nome del gruppo, scegli un colore e la demo li indossa, solo nel tuo browser.
-- 🇮🇹 **La demo anche in italiano.** Con 25 soci, 30 prodotti e mesi di storico, così sembra un gruppo vero.
+- 🌱 **Una demo che sembra un gruppo vero.** 25 soci, 30 prodotti e mesi di storico, in inglese o in italiano.
 
 ### Modificato
 
@@ -43,7 +47,7 @@ dettagli tecnici", la release su GitHub la tiene.
 - [tecnico] 🚀 **Si installa sul piano gratuito di Vercel così com'è.** Il recupero orario delle notifiche passa dai cron job ai Vercel Schedules: non c'è nulla da togliere da `vercel.json`.
 - [tecnico] 📮 **Un contatto vero nella demo.** Il ripristino notturno lo imposta da `DEMO_CONTACT_EMAIL`.
 
-### Corretto
+### Risolto
 
 - 💶 **I debiti si riconoscono subito in Cassa.** Un saldo negativo mostra il segno meno e la scritta "in debito".
 - 📊 **Il numero giusto nelle Statistiche.** Il prodotto più ordinato mostra la quantità ordinata, non un numero di cicli.

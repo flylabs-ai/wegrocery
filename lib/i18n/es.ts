@@ -849,6 +849,7 @@ export const es: Strings = {
   },
   demo: {
     banner: "Demo con datos ficticios, se reinicia cada noche.",
+    language: "Idioma de la demo",
     failed: "No se pudo entrar en la demo. Inténtalo de nuevo en un momento.",
     login: {
       title: "La app para gestionar tu grupo de consumo",
@@ -858,7 +859,6 @@ export const es: Strings = {
         "El saldo de cada uno se actualiza solo.",
       ],
       orEnter: "O entra y explora por tu cuenta, sin registro:",
-      otherLanguage: "Try the demo in English",
       screenshotAlt: "La página del pedido en el móvil: productos, cantidades y total",
     },
     tour: {
