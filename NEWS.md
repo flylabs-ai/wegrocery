@@ -3,9 +3,10 @@
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
 ## [in-progress] December 2026
-Versions: 1.56.0 - 1.66.1
+Versions: 1.56.0 - 1.66.2
 
-- ⏱️ **The Order page shows how long is left.** The cycle's dates in a row and a countdown to the close.
+- 💳 **Payments cover the right shares.** If the split changes during payment, the app checks each share again even when the total stays the same.
+- ⏱️ **Dates and producer on the Order page.** See the countdown, cycle dates and the producer’s website when available.
 - 🧾 **One closing email.** Choose your channels in Profile. For pay-per-order cycles, one summary shows final costs, refunds and amounts due.
 - 👨‍👩‍👧 **Everyone in a family chooses their own notifications.** A person in a family sets app, email and phone alone and gets the notices on their own channels.
 - 📲 **Invites to install the app, kept gentle.** From the installed app we offer phone notifications; if you say no, we leave you alone.
@@ -14,7 +15,6 @@ Versions: 1.56.0 - 1.66.1
 - 🧾 **The real order total on Home.** Preparation and shipping costs included, as on the Order page.
 - 📒 **History is clearer.** Each movement names its order. Amber marks orders awaiting pickup, blue marks collected orders.
 - 📧 **Clearer emails, in dark mode too.** The fact that matters, like pickup, amount or balance, sits in a highlighted box.
-- 🌐 **The producer's website.** On the Order page you find a link to the supplier's site, if an admin added it.
 - [admin] 📦 **Check deliveries before pickup.** Balance corrections follow the transferred balance. Refunds return to the paying card.
 - [admin] 🏦 **Drafts paid by bank debit.** In Orders, Drafts you see who already paid and is waiting for the bank.
 
