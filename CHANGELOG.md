@@ -24,11 +24,15 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.67.0] - 2026-12-22
+
+*A guided demo, tidier admin pages and one look.*
+
 ### Added
 
 - 🎬 **A guided demo.** "See one cycle in 90 seconds" follows one order from the member to the accounts, in five steps.
 - 🪞 **See the demo with your name.** Type your group's name, pick a colour, and the demo wears them, in your browser only.
-- 🇮🇹 **A demo in Italian too.** With 25 members, 30 products and months of history, so it looks like a real group.
+- 🌱 **A demo that looks like a real group.** 25 members, 30 products and months of history, in English or in Italian.
 
 ### Changed
 
