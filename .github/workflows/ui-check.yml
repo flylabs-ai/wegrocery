@@ -11,7 +11,7 @@ name: Nightly UI Check
 
 on:
   workflow_run:
-    workflows: ['Nightly Demo Reset']
+    workflows: ['Nightly Demo Reset and Staging Fixtures']
     types: [completed]
   workflow_dispatch:
 
