@@ -730,7 +730,7 @@ export function OrderForm({
           type="button"
           onClick={handlePrefillFromLast}
           disabled={isPending}
-          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-accent/30 bg-accent-bg px-4 py-2 text-[12px] font-semibold text-accent-text disabled:opacity-50"
+          className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-accent/30 bg-accent-bg px-4 py-2 text-[12px] font-semibold text-accent-text disabled:opacity-50"
         >
           <RotateCcw aria-hidden className="size-3.5" strokeWidth={2.5} />
           {t.order.reproposeLastOrder}

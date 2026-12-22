@@ -95,9 +95,9 @@ async function axeFullHeight(page) {
 
 // FlyLabs Playbook 2.6: a finger's target is 44 px. Touch viewports only. A
 // control whose own box is smaller still passes through a `hit-44` area (its
-// ::after). Inline links inside a sentence are exempt, as in WCAG. Listed, not
-// failing, until the first run shows how many there are: set
-// TOUCH_TARGET_FAILS=1 to make them fail.
+// ::after), a checkbox or radio through the label around it. Inline links
+// inside a sentence are exempt, as in WCAG, and so is the "Skip to content"
+// link, which only the keyboard reaches.
 async function touchTargets(page, label) {
   const small = await page.evaluate(() => {
     const out = [];
@@ -109,12 +109,14 @@ async function touchTargets(page, label) {
       if (r.width === 0 || r.height === 0) continue;
       if (el.tagName === "A" && cs.display === "inline" && el.parentElement && el.parentElement.textContent.trim() !== el.textContent.trim()) continue;
       if (el.closest("[inert], [aria-hidden='true']")) continue;
+      if (r.width <= 1 && r.height <= 1) continue; // sr-only until focused
+      const label = el.matches('input[type="checkbox"], input[type="radio"]') ? el.closest("label")?.getBoundingClientRect() : null;
       const after = getComputedStyle(el, "::after");
       const area = after.content !== "none" && after.position === "absolute"
         ? { w: parseFloat(after.width) || 0, h: parseFloat(after.height) || 0 }
         : { w: 0, h: 0 };
-      const w = Math.max(r.width, area.w);
-      const h = Math.max(r.height, area.h);
+      const w = Math.max(r.width, area.w, label?.width ?? 0);
+      const h = Math.max(r.height, area.h, label?.height ?? 0);
       if (w < 43.5 || h < 43.5) {
         const name = (el.getAttribute("aria-label") || el.textContent || el.getAttribute("name") || "").trim().replace(/\s+/g, " ").slice(0, 30);
         out.push(`${el.tagName.toLowerCase()} "${name}" ${Math.round(w)}x${Math.round(h)}`);
@@ -123,9 +125,7 @@ async function touchTargets(page, label) {
     return out;
   });
   if (!small.length) return;
-  const line = `${label}: ${small.length} control(s) under 44 px, e.g. ${small.slice(0, 4).join("; ")}`;
-  if (process.env.TOUCH_TARGET_FAILS === "1") fail(line);
-  else notes.push(line);
+  fail(`${label}: ${small.length} control(s) under 44 px, e.g. ${small.slice(0, 4).join("; ")}`);
 }
 
 async function visit(page, path, label) {
@@ -194,7 +194,8 @@ async function escCheck(page) {
 // 3. Focus comes back to the row after a movement's sheet closes (phone).
 async function focusReturnCheck(page) {
   await visit(page, "/storico?tab=movimenti", "focus-return");
-  const row = page.locator('[role="tabpanel"] button').first();
+  // The panel starts with the "Accounting detail" switch, which opens nothing.
+  const row = page.locator('[role="tabpanel"] button:not([role="switch"])').first();
   if (!(await row.count())) {
     notes.push("focus-return: no movement, check skipped");
     return;

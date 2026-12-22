@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Changed
+
+- 👆 **Easier to tap on a phone.** Edit and Archive in the Catalog, the History tabs and the Guide links respond to a wider area.
+
 ## [1.67.0] - 2026-12-22
 
 *A guided demo, tidier admin pages and one look.*

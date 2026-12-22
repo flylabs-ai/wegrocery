@@ -53,7 +53,7 @@ export default async function ChangelogPage({ searchParams }: { searchParams: Se
       )}
 
       <div className="mt-8 text-center text-label text-muted-foreground">
-        <Link href="/guida" className="text-accent-text underline-offset-2 hover:underline">
+        <Link href="/guida" className="hit-44 inline-block text-accent-text underline-offset-2 hover:underline">
           ← {t.backToGuide}
         </Link>
       </div>

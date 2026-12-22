@@ -802,16 +802,16 @@ export function CatalogManager({
                     ({formatEur(parseFloat(p.pricePerKg))}/kg)
                   </div>
                 )}
-                <div className="mt-1 flex justify-end gap-2">
+                <div className="mt-1 flex justify-end gap-4">
                   <button
                     onClick={() => setEditingId(p.catalogProductId)}
-                    className="text-label font-bold text-accent-text hover:underline"
+                    className="hit-44 text-label font-bold text-accent-text hover:underline"
                   >
                     {t.admin.common.edit}
                   </button>
                   <button
                     onClick={() => handleArchive(p.catalogProductId, !p.active)}
-                    className="text-label font-bold text-secondary-foreground hover:text-foreground hover:underline"
+                    className="hit-44 text-label font-bold text-secondary-foreground hover:text-foreground hover:underline"
                   >
                     {p.active ? t.admin.common.archive : t.admin.common.restore}
                   </button>

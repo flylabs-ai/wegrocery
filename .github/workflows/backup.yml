@@ -20,7 +20,7 @@ name: Daily Neon Backup
 # The dump holds member data, so only ciphertext leaves the runner: without
 # BACKUP_AGE_RECIPIENT the job fails instead of uploading a readable file.
 #
-# Restore: see docs/agents/operations.md, "Backup & Restore".
+# Restore: see docs/agents/database.md, "Backup & Restore".
 #
 # Alongside the backup, the `invariants` job checks read-only that the books
 # add up (lib/invariants.ts). It does not wait for the backup: a stuck or

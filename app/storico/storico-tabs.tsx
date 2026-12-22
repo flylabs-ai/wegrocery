@@ -136,7 +136,7 @@ export function StoricoTabs({ orderHistory, movements, balance, bankRefs }: Prop
             tabIndex={tab === tabKey ? 0 : -1}
             onClick={() => setTab(tabKey)}
             onKeyDown={onTabKey}
-            className={`flex-1 rounded-lg py-2.25 text-[14px] font-semibold transition-all ${
+            className={`min-h-11 flex-1 rounded-lg text-[14px] font-semibold transition-all ${
               tab === tabKey
                 ? "bg-card text-foreground shadow-[0_1px_4px_rgba(45,43,41,0.10)]"
                 : "bg-transparent text-secondary-foreground"
@@ -416,7 +416,7 @@ function AccountingSwitch({ on, onToggle }: { on: boolean; onToggle: () => void 
         aria-checked={on}
         aria-label={t.history.accountingView}
         onClick={onToggle}
-        className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full border transition-colors ${on ? "border-primary bg-primary" : "border-border bg-tint/[0.12]"}`}
+        className={`hit-44 mt-0.5 h-7 w-12 shrink-0 rounded-full border transition-colors ${on ? "border-primary bg-primary" : "border-border bg-tint/[0.12]"}`}
       >
         <span className={`absolute top-0.5 h-5.5 w-5.5 rounded-full bg-card shadow transition-all ${on ? "left-[calc(100%-1.65rem)]" : "left-0.5"}`} />
       </button>

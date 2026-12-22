@@ -150,7 +150,7 @@ export function WelcomeCard({
         <button
           type="button"
           onClick={close}
-          className="shrink-0 font-mono text-label font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+          className="hit-44 shrink-0 font-mono text-label font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
         >
           {t.welcome.skip}
         </button>
@@ -178,7 +178,7 @@ export function WelcomeCard({
             storeWelcome({ step, n: current + 1, total: steps.length });
             remember(step);
           }}
-          className="mt-2 inline-block text-[14px] font-bold text-primary-text hover:underline"
+          className="hit-44 mt-2 inline-block text-[14px] font-bold text-primary-text hover:underline"
         >
           {text.link} →
         </Link>

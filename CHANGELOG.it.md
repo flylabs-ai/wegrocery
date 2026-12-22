@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Modificato
+
+- 👆 **Più facile da toccare sul telefono.** Modifica e Archivia nel Catalogo, le schede dello Storico e i link della Guida rispondono a un'area più ampia.
+
 ## [1.67.0] - 2026-12-22
 
 *Una demo guidata, pagine Admin più ordinate e un solo aspetto.*
