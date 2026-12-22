@@ -21,6 +21,7 @@ export type CycleListItem = {
   supplierName: string | null;
   status: string;
   phaseLabel?: string;
+  completed?: boolean;
   inDelivery?: boolean;
   perOrder: boolean;
   /** Card cycle whose accounts ask the admin to act: shown first, under "Conti da chiudere". */
@@ -43,7 +44,8 @@ const STATUS: Record<string, string> = {
 const DOT: Record<string, string> = {
   planned: "bg-primary",
   open: "bg-success",
-  closed: "bg-destructive",
+  closed: "bg-warning",
+  completed: "bg-neutral",
   cancelled: "border border-destructive bg-card",
 };
 
@@ -163,7 +165,7 @@ function CycleGroupSection({
                   current ? "bg-primary-bg" : "hover:bg-tint/5"
                 }`}
               >
-                <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${c.toSettle ? "bg-primary" : (DOT[c.status] ?? DOT.closed)}`} />
+                <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${c.toSettle ? "bg-primary" : (c.completed ? DOT.completed : (DOT[c.status] ?? DOT.closed))}`} />
                 <span className="min-w-0 flex-1">
                   <span className={`block text-sm wrap-anywhere ${current ? "font-bold" : "font-medium"} text-foreground`}>
                     {c.title}

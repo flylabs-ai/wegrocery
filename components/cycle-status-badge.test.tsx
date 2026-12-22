@@ -5,7 +5,8 @@ import { CycleStatusBadge } from "./cycle-status-badge";
 it.each([
   ["planned", "bg-primary-bg", "text-primary-text"],
   ["open", "bg-success-bg", "text-success"],
-  ["closed", "bg-danger-bg", "text-destructive"],
+  ["closed", "bg-secondary", "text-secondary-foreground"],
+  ["delivery", "bg-warning-bg", "text-warning-text"],
   ["cancelled", "bg-card", "text-destructive"],
   ["toPickUp", "bg-warning-bg", "text-warning-text"],
   ["pickedUp", "bg-collected-bg", "text-collected"],

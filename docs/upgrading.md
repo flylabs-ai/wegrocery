@@ -107,6 +107,7 @@ the role end to end, and the whole integration suite passes with it.
 
 | Version | Migration | Environment | Stripe webhook events |
 |---|---|---|---|
+| Unreleased (launch 1) | none | No variable. In `vercel.json` the hourly push retry moved from `crons` to `schedules`, so the Hobby plan accepts the file unchanged: an installation that had removed the hourly entry by hand takes the new file. After the deploy the schedule is listed in the Vercel project. Rollback: redeploy the previous version. Demo only: the nightly reset sets the contact from the optional repository variable `DEMO_CONTACT_EMAIL` | none |
 | Unreleased (W3) | `0057_push_subscriptions.sql` adds push subscriptions, consent and delivery tables. After backup, apply with `node scripts/db-migrate.mjs --dir drizzle` before W4 is deployed. For eligible white-label installations, use the FlyLabs Console migration rollout. Rollback: stop delivery jobs, switch to code without push, then run `0057_push_subscriptions_down.sql` and remove its migration ledger entry. This discards push data | none | none |
 | Unreleased (W6) | none | Optional Web Push variables: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_TRANSPORT`, `PUSH_SEGREGATED_ORIGIN`, `PUSH_PILOT_MEMBER_IDS`. See [Web Push operations](./push.md). | none |
 | Unreleased (W2) | none | `PWA_SW_ENABLED` is optional and server-only. `true` registers `/sw.js`; `false` unregisters it; leaving it unset takes no registration action. | none |

@@ -57,6 +57,7 @@ Rules (enforced by `lib/brand/design-guard.test.ts`):
   zooms the page on smaller fields), so do not size fields below that.
 
 Key patterns:
+- **Cycle status colours** (`components/cycle-status-badge.tsx`, dots in `components/admin/cycle-list.tsx`): green open, amber in delivery or to pick up, neutral closed or completed, red only for a cancelled cycle
 - **Home balance** (`components/home/home-balance.tsx`): one compact line at the bottom (card payments keep it near zero); a negative balance goes on top with `danger-bg` and a "Ricarica" button; "Dopo questi ordini avrai" only when the open orders take it below zero
 - **Pill steppers** in order form: zero-state (single + btn) vs has-qty state (−/qty/+)
 - **Installable app (PWA)**: `app/manifest.ts` (public: `proxy.ts` lets `manifest.webmanifest` and `.png` through) lists icons drawn at build time from `brand.logoUrl` by `app/icons/[file]/route.tsx` (sizes in `lib/pwa/icons.ts`; a logo that cannot be loaded becomes a letter, never a failed build). `components/install-prompt.tsx` sits last on Home, phones only (`lib/pwa/install-hint.ts`). The service worker is `public/sw.js`, registered only with `PWA_SW_ENABLED` (see `docs/push.md`).

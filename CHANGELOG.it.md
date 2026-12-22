@@ -25,6 +25,19 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Modificato
+
+- ⏰ **Un avviso prima di chiudere in anticipo.** Se chiudi un ciclo prima della scadenza, la conferma te lo dice e mostra la data.
+- 🎨 **Colori dei cicli più tranquilli.** Ambra durante la consegna, grigio quando è completato. Il rosso resta solo per i cicli annullati.
+- 📤 **Email al fornitore più chiara.** Le indicazioni spiegano con parole semplici da quale indirizzo parte l'ordine.
+- [tecnico] 🚀 **Si installa sul piano gratuito di Vercel così com'è.** Il recupero orario delle notifiche passa dai cron job ai Vercel Schedules: non c'è nulla da togliere da `vercel.json`.
+- [tecnico] 📮 **Un contatto vero nella demo.** Il ripristino notturno lo imposta da `DEMO_CONTACT_EMAIL`.
+
+### Corretto
+
+- 💶 **I debiti si riconoscono subito in Cassa.** Un saldo negativo mostra il segno meno e la scritta "in debito".
+- 📊 **Il numero giusto nelle Statistiche.** Il prodotto più ordinato mostra la quantità ordinata, non un numero di cicli.
+
 ## [1.66.2] - 22 dicembre 2026
 
 *Quote aggiornate anche durante il pagamento.*

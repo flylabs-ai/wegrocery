@@ -288,6 +288,20 @@ async function main() {
     },
   ]);
 
+  // ── Contact ────────────────────────────────────────────────────────
+  // Who to write to, shown on Login, Profile and Join. Only when given: a
+  // demo of another installation keeps the address of its own brand.
+  const contact = process.env.DEMO_CONTACT_EMAIL?.trim();
+  if (contact) {
+    const identity = JSON.stringify({ supportEmail: contact, techEmail: contact });
+    await sql`INSERT INTO group_identity (id, overrides, updated_at, updated_by)
+      VALUES (1, ${identity}::jsonb, now(), 'system:seed-demo')
+      ON CONFLICT (id) DO UPDATE
+      SET overrides = group_identity.overrides || excluded.overrides,
+          updated_at = excluded.updated_at, updated_by = excluded.updated_by`;
+    console.log("Demo contact set");
+  }
+
   console.log("Demo seed completed ✔");
 }
 

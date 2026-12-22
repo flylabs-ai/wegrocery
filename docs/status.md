@@ -19,7 +19,8 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-Nothing that changes the app. The agent instructions are shorter and split by subject (`AGENTS.md`, `docs/agents/`).
+- Launch, first batch (no migration): the app deploys on Vercel's Hobby plan as it is (the hourly push retry moved from `crons` to `schedules`), a warning when closing before the deadline, calmer status colours, debts with their sign, a Statistics fix, a real contact on the demo. At the release check that `push-deliveries-hourly` appears among the project's schedules and that `[push_deliveries] ok` is logged at minute 02 or 03 in production.
+- The agent instructions are shorter and split by subject (`AGENTS.md`, `docs/agents/`).
 
 ## Checks to know about
 

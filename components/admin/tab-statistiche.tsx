@@ -120,7 +120,7 @@ function OverviewCards({
       value: overview.topProductName ?? "-",
       icon: getProductEmoji(overview.topProductName ?? ""),
       tone: "teal" as const,
-      hint: overview.topProductQty > 0 ? t.admin.stats.cyclesCountLabel(overview.topProductQty) : undefined,
+      hint: overview.topProductQty > 0 ? t.admin.stats.orderedQtyLabel(overview.topProductQty) : undefined,
     },
   ];
 
@@ -321,9 +321,8 @@ function RevenueTrendCard({
               r="2.5"
               fill="var(--color-primary)"
             >
-              <title>
-                {p.title}: {formatEur(p.total)} ({p.orderCount} {t.admin.stats.filterMembers})
-              </title>
+              {/* One string: React renders a title with several children empty on the server (error #418). */}
+              <title>{`${p.title}: ${formatEur(p.total)} (${p.orderCount} ${t.admin.stats.filterMembers})`}</title>
             </circle>
           ))}
         </svg>
