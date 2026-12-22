@@ -2,7 +2,8 @@ import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { getBrand } from "@/lib/brand/get-brand";
 import { t } from "@/lib/i18n";
-import { DemoBanner } from "@/components/demo-banner";
+import { DemoBanner } from "@/components/demo/demo-banner";
+import { DemoTour } from "@/components/demo/demo-tour";
 import { AppNav } from "@/components/app-nav";
 import { CONTENT_WIDTH, type ShellLayout } from "@/components/shell-width";
 import { WelcomeResume } from "@/components/home/welcome-resume";
@@ -69,6 +70,7 @@ export async function AppShell({ children, email, name, admin, memberId, personI
         <AppRefresh />
         {process.env.VAPID_PUBLIC_KEY?.trim() && <PushDeviceCheck personId={personId ?? memberId} />}
         {!blocking && <WelcomeResume />}
+        {process.env.DEMO_MODE === "true" && <DemoTour />}
         <div className={CONTENT_WIDTH[layout]}>
           {mustAccept && settings.termsVersion ? (
             <TermsPrompt

@@ -3,7 +3,8 @@ import { findDuplicatePairs } from "@/lib/members/duplicates";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
 import { SociForm, SociList } from "./soci-form";
 import { MemberOrders } from "./member-orders";
-import { CreateToggle } from "./create-toggle";
+import { CreatePanel, CreateToggle } from "./create-toggle";
+import { adminHref } from "@/lib/admin/nav";
 import { t } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/i18n/format";
 import { getDb } from "@/lib/db/client";
@@ -13,7 +14,7 @@ import { MembersImport } from "./members-import";
 
 // readOnly: a "Referente ordini" sees who the members are (name, role, access,
 // last sign-in), never their balances, orders or the editing.
-export async function TabSoci({ memberId, readOnly = false }: { memberId?: string; readOnly?: boolean }) {
+export async function TabSoci({ memberId, readOnly = false, creating = false }: { memberId?: string; readOnly?: boolean; creating?: boolean }) {
   if (memberId && !readOnly) return <MemberOrders memberId={memberId} />;
   const db = getDb();
   const [members, balances, settings, dismissed, requests] = await Promise.all([
@@ -55,11 +56,11 @@ export async function TabSoci({ memberId, readOnly = false }: { memberId?: strin
       ) : null}
       {readOnly ? (
         <p className="max-w-prose text-[13px] text-secondary-foreground">{t.admin.members.readOnlyHint}</p>
-      ) : (
-        <CreateToggle label={t.admin.members.addMember}>
+      ) : creating ? (
+        <CreatePanel backHref={adminHref("soci")}>
           <SociForm offlineOption={offlineOption} />
-        </CreateToggle>
-      )}
+        </CreatePanel>
+      ) : null}
       {readOnly ? null : (
         <CreateToggle label={t.admin.members.import.toggle}>
           <MembersImport />

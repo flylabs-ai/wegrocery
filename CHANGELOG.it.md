@@ -25,8 +25,18 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Aggiunto
+
+- 🎬 **Una demo guidata.** "Guarda un ciclo in 90 secondi" segue un ordine dal socio ai conti, in cinque passi.
+- 🪞 **La demo con il tuo nome.** Scrivi il nome del gruppo, scegli un colore e la demo li indossa, solo nel tuo browser.
+- 🇮🇹 **La demo anche in italiano.** Con 25 soci, 30 prodotti e mesi di storico, così sembra un gruppo vero.
+
 ### Modificato
 
+- 🧭 **Stessa testata in tutte le pagine Admin.** Titolo, aiuto e azione principale, come "Nuovo ciclo", sono sempre nello stesso punto.
+- 📊 **Statistiche più facili da leggere.** Riquadri più tranquilli, icone chiare e barre che si confrontano a colpo d'occhio.
+- 🔘 **Pulsanti tutti uguali.** L'azione principale ha la stessa forma e lo stesso colore ovunque.
+- 🧺 **Un solo aspetto per WeGrocery.** Il cesto è il logo ovunque, con una palette verde. I gruppi con un nome proprio tengono i loro colori.
 - ⏰ **Un avviso prima di chiudere in anticipo.** Se chiudi un ciclo prima della scadenza, la conferma te lo dice e mostra la data.
 - 🎨 **Colori dei cicli più tranquilli.** Ambra durante la consegna, grigio quando è completato. Il rosso resta solo per i cicli annullati.
 - 📤 **Email al fornitore più chiara.** Le indicazioni spiegano con parole semplici da quale indirizzo parte l'ordine.

@@ -1,11 +1,12 @@
 "use client";
 
-import { CircleHelp, Ellipsis } from "lucide-react";
+import { CircleHelp, Ellipsis, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
-import { ADMIN_GUIDE_HREF, ADMIN_VIEWS, adminHelpHref, adminHref, adminSectionsFor, resolveAdminRoute } from "@/lib/admin/nav";
+import { ADMIN_GUIDE_HREF, ADMIN_VIEWS, adminCreate, adminHelpHref, adminHref, adminSectionsFor, resolveAdminRoute, sectionAllowed } from "@/lib/admin/nav";
 
 function tabClass(active: boolean): string {
   return `flex min-h-(--control-h) items-center justify-center rounded-full px-2 text-center text-[13px] font-semibold transition-colors ${
@@ -18,7 +19,7 @@ function HelpLink({ href }: { href: string }) {
   return (
     <Link
       href={href}
-      className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-semibold text-primary-text hover:underline"
+      className="inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-semibold text-primary-text hover:underline"
     >
       <CircleHelp aria-hidden className="size-4" />
       {t.admin.nav.help}
@@ -26,7 +27,8 @@ function HelpLink({ href }: { href: string }) {
   );
 }
 
-// The admin bar: Ciclo · Cassa · Soci · Catalogo, then ⋯ (Statistiche,
+// The page's header, the same in every section (title, "Come si fa?", the main
+// action), then the admin bar: Ciclo · Cassa · Soci · Catalogo, then ⋯ (Statistiche,
 // Impostazioni, the admin guide) on a phone, all in line from lg. A section
 // with views shows them as a second, lighter row.
 export function AdminNav({ access }: { access: "admin" | "referent" }) {
@@ -34,12 +36,16 @@ export function AdminNav({ access }: { access: "admin" | "referent" }) {
   const { primary: ADMIN_PRIMARY, more: ADMIN_MORE } = adminSectionsFor(access);
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  const { section, view } = resolveAdminRoute(
+  const asked = resolveAdminRoute(
     searchParams.get("tab") ?? undefined,
     searchParams.get("view") ?? undefined,
     searchParams.get("member") ?? undefined,
     searchParams.get("cycle") ?? undefined,
   );
+  // A section a referent cannot open shows the cycles (app/admin/page.tsx).
+  const { section, view } = sectionAllowed(asked.section, access) ? asked : { section: "ciclo" as const, view: null };
+  const title = [...ADMIN_PRIMARY, ...ADMIN_MORE].find((s) => s.id === section)?.label;
+  const create = searchParams.get("new") === "1" ? null : adminCreate(section, view, access);
   const inMore = ADMIN_MORE.some((s) => s.id === section);
   const views = ADMIN_VIEWS[section];
   const more = useRef<HTMLDetailsElement>(null);
@@ -69,6 +75,19 @@ export function AdminNav({ access }: { access: "admin" | "referent" }) {
 
   return (
     <div className="mb-4 space-y-2">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <h1 className="mr-auto text-title font-black text-foreground">
+          <span className="sr-only">Admin: </span>
+          {title}
+        </h1>
+        <HelpLink href={adminHelpHref(section, view)} />
+        {create && (
+          <Link href={create.href} className={buttonVariants()}>
+            <Plus aria-hidden className="size-4" />
+            {create.label}
+          </Link>
+        )}
+      </header>
       {/* From lg the sections live in the sidebar, under Admin. */}
       <nav aria-label={t.admin.nav.sections} className="flex gap-1 rounded-full bg-tint/[0.05] p-1 lg:hidden">
         {ADMIN_PRIMARY.map((s) => (
@@ -137,13 +156,8 @@ export function AdminNav({ access }: { access: "admin" | "referent" }) {
               {v.label}
             </Link>
           ))}
-          <HelpLink href={adminHelpHref(section, view)} />
         </nav>
-      ) : (
-        <div className="flex justify-end">
-          <HelpLink href={adminHelpHref(section, view)} />
-        </div>
-      )}
+      ) : null}
     </div>
   );
 }

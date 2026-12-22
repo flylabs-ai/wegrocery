@@ -108,11 +108,20 @@ batch sends (broadcasts) are also capped to a few samples there. Never set
 `EMAIL_REDIRECT_TO` on Production.
 
 Demo behaviour lives behind the `DEMO_MODE` flag (the `demo-login` provider in
-`auth.ts`, the banner in `components/demo-banner.tsx`, the email short-circuit in
+`auth.ts`, the banner in `components/demo/demo-banner.tsx`, the email short-circuit in
 `lib/email/resend.ts`) — it is **not** a separate branch. A merge to `main`
 rebuilds both deployments. Schema changes must be applied to **every**
 database (staging, production, demo), and demo-only changes go in a separate
 changelog section.
+
+The demo speaks one language per deployment (the `locale` of its brand JSON,
+read at build time). Its data follows `DEMO_LOCALE` (`en` or `it`, repository
+variable for the nightly reset); a second demo in Italian is another Vercel
+project with its own Neon database, reset through the secret
+`DEMO_IT_DATABASE_URL`, and the two link each other with
+`DEMO_OTHER_LANGUAGE_URL`. The data is in `scripts/demo-data.ts`; the guided
+tour (`lib/demo/tour.ts`) links two cycles by their fixed ids. "See it with
+your name" is a cookie of the visitor, read only under `DEMO_MODE`.
 
 ```bash
 npm run db:seed:demo   # reseed the demo DB (reads .env.demo.local)

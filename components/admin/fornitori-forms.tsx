@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { labelClass } from "@/components/app-ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { websiteHost } from "@/lib/suppliers/website";
+import { Button } from "@/components/ui/button";
 
 type Supplier = {
   supplierId: string;
@@ -187,13 +188,13 @@ export function FornitoriForm({
         </div>
       </div>
 
-      <button
+      <Button
         type="submit"
         disabled={isPending}
-        className="mt-4 w-full rounded-xl bg-primary py-2 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
+        block className="mt-4"
       >
         {isPending ? t.admin.common.saving : isEdit ? t.admin.suppliers.submitEdit : t.admin.suppliers.submitAdd}
-      </button>
+      </Button>
     </form>
   );
 }

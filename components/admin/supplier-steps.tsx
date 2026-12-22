@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/app-ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supplierEmailFormValues } from "@/lib/admin/supplier-email-form";
+import { Button } from "@/components/ui/button";
 
 // Admin → Ciclo → Fornitore: every supplier action on a closed cycle (steps 1
 // and 2 also on an open cycle past its order deadline), as three
@@ -244,13 +245,13 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
                 className="min-h-11"
               />
             </div>
-            <button
+            <Button
               onClick={handleSendMail}
               disabled={defaultsLoading || sending}
-              className="min-h-11 w-full rounded-xl px-5 sm:w-auto bg-primary py-2.5 text-[13px] font-bold text-primary-foreground shadow-lg active:scale-95 disabled:opacity-50"
+              className="w-full sm:w-auto"
             >
               {sending ? t.admin.common.sending : t.admin.supplierActions.sendButton}
-            </button>
+            </Button>
           </div>
         )}
       </Step>
@@ -272,29 +273,29 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
             {t.admin.importWizard.fileInfo(fileName)}
           </p>
         )}
-        <button
+        <Button
           onClick={handlePreview}
           disabled={!fileBase64 || previewing}
-          className="mt-2 min-h-11 w-full rounded-xl px-5 sm:w-auto bg-primary py-2.5 text-[13px] font-bold text-primary-foreground disabled:opacity-50"
+          className="mt-2 w-full sm:w-auto"
         >
           {previewing ? t.admin.supplierActions.previewing : t.admin.supplierActions.previewButton}
-        </button>
+        </Button>
 
         {preview && (
           <div className="mt-3 space-y-3">
             <DistintaPreviewPanel preview={preview} />
 
-            <button
+            <Button
               onClick={handleApply}
               disabled={
                 preview.errors.length > 0 ||
                 (preview.corrections.length === 0 && preview.shippingChanges.length === 0) ||
                 applying
               }
-              className="min-h-11 w-full rounded-xl px-5 sm:w-auto bg-primary py-2.5 text-[13px] font-bold text-primary-foreground shadow-lg active:scale-95 disabled:opacity-50"
+              className="w-full sm:w-auto"
             >
               {applying ? t.admin.supplierActions.applying : t.admin.supplierActions.applyButton}
-            </button>
+            </Button>
           </div>
         )}
       </Step>

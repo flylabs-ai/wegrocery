@@ -9,8 +9,16 @@ import { setSessionCookie } from "better-auth/cookies";
 
 async function signInAs(ctx: GenericEndpointContext, email: string, rememberMe: boolean) {
   const adapter = ctx.context.internalAdapter;
-  const found = await adapter.findUserByEmail(email);
-  const user = found?.user ?? (await adapter.createUser({ email, name: "", emailVerified: true }, { method: "admin" }));
+  const find = async () => (await adapter.findUserByEmail(email))?.user;
+  const user =
+    (await find()) ??
+    // Two first sign-ins at once: the address is unique, so the one that loses
+    // the race takes the identity the other has just created.
+    (await adapter.createUser({ email, name: "", emailVerified: true }, { method: "admin" }).catch(async (e: unknown) => {
+      const winner = await find();
+      if (!winner) throw e;
+      return winner;
+    }));
   const session = await adapter.createSession(user.id, !rememberMe);
   if (!session) throw new APIError("FORBIDDEN");
   await setSessionCookie(ctx, { session, user }, !rememberMe);

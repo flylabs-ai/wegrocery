@@ -26,6 +26,7 @@ import { t } from "@/lib/i18n";
 import { formatDeadlineLong, formatLongDay, formatPickupsLong } from "@/lib/i18n/deadline";
 import { formatDate, formatMoney, formatTime } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 // /calendario. One clear model: the chips choose, the grid shows, the card
 // explains. One cycle at a time by default (the one Home would put first):
@@ -567,10 +568,7 @@ function CycleDetail({ entry, span, today, alerted }: { entry: CalendarEntry; sp
           <span className="text-[15px] text-secondary-foreground">{entry.hasOrder ? c.status.ordered : h.notOrdered}</span>
           <Link
             href={orderHref}
-            className={cn(
-              "inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-[15px]",
-              entry.hasOrder ? "border border-border bg-card font-semibold text-foreground" : "bg-primary font-bold text-primary-foreground",
-            )}
+            className={cn(buttonVariants({ variant: entry.hasOrder ? "outline" : "default" }), "min-h-11")}
           >
             {entry.hasOrder ? h.editCta : h.orderCta}
           </Link>
@@ -669,14 +667,13 @@ function OpenAlertToggle({ cycleId, initial }: { cycleId: string; initial: boole
     );
   }
   return (
-    <button
+    <Button
       type="button"
       onClick={() => toggle(true)}
       disabled={pending}
-      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-[15px] font-bold text-primary-foreground"
     >
       <Bell aria-hidden className="size-4.5 shrink-0" strokeWidth={2.25} />
       {c.notifyMe}
-    </button>
+    </Button>
   );
 }

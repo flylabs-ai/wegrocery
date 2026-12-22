@@ -11,6 +11,7 @@ import type { PaymentSettingsInput, StripeKeyState } from "@/lib/payments/settin
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/app-ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 
 const card = "rounded-xl border border-border bg-card p-4";
 const helpCls = "mt-1 text-label leading-snug text-secondary-foreground";
@@ -198,13 +199,13 @@ export function PaymentSettingsForm({
         </section>
       )}
 
-      <button
+      <Button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-xl bg-accent py-2.5 text-[13px] font-bold text-accent-foreground disabled:opacity-60"
+        variant="accent" block
       >
         {isPending ? t.admin.common.saving : t.admin.common.save}
-      </button>
+      </Button>
       {savedAt && (
         <p className="text-center tabular-nums text-label text-muted-foreground">
           {s.lastSaved(

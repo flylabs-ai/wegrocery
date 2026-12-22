@@ -8,7 +8,7 @@ import { t } from "@/lib/i18n";
 import { googleCredentials } from "@/lib/auth/config";
 import { LoginForm } from "./login-form";
 import { ShortcutButtons } from "./shortcut-buttons";
-import { DemoBanner } from "@/components/demo-banner";
+import { DemoLogin } from "@/components/demo/demo-login";
 import { BrandLogo } from "@/components/brand-logo";
 import { ByFlylabs } from "@/components/by-flylabs";
 import { FLYLABS_PRODUCT_SLUG } from "@/lib/brand/flylabs";
@@ -53,57 +53,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     redirect(next);
   }
 
-  return (
-    <main className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col items-center justify-center p-6">
-      <div className="w-full overflow-hidden rounded-card border border-border bg-card shadow-card">
-        {/* The demo notice is the card's top edge, as wide as the card. */}
-        <DemoBanner />
-        <div className="p-6">
-        <div className="mb-4 flex justify-center">
-          <BrandLogo src={brand.logoUrl} alt="" shortName={brand.shortName} />
-        </div>
-        <h1 className="text-center text-title font-black text-foreground">{brand.appName}</h1>
-        <p className="mt-2 text-center text-sm text-secondary-foreground">
-          {isDemo ? t.login.demoMessage : t.login.continueMessage}
-        </p>
-        {deniedMessage ? (
-          <div role="alert" className="mt-3 space-y-1 rounded-xl border border-destructive/30 bg-danger-bg p-3 text-sm text-destructive">
-            <p>{deniedMessage}</p>
-            {error === "SignupRequired" ? (
-              <p>
-                <Link href="/aderisci" className="font-medium underline">
-                  {t.login.joinRequest}
-                </Link>
-              </p>
-            ) : null}
-            {error === "MembershipInactive" && brand.membershipUrl ? (
-              <p>
-                <a href={brand.membershipUrl} target="_blank" rel="noopener noreferrer" className="font-medium underline">
-                  {t.login.renewMembership}
-                </a>
-              </p>
-            ) : null}
-            <p>
-              {t.login.contactSupport}{" "}
-              <a href={`mailto:${brand.supportEmail}`} className="font-medium underline">
-                {brand.supportEmail}
-              </a>
-            </p>
-          </div>
-        ) : null}
-        <div className="mt-6 space-y-3">
-          {isDemo ? null : <LoginForm googleEnabled={hasGoogleAuth} next={next} />}
-          {isDemo || hasDevLogin ? <ShortcutButtons demo={isDemo} dev={hasDevLogin} /> : null}
-        </div>
-        {joinLabel && !isDemo ? (
-          <p className="mt-4 text-center text-sm">
-            <Link href="/aderisci" className="inline-flex min-h-11 items-center font-semibold text-foreground underline">
-              {joinLabel}
-            </Link>
-          </p>
-        ) : null}
-        </div>
-      </div>
+  const footer = (
+    <>
       {brand.privacyUrl || brand.termsUrl ? (
         <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
           {brand.privacyUrl ? (
@@ -133,6 +84,61 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           className="mt-2 inline-flex min-h-11 items-center text-label text-secondary-foreground! hover:text-foreground!"
         />
       ) : null}
+    </>
+  );
+
+  if (isDemo) return <DemoLogin brand={brand}>{footer}</DemoLogin>;
+
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col items-center justify-center p-6">
+      <div className="w-full overflow-hidden rounded-card border border-border bg-card shadow-card">
+        <div className="p-6">
+        <div className="mb-4 flex justify-center">
+          <BrandLogo src={brand.logoUrl} alt="" shortName={brand.shortName} />
+        </div>
+        <h1 className="text-center text-title font-black text-foreground">{brand.appName}</h1>
+        <p className="mt-2 text-center text-sm text-secondary-foreground">
+          {t.login.continueMessage}
+        </p>
+        {deniedMessage ? (
+          <div role="alert" className="mt-3 space-y-1 rounded-xl border border-destructive/30 bg-danger-bg p-3 text-sm text-destructive">
+            <p>{deniedMessage}</p>
+            {error === "SignupRequired" ? (
+              <p>
+                <Link href="/aderisci" className="font-medium underline">
+                  {t.login.joinRequest}
+                </Link>
+              </p>
+            ) : null}
+            {error === "MembershipInactive" && brand.membershipUrl ? (
+              <p>
+                <a href={brand.membershipUrl} target="_blank" rel="noopener noreferrer" className="font-medium underline">
+                  {t.login.renewMembership}
+                </a>
+              </p>
+            ) : null}
+            <p>
+              {t.login.contactSupport}{" "}
+              <a href={`mailto:${brand.supportEmail}`} className="font-medium underline">
+                {brand.supportEmail}
+              </a>
+            </p>
+          </div>
+        ) : null}
+        <div className="mt-6 space-y-3">
+          <LoginForm googleEnabled={hasGoogleAuth} next={next} />
+          {hasDevLogin ? <ShortcutButtons demo={false} dev /> : null}
+        </div>
+        {joinLabel ? (
+          <p className="mt-4 text-center text-sm">
+            <Link href="/aderisci" className="inline-flex min-h-11 items-center font-semibold text-foreground underline">
+              {joinLabel}
+            </Link>
+          </p>
+        ) : null}
+        </div>
+      </div>
+      {footer}
     </main>
   );
 }

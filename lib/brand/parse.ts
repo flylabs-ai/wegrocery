@@ -1,4 +1,4 @@
-import { DEFAULT_BRAND } from "./default";
+import { DEFAULT_BRAND, groupTheme } from "./default";
 import { LOCALES, type BrandConfig, type BrandTheme } from "./types";
 
 const STRING_FIELDS = [
@@ -93,7 +93,7 @@ export function parseBrandConfig(raw: string | undefined): BrandConfig {
     theme = t as BrandTheme;
   }
 
-  return { ...DEFAULT_BRAND, ...o, theme: { ...DEFAULT_BRAND.theme, ...theme } } as BrandConfig;
+  return { ...DEFAULT_BRAND, ...o, theme: { ...groupTheme(o.appName), ...theme } } as BrandConfig;
 }
 
 // The fields of NEXT_PUBLIC_BRAND_JSON the app does not read, as

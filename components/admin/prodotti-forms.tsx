@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { confirm } from "@/components/app-ui/confirm";
 import { useMemo, useState, useTransition } from "react";
@@ -205,13 +206,13 @@ export function CatalogProductForm({
         </div>
       </div>
 
-      <button
+      <Button
         type="submit"
         disabled={isPending}
-        className="mt-4 w-full rounded-xl bg-accent py-2 text-[13px] font-bold text-accent-foreground disabled:opacity-60"
+        variant="accent" block className="mt-4"
       >
         {isPending ? t.admin.products.savingProduct : product ? t.admin.common.saveChanges : t.admin.products.createProduct}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -339,13 +340,13 @@ export function GuidedImportButton() {
   const [wizardOpen, setWizardOpen] = useState(false);
   return (
     <>
-      <button
+      <Button
         onClick={() => setWizardOpen(true)}
         title={t.admin.products.importGuidedTitle}
-        className="flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-4 text-[13px] font-bold text-primary-foreground sm:w-auto"
+        className="w-full sm:w-auto"
       >
         {t.admin.products.importGuided}
-      </button>
+      </Button>
       <ImportListingWizard open={wizardOpen} onClose={() => setWizardOpen(false)} cycleId={null} />
     </>
   );
@@ -420,13 +421,13 @@ export function CatalogLoadForm({
         ))}
       </div>
 
-      <button
+      <Button
         onClick={handleLoad}
         disabled={isPending || selected.size === 0}
-        className="w-full rounded-xl bg-accent py-2 text-[13px] font-bold text-accent-foreground disabled:opacity-60"
+        variant="accent" block
       >
         {isPending ? t.admin.products.loadingFromCatalog : t.admin.products.loadSelected(selected.size)}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -624,13 +625,13 @@ export function EditCycleProductForm({
         </div>
       </div>
 
-      <button
+      <Button
         type="submit"
         disabled={isPending}
-        className="mt-3 w-full rounded-lg bg-accent py-1.5 text-[12px] font-bold text-accent-foreground disabled:opacity-60"
+        variant="accent" size="sm" block className="mt-3"
       >
         {isPending ? t.admin.products.savingProduct : t.admin.common.saveChanges}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -750,12 +751,12 @@ export function CatalogManager({
         </div>
         <div className="flex gap-2">
           <CatalogCsvActions supplierId={supplierId} />
-          <button
+          <Button
             onClick={() => setShowAdd(true)}
-            className="rounded-lg bg-accent px-3 py-1.5 text-label font-bold text-accent-foreground transition-transform active:scale-95"
+            variant="accent" size="sm"
           >
             {t.admin.products.addProductButton}
-          </button>
+          </Button>
         </div>
       </div>
 

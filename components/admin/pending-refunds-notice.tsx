@@ -26,14 +26,14 @@ export function PendingRefundsNotice({ count }: { count: number }) {
     <div className="rounded-xl border border-destructive/30 bg-danger-bg p-4">
       <p className="text-[13px] font-bold text-destructive">{t.admin.treasury.pendingRefundsTitle(count)}</p>
       <p className="mt-1 text-[12px] text-foreground">{t.admin.treasury.pendingRefundsHint}</p>
-      <button
+      <Button
         type="button"
         onClick={retry}
         disabled={isPending}
-        className="mt-3 rounded-full bg-danger px-4 py-2 text-[13px] font-bold text-danger-foreground disabled:opacity-40"
+        variant="destructive" className="mt-3"
       >
         {isPending ? t.admin.treasury.pendingRefundsRetrying : t.admin.treasury.pendingRefundsRetry}
-      </button>
+      </Button>
     </div>
   );
 }

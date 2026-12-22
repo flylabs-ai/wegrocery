@@ -104,7 +104,7 @@ the app is built.
   | `privacyUrl`, `termsUrl`, `membershipUrl` | Absolute links to the privacy notice, the terms of service and the membership page, or `null`. Admins can ask members to accept the privacy notice and terms on their next sign-in (Impostazioni > Gruppo) |
   | `minBalance` | Default credit limit (e.g. `-50`), or `null`; admins can change it in Impostazioni |
   | `bankTransfer` | `{ "holder": "...", "iban": "..." }` shown on the top-up page, or `null` |
-  | `theme` | Hex colours: `primary`, `primaryLight`, `accent`, `accentLight`, `background`, `frame` |
+  | `theme` | Hex colours: `primary`, `primaryLight`, `accent`, `accentLight`, `background`, `frame`. Without it, a group with its own `appName` gets the neutral orange and teal; the WeGrocery green is only for the WeGrocery name |
 
   The text colour on buttons is computed for readability. A field the app
   does not know (a typo), a colour that is hard to read or a value of the

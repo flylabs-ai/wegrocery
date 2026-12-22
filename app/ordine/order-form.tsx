@@ -6,7 +6,7 @@ import { RotateCcw } from "lucide-react";
 import { EmptyIcon } from "@/components/ui-icon";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants, Button } from "@/components/ui/button";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/app-ui/toast";
@@ -781,7 +781,7 @@ export function OrderForm({
               </li>
             ))}
           </ul>
-          <button
+          <Button
             type="button"
             onClick={() => {
               setDraft((prev) =>
@@ -790,10 +790,10 @@ export function OrderForm({
               setShortages(null);
               toast.success(t.order.stock.fitted);
             }}
-            className="pressable mt-2 inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-[14px] font-bold text-primary-foreground"
+            className="mt-2"
           >
             {t.order.stock.fit}
-          </button>
+          </Button>
         </div>
       )}
 

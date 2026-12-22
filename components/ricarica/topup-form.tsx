@@ -9,6 +9,7 @@ import { t } from "@/lib/i18n";
 import { formatDecimalInput, formatMoney } from "@/lib/i18n/format";
 import type { TopupPreset } from "@/lib/payments/config";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 type Props = { presets: TopupPreset[]; minCents: number; maxCents: number };
 
@@ -97,14 +98,14 @@ export function TopupForm({ presets, minCents, maxCents }: Props) {
       <p className="mb-4 text-[12px] text-secondary-foreground">
         {t.topup.amountRange(formatMoney(minCents / 100), formatMoney(maxCents / 100))}
       </p>
-      <button
+      <Button
         type="button"
         onClick={handlePay}
         disabled={isPending || !valid}
-        className="w-full rounded-full bg-primary px-4 py-3 text-[14px] font-bold text-primary-foreground disabled:opacity-60"
+        block
       >
         {isPending ? t.topup.redirecting : valid ? t.topup.payButton(formatMoney(cents / 100)) : t.topup.payButtonNoAmount}
-      </button>
+      </Button>
     </div>
   );
 }

@@ -46,7 +46,7 @@ import {
 } from "./ciclo-forms";
 import { CycleAccountsView } from "./cycle-accounts-view";
 import { SupplierSteps } from "./supplier-steps";
-import { CycleList, CyclePicker, NewCycleLink, type CycleListItem, type SettleState } from "./cycle-list";
+import { CycleList, CyclePicker, type CycleListItem, type SettleState } from "./cycle-list";
 import { CycleOrdersView } from "./cycle-orders-view";
 import { CycleDraftsSummary } from "./cycle-drafts-card";
 import { CyclePickupsView } from "./cycle-pickups-view";
@@ -169,7 +169,6 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
           <div className="min-w-36 flex-1">
             <CyclePicker cycles={listItems} selectedId={selectedId} view={view} />
           </div>
-          {!creating && <NewCycleLink />}
         </div>
       )}
       <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-5">

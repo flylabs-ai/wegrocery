@@ -160,14 +160,13 @@ export function PlannedCycleActions({ cycle }: { cycle: SerializedCycle }) {
       >
         {c.deletePlannedButton}
       </button>
-      <button
+      <Button
         type="button"
         onClick={open}
         disabled={isPending}
-        className="min-h-(--control-h) rounded-xl bg-primary px-3.5 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
       >
         {c.openPlannedButton}
-      </button>
+      </Button>
     </>
   );
 }
@@ -928,13 +927,13 @@ export function EditCycleForm({
         </label>
         <p className="mt-1 text-label text-muted-foreground">{t.admin.cycle.notesHint}</p>
       </div>
-      <button
+      <Button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-xl bg-primary py-2 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
+        block
       >
         {isPending ? t.admin.common.saving : t.admin.common.saveChanges}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -1293,13 +1292,13 @@ export function CreateCycleForm({
         <p className="mt-2 text-label text-destructive">{t.admin.products.noSupplierAvailable}</p>
       )}
       <div className="mt-4 flex gap-2">
-        <button
+        <Button
           type="submit"
           disabled={isPending}
-          className="flex-1 rounded-xl bg-primary py-2 text-[13px] font-bold text-primary-foreground disabled:opacity-60"
+          className="flex-1"
         >
           {isPending ? t.admin.cycle.creating : t.admin.cycle.createSubmit}
-        </button>
+        </Button>
         <button
           type="button"
           onClick={() => setOpen(false)}
@@ -1335,6 +1334,7 @@ import {
   SortableProductList,
   type OrderableProduct,
 } from "./cycle-product-order";
+import { Button } from "@/components/ui/button";
 
 type CycleProduct = OrderableProduct;
 
@@ -1582,12 +1582,12 @@ export function CycleProductPicker({
                         </span>
                       </div>
                     </div>
-                    <button
+                    <Button
                       onClick={() => handleAdd(cp.catalogProductId)}
-                      className="ml-2 rounded-lg bg-accent px-3 py-1 text-label font-bold text-accent-foreground"
+                      variant="accent" size="sm" className="ml-2"
                     >
                       {t.admin.products.addButton}
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>

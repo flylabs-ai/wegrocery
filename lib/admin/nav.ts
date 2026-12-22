@@ -92,6 +92,21 @@ export function adminSectionsFor(access: "admin" | "referent"): {
   };
 }
 
+/**
+ * The section's main action, in the page header: `new=1` opens its form at the
+ * top of the page. Null where a section has no single one (Cassa, Statistiche).
+ */
+export function adminCreate(
+  section: AdminSection,
+  view: AdminView | null,
+  access: "admin" | "referent",
+): { href: string; label: string } | null {
+  if (section === "ciclo") return { href: adminHref("ciclo", null, { new: "1" }), label: t.admin.workspace.newCycle };
+  if (section === "soci" && access === "admin") return { href: adminHref("soci", null, { new: "1" }), label: t.admin.members.addMember };
+  if (section === "catalogo" && view === "fornitori") return { href: adminHref("catalogo", "fornitori", { new: "1" }), label: t.admin.suppliers.addSupplier };
+  return null;
+}
+
 // The tabs before the new bar, and where each one lives now.
 const LEGACY: Record<string, { section: AdminSection; view: AdminView }> = {
   ordini: { section: "ciclo", view: "ordini" },
