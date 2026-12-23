@@ -116,6 +116,38 @@ export const INVARIANT_CHECKS: InvariantCheck[] = [
         AND EXISTS (SELECT 1 FROM ledger_entries l WHERE l.cycle_id = o.cycle_id AND l.type = 'order_charge')`,
   },
   {
+    name: "closed_cycle_amount",
+    // What the app wrote: the close's order_charge and every correction that
+    // is not an admin's edit of an earlier one (`replaces`). A correction
+    // edited or deleted by hand in Cassa still counts as first written, so
+    // that choice is not a break. The two sides are compared per account that
+    // answers for the cycle (cycle_positions, see lib/members/order-account.ts):
+    // closed orders keep their person, corrections go to the account.
+    // Not checked: card cycles (their settlement writes corrections that are
+    // not about the order), cancelled ones, history imported with no charge,
+    // and shipping (a supplier sheet may set it by hand).
+    description: "on a closed wallet cycle, the order charges and the app's corrections add up to the orders, to the cent",
+    query: sql`
+      WITH checked AS (
+        SELECT c.cycle_id FROM order_cycles c
+        WHERE c.status = 'closed' AND c.payment_mode = 'wallet'
+          AND EXISTS (SELECT 1 FROM ledger_entries l WHERE l.cycle_id = c.cycle_id AND l.type = 'order_charge')
+      ), parts AS (
+        SELECT o.cycle_id, o.member_id AS person, coalesce(o.actual_line_total, o.line_total) AS amount
+        FROM orders o JOIN checked USING (cycle_id)
+        UNION ALL
+        SELECT l.cycle_id, coalesce(l.order_source, l.member_id), l.amount
+        FROM ledger_entries l JOIN checked USING (cycle_id)
+        WHERE l.type IN ('order_charge', 'correction') AND l.replaces IS NULL AND NOT l.routing_only
+      )
+      SELECT p.cycle_id || ':' || coalesce(pos.account_id, m.household_of, m.merged_into, m.member_id) AS id
+      FROM parts p
+      JOIN members m ON m.member_id = p.person
+      LEFT JOIN cycle_positions pos ON pos.cycle_id = p.cycle_id AND pos.payer_id = p.person
+      GROUP BY p.cycle_id, coalesce(pos.account_id, m.household_of, m.merged_into, m.member_id)
+      HAVING sum(p.amount) <> 0`,
+  },
+  {
     name: "handling_charge_matches",
     // Since the order preparation fee (Lotto B3) a close writes, with each
     // order_charge, its handling_charge in the same batch (same created_at),
