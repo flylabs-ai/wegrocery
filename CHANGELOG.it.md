@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.68.0] - 2026-12-23
+
+*I dati del gruppo, da portare via quando vuoi.*
+
 ### Aggiunte
 
 - 📤 **Esporta tutti i dati del gruppo.** In Impostazioni, Tecniche, un admin scarica soci, ordini, movimenti e catalogo in tabelle da aprire con Excel, con le istruzioni per ricostruire i saldi. Tutti gli admin ricevono un'email.
