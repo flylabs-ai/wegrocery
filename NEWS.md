@@ -3,7 +3,7 @@
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
 ## [in-progress] December 2026
-Versions: 1.56.0 - 1.67.0
+Versions: 1.56.0 - 1.67.1
 
 - 💳 **Payments cover the right shares.** If the split changes during payment, the app checks each share again even when the total stays the same.
 - ⏱️ **Dates and producer on the Order page.** See the countdown, cycle dates and the producer’s website when available.
