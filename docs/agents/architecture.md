@@ -34,7 +34,6 @@ User interaction → Server Action ("use server") → auth check → DB mutation
 │   ├── nav-items.ts            # Nav items + isItemActive (icons in nav-icon.tsx)
 │   ├── shell-width.ts          # SHELL_WIDTH (phone card) + CONTENT_WIDTH (reading column vs wide)
 │   ├── shell-skeleton.tsx      # Skeleton mirroring AppShell, used by loading.tsx files
-│   ├── notification-bell.tsx   # Bell icon with red unread badge
 │   ├── home/cycle-countdown.tsx
 │   ├── admin/                  # Admin tab components (one per tab)
 │   └── ui/                     # Button, Card, Sheet and ConfirmDialog (Base UI Dialog), Toast
