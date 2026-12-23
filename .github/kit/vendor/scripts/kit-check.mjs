@@ -2,7 +2,7 @@
 // Compares a FlyLabs app with the kit: kit version applied, module versions,
 // modules not yet evaluated and the copied skills (Playbook 9.7).
 // Usage: node scripts/kit-check.mjs --app <app dir> [--kit <kit dir>] [--brief] [--json] [--sync-skills] [--strict]
-// Exit codes: 0 aligned/warnings only, 1 behind or strict file drift, 2 usage or file error.
+// Exit codes: 0 aligned/warnings only, 1 behind, strict file drift or unresolved deferral, 2 usage or file error.
 
 import { appendFileSync, realpathSync, readFileSync, existsSync, readdirSync, statSync, mkdirSync, copyFileSync } from "node:fs";
 import { join, dirname, relative, resolve, sep } from "node:path";
@@ -69,7 +69,7 @@ function supportsProfile(mod, profile) {
 }
 
 /** Manifest metadata issues are warnings, separate from alignment items. */
-function manifestWarnings(kit, app) {
+function manifestWarnings(kit, app, strict = false) {
   const warnings = [];
   if (app.profile == null) warnings.push({ kind: "profile", message: "profile not declared" });
   else if (!APP_PROFILES.includes(app.profile)) {
@@ -86,6 +86,13 @@ function manifestWarnings(kit, app) {
   }
   for (const name of Object.keys(app.templates ?? {})) {
     if (!kit.templates?.[name]) warnings.push({ kind: "template", name, message: `template ${name}: unknown template` });
+  }
+  if (strict) {
+    for (const [name, reason] of Object.entries(app.notAdopted ?? {})) {
+      if (typeof reason === "string" && /\bDA\s+DECIDERE\b/i.test(reason)) {
+        warnings.push({ kind: "unresolvedDeferral", name, message: `Rinvio ${name} ancora DA DECIDERE` });
+      }
+    }
   }
   return warnings;
 }
@@ -165,9 +172,8 @@ function compareTemplates(kit, app, appDir, hash) {
 }
 
 /** Markdown report for an issue or the terminal. `brief` leaves out the kit's changelog text. */
-export function report({ kit, app, items, changelog, brief, files = [], templateFiles = [] }) {
+export function report({ kit, app, items, changelog, brief, files = [], templateFiles = [], warnings = manifestWarnings(kit, app) }) {
   const name = app.app ?? "l'app";
-  const warnings = manifestWarnings(kit, app);
   const warningLines = warnings.length > 0
     ? ["", "## Avvisi", "", ...warnings.map((warning) => `- ${warning.message}`), ""]
     : [];
@@ -258,13 +264,14 @@ function main() {
     if (existing) Object.assign(existing, conflict);
     else files.push(conflict);
   }
+  const warnings = manifestWarnings(kit, app, args.strict);
   if (args.json) {
     process.stdout.write(`${JSON.stringify({
       kit: kit.version, app: app.kit ?? null, profile: app.profile ?? null,
-      modules, items, files, templateFiles, adoption, warnings: manifestWarnings(kit, app),
+      modules, items, files, templateFiles, adoption, warnings,
     }, null, 2)}\n`);
   } else {
-    const markdown = report({ kit, app, items, files, templateFiles, changelog, brief: args.brief });
+    const markdown = report({ kit, app, items, files, templateFiles, changelog, warnings, brief: args.brief });
     const details = adoptionMarkdown(adoption);
     // Installed kit-sync workflows reuse stdout to open, edit and close issues.
     if (process.env.GITHUB_STEP_SUMMARY) {
@@ -274,7 +281,7 @@ function main() {
   }
   const strictDrift = args.strict && (conflicts.length > 0 ||
     [...files, ...templateFiles].some((file) => ["modified locally", "missing in app"].includes(file.status)));
-  process.exitCode = items.length > 0 || strictDrift ? 1 : 0;
+  process.exitCode = items.length > 0 || strictDrift || warnings.some(w => w.kind === "unresolvedDeferral") ? 1 : 0;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

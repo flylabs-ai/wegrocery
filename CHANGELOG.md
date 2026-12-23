@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Fixed
+
+- ♿ **Profile and notifications.** Screen readers now announce the initials on your avatar and the name shown in the sidebar. The notification link includes the unread count when there are new messages, in full even when the screen shows "9+".
+
 ## [1.67.0] - 2026-12-22
 
 *A guided demo, tidier admin pages and one look.*

@@ -28,17 +28,22 @@ describe("account helpers", () => {
 describe("account links", () => {
   it("draws the bell with its accessible count and the avatar as a link, never a menu", () => {
     const html = renderToStaticMarkup(<><NotificationBell account={account} pathname="/" /><ProfileAvatar account={account} pathname="/profilo" /></>);
-    expect(html).toContain('aria-label="Notifiche, 12 da leggere"'); expect(html).toContain(">9+<");
+    expect(html).toContain('<span class="sr-only">Notifiche, 12 da leggere</span>'); expect(html).toContain(">9+<");
+    expect(html).not.toContain('aria-label="Notifiche');
+    expect(html).toContain('aria-label="Profilo, AR"');
     expect(html).toContain('href="/profilo"'); expect(html).toContain('aria-current="page"'); expect(html).not.toContain("aria-haspopup");
   });
   it("puts notifications then the person in the sidebar foot, the name only from the wide breakpoint", () => {
     const html = renderToStaticMarkup(<AccountFooter account={account} pathname="/famiglia" wideFrom="lg" />);
+    expect(html).not.toContain("aria-label=");
+    expect(html).toContain('<span class="sr-only">, 12 da leggere</span>');
     expect(html.indexOf("/notifiche")).toBeLessThan(html.indexOf("/profilo"));
     expect(html).toContain("Ada Rossi"); expect(html).toContain("hidden min-w-0 flex-col text-left lg:flex");
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });
   it("hides the number when nothing is unread", () => {
     const quiet = { ...account, notifications: { ...account.notifications, count: 0 } };
+    expect(renderToStaticMarkup(<AccountFooter account={quiet} pathname="/" />)).not.toContain("da leggere");
     expect(renderToStaticMarkup(<NotificationBell account={quiet} pathname="/" />)).not.toContain("bg-destructive");
   });
 });
