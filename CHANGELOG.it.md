@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Performance
+
+- [tecnico] 🌙 **Il database riposa se le notifiche push sono spente.** Dove le notifiche sul telefono non sono attive, il controllo orario risponde senza aprire il database e quindi non lo sveglia più a vuoto.
+
 ## [1.67.1] - 2026-12-23
 
 *Pulsanti più facili da toccare e una voce più chiara per i lettori di schermo.*
