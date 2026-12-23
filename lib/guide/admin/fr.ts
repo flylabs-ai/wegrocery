@@ -791,6 +791,17 @@ export const adminGuideFr: GuideContent = {
       ],
       keywords: ["statistiques", "chiffres", "recherches", "données", "rapport"],
     },
+    {
+      slug: "esporta-dati",
+      topic: "impostazioni",
+      title: "Télécharger toutes les données du groupe",
+      steps: [
+        "**Réglages**, **Technique**, **Exporter toutes les données**, puis **Télécharger les données**.",
+        "Vous recevez un fichier zip avec une table par sujet (membres, commandes, mouvements, catalogue) et un LISEZMOI qui explique comment les ouvrir et comment retrouver un solde.",
+      ],
+      notes: ["Il contient des données personnelles des membres : gardez-le en lieu sûr. Tous les admins reçoivent un email à chaque export, et on peut en faire 3 par heure."],
+      keywords: ["exporter", "télécharger", "sauvegarde", "copie", "csv", "excel", "données"],
+    },
   ],
   synonyms: [
     ["cycle", "tour", "tour de commande"],

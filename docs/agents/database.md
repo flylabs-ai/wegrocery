@@ -109,6 +109,15 @@ Neon keeps a short point-in-time history (it depends on the plan; see neon.com/p
 
 Two keys, so GitHub never holds the group's own: `age-keygen -o backup-age-key.txt` (keep it safe: without it the backups cannot be opened) and `age-keygen -o restore-ci-key.txt`; `age-keygen -y <file>` prints a key's public half.
 
+**The role for a backup.** `backup.yml` above connects with the owner's address. A new backup of another installation uses a read-only role instead, created or rotated by the database owner on the direct address (a dump does not work through Neon's pooler):
+
+```bash
+DATABASE_URL="<owner address, no -pooler>" node scripts/create-backup-role.mjs \
+  --save-url <file outside the repository> --save-as BACKUP_DB_URL_<NAME>   # --allow-prod when asked
+```
+
+`backup_ro` reads every table except `auth_*` and writes nothing: sign-in codes are 6 digits with a plain hash, so whoever reads those tables can work them out. The protection is the permissions, not `default_transaction_read_only`, which a client can switch off. The dump therefore needs `--exclude-table='public.auth_*'` (`--exclude-table-data` still locks the table and fails), and a restore starts with empty sign-in tables: members sign in again. Running the script again changes the password, so the saved address must be replaced; it is also the answer to a leaked address. A new sign-in table must keep the `auth_` prefix, and the script must run again after its migration, because default privileges make every new table readable. Way back: `appRoleRevokeStatements("backup_ro", database)`. Tested in `test/int/backup-role.integration.test.ts`.
+
 **Weekly proof.** `restore-test.yml` (Sundays 04:30 UTC) does steps 2 to 4 below on its own and opens an issue if the restore, the counts or the invariants fail.
 
 **Restore procedure.** **Never restore directly into production** — always do it on a throwaway Neon branch first, verify, then promote or selectively copy rows back.

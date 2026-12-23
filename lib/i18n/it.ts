@@ -2398,6 +2398,25 @@ export const it = {
         clear: "Svuota l'elenco",
         cleared: "Elenco svuotato",
       },
+      dataExport: {
+        title: "Esporta tutti i dati",
+        summary: "Soci, ordini, movimenti e catalogo in un file",
+        hint: "Scarica un file zip con una tabella per argomento, da aprire con Excel o LibreOffice. Dentro c'è anche come ricostruire i saldi. Non ci sono chiavi né codici di accesso.",
+        privacy: "Contiene i dati personali di tutti i soci: conservalo in un posto sicuro. Ogni esportazione resta nel registro e tutti gli admin ricevono un'email.",
+        action: "Scarica i dati",
+        preparing: "Preparazione in corso…",
+        done: "Dati scaricati",
+        errors: {
+          forbidden: "Solo un admin può esportare i dati.",
+          limit: "I dati sono già stati esportati più volte nell'ultima ora. Riprova più tardi.",
+          tooLarge: "I dati sono troppi per un solo file: chiedi l'esportazione a chi gestisce l'installazione.",
+          failed: "Esportazione non riuscita. Riprova tra poco.",
+        },
+        email: {
+          title: "I dati del gruppo sono stati esportati",
+          body: (who: string) => `${who} ha scaricato una copia di tutti i dati del gruppo, compresi quelli dei soci. Se non te lo aspettavi, parlane con gli altri admin.`,
+        },
+      },
       cardSettlesWallet: {
         title: "Saldo del borsellino nei pagamenti con carta",
         on: "Attivo",

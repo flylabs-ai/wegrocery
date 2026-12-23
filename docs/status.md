@@ -19,7 +19,9 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-Nothing.
+- "Export all data" for admins (Settings, Technical), no migration.
+- Read-only database role for backups (`scripts/create-backup-role.mjs`), no migration.
+- The push retry skips the database where push is off (demos, example brand). No migration or variable.
 
 ## Just released, to check
 
@@ -39,7 +41,7 @@ See [test/h0](../test/h0/README.md) for the disposable PostgreSQL and browser fi
 
 ## Planned and in progress
 
-- Launch phase 2, "safe fleet": executable spec in `docs/2026-11-09-launch-phase2-fleet.md`. Work packages in order: WP0 (done 2026-11-11), WP1 (invariants per instance), WP2 (backups and restore tests, private repo `flylabs-ai/wegrocery-backups`), WP3 (data export), WP4 (shared sender), WP5 (subdomains), WP6 (rollouts). One PR per work package to `staging`. Choices marked **[default]** stand unless the maintainer changes them; steps marked **Maintainer** (transfers, private repo, secrets, keys, domain) are done by him, so stop and ask when one blocks you.
+- Launch phase 2, "safe fleet": executable spec in `docs/2026-11-09-launch-phase2-fleet.md`. Work packages in order: WP0 (done 2026-11-11), WP1 to WP3 (invariants, backups and restore tests in the private repo `flylabs-ai/wegrocery-backups`, data export: replaced by the plan the maintainer approved on 2026-12-23, in his private notes; first the read-only role, then the export), WP4 (shared sender), WP5 (subdomains), WP6 (rollouts). One PR per work package to `staging`. Choices marked **[default]** stand unless the maintainer changes them; steps marked **Maintainer** (transfers, private repo, secrets, keys, domain) are done by him, so stop and ask when one blocks you.
 - Possible next steps, undecided: comments from members on the calendar and Home; moving more pieces (planned cycles) into the FlyLabs Kit.
 
 ## Known open items

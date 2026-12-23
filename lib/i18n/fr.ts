@@ -2394,6 +2394,25 @@ export const fr: Strings = {
         clear: "Vider la liste",
         cleared: "Liste vidée",
       },
+      dataExport: {
+        title: "Exporter toutes les données",
+        summary: "Membres, commandes, mouvements et catalogue dans un fichier",
+        hint: "Téléchargez un fichier zip avec une table par sujet, à ouvrir avec Excel ou LibreOffice. Il explique aussi comment retrouver les soldes. Il ne contient ni clés ni codes de connexion.",
+        privacy: "Il contient les données personnelles de tous les membres : gardez-le en lieu sûr. Chaque export reste dans le journal et tous les admins reçoivent un email.",
+        action: "Télécharger les données",
+        preparing: "Préparation…",
+        done: "Données téléchargées",
+        errors: {
+          forbidden: "Seul un admin peut exporter les données.",
+          limit: "Les données ont déjà été exportées plusieurs fois dans la dernière heure. Réessayez plus tard.",
+          tooLarge: "Il y a trop de données pour un seul fichier : demandez l'export à qui gère l'installation.",
+          failed: "L'export n'a pas fonctionné. Réessayez dans un instant.",
+        },
+        email: {
+          title: "Les données du groupe ont été exportées",
+          body: (who: string) => `${who} a téléchargé une copie de toutes les données du groupe, y compris celles des membres. Si vous ne vous y attendiez pas, parlez-en aux autres admins.`,
+        },
+      },
       cardSettlesWallet: {
         title: "Solde du porte-monnaie dans les paiements par carte",
         on: "Activé",
