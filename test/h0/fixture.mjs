@@ -127,6 +127,8 @@ export async function fixture(t, db) {
   child = fork(join(cwd,"server.mjs"), [], {
     cwd, execArgv: ["--require", resolve("test/h0/guard.mjs")],
     env: { PATH: process.env.PATH, HOME: cwd, NODE_ENV: "development", NEXT_TELEMETRY_DISABLED: "1",
+      // Pin the dev-server registry to the exact offline stub in guard.mjs.
+      npm_config_registry: "https://registry.npmjs.org/",
       H0_NEXT: JSON.parse(readFileSync("node_modules/next/package.json")).version, H0_LOG: log, AUTH_SECRET: randomUUID(), DATABASE_URL: dsn,
       H0_KEY: key, H0_BRIDGE: "http://127.0.0.1:" + bridge.address().port },
     silent: true,
