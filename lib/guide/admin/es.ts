@@ -791,6 +791,17 @@ export const adminGuideEs: GuideContent = {
       ],
       keywords: ["estadísticas", "números", "búsquedas", "datos", "informe"],
     },
+    {
+      slug: "esporta-dati",
+      topic: "impostazioni",
+      title: "Descargar todos los datos del grupo",
+      steps: [
+        "**Ajustes**, **Técnicos**, **Exportar todos los datos**, y luego **Descargar los datos**.",
+        "Recibes un archivo zip con una tabla por tema (socios, pedidos, movimientos, catálogo) y un LEEME que explica cómo abrirlas y cómo reconstruir un saldo.",
+      ],
+      notes: ["Contiene datos personales de los socios: guárdalo en un lugar seguro. Todos los admins reciben un email en cada exportación, y se pueden hacer 3 por hora."],
+      keywords: ["exportar", "descargar", "copia", "csv", "excel", "datos"],
+    },
   ],
   synonyms: [
     ["ciclo", "ronda", "ronda de pedidos"],

@@ -2394,6 +2394,25 @@ export const en: Strings = {
         clear: "Clear the list",
         cleared: "List cleared",
       },
+      dataExport: {
+        title: "Export all data",
+        summary: "Members, orders, movements and catalogue in one file",
+        hint: "Download a zip file with one table per subject, to open with Excel or LibreOffice. It also explains how to work out balances. It holds no keys and no sign-in codes.",
+        privacy: "It contains every member's personal data: keep it somewhere safe. Each export stays in the log and all admins get an email.",
+        action: "Download the data",
+        preparing: "Preparing…",
+        done: "Data downloaded",
+        errors: {
+          forbidden: "Only an admin can export the data.",
+          limit: "The data has already been exported several times in the last hour. Try again later.",
+          tooLarge: "There is too much data for one file: ask whoever runs the installation for the export.",
+          failed: "The export did not work. Try again shortly.",
+        },
+        email: {
+          title: "The group's data was exported",
+          body: (who: string) => `${who} downloaded a copy of all the group's data, members' data included. If you did not expect it, talk to the other admins.`,
+        },
+      },
       cardSettlesWallet: {
         title: "Wallet balance in card payments",
         on: "On",
