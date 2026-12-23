@@ -5,6 +5,8 @@ import {
   ROLLBACK_REQUIRED_FROM,
   appRoleRevokeStatements,
   appRoleStatements,
+  backupRoleStatements,
+  isPooledHost,
   migrationLedgerRevokeStatement,
   roleUrl,
 } from "./db-role-lib.mjs";
@@ -112,5 +114,28 @@ describe("migrationLedgerRevokeStatement", () => {
 
   it("refuses a role name that is not a plain identifier", () => {
     expect(() => migrationLedgerRevokeStatement("x'; DROP TABLE members; --")).toThrow(/invalid role/);
+  });
+});
+
+describe("backupRoleStatements", () => {
+  const all = (role = "backup_ro", pw = "p".repeat(24)) => backupRoleStatements(role, pw, "neondb").join("\n");
+
+  it("grants reads only", () => {
+    const grants = all().match(/GRANT [^;']+/g) ?? [];
+    expect(grants.length).toBeGreaterThan(0);
+    for (const grant of grants) expect(grant).toMatch(/^GRANT (SELECT|CONNECT|USAGE) ON /);
+    expect(all()).toContain("NOSUPERUSER NOCREATEDB NOCREATEROLE");
+  });
+
+  it("refuses a role name that is not a plain identifier and a short password", () => {
+    expect(() => backupRoleStatements('x"; DROP TABLE members; --', "p".repeat(24), "db")).toThrow(/invalid role/);
+    expect(() => backupRoleStatements("backup_ro", "short", "db")).toThrow(/24 characters/);
+  });
+});
+
+describe("isPooledHost", () => {
+  it("recognises Neon's pooled address", () => {
+    expect(isPooledHost("postgresql://u:p@ep-x-pooler.eu-central-1.aws.neon.tech/neondb")).toBe(true);
+    expect(isPooledHost("postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb")).toBe(false);
   });
 });

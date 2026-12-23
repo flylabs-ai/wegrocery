@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Added
+
+- [tech] 🔐 **Read-only database role for backups.** `scripts/create-backup-role.mjs` creates a role that reads the data, sign-in tables excluded, and cannot write.
+
 ## [1.67.1] - 2026-12-23
 
 *Buttons that are easier to tap and a clearer voice for screen readers.*
