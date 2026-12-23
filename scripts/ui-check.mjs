@@ -194,7 +194,6 @@ async function escCheck(page) {
 // 3. Focus comes back to the row after a movement's sheet closes (phone).
 async function focusReturnCheck(page) {
   await visit(page, "/storico?tab=movimenti", "focus-return");
-  // The panel starts with the "Accounting detail" switch, which opens nothing.
   const row = page.locator('[role="tabpanel"] button:not([role="switch"])').first();
   if (!(await row.count())) {
     notes.push("focus-return: no movement, check skipped");
