@@ -51,6 +51,7 @@ import { CycleOrdersView } from "./cycle-orders-view";
 import { CycleDraftsSummary } from "./cycle-drafts-card";
 import { CyclePickupsView } from "./cycle-pickups-view";
 import { RichText } from "@/components/guide/rich-text";
+import { isAfterClose, isBeforeClose } from "@/lib/cycle-status";
 import { autoOpenEnabled } from "@/lib/cycles/cron-auth";
 import { getCyclePickups } from "@/lib/db/pickups";
 import { pickupProgressLabel } from "@/lib/pickups";
@@ -108,7 +109,7 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
       perOrder: c.paymentMode === "per_order",
       toSettle: settle != null,
       settle,
-      date: (c.status === "planned" ? c.orderOpenAt : c.status === "open" ? c.orderCloseAt : (c.pickupDate ?? c.createdAt))?.toISOString() ?? null,
+      date: (c.status === "planned" ? c.orderOpenAt : isBeforeClose(c.status) ? c.orderCloseAt : (c.pickupDate ?? c.createdAt))?.toISOString() ?? null,
     };
   });
 
@@ -131,6 +132,7 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
         datesTentative: c.datesTentative,
         orderCloseAt: c.orderCloseAt,
         closedAt: c.closedAt,
+        productCount: f?.productCount,
         orderMembers: f?.orderMembers ?? 0,
         verified: !!c.deliveryVerifiedAt,
         completed: !!c.completedAt,
@@ -179,7 +181,7 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
           {!creating && <CycleTodo tasks={tasks} refunds={refunds} duplicates={duplicates} />}
           {!creating && <BulkCompletion items={historical} />}
           {cycle && view ? (
-            <SelectedCycle review={review(cycle)} sent={!!taskFacts.get(cycle.cycleId)?.supplierSent} cycle={cycle} view={view} suppliers={suppliers} access={access} />
+            <SelectedCycle review={review(cycle)} sent={!!taskFacts.get(cycle.cycleId)?.supplierSent} productCount={taskFacts.get(cycle.cycleId)?.productCount ?? 0} cycle={cycle} view={view} suppliers={suppliers} access={access} />
           ) : (
             <NewCycle suppliers={suppliers} settings={settings} empty={cycles.length === 0} />
           )}
@@ -277,6 +279,7 @@ function phaseLabel(c: FullCycle, now: Date) {
 async function SelectedCycle({
   review,
   sent,
+  productCount,
   cycle: c,
   view,
   suppliers,
@@ -285,6 +288,7 @@ async function SelectedCycle({
   cycle: FullCycle;
   review: DeliveryReview;
   sent: boolean;
+  productCount: number;
   view: CycleView;
   suppliers: { supplierId: string; name: string }[];
   access: "admin" | "referent";
@@ -293,10 +297,12 @@ async function SelectedCycle({
   const w = t.admin.workspace;
   const isOpen = c.status === "open";
   const isPlanned = c.status === "planned";
+  const isDraft = c.status === "draft";
+  const notOpenYet = isDraft || isPlanned;
   const perOrder = c.paymentMode === "per_order";
   const [rawStats, settlement, pickups] = await Promise.all([
     isOpen ? getOpenCycleStats(c.cycleId) : null,
-    perOrder && !isOpen && access === "admin" ? getSettlementStatus(getDb(), c.cycleId) : null,
+    perOrder && isAfterClose(c.status) && access === "admin" ? getSettlementStatus(getDb(), c.cycleId) : null,
     c.status === "closed" ? getCyclePickups(c.cycleId) : [],
   ]);
   const collected = pickups.filter((p) => p.pickedUpAt).length;
@@ -309,7 +315,7 @@ async function SelectedCycle({
 
   const when = isPlanned
     ? c.orderOpenAt && w.opensAt(formatLongDay(c.orderOpenAt))
-    : isOpen
+    : isOpen || isDraft
       ? c.orderCloseAt && w.closesAt(formatDeadline(c.orderCloseAt))
       : c.closedAt && w.closedAt(formatDate(c.closedAt));
 
@@ -318,14 +324,16 @@ async function SelectedCycle({
       <header className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap gap-1.5">
-            <CycleStatusBadge status={isOpen ? "open" : isPlanned ? "planned" : c.status === "cancelled" ? "cancelled" : c.completedAt ? "done" : "delivery"}>
+            <CycleStatusBadge status={isOpen ? "open" : isDraft ? "draft" : isPlanned ? "planned" : c.status === "cancelled" ? "cancelled" : c.completedAt ? "done" : "delivery"}>
               {phaseLabel(c, new Date()) ?? (isOpen
                 ? t.admin.cycle.openBadge
-                : isPlanned
-                  ? t.admin.cycle.plannedBadge
-                  : c.status === "cancelled"
-                    ? t.admin.cycle.cancelledBadge
-                    : t.admin.cycle.closedBadge)}
+                : isDraft
+                  ? t.admin.cycle.draftBadge
+                  : isPlanned
+                    ? t.admin.cycle.plannedBadge
+                    : c.status === "cancelled"
+                      ? t.admin.cycle.cancelledBadge
+                      : t.admin.cycle.closedBadge)}
             </CycleStatusBadge>
             {isPlanned && c.datesTentative && <Badge>{t.admin.cycle.tentativeBadge}</Badge>}
             {perOrder && <Badge variant="brand">💳 {t.admin.cycle.cardBadge}</Badge>}
@@ -351,7 +359,7 @@ async function SelectedCycle({
         <div className="flex flex-wrap gap-2">
           {c.status !== "cancelled" && !c.completedAt && <EditCycleButton cycle={cycle} suppliers={suppliers} />}
           {isOpen && <CloseCycleAction cycle={cycle} stats={stats} />}
-          {isPlanned && <PlannedCycleActions cycle={cycle} />}
+          {notOpenYet && <PlannedCycleActions cycle={cycle} productCount={productCount} />}
         </div>
       </header>
 
@@ -387,12 +395,23 @@ async function SelectedCycle({
             suppliers={suppliers}
             draftsSummary={rawStats && rawStats.drafts.length > 0 ? <CycleDraftsSummary drafts={rawStats.drafts} cardPayment={perOrder} /> : null}
           />
-        ) : isPlanned ? (
+        ) : notOpenYet ? (
           <Card className="mb-3.5 mb-3.5">
             <CardContent>
               <p className="mb-3 max-w-prose text-[13px] text-secondary-foreground">
-                <RichText text={w.plannedIntro(!autoOpenEnabled() ? "manual" : cycle.datesTentative ? "tentative" : "auto")} />
+                <RichText text={isDraft ? w.draftIntro : w.plannedIntro(!autoOpenEnabled() ? "manual" : cycle.datesTentative ? "tentative" : "auto")} />
               </p>
+              {productCount === 0 && (
+                <p className="mb-3 flex flex-wrap items-center gap-x-2 text-[13px] text-foreground">
+                  <span>{w.noProducts}</span>
+                  <Link
+                    href={adminHref("ciclo", "prodotti", { cycle: c.cycleId })}
+                    className="inline-flex min-h-11 items-center font-bold text-primary-text underline-offset-2 hover:underline"
+                  >
+                    {w.todo.addProductsCta}
+                  </Link>
+                </p>
+              )}
               <CycleFacts cycle={cycle} suppliers={suppliers} />
             </CardContent>
           </Card>

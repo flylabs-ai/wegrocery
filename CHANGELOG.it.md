@@ -25,6 +25,16 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.69.0] - 2026-12-23
+
+*Prima prepari il ciclo, poi avvisi i soci.*
+
+### Aggiunte
+
+- 📝 **Prepara un ciclo in bozza.** Un ciclo nuovo nasce come bozza, visibile solo a chi gestisce i cicli. Aggiungi i prodotti, poi apri gli ordini o mettilo in calendario: i soci ricevono l'avviso all'apertura.
+- 🛒 **Niente aperture senza prodotti.** Una bozza o un ciclo in programma senza prodotti non si apre, né a mano né da solo, e "Da fare ora" dice cosa manca.
+- [tecnico] 🧮 **Il controllo notturno confronta anche gli importi.** Nei cicli a borsellino chiusi, l'addebito di ogni conto deve essere uguale al suo ordine al centesimo, correzioni successive comprese.
+
 ## [1.68.0] - 2026-12-23
 
 *I dati del gruppo, da portare via quando vuoi.*

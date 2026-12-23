@@ -72,7 +72,12 @@ describeDb("closed orders after joining a family", () => {
       }
     }
     const leave = () => sql`UPDATE members SET household_of = NULL WHERE member_id = ${person}`;
-    return { cycleId, person, holder, productId, orderLineId, join, check, balances, leave };
+    // The nightly check: what the app charged still adds up to the orders.
+    async function amountsMatch() {
+      const { rows } = await getDb().execute<{ id: string }>(INVARIANT_CHECKS.find(c => c.name === "closed_cycle_amount")!.query);
+      expect(rows.filter(r => r.id.startsWith(cycleId + ":"))).toEqual([]);
+    }
+    return { amountsMatch, cycleId, person, holder, productId, orderLineId, join, check, balances, leave };
   }
 
   it.each(["actuals", "cancel", "shipping", "edit", "sheet", "merge", "zero", "left"])("routes %s to the first responsible account", async (kind) => {
@@ -117,6 +122,7 @@ describeDb("closed orders after joining a family", () => {
       await update();
     }
     await s.balances(kind === "zero" ? 10 : kind === "shipping" ? -13 : kind === "sheet" ? -8 : 0);
+    await s.amountsMatch();
   });
 
   it("keeps an order placed by an existing household on its own account", async () => {
@@ -152,6 +158,7 @@ describeDb("closed orders after joining a family", () => {
       WHERE entity_id=${s.holder}`;
     await adminUpdateOrderLineActuals({ orderLineId: s.orderLineId, actualQuantity: null, actualLineTotal: "8" });
     await s.balances(-8);
+    await s.amountsMatch();
   });
 
   it("reverses a legacy correction posted after the transfer on the hidden member", async () => {
@@ -202,6 +209,7 @@ describeDb("closed orders after joining a family", () => {
     expect(result).toMatchObject({newBalance:-12});
     const [row] = await sql`SELECT sum(amount)::float8 AS balance FROM ledger_entries WHERE member_id=${other}`;
     expect(row.balance).toBe(-12);
+    await s.amountsMatch();
   });
 
   it.each(["debt", "both"])("keeps the holder card refundable after transfer (%s)", async mode => {
@@ -287,6 +295,7 @@ describeDb("closed orders after joining a family", () => {
     expect(notice.body).toMatch(/3[.,]00/);
     await apply();
     await s.balances(-14, 2);
+    await s.amountsMatch();
   });
 
   it("undoes a pre-upgrade delivery credited on an already merged member", async () => {
@@ -304,6 +313,7 @@ describeDb("closed orders after joining a family", () => {
     if (!undo.ok) throw new Error(undo.error);
     expect(await undoCycleDelivery(s.cycleId,id,undo.preview.snapshot)).toMatchObject({ok:true});
     await s.check(-10,0);
+    await s.amountsMatch();
   });
 
   it("settles a transferred shortfall once on the holder", async () => {
@@ -341,6 +351,7 @@ describeDb("closed orders after joining a family", () => {
       const refunds = await sql`SELECT r.refund_id FROM refunds r JOIN payments p USING(payment_id)
         WHERE r.cycle_id=${s.cycleId} AND (p.member_id<>r.member_id OR p.member_id<>${s.person})`;
       expect(refunds).toEqual([]);
+      if (!card) await s.amountsMatch();
     };
     await check();
     if (card) {

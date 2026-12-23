@@ -1,13 +1,14 @@
-import { Ban, CalendarDays, CheckCheck, Lock, LockOpen, Package, PackageCheck, Truck } from "lucide-react";
+import { Ban, CalendarDays, CheckCheck, Lock, LockOpen, Package, PackageCheck, PencilLine, Truck } from "lucide-react";
 import type { HistoryBadge } from "@/lib/cycle-history";
 import { Badge } from "@/components/ui/badge";
 
-type Status = HistoryBadge | "planned" | "delivery";
+type Status = HistoryBadge | "draft" | "planned" | "delivery";
 
 // Red is only for a cancelled cycle: a closed one is a normal step, amber
 // while it is being delivered and neutral once there is nothing left to do.
 
 const styles = {
+  draft: { variant: "default", icon: PencilLine },
   planned: { variant: "brand", icon: CalendarDays },
   open: { variant: "success", icon: LockOpen },
   closed: { variant: "default", icon: Lock },

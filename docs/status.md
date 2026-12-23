@@ -8,10 +8,10 @@ Last updated: 2026-12-23.
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.68.0 (2026-12-23) | up to `0061` |
-| Public demos, English and Italian (`main`) | 1.68.0 | up to `0061` |
-| Example brand installation | 1.68.0 | up to `0061` (migrates on build) |
-| Staging (`staging`) | 1.68.0 | up to `0061` |
+| Production (`main`) | 1.69.0 (2026-12-23) | up to `0062` |
+| Public demos, English and Italian (`main`) | 1.69.0 | up to `0062` |
+| Example brand installation | 1.69.0 | up to `0062` (migrates on build) |
+| Staging (`staging`) | 1.69.0 | up to `0062` |
 
 FlyLabs Kit 0.39 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
@@ -23,6 +23,7 @@ Nothing.
 
 ## Just released, to check
 
+- 1.69.0: the first nightly run of `closed_cycle_amount` in production is green.
 - 1.68.0: "Export all data" opens in Microsoft Excel and the email reaches the admins; `scripts/create-backup-role.mjs` has not been run on a real Neon project yet.
 - 1.67.1: the nightly UI check stays green on the demo with the 44 px rule.
 

@@ -3,6 +3,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { getDb } from "@/lib/db/client";
 import { describeDb, makeScope } from "@/test/int/fixtures";
 import { handlingFeeCentsSql, INVARIANT_CHECKS } from "./invariants";
+import { reverseEntry } from "./ledger-reversal";
 import { handlingFeeCents } from "./payments/order-payment";
 
 // Each check finds the break it describes, and nothing in consistent rows.
@@ -135,6 +136,65 @@ describeDb("money invariants", () => {
     await scope.addLedger("m_other", other, "order_charge", -5, cycleId);
     await scope.addLedger("m_hand", scope.memberId, "correction", -8, cycleId);
     expect((await breaks()).closed_cycle_charge).not.toContain(`${cycleId}:${scope.memberId}`);
+  });
+
+  it("compares what the app charged on a closed wallet cycle with the orders", async () => {
+    const { cycleId, productIds } = await scope.createCycle("amount", { products: [{ name: "Beans", unitPrice: 4 }] });
+    const line = scope.id("aline");
+    await sql`INSERT INTO orders (order_line_id, cycle_id, member_id, product_id, quantity, unit_price_snapshot,
+        line_total, updated_at)
+      VALUES (${line}, ${cycleId}, ${scope.memberId}, ${productIds[0]}, 2, 4, 8, now())`;
+    await scope.addLedger("a_charge", scope.memberId, "order_charge", -8, cycleId);
+    await scope.addLedger("a_ship", scope.memberId, "shipping_charge", -3, cycleId);
+    // Only this check: running them all at each step took close to the test's time limit.
+    const check = INVARIANT_CHECKS.find((c) => c.name === "closed_cycle_amount")!;
+    const amount = async () =>
+      (await getDb().execute<{ id: string }>(check.query)).rows.map((r) => r.id).filter((id) => id.startsWith(cycleId));
+    // Open: members still order, nothing to compare.
+    await sql`UPDATE orders SET line_total = 9 WHERE order_line_id = ${line}`;
+    expect(await amount()).toEqual([]);
+    // Closed for a cent more or less than the order.
+    await sql`UPDATE order_cycles SET status = 'closed' WHERE cycle_id = ${cycleId}`;
+    const broken = [`${cycleId}:${scope.memberId}`];
+    for (const [total, expected] of [["8.01", broken], ["7.99", broken], ["8.00", []]] as const) {
+      await sql`UPDATE orders SET line_total = ${total}::numeric WHERE order_line_id = ${line}`;
+      expect(await amount()).toEqual(expected);
+    }
+
+    // Weighed: a break until its correction is there.
+    await sql`UPDATE orders SET actual_quantity = 1.5, actual_line_total = 6 WHERE order_line_id = ${line}`;
+    expect(await amount()).toEqual(broken);
+    await scope.addLedger("a_weighed", scope.memberId, "correction", 2, cycleId);
+    expect(await amount()).toEqual([]);
+
+    // An admin edits that correction in Cassa, then deletes it: a choice, not a break.
+    const edited = await reverseEntry(getDb(), {
+      entryId: `${scope.prefix}_led_a_weighed`, note: "int-test", by: "int-test", replacement: { amount: "2.50", note: "int-test" },
+    });
+    expect(await amount()).toEqual([]);
+    await reverseEntry(getDb(), { entryId: edited!.replacementId!, note: "int-test", by: "int-test" });
+    expect(await amount()).toEqual([]);
+
+    // A charge for an order that is no longer there.
+    await sql`DELETE FROM orders WHERE order_line_id = ${line}`;
+    expect(await amount()).toEqual(broken);
+    await sql`UPDATE order_cycles SET status = 'cancelled' WHERE cycle_id = ${cycleId}`;
+    expect(await amount()).toEqual([]);
+  });
+
+  it("leaves card cycles and imported history out of the amount check", async () => {
+    const cycleIds: string[] = [];
+    for (const [name, paymentMode, charged] of [["acard", "per_order", true], ["ahistory", "wallet", false]] as const) {
+      const { cycleId, productIds } = await scope.createCycle(name, { paymentMode, products: [{ name: "Beans", unitPrice: 4 }] });
+      cycleIds.push(cycleId);
+      await sql`INSERT INTO orders (order_line_id, cycle_id, member_id, product_id, quantity, unit_price_snapshot,
+          line_total, updated_at)
+        VALUES (${scope.id(name)}, ${cycleId}, ${scope.memberId}, ${productIds[0]}, 1, 4, 4, now())`;
+      if (charged) await scope.addLedger(name, scope.memberId, "order_charge", -3, cycleId);
+      await sql`UPDATE order_cycles SET status = 'closed' WHERE cycle_id = ${cycleId}`;
+    }
+    const found = (await breaks()).closed_cycle_amount;
+    expect(found.filter((id) => cycleIds.some((c) => id.startsWith(c)))).toEqual([]);
   });
 
   it("recomputes the fee in SQL exactly like handlingFeeCents", async () => {
