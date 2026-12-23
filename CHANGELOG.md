@@ -24,6 +24,12 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.69.0] - 2026-12-23
+
+*Prepare the cycle first, tell members when it is ready.*
+
+### Added
+
 - 📝 **Prepare a cycle as a draft.** A new cycle starts as a draft only its managers see. Add the products, then open the orders or put it in the calendar: members are told when the orders open.
 - 🛒 **No opening without products.** A draft or a planned cycle with no products does not open, by hand or by itself, and "To do now" says what is missing.
 - [tech] 🧮 **The nightly check compares amounts too.** On closed wallet cycles, what the app charged each account must equal its order to the cent, later corrections included.

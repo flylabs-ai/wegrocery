@@ -146,7 +146,10 @@ describeDb("money invariants", () => {
       VALUES (${line}, ${cycleId}, ${scope.memberId}, ${productIds[0]}, 2, 4, 8, now())`;
     await scope.addLedger("a_charge", scope.memberId, "order_charge", -8, cycleId);
     await scope.addLedger("a_ship", scope.memberId, "shipping_charge", -3, cycleId);
-    const amount = async () => (await breaks()).closed_cycle_amount.filter((id) => id.startsWith(cycleId));
+    // Only this check: running them all at each step took close to the test's time limit.
+    const check = INVARIANT_CHECKS.find((c) => c.name === "closed_cycle_amount")!;
+    const amount = async () =>
+      (await getDb().execute<{ id: string }>(check.query)).rows.map((r) => r.id).filter((id) => id.startsWith(cycleId));
     // Open: members still order, nothing to compare.
     await sql`UPDATE orders SET line_total = 9 WHERE order_line_id = ${line}`;
     expect(await amount()).toEqual([]);
