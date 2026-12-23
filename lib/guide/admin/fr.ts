@@ -87,7 +87,7 @@ export const adminGuideFr: GuideContent = {
       title: "Un cycle entier, du début à la fin",
       intro: "Un cycle regroupe les commandes, la livraison et les retraits d’un tour.",
       steps: [
-        "Choisissez le fournisseur et la date limite. Ajoutez les produits et ouvrez les commandes.",
+        "Créez le cycle en **Brouillon** avec son fournisseur et sa date limite. Ajoutez les produits et touchez **Ouvrir les commandes**.",
         "Suivez les commandes dans **Commandes**. Après la date limite, vérifiez-les, ajoutez les personnes manquantes et confirmez la clôture.",
         "Si besoin, dans **Fournisseur**, envoyez le bon depuis l’application ou indiquez qu’il a été envoyé autrement.",
         "À l’arrivée des produits, contrôlez la livraison. Saisissez les écarts ou importez le bon rempli par le fournisseur.",
@@ -110,11 +110,16 @@ export const adminGuideFr: GuideContent = {
         "Dans un cycle par carte avec des produits au poids, vous pouvez activer la **Provision pour pesée** : un pourcentage en plus payé avec la commande, dont **Solder les comptes** rembourse sur la carte la part non utilisée.",
         "Choisissez l'**Accès** : qui peut commander. En général **Utilisateurs (tous)**.",
         "Les **Notes** sont montrées aux membres sur la page de commande et sur l'Accueil : pratiques pour les avis de retrait.",
-        "Touchez **Créer le cycle**. Le cycle est ouvert tout de suite et les membres reçoivent une notification.",
+        "Sous **Quand les commandes ouvrent**, gardez **Brouillon** et touchez **Créer le brouillon** : pour l'instant, seules les personnes qui gèrent les cycles le voient.",
+        "Ajoutez les produits, vérifiez les prix et les dates, puis touchez **Ouvrir les commandes** : les membres sont prévenus à ce moment-là.",
       ],
-      notes: ["Juste après, ajoutez les produits au cycle : sans produits, les membres n'ont rien à commander."],
+      notes: [
+        "Un brouillon sans produits n'ouvre pas : **Ouvrir les commandes** vous amène à les ajouter.",
+        "Avec **Maintenant**, le cycle ouvre dès sa création, encore sans produits, et les membres sont prévenus.",
+        "Si le brouillon ne sert plus, touchez **Supprimer** : les membres ne l'ont jamais vu.",
+      ],
       link: { href: "/admin?tab=ciclo&new=1", label: "Créer un cycle" },
-      keywords: ["nouveau", "créer", "ouvrir", "commencer", "date limite"],
+      keywords: ["nouveau", "créer", "ouvrir", "commencer", "date limite", "brouillon", "préparer"],
     },
     {
       slug: "programmare-ciclo",
@@ -132,6 +137,8 @@ export const adminGuideFr: GuideContent = {
       notes: [
         "Tant qu'il est programmé vous pouvez tout changer avec **Modifier**, dates comprises. Si la clôture est déjà passée, déplacez la date avant d'ouvrir.",
         "Si le cycle est annulé, touchez **Supprimer** : personne n'a commandé, il n'y a donc pas d'argent à régulariser.",
+        "Vous avez déjà un brouillon ? Touchez **Programmer** et choisissez le jour d'ouverture.",
+        "Sans produits, le cycle n'ouvre ni seul ni à la main : **À faire maintenant** vous le rappelle.",
         "Vous pouvez toujours ouvrir plus tôt avec **Ouvrir les commandes**. Un cycle avec des **Dates indicatives** ne s'ouvre jamais seul.",
       ],
       link: { href: "/admin?tab=ciclo&new=1", label: "Créer un cycle" },

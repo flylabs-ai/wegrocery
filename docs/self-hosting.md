@@ -185,7 +185,8 @@ addresses or amounts. Without the variable the endpoint answers 404.
 `vercel.json` runs a Vercel Cron once a day (05:00 UTC) on
 `/api/cron/open-cycles`: a planned cycle with firm dates opens on the morning
 of its planned day and members are told, as when an admin taps "Open the
-orders". Set `CRON_SECRET` (`openssl rand -hex 32`) on the Production
+orders"; with no products it stays planned and is tried again the next morning.
+Set `CRON_SECRET` (`openssl rand -hex 32`) on the Production
 environment and redeploy; without it the route answers 404 and admins open
 planned cycles by hand. It works on the Hobby plan (Vercel then runs it at
 some minute of that hour).

@@ -87,7 +87,7 @@ export const adminGuideEn: GuideContent = {
       title: "A whole cycle, start to finish",
       intro: "A cycle brings together one round of orders, its delivery and its pickups.",
       steps: [
-        "Choose the supplier and deadline. Add products and **Open orders**.",
+        "Create the cycle as a **Draft** with its supplier and deadline. Add products and tap **Open the orders**.",
         "Follow orders in **Orders**. After the deadline, review them, add anyone missing and confirm the close.",
         "If needed, in **Supplier** send the order sheet from the app or record that you sent it elsewhere.",
         "When the goods arrive, check the delivery. Record differences or upload the completed supplier sheet.",
@@ -110,11 +110,16 @@ export const adminGuideEn: GuideContent = {
         "On a card cycle with products sold by weight you can switch on the **Weighing deposit**: a percentage paid on top with the order, whose unused part **Settle accounts** gives back to the card.",
         "Choose the **Access**: who can order. Usually **Users (everyone)**.",
         "The **Notes** are shown to members on the order page and on Home: handy for pickup notices.",
-        "Tap **Create cycle**. The cycle is open straight away and members get a notification.",
+        "Under **When the orders open** keep **Draft** and tap **Create draft**: for now only the people who manage the cycles see it.",
+        "Add the products, check prices and dates, then tap **Open the orders**: members are told at that moment.",
       ],
-      notes: ["Right after, add the products to the cycle: without products members have nothing to order."],
+      notes: [
+        "A draft without products does not open: **Open the orders** takes you to add them.",
+        "With **Now** the cycle opens as soon as you create it, still without products, and members are told.",
+        "If you no longer need the draft, tap **Delete**: members never saw it.",
+      ],
       link: { href: "/admin?tab=ciclo&new=1", label: "Create a cycle" },
-      keywords: ["new", "create", "open", "start", "deadline"],
+      keywords: ["new", "create", "open", "start", "deadline", "draft", "prepare"],
     },
     {
       slug: "programmare-ciclo",
@@ -132,6 +137,8 @@ export const adminGuideEn: GuideContent = {
       notes: [
         "While it is planned you can change everything from **Edit**, dates included. If the deadline has already passed, move it before opening.",
         "If the cycle is called off, tap **Delete**: nobody ordered, so there is no money to sort out.",
+        "Already have a draft? Tap **Plan it** and pick the opening day.",
+        "Without products the cycle does not open, by itself or by hand: **To do now** reminds you.",
         "You can always open earlier with **Open the orders**. A cycle with **Tentative dates** never opens by itself.",
       ],
       link: { href: "/admin?tab=ciclo&new=1", label: "Create a cycle" },

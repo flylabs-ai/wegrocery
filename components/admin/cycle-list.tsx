@@ -27,13 +27,14 @@ export type CycleListItem = {
   toSettle: boolean;
   /** Why, when toSettle: never settled, to update after a correction, a refund failed. */
   settle: SettleState | null;
-  /** ISO: the planned opening, the close for an open cycle, the pickup (or creation) otherwise. */
+  /** ISO: the planned opening, the close for a draft or an open cycle, the pickup (or creation) otherwise. */
   date: string | null;
 };
 
 const PAGE = 20;
 
 const STATUS: Record<string, string> = {
+  draft: t.admin.cycle.draftBadge,
   planned: t.admin.cycle.plannedBadge,
   open: t.admin.cycle.openBadge,
   closed: t.admin.cycle.closedBadge,
@@ -41,6 +42,7 @@ const STATUS: Record<string, string> = {
 };
 
 const DOT: Record<string, string> = {
+  draft: "border border-neutral bg-card",
   planned: "bg-primary",
   open: "bg-success",
   closed: "bg-warning",

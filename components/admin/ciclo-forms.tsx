@@ -20,6 +20,7 @@ import {
   adminCreateCycle,
   adminDeletePlannedCycle,
   adminOpenPlannedCycle,
+  adminScheduleDraftCycle,
   adminUpdateCycle,
   type CreateCycleInput,
 } from "@/lib/actions/admin";
@@ -30,6 +31,7 @@ import { useAccessLevels } from "./access-levels";
 import { Card, CardContent } from "@/components/ui/card";
 import type { CatalogProductItem } from "@/lib/db/queries";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { adminHref } from "@/lib/admin/nav";
 import { CycleReviewCloseButton } from "./cycle-review-modal";
 import { ImportListingWizard } from "./import-listing-wizard";
@@ -116,12 +118,28 @@ export function CloseCycleAction({ cycle, stats }: { cycle: SerializedCycle; sta
   );
 }
 
-/** A planned cycle's two actions: open the orders now, or delete it (it has no orders). */
-export function PlannedCycleActions({ cycle }: { cycle: SerializedCycle }) {
+/**
+ * What a draft or a planned cycle asks for: open the orders now, put a draft
+ * in the calendar, or delete it (it has no orders). With no products it
+ * explains what is missing and leads there (the server refuses too).
+ */
+export function PlannedCycleActions({ cycle, productCount }: { cycle: SerializedCycle; productCount: number }) {
   const c = t.admin.cycle;
+  const draft = cycle.status === "draft";
+  const router = useRouter();
+  const [scheduling, setScheduling] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   async function open() {
+    if (productCount === 0) {
+      const go = await confirm({
+        title: c.openWithoutProductsTitle,
+        message: c.openWithoutProductsMessage,
+        confirmLabel: t.admin.workspace.todo.addProductsCta,
+      });
+      if (go) router.push(adminHref("ciclo", "prodotti", { cycle: cycle.cycleId }));
+      return;
+    }
     const ok = await confirm({
       title: c.openPlannedTitle,
       message: c.openPlannedMessage(cycle.title),
@@ -137,8 +155,8 @@ export function PlannedCycleActions({ cycle }: { cycle: SerializedCycle }) {
 
   async function remove() {
     const ok = await confirm({
-      title: c.deletePlannedTitle,
-      message: c.deletePlannedMessage(cycle.title),
+      title: draft ? c.deleteDraftTitle : c.deletePlannedTitle,
+      message: draft ? c.deleteDraftMessage(cycle.title) : c.deletePlannedMessage(cycle.title),
       confirmLabel: c.deletePlannedConfirm,
       danger: true,
     });
@@ -160,6 +178,11 @@ export function PlannedCycleActions({ cycle }: { cycle: SerializedCycle }) {
       >
         {c.deletePlannedButton}
       </button>
+      {draft && (
+        <Button type="button" variant="outline" onClick={() => setScheduling(true)} disabled={isPending}>
+          {c.scheduleDraftButton}
+        </Button>
+      )}
       <Button
         type="button"
         onClick={open}
@@ -167,7 +190,48 @@ export function PlannedCycleActions({ cycle }: { cycle: SerializedCycle }) {
       >
         {c.openPlannedButton}
       </Button>
+      {draft && (
+        <Sheet open={scheduling} onRequestClose={() => setScheduling(false)} title={c.scheduleDraftTitle}>
+          <ScheduleDraftForm cycle={cycle} onDone={() => setScheduling(false)} />
+        </Sheet>
+      )}
     </>
+  );
+}
+
+/** "Metti in programma": the opening day of a draft, and whether its dates may still move. */
+function ScheduleDraftForm({ cycle, onDone }: { cycle: SerializedCycle; onDone: () => void }) {
+  const c = t.admin.cycle;
+  const [tentative, setTentative] = useState(false);
+  const [isPending, startTransition] = useTransition();
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const orderOpenAt = new FormData(e.currentTarget).get("orderOpenAt") as string;
+    startTransition(async () => {
+      const result = await adminScheduleDraftCycle(cycle.cycleId, { orderOpenAt, datesTentative: tentative });
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(c.cycleCreatedPlanned);
+      onDone();
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3">
+      <p className="text-[13px] text-secondary-foreground">{c.scheduleDraftIntro}</p>
+      {cycle.orderCloseAt && (
+        <p className="text-[13px] text-secondary-foreground">
+          {c.orderCloseAt}: <span className="font-semibold text-foreground">{formatDeadline(cycle.orderCloseAt)}</span>
+        </p>
+      )}
+      <CycleDateFields planned showClose={false} tentative={tentative} onTentativeChange={setTentative} />
+      <Button type="submit" block disabled={isPending}>
+        {c.scheduleDraftButton}
+      </Button>
+    </form>
   );
 }
 
@@ -732,7 +796,8 @@ export function EditCycleForm({
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const pickup = pickupFormState(fd);
-    const pickupDirty = pickupStart !== null && pickup.key !== pickupStart;
+    // Nobody ordered on a draft: there is no one to tell.
+    const pickupDirty = cycle.status !== "draft" && pickupStart !== null && pickup.key !== pickupStart;
     // Asked after the change, so it is not missed: a pickup still "da
     // confermare" may move again, so the message says members are usually
     // told once it is confirmed. Closing the dialog saves without a notice.
@@ -1014,36 +1079,41 @@ function BoldText({ text }: { text: string }) {
   );
 }
 
-/** "Quando aprono gli ordini": now, or later (planned, with its opening). */
-function WhenFields({ planned, onChange, autoOpen }: { planned: boolean; onChange: (planned: boolean) => void; autoOpen: boolean }) {
+type When = "draft" | "now" | "planned";
+
+/** "Quando aprono gli ordini": a draft first, now, or later (planned, with its opening). */
+function WhenFields({ when, onChange, autoOpen }: { when: When; onChange: (when: When) => void; autoOpen: boolean }) {
   const c = t.admin.cycle;
+  const options = [
+    { value: "draft", label: c.whenDraft, hint: c.draftHint },
+    { value: "now", label: c.whenNow, hint: c.nowHint },
+    { value: "planned", label: c.whenPlanned, hint: c.plannedHint(autoOpen) },
+  ] as const;
   return (
     <fieldset>
       <legend className={labelClass}>{c.whenLabel}</legend>
       <div className="flex gap-2">
-        {([false, true] as const).map((value) => (
+        {options.map(({ value, label }) => (
           <label
-            key={String(value)}
-            className={`flex min-h-(--control-h) flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-[13px] font-semibold ${
-              planned === value ? "border-primary bg-primary-bg text-primary-text" : "border-border bg-card text-secondary-foreground"
+            key={value}
+            className={`flex min-h-(--control-h) flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border px-2 text-[13px] font-semibold sm:px-3 ${
+              when === value ? "border-primary bg-primary-bg text-primary-text" : "border-border bg-card text-secondary-foreground"
             }`}
           >
             <input
               type="radio"
               name="when"
-              checked={planned === value}
+              checked={when === value}
               onChange={() => onChange(value)}
               className="accent-primary"
             />
-            {value ? c.whenPlanned : c.whenNow}
+            {label}
           </label>
         ))}
       </div>
-      {planned && (
-        <p className="mt-1.5 text-label text-secondary-foreground">
-          <BoldText text={c.plannedHint(autoOpen)} />
-        </p>
-      )}
+      <p className="mt-1.5 text-label text-secondary-foreground">
+        <BoldText text={options.find((o) => o.value === when)!.hint} />
+      </p>
     </fieldset>
   );
 }
@@ -1133,7 +1203,10 @@ export function CreateCycleForm({
   defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
-  const [planned, setPlanned] = useState(false);
+  const router = useRouter();
+  // A draft unless the admin says otherwise: the products come after the creation.
+  const [when, setWhen] = useState<When>("draft");
+  const planned = when === "planned";
   const [tentative, setTentative] = useState(false);
   const [paymentMode, setPaymentMode] = useState<"wallet" | "per_order">(groupMode);
   const handlingFee = paymentMode === "per_order" ? cardFee : walletFee;
@@ -1173,6 +1246,7 @@ export function CreateCycleForm({
       handlingFeeValue: fd.get("handlingFeeValue") as string,
       weighingDepositPct: paymentMode === "per_order" ? ((fd.get("weighingDepositPct") as string | null) ?? "") : "",
       paymentMode,
+      draft: when === "draft",
       ...(planned && {
         planned: true,
         orderOpenAt: fd.get("orderOpenAt") as string,
@@ -1185,8 +1259,11 @@ export function CreateCycleForm({
         toast.error(result.error);
         return;
       }
-      toast.success(planned ? t.admin.cycle.cycleCreatedPlanned : t.admin.cycle.cycleCreated);
+      toast.success(
+        when === "draft" ? t.admin.cycle.cycleCreatedDraft : planned ? t.admin.cycle.cycleCreatedPlanned : t.admin.cycle.cycleCreated,
+      );
       setOpen(false);
+      if (when === "draft" && result.cycleId) router.push(adminHref("ciclo", "prodotti", { cycle: result.cycleId }));
     });
   }
 
@@ -1217,7 +1294,7 @@ export function CreateCycleForm({
           </label>
         </div>
 
-        <WhenFields planned={planned} onChange={setPlanned} autoOpen={autoOpen && !tentative} />
+        <WhenFields when={when} onChange={setWhen} autoOpen={autoOpen && !tentative} />
         <CycleDateFields planned={planned} tentative={tentative} onTentativeChange={setTentative} />
 
         {/* The dates as one timeline, then the money. */}
@@ -1297,7 +1374,7 @@ export function CreateCycleForm({
           disabled={isPending}
           className="flex-1"
         >
-          {isPending ? t.admin.cycle.creating : t.admin.cycle.createSubmit}
+          {isPending ? t.admin.cycle.creating : when === "draft" ? t.admin.cycle.createDraftSubmit : t.admin.cycle.createSubmit}
         </Button>
         <button
           type="button"

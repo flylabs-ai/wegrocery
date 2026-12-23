@@ -89,7 +89,7 @@ export const adminGuideIt: GuideContent = {
       title: "Il giro completo di un ciclo",
       intro: "Ogni ciclo raccoglie gli ordini, la consegna e i ritiri di un giro.",
       steps: [
-        "Scegli il fornitore e la scadenza. Aggiungi i prodotti e **Apri gli ordini**.",
+        "Crea il ciclo in **Bozza** con il fornitore e la scadenza. Aggiungi i prodotti e tocca **Apri gli ordini**.",
         "Segui gli ordini in **Ordini**. Dopo la scadenza controllali, aggiungi chi manca e conferma la chiusura.",
         "Se serve, in **Fornitore** invia la distinta dall’app o registra un invio esterno.",
         "All’arrivo della merce controlla la consegna. Registra le differenze o carica la distinta compilata.",
@@ -112,11 +112,16 @@ export const adminGuideIt: GuideContent = {
         "In un ciclo con carta e prodotti a peso puoi accendere la **Quota preventiva pesate**: una percentuale in più pagata con l'ordine, che **Chiudi i conti** restituisce sulla carta per la parte non usata.",
         "Scegli l'**Accesso**: chi può ordinare. Di solito **Utenti (tutti)**.",
         "Le **Note** sono visibili ai soci in Ordine e in Home: comode per avvisi sul ritiro.",
-        "Tocca **Crea ciclo**. Il ciclo è subito aperto e i soci ricevono l'avviso.",
+        "In **Quando aprono gli ordini** lascia **Bozza** e tocca **Crea bozza**: per ora la vede solo chi gestisce i cicli.",
+        "Aggiungi i prodotti, controlla prezzi e date, poi tocca **Apri gli ordini**: i soci ricevono l'avviso in quel momento.",
       ],
-      notes: ["Subito dopo, metti i prodotti nel ciclo: senza prodotti i soci non hanno niente da ordinare."],
+      notes: [
+        "Una bozza senza prodotti non si apre: **Apri gli ordini** ti porta ad aggiungerli.",
+        "Con **Subito** il ciclo apre appena lo crei, ancora senza prodotti, e i soci ricevono l'avviso.",
+        "Se la bozza non serve più, tocca **Elimina**: i soci non l'hanno mai vista.",
+      ],
       link: { href: "/admin?tab=ciclo&new=1", label: "Crea un ciclo" },
-      keywords: ["nuovo", "creare", "aprire", "iniziare", "scadenza"],
+      keywords: ["nuovo", "creare", "aprire", "iniziare", "scadenza", "bozza", "preparare"],
     },
     {
       slug: "programmare-ciclo",
@@ -134,6 +139,8 @@ export const adminGuideIt: GuideContent = {
       notes: [
         "Finché è in programma puoi cambiare tutto da **Modifica**, date comprese. Se la chiusura è già passata, sposta la data prima di aprire.",
         "Se il ciclo salta, tocca **Elimina**: nessuno ha ordinato, quindi non ci sono soldi da sistemare.",
+        "Hai già una bozza? Tocca **Metti in programma** e scegli il giorno di apertura.",
+        "Senza prodotti il ciclo non si apre, né da solo né a mano: **Da fare ora** te lo ricorda.",
         "Puoi sempre aprire prima con **Apri gli ordini**. Un ciclo con **Date indicative** non si apre mai da solo.",
       ],
       link: { href: "/admin?tab=ciclo&new=1", label: "Crea un ciclo" },

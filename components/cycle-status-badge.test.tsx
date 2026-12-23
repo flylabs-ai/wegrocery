@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { CycleStatusBadge } from "./cycle-status-badge";
 
 it.each([
+  ["draft", "bg-secondary", "text-secondary-foreground"],
   ["planned", "bg-primary-bg", "text-primary-text"],
   ["open", "bg-success-bg", "text-success"],
   ["closed", "bg-secondary", "text-secondary-foreground"],

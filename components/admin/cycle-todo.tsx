@@ -16,6 +16,7 @@ import type { CycleView } from "@/lib/admin/cycle-views";
 const VIEW: Record<CycleStep, CycleView> = {
   overdue: "ordini",
   to_open: "panoramica",
+  to_fill: "prodotti",
   verify: "panoramica",
   complete: "panoramica",
   to_confirm_pickup: "panoramica",
@@ -107,7 +108,7 @@ export function CycleTodo({
 
 function cta(step: CycleStep): string {
   const d = t.admin.workspace.todo;
-  return { overdue: d.overdueCta, to_open: d.openPlannedCta, verify: copy.verify, complete: copy.complete, to_confirm_pickup: d.confirmPickupCta, to_settle: d.settleCta }[step];
+  return { overdue: d.overdueCta, to_open: d.openPlannedCta, to_fill: d.addProductsCta, verify: copy.verify, complete: copy.complete, to_confirm_pickup: d.confirmPickupCta, to_settle: d.settleCta }[step];
 }
 
 function detail(task: CycleTask, step: CycleStep): string {
@@ -117,6 +118,8 @@ function detail(task: CycleTask, step: CycleStep): string {
       return d.overdueDetail(task.hours ?? 0);
     case "to_open":
       return d.openPlannedDetail(task.hours != null && task.hours >= 1);
+    case "to_fill":
+      return d.addProductsDetail;
     case "verify":
       return copy.check;
     case "complete":

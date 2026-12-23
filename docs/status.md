@@ -19,7 +19,8 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-Nothing.
+- Draft cycles and no opening without products (migration `0062`, to apply before the code on every installation).
+- Nightly check that wallet charges match the orders (`closed_cycle_amount`).
 
 ## Just released, to check
 

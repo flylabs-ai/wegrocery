@@ -1,13 +1,15 @@
-// Opening a planned cycle ("In programma", drizzle/0048_planned_cycles.sql):
-// by hand with "Apri gli ordini" (adminOpenPlannedCycle), or by itself on its
+// Opening a planned cycle ("In programma", drizzle/0048_planned_cycles.sql) or
+// a draft (drizzle/0062_draft_cycles.sql): by hand with "Apri gli ordini" (adminOpenPlannedCycle), or by itself on its
 // planned day (app/api/cron/open-cycles, once a day early in the morning on
 // Vercel). A planned opening is a day, stored as 00:00 in the group's time
-// zone. One write, guarded on the status, so the two can never open a cycle
+// zone. A draft opens only by hand. Neither opens without products: members
+// would be told about an empty cycle. One write, guarded on the status, so the two can never open a cycle
 // twice nor send its notices twice.
 
-import { and, asc, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { dayOf } from "@/lib/calendar";
 import type { getDb } from "@/lib/db/client";
+import { NOT_OPEN_YET_STATUSES } from "@/lib/cycle-status";
 import { auditLog, members, orderCycles } from "@/lib/db/schema";
 import { t } from "@/lib/i18n";
 import { formatDeadlineLong } from "@/lib/i18n/deadline";
@@ -88,11 +90,14 @@ export async function notifyCycleAudience(
   return recipients.length;
 }
 
-/** Why a planned cycle did not open. */
-export type OpenRefusal = "not_found" | "not_planned" | "close_in_past" | "not_due";
+/** Why a planned cycle or a draft did not open. */
+export type OpenRefusal = "not_found" | "not_planned" | "close_in_past" | "no_products" | "not_due";
+
+/** At least one product members can order. */
+const hasProducts = sql<boolean>`EXISTS (SELECT 1 FROM products p WHERE p.cycle_id = order_cycles.cycle_id AND p.active)`;
 
 /**
- * Opens one planned cycle and tells the members (cycle_opened, then the
+ * Opens one planned cycle or draft and tells the members (cycle_opened, then the
  * "Avvisami quando apre" emails). By hand it opens now and its dates stop
  * being indicative; automatically it opens only once its planned day has
  * come and only when its dates are not indicative, and keeps that day as its
@@ -115,16 +120,18 @@ export async function openPlannedCycle(
     .where(
       and(
         eq(orderCycles.cycleId, cycleId),
-        eq(orderCycles.status, "planned"),
+        auto ? eq(orderCycles.status, "planned") : inArray(orderCycles.status, [...NOT_OPEN_YET_STATUSES]),
+        hasProducts,
         or(isNull(orderCycles.orderCloseAt), sql`${orderCycles.orderCloseAt} > now()`),
         auto ? and(eq(orderCycles.datesTentative, false), lt(orderCycles.orderOpenAt, endOfDay(now))) : undefined,
       ),
     )
     .returning({ title: orderCycles.title, accessLevel: orderCycles.accessLevel, orderCloseAt: orderCycles.orderCloseAt, orderOpenAt: orderCycles.orderOpenAt });
   if (!opened) {
-    const [current] = await db.select({ status: orderCycles.status }).from(orderCycles).where(eq(orderCycles.cycleId, cycleId)).limit(1);
+    const [current] = await db.select({ status: orderCycles.status, hasProducts }).from(orderCycles).where(eq(orderCycles.cycleId, cycleId)).limit(1);
     if (!current) return { error: "not_found" };
-    if (current.status !== "planned") return { error: "not_planned" };
+    if (!(NOT_OPEN_YET_STATUSES as readonly string[]).includes(current.status)) return { error: "not_planned" };
+    if (!current.hasProducts) return { error: "no_products" };
     return { error: auto ? "not_due" : "close_in_past" };
   }
   await notifyCycleOpened(db, { cycleId, ...opened }, now);
@@ -141,10 +148,11 @@ export async function openPlannedCycle(
   return { opened: true, alertsEmailed };
 }
 
-/** The planned cycles that open by themselves: dates not indicative, deadline still ahead. */
+/** The planned cycles that open by themselves: dates not indicative, deadline still ahead, products in. */
 const autoOpenable = and(
   eq(orderCycles.status, "planned"),
   eq(orderCycles.datesTentative, false),
+  hasProducts,
   or(isNull(orderCycles.orderCloseAt), sql`${orderCycles.orderCloseAt} > now()`),
 );
 
