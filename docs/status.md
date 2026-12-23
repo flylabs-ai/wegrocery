@@ -19,6 +19,7 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
+- "Export all data" for admins (Settings, Technical), no migration.
 - Read-only database role for backups (`scripts/create-backup-role.mjs`), no migration.
 
 ## Just released, to check

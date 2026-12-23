@@ -1,0 +1,218 @@
+import type { Locale } from "@/lib/brand/types";
+import type { ExportTable } from "@/lib/export/tables";
+
+// The texts inside the exported file (lib/export/readme.ts), apart from the
+// language packs because only the server needs them.
+
+export type ExportCopy = {
+  /** File names inside the zip, and the word in the zip's own name. */
+  files: { readme: string; columns: string; zip: string };
+  columnsHeader: readonly [string, string, string];
+  title: (group: string) => string;
+  made: (when: string, version: string) => string;
+  privacy: string;
+  openTitle: string;
+  open: readonly string[];
+  balanceTitle: string;
+  balance: readonly string[];
+  tablesTitle: string;
+  rows: (n: number) => string;
+  leftOutTitle: string;
+  leftOut: string;
+  tables: Record<ExportTable, string>;
+};
+
+export const EXPORT_COPY: Record<Locale, ExportCopy> = {
+  it: {
+    files: { readme: "LEGGIMI.txt", columns: "colonne.csv", zip: "dati" },
+    columnsHeader: ["tabella", "colonna", "tipo"],
+    title: (group) => `Dati di ${group}`,
+    made: (when, version) => `Esportati il ${when} (ora UTC) da WeGrocery ${version}.`,
+    privacy: "Qui dentro ci sono dati personali dei soci. Conserva il file in un posto sicuro e cancellalo quando non serve più.",
+    openTitle: "Come si aprono",
+    open: [
+      "Ogni file .csv è una tabella e si apre con Excel, LibreOffice o Google Fogli. Il file delle colonne elenca cosa c'è in ognuna.",
+      "Le date sono in formato internazionale e in ora UTC.",
+      "Un testo che comincia con = + - @ o un apostrofo ha un apostrofo in più davanti, perché il foglio di calcolo non lo prenda per una formula. Per il testo originale togli il primo apostrofo. I numeri non sono toccati.",
+    ],
+    balanceTitle: "Come si ricostruisce un saldo",
+    balance: [
+      "Il saldo di un socio è la somma della colonna amount in ledger_entries.csv, sulle righe con il suo member_id. Vanno sommate tutte, anche quelle annullate: l'annullamento è una riga a parte.",
+      "Chi fa parte di una famiglia ha household_of compilato in members.csv: i suoi movimenti stanno sul conto di quella persona.",
+    ],
+    tablesTitle: "Cosa c'è",
+    rows: (n) => (n === 1 ? "1 riga" : `${n} righe`),
+    leftOutTitle: "Cosa non c'è",
+    leftOut: "Sessioni e codici di accesso, chiavi di Stripe, indirizzi dei telefoni per le notifiche, conteggi anonimi e dati tecnici interni.",
+    tables: {
+      members: "Soci: nome, email, ruolo, famiglia",
+      membership_requests: "Richieste di iscrizione",
+      family_invites: "Inviti in famiglia",
+      suppliers: "Fornitori",
+      supplier_products: "Catalogo dei fornitori",
+      order_cycles: "Cicli d'ordine: date, stato, spese",
+      products: "Prodotti di ogni ciclo, con il prezzo di allora",
+      orders: "Righe d'ordine: chi, cosa, quanto",
+      order_drafts: "Ordini iniziati e non confermati",
+      payments: "Pagamenti con carta (importi in centesimi)",
+      refunds: "Rimborsi su carta (importi in centesimi)",
+      ledger_entries: "Movimenti: da qui si ricavano i saldi",
+      balance_handoffs: "Saldi passati da una persona a un'altra (famiglie, doppioni)",
+      cycle_positions: "Chi ha pagato ogni ciclo e per quale conto (importi in centesimi)",
+      cycle_pickups: "Ritiri registrati",
+      cycle_open_alerts: "Chi ha chiesto l'avviso di apertura",
+      draft_reminders: "Promemoria inviati per ordini non confermati",
+      notifications: "Avvisi nell'app",
+      notification_preferences: "Preferenze sugli avvisi",
+      push_consents: "Consensi alle notifiche sul telefono",
+      member_duplicate_dismissals: "Coppie di soci segnate come persone diverse",
+      audit_log: "Registro delle azioni: chi ha fatto cosa e quando",
+      app_settings: "Impostazioni del gruppo",
+      group_identity: "Nome, contatti e colori scelti nell'app",
+    },
+  },
+  en: {
+    files: { readme: "README.txt", columns: "columns.csv", zip: "data" },
+    columnsHeader: ["table", "column", "type"],
+    title: (group) => `Data of ${group}`,
+    made: (when, version) => `Exported on ${when} (UTC) from WeGrocery ${version}.`,
+    privacy: "This contains members' personal data. Keep the file somewhere safe and delete it when you no longer need it.",
+    openTitle: "How to open them",
+    open: [
+      "Each .csv file is a table and opens with Excel, LibreOffice or Google Sheets. The columns file lists what each one holds.",
+      "Dates are in international format and in UTC.",
+      "A text that starts with = + - @ or an apostrophe has one more apostrophe in front, so the spreadsheet does not read it as a formula. For the original text remove the first apostrophe. Numbers are not touched.",
+    ],
+    balanceTitle: "How to work out a balance",
+    balance: [
+      "A member's balance is the sum of the amount column in ledger_entries.csv, over the rows with their member_id. Add them all, cancelled ones too: a cancellation is a row of its own.",
+      "Whoever is part of a family has household_of filled in members.csv: their movements are on that person's account.",
+    ],
+    tablesTitle: "What is here",
+    rows: (n) => (n === 1 ? "1 row" : `${n} rows`),
+    leftOutTitle: "What is not here",
+    leftOut: "Sessions and sign-in codes, Stripe keys, the phones' notification addresses, anonymous counts and internal technical data.",
+    tables: {
+      members: "Members: name, email, role, family",
+      membership_requests: "Requests to join",
+      family_invites: "Family invitations",
+      suppliers: "Suppliers",
+      supplier_products: "Suppliers' catalogue",
+      order_cycles: "Order cycles: dates, status, costs",
+      products: "Products of each cycle, at the price of the time",
+      orders: "Order lines: who, what, how much",
+      order_drafts: "Orders started and not confirmed",
+      payments: "Card payments (amounts in cents)",
+      refunds: "Card refunds (amounts in cents)",
+      ledger_entries: "Movements: balances come from here",
+      balance_handoffs: "Balances moved from one person to another (families, duplicates)",
+      cycle_positions: "Who paid each cycle and for which account (amounts in cents)",
+      cycle_pickups: "Recorded pickups",
+      cycle_open_alerts: "Who asked to be told when a cycle opens",
+      draft_reminders: "Reminders sent for unconfirmed orders",
+      notifications: "Notices in the app",
+      notification_preferences: "Notice preferences",
+      push_consents: "Consent to phone notifications",
+      member_duplicate_dismissals: "Pairs of members marked as different people",
+      audit_log: "Log of actions: who did what and when",
+      app_settings: "Group settings",
+      group_identity: "Name, contacts and colours chosen in the app",
+    },
+  },
+  es: {
+    files: { readme: "LEEME.txt", columns: "columnas.csv", zip: "datos" },
+    columnsHeader: ["tabla", "columna", "tipo"],
+    title: (group) => `Datos de ${group}`,
+    made: (when, version) => `Exportados el ${when} (hora UTC) desde WeGrocery ${version}.`,
+    privacy: "Aquí hay datos personales de los socios. Guarda el archivo en un lugar seguro y bórralo cuando ya no haga falta.",
+    openTitle: "Cómo se abren",
+    open: [
+      "Cada archivo .csv es una tabla y se abre con Excel, LibreOffice o Google Sheets. El archivo de columnas indica qué contiene cada una.",
+      "Las fechas están en formato internacional y en hora UTC.",
+      "Un texto que empieza por = + - @ o un apóstrofo lleva un apóstrofo más delante, para que la hoja de cálculo no lo tome por una fórmula. Para el texto original quita el primer apóstrofo. Los números no se tocan.",
+    ],
+    balanceTitle: "Cómo se reconstruye un saldo",
+    balance: [
+      "El saldo de un socio es la suma de la columna amount en ledger_entries.csv, en las filas con su member_id. Hay que sumarlas todas, también las anuladas: la anulación es una fila aparte.",
+      "Quien forma parte de una familia tiene household_of relleno en members.csv: sus movimientos están en la cuenta de esa persona.",
+    ],
+    tablesTitle: "Qué hay",
+    rows: (n) => (n === 1 ? "1 fila" : `${n} filas`),
+    leftOutTitle: "Qué no hay",
+    leftOut: "Sesiones y códigos de acceso, claves de Stripe, direcciones de los teléfonos para las notificaciones, recuentos anónimos y datos técnicos internos.",
+    tables: {
+      members: "Socios: nombre, email, rol, familia",
+      membership_requests: "Solicitudes de alta",
+      family_invites: "Invitaciones a familias",
+      suppliers: "Proveedores",
+      supplier_products: "Catálogo de los proveedores",
+      order_cycles: "Ciclos de pedido: fechas, estado, gastos",
+      products: "Productos de cada ciclo, con el precio de entonces",
+      orders: "Líneas de pedido: quién, qué, cuánto",
+      order_drafts: "Pedidos empezados y no confirmados",
+      payments: "Pagos con tarjeta (importes en céntimos)",
+      refunds: "Reembolsos en tarjeta (importes en céntimos)",
+      ledger_entries: "Movimientos: de aquí salen los saldos",
+      balance_handoffs: "Saldos pasados de una persona a otra (familias, duplicados)",
+      cycle_positions: "Quién pagó cada ciclo y para qué cuenta (importes en céntimos)",
+      cycle_pickups: "Recogidas registradas",
+      cycle_open_alerts: "Quién pidió el aviso de apertura",
+      draft_reminders: "Recordatorios enviados por pedidos no confirmados",
+      notifications: "Avisos en la app",
+      notification_preferences: "Preferencias de avisos",
+      push_consents: "Consentimientos a las notificaciones en el teléfono",
+      member_duplicate_dismissals: "Parejas de socios marcadas como personas distintas",
+      audit_log: "Registro de acciones: quién hizo qué y cuándo",
+      app_settings: "Ajustes del grupo",
+      group_identity: "Nombre, contactos y colores elegidos en la app",
+    },
+  },
+  fr: {
+    files: { readme: "LISEZMOI.txt", columns: "colonnes.csv", zip: "donnees" },
+    columnsHeader: ["table", "colonne", "type"],
+    title: (group) => `Données de ${group}`,
+    made: (when, version) => `Exportées le ${when} (heure UTC) depuis WeGrocery ${version}.`,
+    privacy: "Ce fichier contient des données personnelles des membres. Gardez-le en lieu sûr et supprimez-le quand il ne sert plus.",
+    openTitle: "Comment les ouvrir",
+    open: [
+      "Chaque fichier .csv est une table et s'ouvre avec Excel, LibreOffice ou Google Sheets. Le fichier des colonnes indique ce que contient chacune.",
+      "Les dates sont au format international et en heure UTC.",
+      "Un texte qui commence par = + - @ ou une apostrophe a une apostrophe de plus devant, pour que le tableur ne le prenne pas pour une formule. Pour le texte d'origine, retirez la première apostrophe. Les nombres ne sont pas modifiés.",
+    ],
+    balanceTitle: "Comment retrouver un solde",
+    balance: [
+      "Le solde d'un membre est la somme de la colonne amount dans ledger_entries.csv, sur les lignes avec son member_id. Il faut toutes les additionner, même celles annulées : l'annulation est une ligne à part.",
+      "Qui fait partie d'une famille a household_of rempli dans members.csv : ses mouvements sont sur le compte de cette personne.",
+    ],
+    tablesTitle: "Ce qu'il y a",
+    rows: (n) => (n === 1 ? "1 ligne" : `${n} lignes`),
+    leftOutTitle: "Ce qu'il n'y a pas",
+    leftOut: "Sessions et codes de connexion, clés Stripe, adresses des téléphones pour les notifications, comptages anonymes et données techniques internes.",
+    tables: {
+      members: "Membres : nom, email, rôle, famille",
+      membership_requests: "Demandes d'adhésion",
+      family_invites: "Invitations en famille",
+      suppliers: "Fournisseurs",
+      supplier_products: "Catalogue des fournisseurs",
+      order_cycles: "Cycles de commande : dates, état, frais",
+      products: "Produits de chaque cycle, au prix d'alors",
+      orders: "Lignes de commande : qui, quoi, combien",
+      order_drafts: "Commandes commencées et non confirmées",
+      payments: "Paiements par carte (montants en centimes)",
+      refunds: "Remboursements sur carte (montants en centimes)",
+      ledger_entries: "Mouvements : les soldes viennent d'ici",
+      balance_handoffs: "Soldes passés d'une personne à une autre (familles, doublons)",
+      cycle_positions: "Qui a payé chaque cycle et pour quel compte (montants en centimes)",
+      cycle_pickups: "Retraits enregistrés",
+      cycle_open_alerts: "Qui a demandé l'alerte d'ouverture",
+      draft_reminders: "Rappels envoyés pour commandes non confirmées",
+      notifications: "Avis dans l'app",
+      notification_preferences: "Préférences d'avis",
+      push_consents: "Consentements aux notifications sur le téléphone",
+      member_duplicate_dismissals: "Paires de membres marquées comme personnes différentes",
+      audit_log: "Journal des actions : qui a fait quoi et quand",
+      app_settings: "Réglages du groupe",
+      group_identity: "Nom, contacts et couleurs choisis dans l'app",
+    },
+  },
+};

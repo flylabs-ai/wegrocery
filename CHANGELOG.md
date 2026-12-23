@@ -26,6 +26,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ### Added
 
+- 📤 **Export all the group's data.** In Settings, Technical, an admin downloads members, orders, movements and catalogue as tables to open with Excel, with instructions to work out balances. All admins get an email.
 - [tech] 🔐 **Read-only database role for backups.** `scripts/create-backup-role.mjs` creates a role that reads the data, sign-in tables excluded, and cannot write.
 
 ## [1.67.1] - 2026-12-23
