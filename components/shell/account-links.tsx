@@ -63,7 +63,7 @@ export function ProfileAvatar({ account, pathname }: { account: AccountNav; path
   return (
     <Link
       href={link.href}
-      aria-label={link.ariaLabel ?? link.label}
+      aria-label={`${link.ariaLabel ?? link.label}, ${link.initials}`}
       title={link.label}
       aria-current={current ? "page" : undefined}
       className={cn(
@@ -80,6 +80,11 @@ export function ProfileAvatar({ account, pathname }: { account: AccountNav; path
 /** Sidebar and rail foot: notifications, then the person. */
 export function AccountFooter({ account, pathname, wideFrom = "xl" }: { account: AccountNav; pathname: string; wideFrom?: "lg" | "xl" }) {
   const { notifications, profile } = account;
+  const unread = notifications.count > 0 ? notifications.ariaLabel : undefined;
+  // English puts "Unread" first. Keep the whole translation in that case.
+  const detail = unread?.startsWith(notifications.label)
+    ? unread.slice(notifications.label.length)
+    : unread ? `, ${unread}` : "";
   const wide = wideFrom === "lg";
   const row = (current: boolean) =>
     cn(
@@ -94,7 +99,6 @@ export function AccountFooter({ account, pathname, wideFrom = "xl" }: { account:
     <div data-account-footer="" className="flex flex-col gap-1 border-t border-border pt-3">
       <Link
         href={notifications.href}
-        aria-label={notifications.ariaLabel ?? notifications.label}
         aria-current={notificationsCurrent ? "page" : undefined}
         className={row(notificationsCurrent)}
       >
@@ -102,11 +106,13 @@ export function AccountFooter({ account, pathname, wideFrom = "xl" }: { account:
           <Bell aria-hidden="true" className="size-5" />
           <NumberBadge count={notifications.count} />
         </span>
-        <span>{notifications.label}</span>
+        <span>
+          {notifications.label}
+          {detail ? <span className="sr-only">{detail}</span> : null}
+        </span>
       </Link>
       <Link
         href={profile.href}
-        aria-label={profile.ariaLabel ?? profile.label}
         aria-current={profileCurrent ? "page" : undefined}
         className={row(profileCurrent)}
       >

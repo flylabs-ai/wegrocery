@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Risolto
+
+- ♿ **Profilo e notifiche.** Il lettore di schermo ora annuncia le iniziali del tuo avatar e il nome visibile nella barra laterale. Il link alle notifiche include il conteggio degli avvisi non letti quando ce ne sono.
+
 ## [1.67.0] - 2026-12-22
 
 *Una demo guidata, pagine Admin più ordinate e un solo aspetto.*

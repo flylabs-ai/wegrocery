@@ -1,8 +1,8 @@
 {
-  "commit": "eebda49fd89bb4b56018df145293c0bcf1b66c1c",
+  "commit": "bbce63b629cd371504ecaa6ceacd75a38e908fd1",
   "sha256": {
-    "kit.json": "8c0d36d48086c7c92100104813cb94a38c0b96de93e7735d3b71b301655251e5",
-    "scripts/kit-check.mjs": "8db0a0e3e97e82a5db616e9968a5f94d88cd6864b656faba9b719e109d6c899e",
+    "kit.json": "a13307cc8f4b840af4d1b913eb8e3ad6dc83abe4aa421e3d378c1cdb668dcfca",
+    "scripts/kit-check.mjs": "1d8a09f1d4a53a04c9ced82d5a53f351d798589633fb509bc38d2bfea83165a9",
     "scripts/kit-adoption.mjs": "f688cd28e6dc7f92f584a1c97edca8d7adbf4a519d29ac83acd68c09dd8de8a2",
     "scripts/kit-fingerprint.mjs": "8237b138ad4d02222d67ee7e2bbc51238b771ec69604a12edae99681b1d0a9dc",
     "skills/changelog-digest/SKILL.md": "80632255a603ad1c69a4a3760af37adf09fd33471e38fb68bdd2c1109dfa89c8",
