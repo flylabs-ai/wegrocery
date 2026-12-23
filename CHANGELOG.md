@@ -24,6 +24,8 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+- [tech] 🧮 **The nightly check compares amounts too.** On closed wallet cycles, what the app charged each account must equal its order to the cent, later corrections included.
+
 ## [1.68.0] - 2026-12-23
 
 *Your group's data, yours to take away whenever you want.*

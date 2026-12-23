@@ -25,6 +25,8 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+- [tecnico] 🧮 **Il controllo notturno confronta anche gli importi.** Nei cicli a borsellino chiusi, l'addebito di ogni conto deve essere uguale al suo ordine al centesimo, correzioni successive comprese.
+
 ## [1.68.0] - 2026-12-23
 
 *I dati del gruppo, da portare via quando vuoi.*
