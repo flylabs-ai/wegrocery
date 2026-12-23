@@ -8,10 +8,10 @@ Last updated: 2026-12-23.
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.67.1 (2026-12-23) | up to `0061` |
-| Public demos, English and Italian (`main`) | 1.67.1 | up to `0061` |
-| Example brand installation | 1.67.1 | up to `0061` (migrates on build) |
-| Staging (`staging`) | 1.67.1 | up to `0061` |
+| Production (`main`) | 1.68.0 (2026-12-23) | up to `0061` |
+| Public demos, English and Italian (`main`) | 1.68.0 | up to `0061` |
+| Example brand installation | 1.68.0 | up to `0061` (migrates on build) |
+| Staging (`staging`) | 1.68.0 | up to `0061` |
 
 FlyLabs Kit 0.39 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
@@ -19,12 +19,11 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-- "Export all data" for admins (Settings, Technical), no migration.
-- Read-only database role for backups (`scripts/create-backup-role.mjs`), no migration.
-- The push retry skips the database where push is off (demos, example brand). No migration or variable.
+Nothing.
 
 ## Just released, to check
 
+- 1.68.0: "Export all data" opens in Microsoft Excel and the email reaches the admins; `scripts/create-backup-role.mjs` has not been run on a real Neon project yet.
 - 1.67.1: the nightly UI check stays green on the demo with the 44 px rule.
 
 ## Checks to know about

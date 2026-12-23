@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.68.0] - 2026-12-23
+
+*Your group's data, yours to take away whenever you want.*
+
 ### Added
 
 - 📤 **Export all the group's data.** In Settings, Technical, an admin downloads members, orders, movements and catalogue as tables to open with Excel, with instructions to work out balances. All admins get an email.
