@@ -8,23 +8,22 @@ Last updated: 2026-12-23.
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.67.0 (2026-12-22) | up to `0061` |
-| Public demo (`main`) | 1.67.0 | up to `0061` |
-| Example brand installation | 1.67.0 | up to `0061` (migrates on build) |
-| Staging (`staging`) | 1.67.0 | up to `0061` |
+| Production (`main`) | 1.67.1 (2026-12-23) | up to `0061` |
+| Public demos, English and Italian (`main`) | 1.67.1 | up to `0061` |
+| Example brand installation | 1.67.1 | up to `0061` (migrates on build) |
+| Staging (`staging`) | 1.67.1 | up to `0061` |
 
-FlyLabs Kit 0.35 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
+FlyLabs Kit 0.39 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
 Web Push is live in production and off on the demo and the example brand ([push.md](push.md)).
 
 ## On staging, not released
 
-- Touch targets of 44 px on phone and tablet, and the nightly UI check that now fails on smaller ones (#620). No migration. Issue #619 can be closed once that check is green on the demo.
+Nothing.
 
 ## Just released, to check
 
-- 1.67.0: `push-deliveries-hourly` appears among the production project's schedules and logs `[push_deliveries] ok`; the demo's nightly reset runs with the new data.
-- The public demo in Italian (`docs/agents/operations.md`): a twin deployment reached from the language switch in the banner, set up right after this release.
+- 1.67.1: the nightly UI check stays green on the demo with the 44 px rule.
 
 ## Checks to know about
 

@@ -3,7 +3,7 @@
 Ogni mese, le cose nuove che puoi usare. L'elenco completo delle versioni è in CHANGELOG.it.md.
 
 ## [in-corso] Dicembre 2026
-Versioni: 1.56.0 - 1.67.0
+Versioni: 1.56.0 - 1.67.1
 
 - 💳 **Ogni pagamento copre le quote giuste.** Se la ripartizione cambia mentre paghi, il sistema ricontrolla le quote anche quando il totale resta uguale.
 - ⏱️ **Date e produttore nella pagina Ordine.** Trovi il conto alla rovescia, le date del ciclo e il sito del produttore se disponibile.
