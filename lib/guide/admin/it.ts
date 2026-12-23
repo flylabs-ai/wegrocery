@@ -793,6 +793,17 @@ export const adminGuideIt: GuideContent = {
       ],
       keywords: ["statistiche", "numeri", "ricerche", "dati", "report"],
     },
+    {
+      slug: "esporta-dati",
+      topic: "impostazioni",
+      title: "Scaricare tutti i dati del gruppo",
+      steps: [
+        "**Impostazioni**, **Tecniche**, **Esporta tutti i dati**, poi **Scarica i dati**.",
+        "Arriva un file zip con una tabella per argomento (soci, ordini, movimenti, catalogo) e un LEGGIMI che spiega come aprirle e come ricostruire un saldo.",
+      ],
+      notes: ["Dentro ci sono i dati personali dei soci: tienilo in un posto sicuro. Tutti gli admin ricevono un'email a ogni esportazione, e se ne possono fare 3 all'ora."],
+      keywords: ["esportare", "scaricare", "backup", "copia", "csv", "excel", "dati"],
+    },
   ],
   synonyms: [
     ["ciclo", "giro", "ordine collettivo", "turno"],

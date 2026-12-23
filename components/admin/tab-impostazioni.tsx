@@ -20,6 +20,7 @@ import { baseTheme } from "@/lib/brand/identity";
 import { CardSettlesWalletCard } from "./card-settles-wallet-card";
 import { WalletTopupsCard } from "./wallet-topups-card";
 import { ConfigStatusCard } from "./config-status-card";
+import { DataExportCard } from "./data-export-card";
 import { FamiliesCard } from "./families-card";
 import { NamePromptCard } from "./name-prompt-card";
 import { TermsCard } from "./terms-card";
@@ -359,6 +360,9 @@ async function TechnicalView() {
         attention={configBlocking(config)}
       >
         <ConfigStatusCard items={config} bare />
+      </SettingsPanel>
+      <SettingsPanel id="esporta-dati" title={t.admin.settings.dataExport.title} summary={t.admin.settings.dataExport.summary}>
+        <DataExportCard />
       </SettingsPanel>
       <SetupBanner revisit />
     </>

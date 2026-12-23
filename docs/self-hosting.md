@@ -284,6 +284,11 @@ using the button, then import the fork in Vercel (Add New → Project), add
 Neon from the project's Storage tab and set the variables of step 2 by hand:
 *Sync fork* on GitHub then brings in each new version.
 
+For your own off-site backups, `scripts/create-backup-role.mjs` creates a
+database role that reads the data and cannot change it, sign-in tables
+excluded. Steps: [agents/database.md](agents/database.md#backup--restore),
+"The role for a backup".
+
 ## Developing
 
 To run WeGrocery on your computer or contribute, see

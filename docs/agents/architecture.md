@@ -25,6 +25,7 @@ User interaction → Server Action ("use server") → auth check → DB mutation
 │   ├── admin/avvio/page.tsx    # First-run setup wizard (lib/admin/setup-steps.ts), offered by a banner while group_identity.setup_completed_at is null
 │   ├── brand/[file]/route.ts   # Uploaded logo (/brand/logo-<ms>.<ext>), public, immutable cache
 │   ├── login/page.tsx          # Login: email link or code, optional Google
+│   ├── api/admin/export/       # "Export all data": every table as CSV in a zip, admins only (lib/export/)
 │   ├── api/instance-stats/     # Signed anonymous counts for the operator console (404 without a valid signature)
 │   └── api/auth/[...all]/      # Better Auth handler, limited to lib/auth/public-endpoints.ts
 ├── components/
@@ -34,7 +35,6 @@ User interaction → Server Action ("use server") → auth check → DB mutation
 │   ├── nav-items.ts            # Nav items + isItemActive (icons in nav-icon.tsx)
 │   ├── shell-width.ts          # SHELL_WIDTH (phone card) + CONTENT_WIDTH (reading column vs wide)
 │   ├── shell-skeleton.tsx      # Skeleton mirroring AppShell, used by loading.tsx files
-│   ├── notification-bell.tsx   # Bell icon with red unread badge
 │   ├── home/cycle-countdown.tsx
 │   ├── admin/                  # Admin tab components (one per tab)
 │   └── ui/                     # Button, Card, Sheet and ConfirmDialog (Base UI Dialog), Toast
@@ -92,6 +92,8 @@ User interaction → Server Action ("use server") → auth check → DB mutation
 | `supplier_products` | Supplier product catalog (source for cycle products) |
 
 ID prefix convention: `cyc_*`, `mem_*`, `prd_*`, `ord_*`, `led_*`, `not_*`, `aud_*`, `sup_*`, `spr_*`, `pay_*`, `ref_*`.
+
+**A new table or column** is also a choice for the export: list it in `lib/export/tables.ts` (with its text in `lib/i18n/data-export.ts` for a table), or leave it out there with the reason. `test/int/data-export.integration.test.ts` compares the list with a migrated database and fails when something is in neither. Never export a credential or a code.
 
 ## Known Gotchas
 

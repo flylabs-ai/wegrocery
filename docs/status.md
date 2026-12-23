@@ -8,10 +8,10 @@ Last updated: 2026-12-23.
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.67.1 (2026-12-23) | up to `0061` |
-| Public demos, English and Italian (`main`) | 1.67.1 | up to `0061` |
-| Example brand installation | 1.67.1 | up to `0061` (migrates on build) |
-| Staging (`staging`) | 1.67.1 | up to `0061` |
+| Production (`main`) | 1.68.0 (2026-12-23) | up to `0061` |
+| Public demos, English and Italian (`main`) | 1.68.0 | up to `0061` |
+| Example brand installation | 1.68.0 | up to `0061` (migrates on build) |
+| Staging (`staging`) | 1.68.0 | up to `0061` |
 
 FlyLabs Kit 0.39 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
@@ -23,6 +23,7 @@ Nothing.
 
 ## Just released, to check
 
+- 1.68.0: "Export all data" opens in Microsoft Excel and the email reaches the admins; `scripts/create-backup-role.mjs` has not been run on a real Neon project yet.
 - 1.67.1: the nightly UI check stays green on the demo with the 44 px rule.
 
 ## Checks to know about
@@ -39,7 +40,7 @@ See [test/h0](../test/h0/README.md) for the disposable PostgreSQL and browser fi
 
 ## Planned and in progress
 
-- Launch phase 2, "safe fleet": executable spec in `docs/2026-11-09-launch-phase2-fleet.md`. Work packages in order: WP0 (done 2026-11-11), WP1 (invariants per instance), WP2 (backups and restore tests, private repo `flylabs-ai/wegrocery-backups`), WP3 (data export), WP4 (shared sender), WP5 (subdomains), WP6 (rollouts). One PR per work package to `staging`. Choices marked **[default]** stand unless the maintainer changes them; steps marked **Maintainer** (transfers, private repo, secrets, keys, domain) are done by him, so stop and ask when one blocks you.
+- Launch phase 2, "safe fleet": executable spec in `docs/2026-11-09-launch-phase2-fleet.md`. Work packages in order: WP0 (done 2026-11-11), WP1 to WP3 (invariants, backups and restore tests in the private repo `flylabs-ai/wegrocery-backups`, data export: replaced by the plan the maintainer approved on 2026-12-23, in his private notes; first the read-only role, then the export), WP4 (shared sender), WP5 (subdomains), WP6 (rollouts). One PR per work package to `staging`. Choices marked **[default]** stand unless the maintainer changes them; steps marked **Maintainer** (transfers, private repo, secrets, keys, domain) are done by him, so stop and ask when one blocks you.
 - Possible next steps, undecided: comments from members on the calendar and Home; moving more pieces (planned cycles) into the FlyLabs Kit.
 
 ## Known open items

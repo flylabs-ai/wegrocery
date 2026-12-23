@@ -3,7 +3,7 @@
 Ogni mese, le cose nuove che puoi usare. L'elenco completo delle versioni è in CHANGELOG.it.md.
 
 ## [in-corso] Dicembre 2026
-Versioni: 1.56.0 - 1.67.1
+Versioni: 1.56.0 - 1.68.0
 
 - 💳 **Ogni pagamento copre le quote giuste.** Se la ripartizione cambia mentre paghi, il sistema ricontrolla le quote anche quando il totale resta uguale.
 - ⏱️ **Date e produttore nella pagina Ordine.** Trovi il conto alla rovescia, le date del ciclo e il sito del produttore se disponibile.
@@ -16,7 +16,7 @@ Versioni: 1.56.0 - 1.67.1
 - 📧 **Email più chiare, anche in tema scuro.** Il dato che conta, come ritiro, importo o saldo, sta in un riquadro in evidenza.
 - [admin] 🧭 **Pagine Admin più ordinate.** Titolo, aiuto e azione principale sono sempre in alto. Se chiudi un ciclo in anticipo, ti avvisiamo.
 - [admin] 📦 **Verifica la consegna.** Le rettifiche seguono il saldo trasferito. I rimborsi tornano sulla carta usata.
-- [admin] 🏦 **Bozze pagate con addebito bancario.** In Ordini, Bozze vedi chi ha già pagato e aspetta la banca.
+- [admin] 📤 **Scarica tutti i dati del gruppo.** In Impostazioni, Tecniche, salvi soci, ordini, movimenti e catalogo in tabelle da aprire con Excel.
 
 ## [2026-12-01] Novembre 2026
 Versioni: 1.43.0 - 1.55.1

@@ -791,6 +791,17 @@ export const adminGuideEn: GuideContent = {
       ],
       keywords: ["statistics", "numbers", "searches", "data", "report"],
     },
+    {
+      slug: "esporta-dati",
+      topic: "impostazioni",
+      title: "Download all the group's data",
+      steps: [
+        "**Settings**, **Technical**, **Export all data**, then **Download the data**.",
+        "You get a zip file with one table per subject (members, orders, movements, catalogue) and a README that explains how to open them and how to work out a balance.",
+      ],
+      notes: ["It holds members' personal data: keep it somewhere safe. All admins get an email at each export, and you can make 3 an hour."],
+      keywords: ["export", "download", "backup", "copy", "csv", "excel", "data"],
+    },
   ],
   synonyms: [
     ["cycle", "round", "order round"],

@@ -24,6 +24,19 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.68.0] - 2026-12-23
+
+*Your group's data, yours to take away whenever you want.*
+
+### Added
+
+- 📤 **Export all the group's data.** In Settings, Technical, an admin downloads members, orders, movements and catalogue as tables to open with Excel, with instructions to work out balances. All admins get an email.
+- [tech] 🔐 **Read-only database role for backups.** `scripts/create-backup-role.mjs` creates a role that reads the data, sign-in tables excluded, and cannot write.
+
+### Performance
+
+- [tech] 🌙 **The database sleeps when push is off.** On an installation without phone notifications, the hourly retry answers without opening the database, so it no longer wakes it for nothing.
+
 ## [1.67.1] - 2026-12-23
 
 *Buttons that are easier to tap and a clearer voice for screen readers.*

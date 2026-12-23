@@ -3,7 +3,7 @@
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
 ## [in-progress] December 2026
-Versions: 1.56.0 - 1.67.1
+Versions: 1.56.0 - 1.68.0
 
 - 💳 **Payments cover the right shares.** If the split changes during payment, the app checks each share again even when the total stays the same.
 - ⏱️ **Dates and producer on the Order page.** See the countdown, cycle dates and the producer’s website when available.
@@ -16,7 +16,7 @@ Versions: 1.56.0 - 1.67.1
 - 📧 **Clearer emails, in dark mode too.** The fact that matters, like pickup, amount or balance, sits in a highlighted box.
 - [admin] 🧭 **Tidier Admin pages.** Title, help and main action are always at the top. Closing a cycle early now shows a warning.
 - [admin] 📦 **Check deliveries before pickup.** Balance corrections follow the transferred balance. Refunds return to the paying card.
-- [admin] 🏦 **Drafts paid by bank debit.** In Orders, Drafts you see who already paid and is waiting for the bank.
+- [admin] 📤 **Download all your group's data.** In Settings, Technical, save members, orders, movements and catalogue as tables to open with Excel.
 
 ## [2026-12-01] November 2026
 Versions: 1.43.0 - 1.55.1

@@ -2394,6 +2394,25 @@ export const es: Strings = {
         clear: "Vaciar la lista",
         cleared: "Lista vaciada",
       },
+      dataExport: {
+        title: "Exportar todos los datos",
+        summary: "Socios, pedidos, movimientos y catálogo en un archivo",
+        hint: "Descarga un archivo zip con una tabla por tema, para abrir con Excel o LibreOffice. Dentro se explica también cómo reconstruir los saldos. No contiene claves ni códigos de acceso.",
+        privacy: "Contiene los datos personales de todos los socios: guárdalo en un lugar seguro. Cada exportación queda en el registro y todos los admins reciben un email.",
+        action: "Descargar los datos",
+        preparing: "Preparando…",
+        done: "Datos descargados",
+        errors: {
+          forbidden: "Solo un admin puede exportar los datos.",
+          limit: "Los datos ya se han exportado varias veces en la última hora. Inténtalo más tarde.",
+          tooLarge: "Hay demasiados datos para un solo archivo: pide la exportación a quien gestiona la instalación.",
+          failed: "La exportación no ha funcionado. Inténtalo dentro de poco.",
+        },
+        email: {
+          title: "Se han exportado los datos del grupo",
+          body: (who: string) => `${who} ha descargado una copia de todos los datos del grupo, incluidos los de los socios. Si no lo esperabas, háblalo con los demás admins.`,
+        },
+      },
       cardSettlesWallet: {
         title: "Saldo del monedero en los pagos con tarjeta",
         on: "Activo",

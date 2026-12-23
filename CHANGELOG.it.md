@@ -25,6 +25,19 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.68.0] - 2026-12-23
+
+*I dati del gruppo, da portare via quando vuoi.*
+
+### Aggiunte
+
+- 📤 **Esporta tutti i dati del gruppo.** In Impostazioni, Tecniche, un admin scarica soci, ordini, movimenti e catalogo in tabelle da aprire con Excel, con le istruzioni per ricostruire i saldi. Tutti gli admin ricevono un'email.
+- [tecnico] 🔐 **Accesso al database di sola lettura per i backup.** `scripts/create-backup-role.mjs` crea un ruolo che legge i dati, escluse le tabelle di accesso, e non può scrivere.
+
+### Performance
+
+- [tecnico] 🌙 **Il database riposa se le notifiche push sono spente.** Dove le notifiche sul telefono non sono attive, il controllo orario risponde senza aprire il database e quindi non lo sveglia più a vuoto.
+
 ## [1.67.1] - 2026-12-23
 
 *Pulsanti più facili da toccare e una voce più chiara per i lettori di schermo.*
