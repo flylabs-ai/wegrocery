@@ -1,5 +1,5 @@
 {
-  "version": "0.35",
+  "version": "0.39",
   "modules": {
     "auth": {
       "version": "1.0.1",
@@ -229,7 +229,7 @@
       }
     },
     "ui": {
-      "version": "1.1.4",
+      "version": "1.2",
       "from": "WeGrocery, Stellar",
       "profiles": [
         "saas",
@@ -237,6 +237,7 @@
       ],
       "files": {
         "badge.tsx": "9d734711f2759f75b66849a435f0bc670e2541c7b13c39901041b16298e123de",
+        "bar-series.tsx": "b005a60a3e76b045cc079d073bfb9cfe36e07ea8e5221cc1c383499d55ba574e",
         "button.tsx": "f075d19b9a0bfdbddf3c84a266a2a5405d8f3770320a97f6b42356d063bb971f",
         "card.tsx": "1da5a081b1b1373e3e0979644797bdebc2aaa5b76bb0bbded9ad47c60a18cd49",
         "checkbox.tsx": "a1f3568b349f13fcca6de85349b6f415423ff0dd65e9e1daab682148afb9b50c",
@@ -249,20 +250,21 @@
         "select.tsx": "ede52ceb0ddd2be9157c8c1d7b3d163629d49348f0047ddb2ea2f5712acc07e5",
         "sheet.tsx": "424afb2849ca51f700b22a123c2cda991050ea9a3566fe6a4c87fe32e5f054e8",
         "skeleton.tsx": "09c7d6d0f2896b2dda13a0b51c4d9b27a2f7c5dd2414f3f6f396c8d18faf68d3",
+        "stat-tile.tsx": "e188d25c60907025f992bd4ec93fe8304224f7dc9f71526600514416290528cf",
         "textarea.tsx": "457215e785c71db2b605907ce954083b50df56a9a6e32fd7e45852a7f9011776",
         "toast.tsx": "d31c67a5b06d2996b20a48d6141f87f64e253478800a3cbdb7994a9bb2e394d1",
         "use-swipe.ts": "177778ab6d9a88154e7749dd36fa61821c4c4a7abc385474e4736a23525524ac"
       }
     },
     "shell": {
-      "version": "1.2.1",
+      "version": "1.2.2",
       "from": "WeGrocery, Stellar",
       "profiles": [
         "saas",
         "white-label"
       ],
       "files": {
-        "account-links.tsx": "1aae8a27e714daeb1d5ec9d3bf8a5fe08abd1a9aa031a5ab275d9ea84ce2b781",
+        "account-links.tsx": "16adae70a5bc46e78cdd553668d40847f78f0e52b4faf4925573f22ff4c0d37f",
         "account.ts": "a461e1359959e40c63f156138d03bd7fe7069932de407780897eada12e03828c",
         "app-shell.tsx": "c43c772dbe864b6a12ddb1deb9c184a0d0c89e69640bd2caed7170d57b2d94a9",
         "nav.ts": "afb17ae482ecb7c161fe79272d57462d9b7248d197c717aa1ec6f960c086f217",
@@ -289,7 +291,7 @@
       }
     },
     "web-push": {
-      "version": "0.1",
+      "version": "0.2",
       "from": "Stellar, WeGrocery",
       "profiles": [
         "saas",
@@ -299,7 +301,7 @@
         "config.ts": "94c5bbf50fb5dbe20f0d18ca04955f9750e8280815f2c562e5929eb3a3564137",
         "device-state.ts": "59cd99ce7cad7097b4f3de45237aa5f1c461622f0b13fb0b8633f70a2a84967a",
         "subscription.ts": "27c37943efebbe8784aad74562856f9893c3233dfd1ebaf6a3f7ba1207b06093",
-        "transport.ts": "e795bdb3aee83e4f3f23346838daeeb6d7972faa7653bc722f7daacd8ef9f17f",
+        "transport.ts": "214b0466590ef79516eee871b1740ba09f732bbfe40846692b79d5770433f005",
         "vapid-check.ts": "5cc52557a84ff8ef8ba896690a93255a726f92eef201f904a56e15c42a189dd5"
       }
     }
@@ -311,7 +313,7 @@
   "templates": {
     "backup": {
       "path": ".github/workflows/backup.yml",
-      "sha256": "b8962442c863136efa2bef1aa9cd04c7d014eb35483b725a7f4abb847ff4c7d7"
+      "sha256": "48fa685d8976742201740619ab19a1deeda66d38521cf67f68a2c8267c5d7388"
     },
     "dependabot": {
       "path": ".github/dependabot.yml",
@@ -327,7 +329,7 @@
     },
     "restore-test": {
       "path": ".github/workflows/restore-test.yml",
-      "sha256": "8800e5dbfd31fea20941e4745b96e33b641bf8119d37a554931186101dcc9db4"
+      "sha256": "2f32a4b38e5fddcc17620ff78c4c48b3db4e91020f6cda0f8ea2a0f65ac6f078"
     },
     "ui-check": {
       "path": "ui-check/ui-check.yml",

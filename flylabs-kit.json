@@ -1,7 +1,7 @@
 {
   "app": "wegrocery",
   "profile": "white-label",
-  "kit": "0.35",
+  "kit": "0.39",
   "variants": {
     "firma": "inline"
   },
@@ -117,11 +117,6 @@
       "fileHash": "1f8f093afe08f9c75ca3bf26b911db429e4628b114b95e202f6566ef1a9482cc",
       "test": "lib/pwa/icons.test.ts",
       "testHash": "56527e8d7ce700c69ddad56a672598992bf75196c360d129c78d4cce0c37276f"
-    },
-    "web-push/transport.ts": {
-      "path": "lib/web-push/transport.ts",
-      "originHash": "e795bdb3aee83e4f3f23346838daeeb6d7972faa7653bc722f7daacd8ef9f17f",
-      "fileHash": "214b0466590ef79516eee871b1740ba09f732bbfe40846692b79d5770433f005"
     }
   },
   "modules": {
@@ -155,7 +150,7 @@
       "path": "lib/pwa"
     },
     "shell": {
-      "version": "1.2.1",
+      "version": "1.2.2",
       "path": "components/shell"
     },
     "sicurezza": {
@@ -167,11 +162,11 @@
       "path": "lib/brand"
     },
     "ui": {
-      "version": "1.1.4",
+      "version": "1.2",
       "path": "components/ui"
     },
     "web-push": {
-      "version": "0.1",
+      "version": "0.2",
       "path": "lib/web-push"
     },
     "guardia": {
@@ -209,7 +204,6 @@
     "pwa/sw.js": "The app configures the public bootstrap with offline-v1, existing notification fallback, same-origin destinations, icons and opening marker.",
     "pwa/bridge": "The app adapter provides Next.js routing, persistent toast, localized strings and usage counters.",
     "web-push/adapters": "WeGrocery retains device labels and browser lifecycle, environment and pilot policy, app payloads, logging, outcome counters and queue behavior.",
-    "web-push/transport.ts": "Use the named ESM export from web-push 4 for the default sender.",
     "tema/tokens.ts": "Keep the dark-mode FlyLabs signature color #a5a8f7, which the app checks in its token tests for white-label themes.",
     "pwa/sw-core.js": "Canonical module path points to the byte-identical core served from public/sw-core.js."
   },
