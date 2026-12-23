@@ -10,7 +10,7 @@ name, logo, colors, and language, configured by a single environment variable.
 
 | | |
 |---|---|
-| 🧪 **Try the public demo** | **[wegrocery-demo.vercel.app](https://wegrocery-demo.vercel.app)** — one-click login, fake data |
+| 🧪 **Try the public demo** | **[English](https://wegrocery-demo.vercel.app)** · **[Italiano](https://wegrocery-demo-it.vercel.app)**, one-click login, fake data |
 | 🟢 **In production** | [gas.portamoneta.org](https://gas.portamoneta.org) — a Milan residents' association, members only |
 | 📋 **Changelog** | [English](./CHANGELOG.md) · [Italiano](./CHANGELOG.it.md) |
 
@@ -52,7 +52,8 @@ by the brand config); code, identifiers, comments, and docs are all in English.
 ## Try the demo
 
 [**wegrocery-demo.vercel.app**](https://wegrocery-demo.vercel.app) is a fully
-interactive demo running on fake data:
+interactive demo running on fake data. The banner at the top switches it to
+[Italian](https://wegrocery-demo-it.vercel.app).
 
 1. **"See one cycle in 90 seconds"** walks you through one: a member orders,
    the group sends one summary to the producer, balances settle themselves.
