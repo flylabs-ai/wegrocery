@@ -1,5 +1,5 @@
 {
-  "version": "0.35",
+  "version": "0.37",
   "modules": {
     "auth": {
       "version": "1.0.1",
@@ -311,7 +311,7 @@
   "templates": {
     "backup": {
       "path": ".github/workflows/backup.yml",
-      "sha256": "b8962442c863136efa2bef1aa9cd04c7d014eb35483b725a7f4abb847ff4c7d7"
+      "sha256": "48fa685d8976742201740619ab19a1deeda66d38521cf67f68a2c8267c5d7388"
     },
     "dependabot": {
       "path": ".github/dependabot.yml",
@@ -327,7 +327,7 @@
     },
     "restore-test": {
       "path": ".github/workflows/restore-test.yml",
-      "sha256": "8800e5dbfd31fea20941e4745b96e33b641bf8119d37a554931186101dcc9db4"
+      "sha256": "2f32a4b38e5fddcc17620ff78c4c48b3db4e91020f6cda0f8ea2a0f65ac6f078"
     },
     "ui-check": {
       "path": "ui-check/ui-check.yml",

@@ -4,7 +4,7 @@ name: CI
 # no secrets, no database. The integration job runs the *.integration.test.ts suite on
 # a throwaway Neon branch, then applies every migration to an empty database
 # there (a new installation); it needs NEON_API_KEY (secret) and
-# NEON_PROJECT_ID (variable); without them, e.g. on a fork, it is skipped.
+# NEON_PROJECT_ID (variable); without them upstream fails and forks skip.
 # Node matches demo-reset.yml.
 
 on:
@@ -141,6 +141,9 @@ jobs:
         run: |
           if [ "$HAS_KEY" = "true" ] && [ -n "$NEON_PROJECT_ID" ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REPOSITORY" = "flylabs-ai/wegrocery" ]; then
+            echo "::error::Integration unavailable. Review the diff and run CI on the same tree from a trusted branch."
+            exit 1
           else
             echo "No NEON_API_KEY / NEON_PROJECT_ID: integration tests skipped."
           fi
