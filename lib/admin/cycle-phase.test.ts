@@ -55,6 +55,20 @@ describe("cycleSteps", () => {
     expect(today[0].hours).toBeNull();
   });
 
+  it("a planned cycle with no products asks for them on its day, automatic opening or not", () => {
+    const empty = (orderOpenAt: Date) => facts({ status: "planned", orderOpenAt, orderCloseAt: h(200), closedAt: null, productCount: 0 });
+    for (const auto of [false, true]) {
+      expect(cycleSteps(empty(h(-3)), now, auto)).toEqual(["to_fill"]);
+      expect(cycleSteps(empty(h(-30)), now, auto)).toEqual(["to_fill"]);
+      expect(cycleSteps(empty(h(24)), now, auto)).toEqual([]);
+    }
+    expect(cycleSteps({ ...empty(h(-3)), productCount: 2 }, now)).toEqual(["to_open"]);
+  });
+
+  it("a draft asks for nothing, even past its deadline", () => {
+    expect(cycleSteps(facts({ status: "draft", orderCloseAt: h(-5), closedAt: null, productCount: 0 }), now)).toEqual([]);
+  });
+
   it("an open cycle past its deadline must be closed", () => {
     expect(cycleSteps(facts({ status: "open", orderCloseAt: h(-5), closedAt: null }), now)).toEqual(["overdue"]);
     expect(cycleSteps(facts({ status: "open", orderCloseAt: h(5), closedAt: null }), now)).toEqual([]);

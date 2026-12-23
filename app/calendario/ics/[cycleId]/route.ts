@@ -5,6 +5,7 @@ import { getFamilyMemberIds } from "@/lib/db/queries";
 import { orderCycles, orders, suppliers } from "@/lib/db/schema";
 import { getAppBaseUrl } from "@/lib/email/base-url";
 import { t } from "@/lib/i18n";
+import { CALENDAR_STATUSES } from "@/lib/calendar";
 import { buildCycleIcs } from "@/lib/calendar-ics";
 import { icsFileName, icsHeaders } from "@/lib/ics";
 import { canAccessCycle } from "@/lib/roles";
@@ -41,7 +42,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cyc
     .leftJoin(suppliers, eq(suppliers.supplierId, orderCycles.supplierId))
     .where(eq(orderCycles.cycleId, cycleId))
     .limit(1);
-  if (!cycle || cycle.status === "cancelled") return notFound();
+  // Only what the calendar shows: never a cancelled cycle or a draft.
+  if (!cycle || !(CALENDAR_STATUSES as readonly string[]).includes(cycle.status)) return notFound();
   if (!canAccessCycle(cycle.accessLevel, session.user.role)) {
     const ids = await getFamilyMemberIds(memberId);
     const [ordered] = await db

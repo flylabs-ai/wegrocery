@@ -2,7 +2,7 @@ import { dayOf } from "@/lib/calendar";
 
 const HOUR = 3_600_000;
 
-export type CycleStep = "overdue" | "to_open" | "to_confirm_pickup" | "verify" | "complete" | "to_settle";
+export type CycleStep = "overdue" | "to_open" | "to_fill" | "to_confirm_pickup" | "verify" | "complete" | "to_settle";
 
 export type CycleFacts = {
   cycleId: string;
@@ -14,6 +14,8 @@ export type CycleFacts = {
   datesTentative?: boolean;
   orderCloseAt: Date | null;
   closedAt: Date | null;
+  /** Products members can order; read on a planned cycle, absent = there are some. */
+  productCount?: number;
   /** Members with an order on the cycle. */
   orderMembers: number;
   /** A supplier_email_sent audit for the cycle. */
@@ -39,7 +41,7 @@ export type CycleTask = {
   /** The next actionable step. */
   steps: CycleStep[];
   orderMembers: number;
-  /** For "overdue": hours since the deadline; for "open": hours left; for "to_open": hours since the planned opening, null before it. */
+  /** For "overdue": hours since the deadline; for "open": hours left; for "to_open" and "to_fill": hours since the planned opening, null before it. */
   hours: number | null;
   /** Members with no recorded pickup. */
   toCollect: number;
@@ -49,12 +51,17 @@ export type CycleTask = {
 
 /** The steps a cycle still asks for, in the order they are done. Empty: nothing to do. */
 export function cycleSteps(f: CycleFacts, now: Date, autoOpen = false): CycleStep[] {
+  // A draft waits for its admin: nothing is due.
+  if (f.status === "draft") return [];
   if (f.status === "planned") {
+    const due = f.orderOpenAt != null && dayOf(f.orderOpenAt) <= dayOf(now);
+    // With no products it opens neither by itself nor by hand.
+    if (due && f.productCount === 0) return ["to_fill"];
     // It opens by itself on its day (lib/cycles/open-planned.ts): nothing to
     // do unless that day passed and it is still planned.
     if (autoOpen && !f.datesTentative && f.orderOpenAt != null && dayOf(f.orderOpenAt) >= dayOf(now)) return [];
     // From the planned day on, in the group's time zone.
-    return f.orderOpenAt != null && dayOf(f.orderOpenAt) <= dayOf(now) ? ["to_open"] : [];
+    return due ? ["to_open"] : [];
   }
   if (f.status === "open") {
     return f.orderCloseAt && f.orderCloseAt.getTime() <= now.getTime() ? ["overdue"] : [];
@@ -68,7 +75,7 @@ export function cycleSteps(f: CycleFacts, now: Date, autoOpen = false): CycleSte
 }
 
 const URGENCY: Record<CycleStep, number> = {
-  overdue: 0, to_open: 1, to_settle: 2, to_confirm_pickup: 3, verify: 4, complete: 5,
+  overdue: 0, to_fill: 1, to_open: 1, to_settle: 2, to_confirm_pickup: 3, verify: 4, complete: 5,
 };
 
 /**

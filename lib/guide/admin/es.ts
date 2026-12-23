@@ -87,7 +87,7 @@ export const adminGuideEs: GuideContent = {
       title: "Un ciclo entero, de principio a fin",
       intro: "Cada ciclo reúne los pedidos, la entrega y las recogidas de una ronda.",
       steps: [
-        "Elige el proveedor y la fecha límite. Añade los productos y toca **Abrir los pedidos**.",
+        "Crea el ciclo como **Borrador** con su proveedor y su fecha límite. Añade los productos y toca **Abrir los pedidos**.",
         "Sigue los pedidos en **Pedidos**. Tras la fecha límite, revísalos, añade a quien falte y confirma el cierre.",
         "Si hace falta, en **Proveedor**, envía la hoja del pedido desde la app o registra un envío externo.",
         "Cuando llegue la mercancía, revisa la entrega. Registra las diferencias o sube la hoja rellenada por el proveedor.",
@@ -110,11 +110,16 @@ export const adminGuideEs: GuideContent = {
         "En un ciclo con tarjeta y productos a peso puedes activar el **Depósito por pesaje**: un porcentaje extra pagado con el pedido, cuya parte no usada **Ajustar las cuentas** devuelve a la tarjeta.",
         "Elige el **Acceso**: quién puede pedir. Normalmente **Usuarios (todos)**.",
         "Las **Notas** se muestran a los socios en la página del pedido y en Inicio: útiles para los avisos de recogida.",
-        "Toca **Crear ciclo**. El ciclo queda abierto enseguida y los socios reciben un aviso.",
+        "En **Cuándo se abren los pedidos** deja **Borrador** y toca **Crear borrador**: por ahora solo lo ve quien gestiona los ciclos.",
+        "Añade los productos, revisa precios y fechas y toca **Abrir los pedidos**: los socios reciben el aviso en ese momento.",
       ],
-      notes: ["Justo después, añade los productos al ciclo: sin productos los socios no tienen nada que pedir."],
+      notes: [
+        "Un borrador sin productos no se abre: **Abrir los pedidos** te lleva a añadirlos.",
+        "Con **Ahora** el ciclo se abre al crearlo, todavía sin productos, y los socios reciben el aviso.",
+        "Si ya no necesitas el borrador, toca **Eliminar**: los socios nunca lo han visto.",
+      ],
       link: { href: "/admin?tab=ciclo&new=1", label: "Crear un ciclo" },
-      keywords: ["nuevo", "crear", "abrir", "empezar", "fecha límite"],
+      keywords: ["nuevo", "crear", "abrir", "empezar", "fecha límite", "borrador", "preparar"],
     },
     {
       slug: "programmare-ciclo",
@@ -132,6 +137,8 @@ export const adminGuideEs: GuideContent = {
       notes: [
         "Mientras está programado puedes cambiarlo todo desde **Editar**, fechas incluidas. Si el cierre ya ha pasado, cambia la fecha antes de abrir.",
         "Si el ciclo se cancela, toca **Eliminar**: nadie ha pedido, así que no hay dinero que ajustar.",
+        "¿Ya tienes un borrador? Toca **Programar** y elige el día de apertura.",
+        "Sin productos el ciclo no se abre, ni solo ni a mano: **Qué hacer ahora** te lo recuerda.",
         "Siempre puedes abrirlo antes con **Abrir los pedidos**. Un ciclo con **Fechas orientativas** nunca se abre solo.",
       ],
       link: { href: "/admin?tab=ciclo&new=1", label: "Crear un ciclo" },

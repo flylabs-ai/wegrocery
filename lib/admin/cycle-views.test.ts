@@ -10,7 +10,10 @@ describe("cycle views", () => {
     expect(cycleViews("cancelled")).toEqual(["panoramica", "ordini", "conti"]);
     // Planned: nobody can order yet, so no orders, supplier, pickups or accounts.
     expect(cycleViews("planned")).toEqual(["panoramica", "prodotti"]);
+    expect(cycleViews("draft")).toEqual(["panoramica", "prodotti"]);
     expect(resolveCycleView("planned", "ordini")).toBe("panoramica");
+    expect(resolveCycleView("draft", "ordini")).toBe("panoramica");
+    expect(supplierOrderReady("draft", d("2026-01-01T00:00:00Z"))).toBe(false);
     expect(supplierOrderReady("planned", d("2026-01-01T00:00:00Z"))).toBe(false);
   });
 
@@ -108,13 +111,15 @@ describe("groupCycles", () => {
       { id: "d", status: "cancelled", toSettle: false },
       { id: "e", status: "closed", toSettle: true },
       { id: "f", status: "planned", toSettle: false },
+      { id: "g", status: "draft", toSettle: false },
     ];
     expect(groupCycles(list).map((g) => [g.group, g.cycles.map((c) => c.id)])).toEqual([
       ["toSettle", ["c", "e"]],
       ["open", ["b"]],
+      ["draft", ["g"]],
       ["planned", ["f"]],
       ["others", ["a", "d"]],
     ]);
-    expect(groupCycles(list.filter((c) => !c.toSettle)).map((g) => g.group)).toEqual(["open", "planned", "others"]);
+    expect(groupCycles(list.filter((c) => !c.toSettle)).map((g) => g.group)).toEqual(["open", "draft", "planned", "others"]);
   });
 });

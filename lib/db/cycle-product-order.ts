@@ -57,7 +57,7 @@ export async function saveCustomProductOrder(
   productIds: readonly string[],
 ): Promise<"saved" | "closed"> {
   const ids = JSON.stringify(productIds);
-  const open = sql`EXISTS (SELECT 1 FROM order_cycles WHERE cycle_id = ${cycleId} AND status IN ('open', 'planned'))`;
+  const open = sql`EXISTS (SELECT 1 FROM order_cycles WHERE cycle_id = ${cycleId} AND status IN ('open', 'planned', 'draft'))`;
   const [, cycle] = await db.batch([
     db.execute(sql`
       WITH wanted AS (
@@ -76,7 +76,7 @@ export async function saveCustomProductOrder(
     `),
     db.execute<{ cycle_id: string }>(sql`
       UPDATE order_cycles SET product_order = 'custom', product_order_saved_at = now()
-      WHERE cycle_id = ${cycleId} AND status IN ('open', 'planned')
+      WHERE cycle_id = ${cycleId} AND status IN ('open', 'planned', 'draft')
       RETURNING cycle_id
     `),
   ]);
@@ -87,7 +87,7 @@ export async function saveCustomProductOrder(
 export async function setAlphabeticalOrder(db: Db, cycleId: string): Promise<"saved" | "closed"> {
   const { rows } = await db.execute<{ cycle_id: string }>(sql`
     UPDATE order_cycles SET product_order = 'alpha'
-    WHERE cycle_id = ${cycleId} AND status IN ('open', 'planned')
+    WHERE cycle_id = ${cycleId} AND status IN ('open', 'planned', 'draft')
     RETURNING cycle_id
   `);
   return rows.length > 0 ? "saved" : "closed";
@@ -97,7 +97,7 @@ export async function setAlphabeticalOrder(db: Db, cycleId: string): Promise<"sa
 export async function resumeCustomOrder(db: Db, cycleId: string): Promise<"saved" | "closed"> {
   const { rows } = await db.execute<{ cycle_id: string }>(sql`
     UPDATE order_cycles SET product_order = 'custom'
-    WHERE cycle_id = ${cycleId} AND status IN ('open', 'planned')
+    WHERE cycle_id = ${cycleId} AND status IN ('open', 'planned', 'draft')
     RETURNING cycle_id
   `);
   return rows.length > 0 ? "saved" : "closed";

@@ -10,8 +10,8 @@ describeDb("opening planned cycles", () => {
   const scope = makeScope("autoopen");
   const { sql } = scope;
 
-  const planned = async (name: string, opensIn: string, { tentative = false, closesIn = "7 days" } = {}) => {
-    const cycle = await scope.createCycle(name, { products: [{ name: "Riso", unitPrice: 3 }] });
+  const planned = async (name: string, opensIn: string, { tentative = false, closesIn = "7 days", products = [{ name: "Riso", unitPrice: 3 }] } = {}) => {
+    const cycle = await scope.createCycle(name, { products });
     await sql`UPDATE order_cycles SET status = 'planned', access_level = 'utenti', dates_tentative = ${tentative},
         order_open_at = now() + ${opensIn}::interval, order_close_at = now() + ${closesIn}::interval
       WHERE cycle_id = ${cycle.cycleId}`;
@@ -59,6 +59,33 @@ describeDb("opening planned cycles", () => {
       await sql`UPDATE order_cycles SET order_open_at = ${new Date(endOfDay(new Date()).getTime() - 60_000)} WHERE cycle_id = ${id}`;
       expect(await openDuePlannedCycles(getDb(), new Date())).toContain(id);
     })());
+
+  it("opens no cycle without products, by itself or by hand, until it has one", async () => {
+    const id = await planned("empty", "-2 minutes", { products: [] });
+    const byHand = () => openPlannedCycle(getDb(), id, { actor: "admin@example.org", now: new Date(), auto: false });
+    expect(await openDuePlannedCycles(getDb(), new Date())).not.toContain(id);
+    expect(await byHand()).toEqual({ error: "no_products" });
+    // A product taken off sale does not count: members could not order it.
+    await sql`INSERT INTO products (product_id, cycle_id, name, unit_price, sort_order, active) VALUES (${id + "_p"}, ${id}, 'Riso', 3, 0, false)`;
+    expect(await byHand()).toEqual({ error: "no_products" });
+    expect((await row(id)).status).toBe("planned");
+    await sql`UPDATE products SET active = true WHERE cycle_id = ${id}`;
+    // The next morning's run finds it.
+    expect(await openDuePlannedCycles(getDb(), new Date())).toContain(id);
+  });
+
+  it("never opens a draft by itself, and opens it once by hand", async () => {
+    const id = await planned("draft", "-2 minutes");
+    await sql`UPDATE order_cycles SET status = 'draft' WHERE cycle_id = ${id}`;
+    expect(await openDuePlannedCycles(getDb(), new Date())).not.toContain(id);
+    expect((await row(id)).status).toBe("draft");
+    const open = () => openPlannedCycle(getDb(), id, { actor: "admin@example.org", now: new Date(), auto: false });
+    const results = await Promise.all([open(), open()]);
+    expect(results.filter((r) => "opened" in r)).toHaveLength(1);
+    expect((await row(id)).status).toBe("open");
+    const [n] = await sql`SELECT count(*)::int AS n FROM notifications WHERE cycle_id = ${id} AND member_id = ${scope.memberId}`;
+    expect(n.n).toBe(1);
+  });
 
   it("opens by hand now, even with indicative dates", async () => {
     const id = await planned("manual", "2 days", { tentative: true });

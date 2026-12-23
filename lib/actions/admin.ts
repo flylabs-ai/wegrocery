@@ -10,7 +10,7 @@ import { requireAdmin, requireOrderManager } from "@/lib/auth/session";
 import { managesCycle, requireCycleManager, requireOrderLineManager, requireProductManager } from "@/lib/auth/manager";
 import { t } from "@/lib/i18n";
 import { formatMoney, formatDate } from "@/lib/i18n/format";
-import { BEFORE_CLOSE_STATUSES } from "@/lib/cycle-status";
+import { BEFORE_CLOSE_STATUSES, NOT_OPEN_YET_STATUSES } from "@/lib/cycle-status";
 import { zonedLocalToUtc } from "@/lib/i18n/zoned-time";
 import { parseCycleDates } from "@/lib/cycle-dates";
 import { brand } from "@/lib/brand";
@@ -165,6 +165,11 @@ export type CreateCycleInput = {
    * adminOpenPlannedCycle (drizzle/0048_planned_cycles.sql). Needs orderOpenAt.
    */
   planned?: boolean;
+  /**
+   * A draft: only who manages the cycles sees it, nobody is told, and it opens
+   * with adminOpenPlannedCycle (drizzle/0062_draft_cycles.sql). Wins over `planned`.
+   */
+  draft?: boolean;
   /** Planned cycles: when the orders should open, wall-clock like the other dates. */
   orderOpenAt?: string;
   /** Planned cycles: the dates may still move ("Date indicative"). */
@@ -188,7 +193,7 @@ function readPlannedOpening(raw: string | undefined, orderCloseAt: Date): Date |
   return at;
 }
 
-export async function adminCreateCycle(data: CreateCycleInput): Promise<{error?: string}> {
+export async function adminCreateCycle(data: CreateCycleInput): Promise<{ error?: string; cycleId?: string }> {
   try {
     const admin = await requireOrderManager();
     if (!data.title?.trim()) return { error: t.errors.fieldRequired(t.fields.title) };
@@ -199,7 +204,7 @@ export async function adminCreateCycle(data: CreateCycleInput): Promise<{error?:
     });
     if ("error" in dates) return { error: dates.error };
     const orderCloseAt = dates.orderCloseAt!;
-    const plannedOpenAt = data.planned ? readPlannedOpening(data.orderOpenAt, orderCloseAt) : null;
+    const plannedOpenAt = data.planned && !data.draft ? readPlannedOpening(data.orderOpenAt, orderCloseAt) : null;
     if (plannedOpenAt && "error" in plannedOpenAt) return { error: plannedOpenAt.error };
     if (!data.supplierId) return { error: t.errors.fieldRequired(t.fields.supplier) };
     const accessLevel = data.accessLevel ? normalizeAccessLevel(data.accessLevel) : DEFAULT_ACCESS_LEVEL;
@@ -265,9 +270,9 @@ export async function adminCreateCycle(data: CreateCycleInput): Promise<{error?:
           : null,
       shippingTotal:
         shippingMode === "proportional" && data.shippingTotal ? data.shippingTotal : null,
-      orderOpenAt: plannedOpenAt ?? now,
+      orderOpenAt: data.draft ? null : (plannedOpenAt ?? now),
       orderCloseAt,
-      status: plannedOpenAt ? "planned" : "open",
+      status: data.draft ? "draft" : plannedOpenAt ? "planned" : "open",
       datesTentative: plannedOpenAt ? Boolean(data.datesTentative) : false,
       pickupTentative: Boolean(data.pickupTentative) && dates.pickupDate !== null,
       accessLevel,
@@ -283,25 +288,25 @@ export async function adminCreateCycle(data: CreateCycleInput): Promise<{error?:
 
     await writeAudit(db, admin.email, "create_cycle", "cycle", cycleId, { ...data, accessLevel, paymentMode });
 
-    // A planned cycle says nothing yet: members hear about it when its orders open.
-    if (!plannedOpenAt) await notifyCycleOpened(db, { cycleId, title: data.title.trim(), accessLevel, orderCloseAt }, now);
+    // A draft or a planned cycle says nothing yet: members hear about it when its orders open.
+    if (!data.draft && !plannedOpenAt) await notifyCycleOpened(db, { cycleId, title: data.title.trim(), accessLevel, orderCloseAt }, now);
 
     revalidatePath("/admin");
     revalidatePath("/");
     revalidatePath("/calendario");
     revalidatePath("/notifiche");
     await recordUsage("cycle_created");
-    return {};
+    return { cycleId };
   } catch (e) {
     return { error: e instanceof Error ? e.message : t.errors.cycleCreationError };
   }
 }
 
 /**
- * "Apri gli ordini" on a planned cycle: it opens now, before its planned time
- * or when it did not open by itself (indicative dates), see
- * lib/cycles/open-planned.ts. Refused once its order deadline has passed (the
- * admin moves it first) and on a cycle that is not planned.
+ * "Apri gli ordini" on a planned cycle or a draft: it opens now, before its
+ * planned time or when it did not open by itself (indicative dates), see
+ * lib/cycles/open-planned.ts. Refused with no products, once its order
+ * deadline has passed (the admin moves it first) and on any other status.
  */
 export async function adminOpenPlannedCycle(cycleId: string): Promise<{ error?: string }> {
   try {
@@ -309,7 +314,7 @@ export async function adminOpenPlannedCycle(cycleId: string): Promise<{ error?: 
     const db = getDb();
     const result = await openPlannedCycle(db, cycleId, { actor: admin.email, now: new Date(), auto: false });
     if ("error" in result) {
-      return { error: result.error === "not_found" ? t.errors.cycleNotFound : result.error === "close_in_past" ? t.errors.plannedCloseInPast : t.errors.cycleNotPlanned };
+      return { error: result.error === "not_found" ? t.errors.cycleNotFound : result.error === "close_in_past" ? t.errors.plannedCloseInPast : result.error === "no_products" ? t.errors.cycleWithoutProducts : t.errors.cycleNotPlanned };
     }
     revalidatePath("/admin");
     revalidatePath("/");
@@ -323,7 +328,56 @@ export async function adminOpenPlannedCycle(cycleId: string): Promise<{ error?: 
 }
 
 /**
- * Deletes a planned cycle (the supplier dropped out, a duplicate): no order,
+ * "Metti in programma" on a draft: members see it in the calendar from now on,
+ * with its opening day. No notice, as for a cycle created as planned.
+ */
+export async function adminScheduleDraftCycle(
+  cycleId: string,
+  data: { orderOpenAt: string; datesTentative: boolean },
+): Promise<{ error?: string }> {
+  try {
+    const admin = await requireCycleManager(cycleId);
+    const db = getDb();
+    const [cycle] = await db
+      .select({ status: orderCycles.status, orderCloseAt: orderCycles.orderCloseAt })
+      .from(orderCycles)
+      .where(eq(orderCycles.cycleId, cycleId))
+      .limit(1);
+    if (!cycle) return { error: t.errors.cycleNotFound };
+    if (cycle.status !== "draft") return { error: t.errors.cycleNotDraft };
+    if (!cycle.orderCloseAt) return { error: t.errors.fieldRequired(t.fields.orderCloseDate) };
+    if (cycle.orderCloseAt.getTime() <= Date.now()) return { error: t.errors.plannedCloseInPast };
+    const orderOpenAt = readPlannedOpening(data.orderOpenAt, cycle.orderCloseAt);
+    if ("error" in orderOpenAt) return { error: orderOpenAt.error };
+    const scheduled = await db
+      .update(orderCycles)
+      .set({ status: "planned", orderOpenAt, datesTentative: data.datesTentative })
+      // The deadline read above still stands: an edit meanwhile could put it before the opening.
+      .where(
+        and(
+          eq(orderCycles.cycleId, cycleId),
+          eq(orderCycles.status, "draft"),
+          sql`${orderCycles.orderCloseAt} > ${orderOpenAt.toISOString()}::timestamptz`,
+        ),
+      )
+      .returning({ cycleId: orderCycles.cycleId });
+    if (scheduled.length === 0) return { error: t.errors.cycleNotDraft };
+    await writeAudit(db, admin.email, "schedule_draft_cycle", "cycle", cycleId, {
+      orderOpenAt: orderOpenAt.toISOString(),
+      datesTentative: data.datesTentative,
+    });
+    revalidatePath("/admin");
+    revalidatePath("/");
+    revalidatePath("/calendario");
+    revalidatePath("/gruppo");
+    return {};
+  } catch (e) {
+    return { error: actionErrorMessage(e, t.errors.genericError, "adminScheduleDraftCycle") };
+  }
+}
+
+/**
+ * Deletes a planned cycle or a draft (the supplier dropped out, a duplicate): no order,
  * draft or movement can sit on one, so its products go with it. Refused on
  * any other status.
  */
@@ -331,12 +385,12 @@ export async function adminDeletePlannedCycle(cycleId: string): Promise<{ error?
   try {
     const admin = await requireCycleManager(cycleId);
     const db = getDb();
-    const planned = sql`EXISTS (SELECT 1 FROM order_cycles WHERE cycle_id = ${cycleId} AND status = 'planned')`;
+    const notOpenYet = sql`EXISTS (SELECT 1 FROM order_cycles WHERE cycle_id = ${cycleId} AND status IN ('draft', 'planned'))`;
     const [, deleted] = await db.batch([
-      db.delete(products).where(and(eq(products.cycleId, cycleId), planned)),
+      db.delete(products).where(and(eq(products.cycleId, cycleId), notOpenYet)),
       db
         .delete(orderCycles)
-        .where(and(eq(orderCycles.cycleId, cycleId), eq(orderCycles.status, "planned")))
+        .where(and(eq(orderCycles.cycleId, cycleId), inArray(orderCycles.status, [...NOT_OPEN_YET_STATUSES])))
         .returning({ title: orderCycles.title }),
     ]);
     if (deleted.length === 0) return { error: t.errors.cycleNotPlanned };

@@ -1,3 +1,4 @@
+import { isAfterClose } from "@/lib/cycle-status";
 import { t } from "@/lib/i18n";
 
 // The cycle workspace (Admin → Ciclo): one cycle at a time, chosen in the
@@ -30,7 +31,7 @@ export function supplierOrderReady(status: string, orderCloseAt: Date | null, no
 }
 
 /**
- * The views of a cycle by status: a planned one only its overview and
+ * The views of a cycle by status: a draft or planned one only its overview and
  * products; products only while it is open (the close
  * freezes them), the supplier once there is something to send (`supplierReady`:
  * an open cycle past its deadline), the pickups (on an open cycle the view
@@ -38,8 +39,8 @@ export function supplierOrderReady(status: string, orderCloseAt: Date | null, no
  * close.
  */
 export function cycleViews(status: string, supplierReady = false): CycleView[] {
-  // Planned: nobody can order yet, so only its terms and its products.
-  if (status === "planned") return ["panoramica", "prodotti"];
+  // A draft or planned: nobody can order yet, so only its terms and its products.
+  if (status === "draft" || status === "planned") return ["panoramica", "prodotti"];
   if (status === "open")
     return supplierReady ? ["panoramica", "prodotti", "ordini", "fornitore", "ritiri"] : ["panoramica", "prodotti", "ordini", "ritiri"];
   if (status === "cancelled") return ["panoramica", "ordini", "conti"];
@@ -81,7 +82,7 @@ export function defaultCycleId(cycles: IndexedCycle[], asked?: string): string |
   return newest?.cycleId ?? null;
 }
 
-export type CycleFilter = "all" | "open" | "planned" | "closed" | "cancelled";
+export type CycleFilter = "all" | "open" | "draft" | "planned" | "closed" | "cancelled";
 
 /** Match words across the title and supplier, ignoring accents and case. */
 export function filterCycles<T extends { title: string; status: string; supplierName: string | null }>(cycles: T[], filter: CycleFilter, query: string): T[] {
@@ -121,16 +122,17 @@ export function settlementPending(status: string | null): boolean {
   return status === "to_settle" || status === "needs_update" || status === "refund_failed";
 }
 
-export type CycleGroup = "toSettle" | "open" | "planned" | "delivery" | "others";
+export type CycleGroup = "toSettle" | "open" | "draft" | "planned" | "delivery" | "others";
 
-/** The list in groups, each keeping its order: accounts to settle, open, planned, the rest. */
+/** The list in groups, each keeping its order: accounts to settle, open, drafts, planned, the rest. */
 export function groupCycles<T extends { status: string; toSettle: boolean; inDelivery?: boolean }>(cycles: T[]): { group: CycleGroup; cycles: T[] }[] {
   const groups: { group: CycleGroup; cycles: T[] }[] = [
     { group: "toSettle", cycles: cycles.filter((c) => c.toSettle) },
     { group: "open", cycles: cycles.filter((c) => !c.toSettle && c.status === "open") },
+    { group: "draft", cycles: cycles.filter((c) => !c.toSettle && c.status === "draft") },
     { group: "planned", cycles: cycles.filter((c) => !c.toSettle && c.status === "planned") },
     { group: "delivery", cycles: cycles.filter((c) => !c.toSettle && c.inDelivery) },
-    { group: "others", cycles: cycles.filter((c) => !c.toSettle && !c.inDelivery && c.status !== "open" && c.status !== "planned") },
+    { group: "others", cycles: cycles.filter((c) => !c.toSettle && !c.inDelivery && isAfterClose(c.status)) },
   ];
   return groups.filter((g) => g.cycles.length > 0);
 }
