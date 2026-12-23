@@ -66,7 +66,7 @@ export function AdminWelcomeCard({
         <button
           type="button"
           onClick={close}
-          className="-my-3 min-h-11 shrink-0 font-mono text-label font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+          className="hit-44 -my-3 min-h-11 shrink-0 font-mono text-label font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
         >
           {t.welcome.skip}
         </button>

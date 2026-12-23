@@ -42,7 +42,7 @@ export function GuideArticleCard({ article }: { article: GuideArticle }) {
       {article.link && (
         <Link
           href={article.link.href}
-          className="inline-flex items-center gap-1 text-[14px] font-bold text-primary-text hover:underline"
+          className="hit-44 inline-flex items-center gap-1 text-[14px] font-bold text-primary-text hover:underline"
         >
           {article.link.label} →
         </Link>

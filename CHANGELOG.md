@@ -24,9 +24,21 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.67.1] - 2026-12-23
+
+*Buttons that are easier to tap and a clearer voice for screen readers.*
+
+### Changed
+
+- 👆 **Easier to tap on a phone.** Edit and Archive in the Catalog, the History tabs and the Guide links respond to a wider area.
+
 ### Fixed
 
 - ♿ **Profile and notifications.** Screen readers now announce the initials on your avatar and the name shown in the sidebar. The notification link includes the unread count when there are new messages, in full even when the screen shows "9+".
+
+### Security
+
+- 🔐 [tech] **Dependencies up to date.** Next.js 16.5.3 and the other routine updates.
 
 ## [1.67.0] - 2026-12-22
 

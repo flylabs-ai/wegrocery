@@ -53,7 +53,7 @@ export default async function GuideTopicPage({ params }: { params: Promise<{ top
             <Link
               key={x.id}
               href={`/guida/${x.id}`}
-              className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-[12px] font-bold text-foreground hover:border-primary-mid"
+              className="inline-flex min-h-11 items-center gap-1 rounded-full border border-border bg-card px-3.5 text-[12px] font-bold text-foreground hover:border-primary-mid"
             >
               <UiIcon name={topicIcon(x.id)} className="h-4 w-4 text-primary-text" />
               {x.title}

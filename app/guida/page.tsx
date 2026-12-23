@@ -104,8 +104,8 @@ export default async function GuidaPage() {
         {settings.groupInfo && <GroupInfoCard text={settings.groupInfo} />}
 
         <GuideTopicGrid guide={guide} />
-        <p className="-mt-3 mb-6 text-right">
-          <Link href={`/?${WELCOME_QUERY}=1`} className="text-[12px] font-bold text-primary-text hover:underline">
+        <p className="mb-6 text-right">
+          <Link href={`/?${WELCOME_QUERY}=1`} className="hit-44 inline-block text-[12px] font-bold text-primary-text hover:underline">
             👋 {t.welcome.reopen}
           </Link>
         </p>
@@ -146,7 +146,7 @@ export default async function GuidaPage() {
             <div className="border-t border-primary-mid/40 px-4.5 py-3 text-center">
               <Link
                 href="/changelog"
-                className="inline-flex items-center gap-1 text-[12px] font-bold text-primary-text hover:underline"
+                className="hit-44 inline-flex items-center gap-1 text-[12px] font-bold text-primary-text hover:underline"
               >
                 {t.guide.seeAllNews}
               </Link>

@@ -25,9 +25,21 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.67.1] - 2026-12-23
+
+*Pulsanti più facili da toccare e una voce più chiara per i lettori di schermo.*
+
+### Modificato
+
+- 👆 **Più facile da toccare sul telefono.** Modifica e Archivia nel Catalogo, le schede dello Storico e i link della Guida rispondono a un'area più ampia.
+
 ### Risolto
 
 - ♿ **Profilo e notifiche.** Il lettore di schermo ora annuncia le iniziali del tuo avatar e il nome visibile nella barra laterale. Il link alle notifiche include il conteggio degli avvisi non letti quando ce ne sono, completo anche quando sullo schermo si vede «9+».
+
+### Sicurezza
+
+- 🔐 [tecnico] **Dipendenze aggiornate.** Next.js 16.5.3 e gli altri aggiornamenti di routine.
 
 ## [1.67.0] - 2026-12-22
 
