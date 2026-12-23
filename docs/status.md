@@ -21,6 +21,7 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 - "Export all data" for admins (Settings, Technical), no migration.
 - Read-only database role for backups (`scripts/create-backup-role.mjs`), no migration.
+- The push retry skips the database where push is off (demos, example brand). No migration or variable.
 
 ## Just released, to check
 
