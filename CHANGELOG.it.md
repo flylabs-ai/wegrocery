@@ -27,7 +27,7 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ### Risolto
 
-- ♿ **Profilo e notifiche.** Il lettore di schermo ora annuncia le iniziali del tuo avatar e il nome visibile nella barra laterale. Il link alle notifiche include il conteggio degli avvisi non letti quando ce ne sono.
+- ♿ **Profilo e notifiche.** Il lettore di schermo ora annuncia le iniziali del tuo avatar e il nome visibile nella barra laterale. Il link alle notifiche include il conteggio degli avvisi non letti quando ce ne sono, completo anche quando sullo schermo si vede «9+».
 
 ## [1.67.0] - 2026-12-22
 

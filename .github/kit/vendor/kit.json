@@ -264,7 +264,7 @@
         "white-label"
       ],
       "files": {
-        "account-links.tsx": "344d2d400ee8ab3f162cf1a59a6ba14dbc0d5c208eaa765c01aa55a210a2689d",
+        "account-links.tsx": "16adae70a5bc46e78cdd553668d40847f78f0e52b4faf4925573f22ff4c0d37f",
         "account.ts": "a461e1359959e40c63f156138d03bd7fe7069932de407780897eada12e03828c",
         "app-shell.tsx": "c43c772dbe864b6a12ddb1deb9c184a0d0c89e69640bd2caed7170d57b2d94a9",
         "nav.ts": "afb17ae482ecb7c161fe79272d57462d9b7248d197c717aa1ec6f960c086f217",

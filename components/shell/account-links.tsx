@@ -39,7 +39,6 @@ export function NotificationBell({ account, pathname }: { account: AccountNav; p
   return (
     <Link
       href={link.href}
-      aria-label={link.ariaLabel ?? link.label}
       title={link.label}
       aria-current={current ? "page" : undefined}
       className={cn(
@@ -52,6 +51,8 @@ export function NotificationBell({ account, pathname }: { account: AccountNav; p
         <Bell aria-hidden="true" className="size-5" />
         <NumberBadge count={link.count} />
       </span>
+      {/* Text, not aria-label: "9+" on screen can never be part of "121 unread" (WCAG 2.5.3). */}
+      <span className="sr-only">{link.ariaLabel ?? link.label}</span>
     </Link>
   );
 }

@@ -28,7 +28,8 @@ describe("account helpers", () => {
 describe("account links", () => {
   it("draws the bell with its accessible count and the avatar as a link, never a menu", () => {
     const html = renderToStaticMarkup(<><NotificationBell account={account} pathname="/" /><ProfileAvatar account={account} pathname="/profilo" /></>);
-    expect(html).toContain('aria-label="Notifiche, 12 da leggere"'); expect(html).toContain(">9+<");
+    expect(html).toContain('<span class="sr-only">Notifiche, 12 da leggere</span>'); expect(html).toContain(">9+<");
+    expect(html).not.toContain('aria-label="Notifiche');
     expect(html).toContain('aria-label="Profilo, AR"');
     expect(html).toContain('href="/profilo"'); expect(html).toContain('aria-current="page"'); expect(html).not.toContain("aria-haspopup");
   });
