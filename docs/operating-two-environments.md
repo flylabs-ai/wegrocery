@@ -17,7 +17,7 @@ staging, in the Git branch they build from).
 
 The staging deployment, local dev and ordinary PR previews all use the Neon
 branch `staging` (called `dev` until 2026-11-06), which is why a reset of that
-branch resets all three (see [operations.md](./agents/operations.md), "Database environments & access").
+branch resets all three (see [database.md](./agents/database.md), "Database environments & access").
 
 ## Names
 

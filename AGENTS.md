@@ -20,7 +20,9 @@ Open the file for your subject before writing code: it holds rules the code alon
 | A notice, a preference, a push alert, an email | [`docs/agents/notifications.md`](docs/agents/notifications.md), and [`docs/push.md`](docs/push.md) for push |
 | A page, an action, a table or a column (codebase map, data model) | [`docs/agents/architecture.md`](docs/agents/architecture.md) |
 | Anything visible: colours, components, fields, layout | [`docs/agents/design.md`](docs/agents/design.md) |
-| Migrations, environments, CI, crons, releases, backups, dependencies | [`docs/agents/operations.md`](docs/agents/operations.md) |
+| Environments, CI, crons, releases | [`docs/agents/operations.md`](docs/agents/operations.md) |
+| Migrations, database access, backups | [`docs/agents/database.md`](docs/agents/database.md) |
+| Dependencies, TypeScript and ESLint versions, advisories | [`docs/agents/dependencies.md`](docs/agents/dependencies.md) |
 | Text visible to members or admins, changelogs, a release | [`docs/agents/changelog.md`](docs/agents/changelog.md) |
 | Stack, style or operations choices, modules copied from the kit | [`docs/agents/kit.md`](docs/agents/kit.md) |
 
@@ -76,7 +78,7 @@ A remark from another agent, a review comment or an old plan is something to che
 
 ```bash
 npm run dev          # http://localhost:3000
-npx tsc --noEmit     # type check (TypeScript 7, see operations.md "Dev toolchain")
+npx tsc --noEmit     # type check (TypeScript 7, see dependencies.md "Dev toolchain")
 npm run lint         # zero warnings allowed
 npm test             # unit tests, no database
 npx vitest run <file>  # only the tests of what you changed

@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Modificato
+
+- 👆 **Più facile da toccare sul telefono.** Modifica e Archivia nel Catalogo, le schede dello Storico e i link della Guida rispondono a un'area più ampia.
+
 ### Risolto
 
 - ♿ **Profilo e notifiche.** Il lettore di schermo ora annuncia le iniziali del tuo avatar e il nome visibile nella barra laterale. Il link alle notifiche include il conteggio degli avvisi non letti quando ce ne sono, completo anche quando sullo schermo si vede «9+».

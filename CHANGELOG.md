@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Changed
+
+- 👆 **Easier to tap on a phone.** Edit and Archive in the Catalog, the History tabs and the Guide links respond to a wider area.
+
 ### Fixed
 
 - ♿ **Profile and notifications.** Screen readers now announce the initials on your avatar and the name shown in the sidebar. The notification link includes the unread count when there are new messages, in full even when the screen shows "9+".

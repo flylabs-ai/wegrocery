@@ -273,20 +273,20 @@ export function SupplierCatalogList({
                           ({formatEur(parseFloat(product.pricePerKg))}/kg)
                         </div>
                       )}
-                      <div className="mt-2 flex justify-end gap-2">
+                      <div className="mt-2 flex justify-end gap-4">
                         <button
                           onClick={() => {
                             setAddingSupplierId(null);
                             setEditingId(product.catalogProductId);
                           }}
                           aria-expanded={editingId === product.catalogProductId}
-                          className="text-label font-bold text-accent-text hover:underline"
+                          className="hit-44 text-label font-bold text-accent-text hover:underline"
                         >
                           {t.admin.common.edit}
                         </button>
                         <button
                           onClick={() => handleArchive(product.catalogProductId, !product.active)}
-                          className="text-label font-bold text-secondary-foreground hover:text-foreground hover:underline"
+                          className="hit-44 text-label font-bold text-secondary-foreground hover:text-foreground hover:underline"
                         >
                           {product.active ? t.admin.common.archive : t.admin.common.restore}
                         </button>
