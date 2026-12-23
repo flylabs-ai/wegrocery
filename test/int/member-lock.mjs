@@ -2,7 +2,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import pg from "pg";
 
 // Keep a transaction open independently of the two Neon HTTP batches.
-export async function holdMemberLock(account, person) {
+export async function holdMemberLock(account, person, { allowKeyShare = false } = {}) {
   const connectionString = process.env.INT_TEST_DATABASE_URL?.trim() ||
     (process.env.INT_TEST_USE_DATABASE_URL === "1" && process.env.DATABASE_URL);
   if (!connectionString) throw new Error("Missing integration database");
@@ -14,7 +14,8 @@ export async function holdMemberLock(account, person) {
     await client.query("SET LOCAL statement_timeout = '3s'");
     await client.query("SET LOCAL idle_in_transaction_session_timeout = '15s'");
     await client.query(
-      "SELECT 1 FROM members WHERE member_id IN ($1, $2) ORDER BY member_id LIMIT 1 FOR UPDATE",
+      `SELECT 1 FROM members WHERE member_id IN ($1, $2) ORDER BY member_id LIMIT 1
+        FOR ${allowKeyShare ? "NO KEY UPDATE" : "UPDATE"}`,
       [account, person],
     );
     return {

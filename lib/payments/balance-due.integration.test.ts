@@ -1,8 +1,8 @@
 import type Stripe from "stripe";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db/client";
 import { describeDb, makeScope } from "@/test/int/fixtures";
-import { balanceDueParts, getConsolidatedBalanceCents } from "./balance-due";
+import { applyBalanceCredit, balanceDueParts, getConsolidatedBalanceCents } from "./balance-due";
 import { applyWebhookAction, planWebhookAction } from "./webhook";
 
 // "Da saldare" on a real database: the consolidated balance leaves out the
@@ -120,5 +120,44 @@ describeDb("amount due in pay-per-order", () => {
     const rows = await sql`SELECT cycle_id, amount::text AS amount FROM ledger_entries WHERE payment_id = ${paymentId}`;
     expect(rows.map((r) => `${r.cycle_id} ${r.amount}`)).toEqual([`${d} 1.50`]);
     expect(await getConsolidatedBalanceCents(getDb(), scope.memberId)).toBe(0);
+  });
+});
+
+describeDb("balance allocation", () => {
+  it("rejects a stale allocation for the same owner and total", async () => {
+    const scope = makeScope("dueparts");
+    const { sql, memberId } = scope;
+    await scope.createMember();
+    const db = getDb();
+    const batch = db.batch.bind(db);
+    const spy = vi.spyOn(db, "batch");
+    try {
+      const first = await scope.createCycle("first", { paymentMode: "per_order" });
+      const second = await scope.createCycle("second", { paymentMode: "per_order" });
+      await sql`UPDATE order_cycles SET status='closed', closed_at=now(), settled_at=now()
+        WHERE cycle_id IN (${first.cycleId}, ${second.cycleId})`;
+      await scope.addLedger("old", memberId, "order_charge", -2, first.cycleId);
+      const paymentId = scope.id("bal");
+      const action = { kind: "balance_credit" as const, paymentId, sessionId: `cs_${paymentId}`,
+        amountCents: 200, currency: "eur", paymentIntentId: `pi_${paymentId}` };
+      await sql`INSERT INTO payments (payment_id, member_id, provider, status, amount_cents, currency, refunded_cents,
+        checkout_session_id, created_at, updated_at, kind)
+        VALUES (${paymentId}, ${memberId}, 'stripe', 'pending', 200, 'eur', 0, ${action.sessionId}, now(), now(), 'balance')`;
+      spy.mockImplementationOnce(async statements => {
+        await scope.addLedger("cancel", memberId, "correction", 2, first.cycleId);
+        await scope.addLedger("new", memberId, "order_charge", -2, second.cycleId);
+        return batch(statements);
+      });
+      await expect(applyBalanceCredit(action)).rejects.toThrow();
+      expect(await sql`SELECT status FROM payments WHERE payment_id=${paymentId}`).toEqual([{ status: "pending" }]);
+      expect(await sql`SELECT entry_id FROM ledger_entries WHERE payment_id=${paymentId}`).toHaveLength(0);
+      await applyBalanceCredit(action);
+      await applyBalanceCredit(action);
+      expect(await sql`SELECT cycle_id, amount::text FROM ledger_entries WHERE payment_id=${paymentId}
+        AND type='balance_payment'`).toEqual([{ cycle_id: second.cycleId, amount: "2.00" }]);
+    } finally {
+      spy.mockRestore();
+      await scope.cleanup();
+    }
   });
 });

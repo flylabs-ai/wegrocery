@@ -106,6 +106,12 @@ export function adoptionReport(kit, app, appDir, modules, hash) {
         current, path, reason, originHash, fileHash: current && applicable && target ? hash(target) : null,
         test: mapping.test ?? null, testHash: current && applicable && test ? hash(test) : null };
       row.status = classify(row, mapping, applicable, typeof deferred === "string" && deferred.trim());
+      // The registry component is inline. Declaring SVG must not hide its ./paths import.
+      if (key === "firma/by-flylabs.tsx" && app.variants?.firma === "svg" && row.status === "identico") {
+        row.variantConflict = true;
+        row.status = "da verificare";
+        row.reason = "Il componente del registro importa ./paths. Usa inline con paths.ts oppure il componente SVG adattato.";
+      }
       if (row.status === "da verificare") gaps.add(name);
       files.push(row);
     }

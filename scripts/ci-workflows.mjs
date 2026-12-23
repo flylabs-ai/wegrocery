@@ -45,3 +45,16 @@ test("ci-required covers every job and permits only expected main push skips", (
     }
   }
 });
+
+test("upstream integration requires Neon even for Dependabot", () => {
+  const step = workflow("ci").jobs.integration.steps.find(s => s.id === "neon");
+  function check(repository, key, project) {
+    return spawnSync("bash", ["-e", "-c", step.run], {
+      env: { GITHUB_REPOSITORY: repository, HAS_KEY: key, NEON_PROJECT_ID: project, GITHUB_OUTPUT: "/dev/null" },
+    }).status;
+  }
+  assert.equal(check("flylabs-ai/wegrocery", "false", "project"), 1);
+  assert.equal(check("flylabs-ai/wegrocery", "true", ""), 1);
+  assert.equal(check("flylabs-ai/wegrocery", "true", "project"), 0);
+  assert.equal(check("example/fork", "false", ""), 0);
+});
