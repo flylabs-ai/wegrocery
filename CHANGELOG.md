@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Performance
+
+- [tech] 🌙 **The database sleeps when push is off.** On an installation without phone notifications, the hourly retry answers without opening the database, so it no longer wakes it for nothing.
+
 ## [1.67.1] - 2026-12-23
 
 *Buttons that are easier to tap and a clearer voice for screen readers.*

@@ -39,7 +39,8 @@ Two kinds of push share one queue (`push_deliveries`):
   missing rows as "on" once). The push is
   booked with the notice (`lib/push/notification-queue.ts`), sent after the
   response and retried by `/api/cron/push-deliveries`; it is dropped after 12
-  hours or once the notice is read in the app.
+  hours or once the notice is read in the app. With push off, the retry answers
+  `{"ok":true,"push":"off"}` without opening the database, so it does not wake it.
 
 Phone notifications show what happened, the cycle and details like an amount
 or pickup time where available. In Profile → Notifications, turn off **Show

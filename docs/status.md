@@ -19,7 +19,7 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-Nothing.
+- The push retry skips the database where push is off (demos, example brand). No migration or variable.
 
 ## Just released, to check
 
