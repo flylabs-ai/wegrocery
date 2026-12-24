@@ -83,11 +83,12 @@ npm run lint         # zero warnings allowed
 npm test             # unit tests, no database
 npx vitest run <file>  # only the tests of what you changed
 npm run test:int     # integration tests, on a test database only (operations.md)
+npm run verify       # the real app on this machine, invented data, no secrets (`.claude/skills/verify/SKILL.md`)
 npm run db:migrate   # applies pending migrations to .env.local's database
 npm run doctor       # configuration status, names only
 ```
 
-**How much to test.** While you work, run the tests of the files you change. Before pushing, run type check, lint and `npm test` once. After a failure, rerun what failed; do not rerun what passed, and do not benchmark or compare old and new unless the task asks for it. A bug that is hard to reproduce gets as many checks as it needs. CI covers the integration suite, the browser checks and the kit check on every PR: do not repeat them by hand unless you are fixing them. The exception is money, sign-in and migrations: there an integration test must cover the change, and you say in the PR if you could not run it.
+**How much to test.** While you work, run the tests of the files you change. Before pushing, run type check, lint and `npm test` once, plus `npm run verify` when a member or an admin sees the change, and look at its screenshots. After a failure, rerun what failed; do not rerun what passed, and do not benchmark or compare old and new unless the task asks for it. A bug that is hard to reproduce gets as many checks as it needs. CI covers the integration suite, the browser checks and the kit check on every PR: do not repeat them by hand unless you are fixing them. The exception is money, sign-in and migrations: there an integration test must cover the change, and you say in the PR if you could not run it.
 
 **Check the result, not only the tests.** For a UI change open the page at 390, 820 and 1280 px, light and dark, and put screenshots in the PR. A new page or a redesign gets a second look: treat the first version as a draft, fix what looks worst, two rounds at most. Report what you did not verify.
 
@@ -113,13 +114,3 @@ The maintainer's private notes (specs in Italian, business plans, to-do list) ar
 ## Keeping this file useful
 
 Agents load this file at every start and some cut it at 32 KB, so it stays under 24 KB (`lib/agents-docs.test.ts` checks the size and that the paths exist). Add a rule here only if every task needs it; otherwise put it in `docs/agents/`. Write the rule and its reason, not the story of how it came about, and replace the old text instead of adding to it. A dated plan in `docs/` is deleted in the PR that ships it, once its lasting rules are in `docs/agents/`.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
