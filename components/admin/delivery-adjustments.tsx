@@ -315,7 +315,8 @@ function DeliveryProducts({
   );
 }
 
-function DeliveryReview({ preview }: { preview: Preview }) {
+/** What changes for each member. `changeLabel` replaces "Variazione saldo" where no balance moves (card cycles). */
+export function DeliveryReview({ preview, changeLabel = s.change }: { preview: Preview; changeLabel?: string }) {
   return (
     <>
       <dl className="grid grid-cols-2 gap-3 rounded-lg border border-border p-3 text-sm">
@@ -342,7 +343,7 @@ function DeliveryReview({ preview }: { preview: Preview }) {
                 <dd>{formatMoney(member.nextTotalCents / 100)}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">{s.change}</dt>
+                <dt className="text-muted-foreground">{changeLabel}</dt>
                 <dd className="font-semibold">{formatSignedMoney(member.deltaCents / 100)}</dd>
               </div>
             </dl>

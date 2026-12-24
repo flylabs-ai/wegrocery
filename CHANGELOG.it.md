@@ -30,6 +30,8 @@ dettagli tecnici", la release su GitHub la tiene.
 - 🧺 **Scegli cosa riceve il fornitore.** Solo i totali, senza i nomi dei soci, oppure la distinta per socio come prima. I fornitori nuovi partono con i totali; per quelli che hai già non cambia niente.
 - 📋 **Copia l'ordine come testo.** Pronto per un messaggio al fornitore, con quantità e totale.
 - ⚖️ **Prodotti che si pagano a peso.** I soci ordinano a pezzi e leggono il peso previsto e il prezzo al chilo. Si accende su ogni prodotto, nel catalogo o nel ciclo.
+- 🥕 **Pesate a ciclo chiuso.** Scrivi i chili di ogni socio e vedi subito il costo. Un controllo, una conferma, e l'avviso arriva solo a chi paga un importo diverso. Si può annullare.
+- 🌙 [tecnico] **Un controllo notturno in più.** Una riga d'ordine con un peso deve avere anche il costo definitivo.
 
 ## [1.69.0] - 2026-12-23
 

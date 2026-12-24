@@ -391,6 +391,25 @@ export const adminGuideIt: GuideContent = {
       keywords: ["pesate", "pesi", "prezzi veri", "file fornitore", "rettifiche"],
     },
     {
+      slug: "pesate",
+      topic: "fornitore",
+      title: "Pesare i prodotti che si pagano a peso",
+      intro: "Nei prodotti con **Si paga a peso** il socio ordina a pezzi e paga i chili veri. Li scrivi a ciclo chiuso, quando arriva la merce.",
+      steps: [
+        "Apri il ciclo chiuso, vai in **Panoramica** e tocca **Pesate**.",
+        "Per ogni prodotto scrivi i chili di ciascun socio: il costo si aggiorna mentre scrivi. Campo vuoto vuol dire come ordinato, zero vuol dire non consegnato.",
+        "Passa agli altri prodotti con le frecce. I pesi restano su quel dispositivo finché non li applichi, quindi puoi fermarti e riprendere.",
+        "Tocca **Controlla e applica**, guarda quanto cambia per ogni socio e conferma con **Applica le pesate**.",
+      ],
+      notes: [
+        "Riceve un avviso solo chi ha un costo diverso. Con il borsellino il saldo si aggiorna subito, con la carta la differenza si regola con **Chiudi i conti**: fai le pesate prima.",
+        "Hai sbagliato? Riapri **Pesate** e correggi i chili, oppure usa **Annulla l’ultima correzione**.",
+        "Se **Pesate** non compare, nel ciclo nessun prodotto ordinato ha **Si paga a peso**.",
+      ],
+      link: { href: "/admin?tab=ciclo", label: "Apri Ciclo" },
+      keywords: ["pesate", "pesare", "bilancia", "chili", "kg", "peso vero", "a peso"],
+    },
+    {
       slug: "correggere-socio",
       topic: "fornitore",
       title: "Correggere peso o quantità di un solo socio",

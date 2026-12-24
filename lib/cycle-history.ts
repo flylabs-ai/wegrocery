@@ -36,6 +36,7 @@ export type HistoryLineRow = CycleMeta & {
   lineTotal: string;
   actualQuantity: string | null;
   actualLineTotal: string | null;
+  weighedKg?: string | null;
   unit: string | null;
   supplierName: string | null;
   productSupplier: string | null;
@@ -69,6 +70,8 @@ export type CycleHistoryLine = {
   lineTotal: number;
   actualQuantity: number | null;
   actualLineTotal: number | null;
+  // Paid by weight: the kg weighed for this line.
+  weighedKg: number | null;
   unit: string | null;
   supplierName: string | null;
   category: string | null;
@@ -166,6 +169,7 @@ export function buildCycleHistory(
       lineTotal: parseFloat(row.lineTotal),
       actualQuantity: toNumberOrNull(row.actualQuantity),
       actualLineTotal: toNumberOrNull(row.actualLineTotal),
+      weighedKg: toNumberOrNull(row.weighedKg ?? null),
       unit: row.unit,
       supplierName: row.supplierName ?? row.productSupplier,
       category: row.category,

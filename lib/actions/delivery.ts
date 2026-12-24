@@ -9,11 +9,14 @@ import {
   displayDeliveryLine,
   planDelivery,
   planDeliveryUndo,
+  planWeighing,
   undoableDeliveryId,
+  weighingAvailable,
   type DeliveryChange,
   type DeliveryError,
   type DeliveryPreview,
   type DeliveryState,
+  type WeighingChange,
 } from "@/lib/admin/delivery";
 import { commitDelivery, deliveryWasApplied, readDeliveryState } from "@/lib/admin/delivery-store";
 import { managesCycle, requireCycleManager } from "@/lib/auth/manager";
@@ -24,7 +27,7 @@ import { reportError } from "@/lib/observability";
 
 type PreviewResult = { ok: true; preview: DeliveryPreview } | DeliveryError;
 type ApplyResult = { ok: true; adjustmentId: string } | DeliveryError;
-type Command = { changes: readonly DeliveryChange[] } | { undoOf: string };
+type Command = { changes: readonly DeliveryChange[] } | { weights: readonly WeighingChange[] } | { undoOf: string };
 
 const unavailable = { ok: false, error: "unavailable" } as const;
 const stale = { ok: false, error: "stale" } as const;
@@ -38,6 +41,7 @@ async function authorizedState(cycleId: string) {
 }
 
 function plan(state: DeliveryState, command: Command) {
+  if ("weights" in command) return planWeighing(state, command.weights);
   return "undoOf" in command
     ? planDeliveryUndo(state, command.undoOf)
     : planDelivery(state, command.changes);
@@ -64,6 +68,73 @@ export async function getCycleDeliveryLines(cycleId: string): Promise<{
   }
 }
 
+export type WeighingLine = {
+  orderLineId: string;
+  memberName: string;
+  orderedQuantity: number;
+  /** What the line costs as ordered, and now. */
+  orderedTotalCents: number;
+  currentTotalCents: number;
+  unitPriceCents: number;
+  weighedKg: number | null;
+};
+
+export type WeighingProduct = {
+  productId: string;
+  name: string;
+  expectedKg: number;
+  pricePerKg: number | null;
+  lines: WeighingLine[];
+};
+
+/** The products paid by weight of a closed cycle, with who ordered them. */
+export async function getCycleWeighings(cycleId: string): Promise<{
+  ok: true;
+  /** False once the cycle is completed or its card accounts are settled. */
+  editable: boolean;
+  products: WeighingProduct[];
+  loadedSnapshot: string;
+  latestAdjustmentId: string | null;
+} | DeliveryError> {
+  try {
+    const context = await authorizedState(cycleId);
+    if (!context || context.state.status !== "closed") return unavailable;
+    const { state } = context;
+    const products = new Map<string, WeighingProduct>();
+    for (const line of state.lines) {
+      if (!line.expectedKg) continue;
+      const product = products.get(line.productId) ?? {
+        productId: line.productId,
+        name: line.productName,
+        expectedKg: line.expectedKg,
+        pricePerKg: line.pricePerKg ?? null,
+        lines: [],
+      };
+      product.lines.push({
+        orderLineId: line.orderLineId,
+        memberName: line.orderedBy ?? line.memberName,
+        orderedQuantity: line.orderedQuantity,
+        orderedTotalCents: line.orderedTotalCents,
+        currentTotalCents: line.actualTotalCents ?? line.orderedTotalCents,
+        unitPriceCents: line.unitPriceCents,
+        weighedKg: line.weighedKg ?? null,
+      });
+      products.set(line.productId, product);
+    }
+    for (const product of products.values()) product.lines.sort((a, b) => a.memberName.localeCompare(b.memberName));
+    return {
+      ok: true,
+      editable: weighingAvailable(state),
+      products: [...products.values()].sort((a, b) => a.name.localeCompare(b.name)),
+      loadedSnapshot: deliverySnapshot(state),
+      latestAdjustmentId: undoableDeliveryId(state),
+    };
+  } catch (error) {
+    actionErrorMessage(error, "", "getCycleWeighings");
+    return unavailable;
+  }
+}
+
 async function preview(cycleId: string, command: Command, loadedSnapshot?: string): Promise<PreviewResult> {
   try {
     const context = await authorizedState(cycleId);
@@ -86,6 +157,22 @@ export async function previewCycleDelivery(
   return preview(cycleId, { changes }, loadedSnapshot);
 }
 
+export async function previewCycleWeighings(
+  cycleId: string,
+  weights: readonly WeighingChange[],
+  loadedSnapshot: string,
+): Promise<PreviewResult> {
+  return preview(cycleId, { weights }, loadedSnapshot);
+}
+
+export async function applyCycleWeighings(
+  cycleId: string,
+  weights: readonly WeighingChange[],
+  snapshot: string,
+): Promise<ApplyResult> {
+  return apply(cycleId, { weights }, snapshot);
+}
+
 export async function previewCycleDeliveryUndo(cycleId: string, adjustmentId: string): Promise<PreviewResult> {
   return preview(cycleId, { undoOf: adjustmentId });
 }
@@ -105,13 +192,20 @@ async function apply(cycleId: string, command: Command, snapshot: string): Promi
     const result = plan(state, command);
     if ("error" in result) return result.error === "invalid" ? stale : result;
     if (result.preview.snapshot !== snapshot) return stale;
-    const emails = await getMemberEmails(db, result.preview.members.map((member) => member.memberId));
-    const notices = await prepareNotificationBatch(db, result.preview.members.map((member) => ({
+    // A weight that costs what was ordered is no news for the member.
+    const told = result.preview.members.filter((member) => !result.weighing || member.deltaCents !== 0);
+    const emails = await getMemberEmails(db, told.map((member) => member.memberId));
+    const notices = await prepareNotificationBatch(db, told.map((member) => ({
       memberId: member.memberId,
       email: emails.get(member.memberId),
       cycleTitle: state.title,
       href: `/storico?cycleId=${encodeURIComponent(cycleId)}`,
-      ...deliveryNotice(Boolean(result.undoOf), member.deltaCents, member.nextTotalCents),
+      ...deliveryNotice({
+        kind: result.undoOf ? "undone" : result.weighing ? "weighed" : "adjusted",
+        card: state.paymentMode === "per_order",
+        deltaCents: member.deltaCents,
+        orderTotalCents: member.nextTotalCents,
+      }),
     })), "order_adjusted", new Date(), adjustmentId);
     const committed = await commitDelivery(db, state, result, adjustmentId, manager.email, notices.appRows);
     if (!committed) return await deliveryWasApplied(db, cycleId, adjustmentId) ? success : stale;

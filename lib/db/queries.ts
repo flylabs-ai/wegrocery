@@ -462,6 +462,7 @@ export async function getMemberStorico(memberId: string | string[]): Promise<Cyc
         lineTotal: orders.lineTotal,
         actualQuantity: orders.actualQuantity,
         actualLineTotal: orders.actualLineTotal,
+        weighedKg: orders.weighedKg,
         unit: products.unit,
         supplierName: suppliers.name,
         productSupplier: products.supplier,
@@ -1050,6 +1051,17 @@ export async function getCycleProductsForReview(
     totalQty: parseInt(r.totalQty as string) || 0,
     totalAmount: parseFloat(r.totalAmount as string) || 0,
   }));
+}
+
+/** Whether anyone ordered a product paid by weight in this cycle ("Pesate"). */
+export async function hasWeighedOrders(cycleId: string): Promise<boolean> {
+  const rows = await getDb()
+    .select({ id: orders.orderLineId })
+    .from(orders)
+    .innerJoin(products, eq(orders.productId, products.productId))
+    .where(and(eq(orders.cycleId, cycleId), isNotNull(products.expectedWeightKg)))
+    .limit(1);
+  return rows.length > 0;
 }
 
 // In the members' order; `alphabetical` ignores a custom order (the starting

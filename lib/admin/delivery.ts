@@ -1,10 +1,14 @@
 import { createHash } from "node:crypto";
+import { weighedCostCents } from "@/lib/products/weight";
 
 export type DeliveryChange = {
   orderLineId: string;
   actualQuantity: number;
   actualTotalCents: number;
 };
+
+/** The kg weighed for a line of a product paid by weight; null = as ordered. */
+export type WeighingChange = { orderLineId: string; kg: number | null };
 
 export type DeliveryError = { ok: false; error: "invalid" | "stale" | "unavailable" };
 
@@ -16,15 +20,25 @@ type OrderLine = {
   memberId: string;
   memberName: string;
   orderedBy?: string;
+  /** The person who ordered, when the cost is on a family account (memberId). */
+  sourceId?: string;
   orderedQuantity: number;
   unitPriceCents: number;
   orderedTotalCents: number;
   actualQuantity: number | null;
   actualTotalCents: number | null;
+  /** Products paid by weight (lib/products/weight.ts): what a piece should weigh, null = not by weight. */
+  expectedKg?: number | null;
+  pricePerKg?: number | null;
+  weighedKg?: number | null;
   revision: string;
 };
 
-type Actuals = Pick<OrderLine, "actualQuantity" | "actualTotalCents">;
+// `weighedKg` is absent in the audits written before products paid by weight.
+type Actuals = Pick<OrderLine, "actualQuantity" | "actualTotalCents" | "weighedKg">;
+
+/** One ledger row: the account that pays and the person whose order changed. */
+type Correction = { memberId: string; sourceId?: string | null; deltaCents: number };
 
 type LineChange = { orderLineId: string; before: Actuals; after: Actuals };
 
@@ -40,10 +54,12 @@ export type DeliveryState = {
   accessLevel: string;
   paymentMode: string;
   completed: boolean;
+  /** Card cycles: "Chiudi i conti" was done. */
+  settled?: boolean;
   revision: string;
   lines: OrderLine[];
   fees: { entryId: string; memberId: string; cents: number }[];
-  latestAdjustment: { id: string; action: string; accounts?: Pick<DeliveryMember, "memberId" | "memberName" | "deltaCents">[] | null; payload: DeliveryAudit } | null;
+  latestAdjustment: { id: string; action: string; accounts?: (Correction & { memberName: string })[] | null; payload: DeliveryAudit } | null;
 };
 
 export type DeliveryMember = {
@@ -65,13 +81,16 @@ export type DeliveryPreview = {
 
 export type DeliveryPlan = {
   changes: LineChange[];
+  corrections: Correction[];
   preview: DeliveryPreview;
   undoOf?: string;
+  weighing?: boolean;
 };
 
 // Orders and ledger amounts are numeric(10, 2), represented here in cents.
 const MAX_LEDGER_CENTS = 9_999_999_999;
 const MAX_ACTUAL_QUANTITY = 9_999_999.999;
+export const MAX_WEIGHED_KG = 9_999.999;
 
 function hash(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -81,8 +100,13 @@ export function deliverySnapshot(state: DeliveryState): string {
   return hash(state);
 }
 
+/** Weighing works on card cycles too, until their accounts are settled. */
+export function weighingAvailable(state: DeliveryState): boolean {
+  return state.status === "closed" && !state.completed && (state.paymentMode === "wallet" || !state.settled);
+}
+
 export function deliveryAvailable(state: DeliveryState): boolean {
-  return state.status === "closed" && state.paymentMode === "wallet" && !state.completed;
+  return state.paymentMode === "wallet" && weighingAvailable(state);
 }
 
 export function displayDeliveryLine(line: OrderLine) {
@@ -101,11 +125,12 @@ export function displayDeliveryLine(line: OrderLine) {
 }
 
 function currentActuals(line: OrderLine): Actuals {
-  return { actualQuantity: line.actualQuantity, actualTotalCents: line.actualTotalCents };
+  return { actualQuantity: line.actualQuantity, actualTotalCents: line.actualTotalCents, weighedKg: line.weighedKg ?? null };
 }
 
 function sameActuals(left: Actuals, right: Actuals): boolean {
-  return left.actualQuantity === right.actualQuantity && left.actualTotalCents === right.actualTotalCents;
+  return left.actualQuantity === right.actualQuantity && left.actualTotalCents === right.actualTotalCents &&
+    (left.weighedKg ?? null) === (right.weighedKg ?? null);
 }
 
 function summarize(state: DeliveryState, changes: LineChange[], undoOf?: string): DeliveryPlan | DeliveryError {
@@ -137,6 +162,18 @@ function summarize(state: DeliveryState, changes: LineChange[], undoOf?: string)
     member.nextTotalCents -= fee.cents;
   }
   const members = [...changedMembers.values()];
+  // Per account and person: on a card cycle the difference goes back to the
+  // card of who paid, even inside a family.
+  const corrections = new Map<string, Correction>();
+  for (const line of state.lines) {
+    const after = afterByLine.get(line.orderLineId);
+    if (!after) continue;
+    const sourceId = line.sourceId ?? null;
+    const key = JSON.stringify([line.memberId, sourceId]);
+    const correction = corrections.get(key) ?? { memberId: line.memberId, sourceId, deltaCents: 0 };
+    correction.deltaCents += (line.actualTotalCents ?? line.orderedTotalCents) - (after.actualTotalCents ?? line.orderedTotalCents);
+    corrections.set(key, correction);
+  }
   let creditCents = 0;
   let chargeCents = 0;
   for (const member of members) {
@@ -149,6 +186,7 @@ function summarize(state: DeliveryState, changes: LineChange[], undoOf?: string)
   const snapshot = hash([deliverySnapshot(state), changes, undoOf]);
   return {
     changes,
+    corrections: [...corrections.values()].filter((c) => c.deltaCents !== 0),
     undoOf,
     preview: { snapshot, affectedOrders: members.length, affectedLines: changes.length, creditCents, chargeCents, members },
   };
@@ -178,17 +216,51 @@ export function planDelivery(state: DeliveryState, input: readonly DeliveryChang
     const displayed = displayDeliveryLine(line);
     if (displayed.actualQuantity === actualQuantity && displayed.actualTotalCents === actualTotalCents) continue;
     const after = actualQuantity === line.orderedQuantity && actualTotalCents === line.orderedTotalCents
-      ? { actualQuantity: null, actualTotalCents: null }
-      : { actualQuantity, actualTotalCents };
+      ? { actualQuantity: null, actualTotalCents: null, weighedKg: null }
+      : { actualQuantity, actualTotalCents, weighedKg: null };
     changes.push({ orderLineId: line.orderLineId, before: currentActuals(line), after });
   }
   changes.sort((a, b) => a.orderLineId.localeCompare(b.orderLineId));
   return summarize(state, changes);
 }
 
+/** What each weighed line costs; a line sent back to null is as ordered again. */
+export function planWeighing(state: DeliveryState, input: readonly WeighingChange[]): DeliveryPlan | DeliveryError {
+  if (!weighingAvailable(state)) return { ok: false, error: "unavailable" };
+  if (!Array.isArray(input) || input.length === 0 || input.length > state.lines.length) {
+    return { ok: false, error: "invalid" };
+  }
+  const lines = new Map(state.lines.map((line) => [line.orderLineId, line]));
+  const seen = new Set<string>();
+  const changes: LineChange[] = [];
+  for (const change of input) {
+    const line = change ? lines.get(change.orderLineId) : undefined;
+    if (!line?.expectedKg || seen.has(line.orderLineId)) return { ok: false, error: "invalid" };
+    seen.add(line.orderLineId);
+    const { kg } = change;
+    let after: Actuals = { actualQuantity: null, actualTotalCents: null, weighedKg: null };
+    if (kg !== null) {
+      if (!Number.isFinite(kg) || kg < 0 || kg > MAX_WEIGHED_KG || Number(kg.toFixed(3)) !== kg) {
+        return { ok: false, error: "invalid" };
+      }
+      const cents = weighedCostCents(
+        { unitPriceCents: line.unitPriceCents, pricePerKg: line.pricePerKg ?? null, expectedKg: line.expectedKg },
+        kg,
+      );
+      if (!(cents <= MAX_LEDGER_CENTS)) return { ok: false, error: "invalid" };
+      after = { actualQuantity: kg === 0 ? 0 : line.orderedQuantity, actualTotalCents: cents, weighedKg: kg };
+    }
+    const before = currentActuals(line);
+    if (!sameActuals(before, after)) changes.push({ orderLineId: line.orderLineId, before, after });
+  }
+  changes.sort((a, b) => a.orderLineId.localeCompare(b.orderLineId));
+  const plan = summarize(state, changes);
+  return "error" in plan ? plan : { ...plan, weighing: true };
+}
+
 export function undoableDeliveryId(state: DeliveryState): string | null {
   const latest = state.latestAdjustment;
-  if (!deliveryAvailable(state) || latest?.action !== "cycle_delivery_adjusted") return null;
+  if (!weighingAvailable(state) || latest?.action !== "cycle_delivery_adjusted") return null;
   const lines = new Map(state.lines.map((line) => [line.orderLineId, line]));
   const untouched = latest.payload.changes.every((change) => {
     const line = lines.get(change.orderLineId);
@@ -198,7 +270,7 @@ export function undoableDeliveryId(state: DeliveryState): string | null {
 }
 
 export function planDeliveryUndo(state: DeliveryState, adjustmentId: string): DeliveryPlan | DeliveryError {
-  if (!deliveryAvailable(state)) return { ok: false, error: "unavailable" };
+  if (!weighingAvailable(state)) return { ok: false, error: "unavailable" };
   if (!adjustmentId || undoableDeliveryId(state) !== adjustmentId || !state.latestAdjustment) {
     return { ok: false, error: "stale" };
   }
@@ -216,11 +288,14 @@ export function planDeliveryUndo(state: DeliveryState, adjustmentId: string): De
   for (const account of accounts) {
     const previous = plan.preview.members.find(m => m.memberId === account.memberId)?.previousTotalCents ?? 0;
     const delta = (totals.get(account.memberId)?.deltaCents ?? 0) - account.deltaCents;
-    totals.set(account.memberId, { ...account, previousTotalCents: previous,
-      nextTotalCents: previous - delta, deltaCents: delta });
+    totals.set(account.memberId, { memberId: account.memberId, memberName: account.memberName,
+      previousTotalCents: previous, nextTotalCents: previous - delta, deltaCents: delta });
   }
   const members = [...totals.values()];
-  return { ...plan, preview: { ...plan.preview, members, affectedOrders: members.length,
+  const corrections = accounts
+    .map(({ memberId, sourceId, deltaCents }) => ({ memberId, sourceId: sourceId ?? null, deltaCents: -deltaCents }))
+    .filter((c) => c.deltaCents !== 0);
+  return { ...plan, corrections, preview: { ...plan.preview, members, affectedOrders: members.length,
     chargeCents: members.reduce((n, m) => n + Math.max(0, -m.deltaCents), 0),
     creditCents: members.reduce((n, m) => n + Math.max(0, m.deltaCents), 0) } };
 }
