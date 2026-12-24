@@ -34,6 +34,10 @@ dettagli tecnici", la release su GitHub la tiene.
 - 📥 **Pesate da Excel.** La distinta ha un foglio per i chili, e Pesate legge anche un file del fornitore: si riempiono tutti i prodotti in una volta, poi controlli e applichi.
 - 🌙 [tecnico] **Un controllo notturno in più.** Una riga d'ordine con un peso deve avere anche il costo definitivo.
 
+### Modificato
+
+- ☑️ **Le spunte sembrano spunte.** Quadratini in tutta l'app, non più cerchi vuoti alti come un campo. Si toccano con la stessa facilità di prima.
+
 ## [1.69.0] - 2026-12-23
 
 *Prima prepari il ciclo, poi avvisi i soci.*

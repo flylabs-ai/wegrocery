@@ -1,7 +1,7 @@
 {
-  "commit": "5ac759bd4ca3da00bdcc7fcbc80d1d3ab5e65eec",
+  "commit": "e67e963a3e6c1399fafaf35b5b7fee2372cbc254",
   "sha256": {
-    "kit.json": "b0383e0e39c9d8ee641aafd651e6016b655c04b3883b9e31785fad301bcb9b59",
+    "kit.json": "94da23992f3ca74178ced792d4c5b0d2398a0389d37a1e8707cca32b76488b1e",
     "scripts/kit-check.mjs": "1d8a09f1d4a53a04c9ced82d5a53f351d798589633fb509bc38d2bfea83165a9",
     "scripts/kit-adoption.mjs": "f688cd28e6dc7f92f584a1c97edca8d7adbf4a519d29ac83acd68c09dd8de8a2",
     "scripts/kit-fingerprint.mjs": "8237b138ad4d02222d67ee7e2bbc51238b771ec69604a12edae99681b1d0a9dc",

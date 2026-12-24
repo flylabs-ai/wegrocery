@@ -130,10 +130,7 @@ function ChannelToggle({
       <span className="font-mono text-label font-bold uppercase tracking-wider text-muted-foreground">
         {label}
       </span>
-      {/* A smaller box than a form field: three of them sit side by side on a phone.
-          The whole label (about 50 px tall) is still the tap target. */}
       <Checkbox
-        className="min-h-7 min-w-7 pointer-coarse:min-h-7 pointer-coarse:min-w-7"
         checked={checked}
         disabled={disabled}
         onCheckedChange={(checked) => onChange(checked)}

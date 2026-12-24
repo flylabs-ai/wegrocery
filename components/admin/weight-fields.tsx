@@ -35,12 +35,7 @@ export function WeightFields({ defaultValue }: { defaultValue: string | null | u
     <div ref={root} className="col-span-full flex flex-wrap items-center gap-x-5">
       <div className="flex items-center gap-1">
         <label className="flex min-h-(--control-h) cursor-pointer items-center gap-2 text-[13px] font-semibold text-foreground pointer-coarse:min-h-11">
-          {/* A square tick: as tall as a field it reads as an empty round button. */}
-          <Checkbox
-            className="hit-44 size-6 min-h-0 min-w-0 rounded-md pointer-coarse:min-h-0 pointer-coarse:min-w-0"
-            checked={on}
-            onCheckedChange={(checked) => toggle(checked === true)}
-          />
+          <Checkbox checked={on} onCheckedChange={(checked) => toggle(checked === true)} />
           {w.byWeight}
         </label>
         <FieldHelp text={w.help} />

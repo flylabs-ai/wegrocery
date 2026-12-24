@@ -33,6 +33,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 - 📥 **Weighings from Excel.** The order sheet has a page for the kilos, and Weighings also reads a supplier's own file: every product is filled in at once, then you check and apply.
 - 🌙 [tech] **One more nightly check.** An order line with a weight must also have its final cost.
 
+### Changed
+
+- ☑️ **Checkboxes look like checkboxes.** Small squares across the app, no longer empty circles as tall as a field. They are as easy to tap as before.
+
 ## [1.69.0] - 2026-12-23
 
 *Prepare the cycle first, tell members when it is ready.*

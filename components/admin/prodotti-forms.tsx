@@ -407,7 +407,7 @@ export function CatalogLoadForm({
         {catalogProducts.map((p) => (
           <label
             key={p.catalogProductId}
-            className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-background/50"
+            className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 pointer-coarse:min-h-11 hover:bg-background/50"
           >
             <Checkbox checked={selected.has(p.catalogProductId)} onCheckedChange={() => toggle(p.catalogProductId)} />
             <div className="flex-1 text-[13px] text-foreground">

@@ -13,7 +13,7 @@ Last updated: 2026-12-24.
 | Example brand installation | 1.69.0 | up to `0062` (migrates on build) |
 | Staging (`staging`) | 1.69.0 | up to `0062` |
 
-FlyLabs Kit 0.39 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
+FlyLabs Kit 0.40 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
 Web Push is live in production and off on the demo and the example brand ([push.md](push.md)).
 

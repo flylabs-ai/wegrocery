@@ -1,5 +1,5 @@
 {
-  "version": "0.39",
+  "version": "0.40",
   "modules": {
     "auth": {
       "version": "1.0.1",
@@ -229,7 +229,7 @@
       }
     },
     "ui": {
-      "version": "1.2",
+      "version": "1.2.1",
       "from": "WeGrocery, Stellar",
       "profiles": [
         "saas",
@@ -240,7 +240,7 @@
         "bar-series.tsx": "b005a60a3e76b045cc079d073bfb9cfe36e07ea8e5221cc1c383499d55ba574e",
         "button.tsx": "f075d19b9a0bfdbddf3c84a266a2a5405d8f3770320a97f6b42356d063bb971f",
         "card.tsx": "1da5a081b1b1373e3e0979644797bdebc2aaa5b76bb0bbded9ad47c60a18cd49",
-        "checkbox.tsx": "a1f3568b349f13fcca6de85349b6f415423ff0dd65e9e1daab682148afb9b50c",
+        "checkbox.tsx": "0cab8053bddca7fed1a8f58532a6ca546082836f97b057104ab589212afce9a2",
         "cn.ts": "a9393a26f4d73164f1b30a4c66a9378533a2d2441be2525ce3cff03c1c39d4a9",
         "confirm-dialog.tsx": "1b876a77241fcf73428b25b7652c574547c938a9965ce877609fa9998823b16c",
         "field.tsx": "b7096be07bd4da04e0340d028f1b77b98022585507ce471d09252e3680a7a803",
