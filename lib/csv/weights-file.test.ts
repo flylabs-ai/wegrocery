@@ -45,6 +45,24 @@ describe("the supplier's own file", () => {
     ])).toEqual({ cells: { "a1 z": 3.32, "m c": 0.9 }, unknown: ["Anna", "Fam. Verdi", "Zucchina"] });
   });
 
+  it("reads names written once above their rows, and the net weight", () => {
+    const cells = { "m z": 1.4, "m c": 0.9, "f z": 1.2 };
+    expect(read([
+      ["Cliente", "Prodotto", "Peso lordo", "Peso netto"],
+      ["Marco", "Zucca", 1.5, 1.4],
+      [null, "Caciotta", 1, 0.9],
+      ["Fleur", "Zucca", 1.3, 1.2],
+      [null, null, 3.8, 3.5],
+    ])).toEqual({ cells, unknown: [] });
+    expect(read([
+      ["Prodotto", "Cliente", "Kg"],
+      ["Zucca", "Marco", 1.4],
+      ["", "Fleur", 1.2],
+      ["Caciotta", "Marco", 0.9],
+      ["Totale", "", 3.5],
+    ])).toEqual({ cells, unknown: [] });
+  });
+
   it("reads a table either way round", () => {
     const cells = { "a1 z": 1.7, "a2 z": 1.4, "f c": 1 };
     expect(read([

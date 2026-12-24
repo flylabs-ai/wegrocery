@@ -394,7 +394,7 @@ export const adminGuideFr: GuideContent = {
       slug: "pesate",
       topic: "fornitore",
       title: "Peser les produits payés au poids",
-      intro: "Pour les produits **Payé au poids**, le membre commande des pièces et paie les kilos réels. Vous les saisissez une fois le cycle clôturé, à l'arrivée des produits.",
+      intro: "Pour les produits avec **Le prix dépend du poids réel**, le membre commande des pièces et paie les kilos réels. Vous les saisissez une fois le cycle clôturé, à l'arrivée des produits.",
       steps: [
         "Ouvrez le cycle clôturé, allez dans **Vue d'ensemble** et touchez **Pesées**.",
         "Pour chaque produit, saisissez les kilos de chaque membre : le coût se met à jour pendant la saisie. Champ vide : comme commandé. Zéro : non livré.",
@@ -406,7 +406,7 @@ export const adminGuideFr: GuideContent = {
         "Les noms que l'app ne reconnaît pas dans le fichier sont listés, et vous les saisissez à la main. Aucun coût ne change tant que vous n'avez pas touché **Appliquer les pesées**.",
         "Seuls les membres dont le coût change sont prévenus. Avec le porte-monnaie, le solde change tout de suite ; par carte, l'écart se règle avec **Solder les comptes** : faites d'abord les pesées.",
         "Une erreur ? Rouvrez **Pesées** et corrigez les kilos, ou touchez **Annuler la dernière correction**.",
-        "Si **Pesées** n'apparaît pas, aucun produit commandé dans le cycle n'est **Payé au poids**.",
+        "Si **Pesées** n'apparaît pas, aucun produit commandé dans le cycle n'a **Le prix dépend du poids réel**.",
       ],
       link: { href: "/admin?tab=ciclo", label: "Ouvrir Cycle" },
       keywords: ["excel", "pesées", "peser", "balance", "kilos", "kg", "poids réel", "au poids"],
@@ -597,7 +597,7 @@ export const adminGuideFr: GuideContent = {
         "Enregistrez.",
       ],
       notes: [
-        "Si le fournisseur livre des pièces de poids différents (une courge, un fromage), cochez **Payé au poids** et écrivez le **Poids prévu d'une pièce** : le membre lit le poids et le prix au kilo et sait qu'il paie le poids réel.",
+        "Si le fournisseur livre des pièces de poids différents (une courge, un fromage), cochez **Le prix dépend du poids réel** et écrivez le poids approximatif d'une pièce : le membre lit le poids et sait que le prix final peut changer.",
         "Changer le prix ne touche pas les cycles clôturés : la version précédente reste dans l'historique.",
         "Un produit qui n'est plus disponible peut être **archivé**. Pour un cycle déjà ouvert, retirez-le aussi des **Produits** du cycle.",
       ],

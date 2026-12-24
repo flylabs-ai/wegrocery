@@ -226,7 +226,7 @@ export const fr: Strings = {
       newTab: "(s'ouvre dans un nouvel onglet)",
       chooserCloses: (day: string) => `ferme ${day}`,
     },
-    byWeight: (kg: string, price: string) => `Environ ${kg} kg, ${price}/kg : vous payez le poids réel`,
+    byWeight: (kg: string) => `Environ ${kg} kg : le prix final dépend du poids réel`,
     stock: {
       soldOut: "Épuisé",
       maxReached: (n: number) => `Maximum ${n} par membre`,
@@ -1549,13 +1549,12 @@ export const fr: Strings = {
       helpIcona: "Emoji affiché à côté du produit. Cliquez pour le choisir ou le rechercher. Celui que vous choisissez passe à tous les produits de ce nom, dans le catalogue et dans les cycles, et les prochaines importations le gardent.",
       helpNote: 'Notes libres, visibles par les membres. Ex. « Cultivé sous serre », « À consommer sous 3 jours ».',
       weight: {
-        byWeight: "Payé au poids",
-        help: "Les membres commandent des pièces. Après la livraison, vous pesez chaque pièce et l'app calcule ce que paie chaque membre, en proportion du prix d'une pièce et de son poids prévu.",
+        byWeight: "Le prix dépend du poids réel",
+        help: "Pour ce qui se commande à la pièce et se paie au poids, comme une courge ou un fromage. Dans Prix, écrivez le prix d'une pièce du poids indiqué. Après la livraison, vous saisissez les kilos réels et l'app calcule le coût : une pièce de 1 kg à 10 € qui pèse 1,2 kg coûte 12 €.",
         expected: "Poids prévu d'une pièce (kg)",
-        about: "environ",
+        about: "Une pièce pèse environ",
         placeholder: "1,5",
         invalid: "Poids non valide : écrivez les kilos d'une pièce, par exemple 1,5.",
-        memberReads: "Le membre lit :",
         badge: (kg: string) => `au poids · environ ${kg} kg`,
       },
       stock: {

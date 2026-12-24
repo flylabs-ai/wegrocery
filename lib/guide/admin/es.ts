@@ -394,7 +394,7 @@ export const adminGuideEs: GuideContent = {
       slug: "pesate",
       topic: "fornitore",
       title: "Pesar los productos que se pagan por peso",
-      intro: "En los productos con **Se paga por peso** el socio pide piezas y paga los kilos reales. Los escribes con el ciclo cerrado, cuando llega la mercancía.",
+      intro: "En los productos con **El precio depende del peso real** el socio pide piezas y paga los kilos reales. Los escribes con el ciclo cerrado, cuando llega la mercancía.",
       steps: [
         "Abre el ciclo cerrado, ve a **Resumen** y toca **Pesadas**.",
         "En cada producto escribe los kilos de cada socio: el coste se actualiza mientras escribes. Campo vacío significa como se pidió, cero significa no entregado.",
@@ -406,7 +406,7 @@ export const adminGuideEs: GuideContent = {
         "Los nombres que la app no reconoce en el archivo aparecen en una lista, y esos los escribes a mano. Ningún coste cambia hasta que tocas **Aplicar las pesadas**.",
         "Solo recibe un aviso quien tiene un coste distinto. Con el monedero el saldo cambia enseguida; con tarjeta la diferencia se ajusta con **Ajustar las cuentas**: haz antes las pesadas.",
         "¿Te has equivocado? Abre otra vez **Pesadas** y corrige los kilos, o usa **Deshacer la última corrección**.",
-        "Si **Pesadas** no aparece, ningún producto pedido en el ciclo tiene **Se paga por peso**.",
+        "Si **Pesadas** no aparece, ningún producto pedido en el ciclo tiene **El precio depende del peso real**.",
       ],
       link: { href: "/admin?tab=ciclo", label: "Abrir Ciclo" },
       keywords: ["excel", "pesadas", "pesar", "báscula", "kilos", "kg", "peso real", "al peso"],
@@ -597,7 +597,7 @@ export const adminGuideEs: GuideContent = {
         "Guarda.",
       ],
       notes: [
-        "Si el proveedor entrega piezas de distinto peso (una calabaza, un queso), marca **Se paga por peso** y escribe el **Peso previsto de una pieza**: el socio lee el peso y el precio por kilo y sabe que paga el peso real.",
+        "Si el proveedor entrega piezas de distinto peso (una calabaza, un queso), marca **El precio depende del peso real** y escribe cuánto pesa más o menos una pieza: el socio lee el peso y sabe que el precio final puede cambiar.",
         "Cambiar el precio no toca los ciclos cerrados: la versión anterior se queda en el historial.",
         "Un producto que ya no está disponible se puede **archivar**. En un ciclo ya abierto, quítalo también de los **Productos** del ciclo.",
       ],

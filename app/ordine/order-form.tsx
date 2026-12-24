@@ -30,7 +30,7 @@ import { HelpLink } from "@/components/guide/help-link";
 import { formatLongDay } from "@/lib/i18n/deadline";
 import { CycleHeader } from "./cycle-header";
 import { WeightNote } from "@/components/weight-note";
-import { byWeight } from "@/lib/products/weight";
+import { byWeight, shownPricePerKg } from "@/lib/products/weight";
 import { Input } from "@/components/ui/input";
 
 type Product = {
@@ -835,7 +835,8 @@ export function OrderForm({
                       <span className="text-[14px] font-semibold tabular-nums text-primary-text">
                         {formatEur(parseFloat(p.unitPrice))}
                       </span>
-                      {p.pricePerKg && !priced && (
+                      {/* By weight, only a price per kg that agrees with the piece's. */}
+                      {p.pricePerKg && (!priced || shownPricePerKg(priced) === parseFloat(p.pricePerKg)) && (
                         <span className="text-[13px] tabular-nums text-muted-foreground">
                           ({formatEur(parseFloat(p.pricePerKg))}/kg)
                         </span>

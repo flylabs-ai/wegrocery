@@ -396,7 +396,7 @@ export const adminGuideIt: GuideContent = {
       slug: "pesate",
       topic: "fornitore",
       title: "Pesare i prodotti che si pagano a peso",
-      intro: "Nei prodotti con **Si paga a peso** il socio ordina a pezzi e paga i chili veri. Li scrivi a ciclo chiuso, quando arriva la merce.",
+      intro: "Se un prodotto ha **Il prezzo dipende dal peso effettivo**, il socio ordina a pezzi e paga i chili veri. Li scrivi a ciclo chiuso, quando arriva la merce.",
       steps: [
         "Apri il ciclo chiuso, vai in **Panoramica** e tocca **Pesate**.",
         "Per ogni prodotto scrivi i chili di ciascun socio: il costo si aggiorna mentre scrivi. Campo vuoto vuol dire come ordinato, zero vuol dire non consegnato.",
@@ -408,7 +408,7 @@ export const adminGuideIt: GuideContent = {
         "I nomi che l'app non riconosce nel file sono elencati, e quelli li scrivi a mano. Finché non tocchi **Applica le pesate** non cambia nessun costo.",
         "Riceve un avviso solo chi ha un costo diverso. Con il borsellino il saldo si aggiorna subito, con la carta la differenza si regola con **Chiudi i conti**: fai le pesate prima.",
         "Hai sbagliato? Riapri **Pesate** e correggi i chili, oppure usa **Annulla l’ultima correzione**.",
-        "Se **Pesate** non compare, nel ciclo nessun prodotto ordinato ha **Si paga a peso**.",
+        "Se **Pesate** non compare, nel ciclo nessun prodotto ordinato ha **Il prezzo dipende dal peso effettivo**.",
       ],
       link: { href: "/admin?tab=ciclo", label: "Apri Ciclo" },
       keywords: ["excel", "pesate", "pesare", "bilancia", "chili", "kg", "peso vero", "a peso"],
@@ -599,7 +599,7 @@ export const adminGuideIt: GuideContent = {
         "Salva.",
       ],
       notes: [
-        "Se il fornitore consegna pezzi di peso diverso (una zucca, un formaggio), spunta **Si paga a peso** e scrivi il **Peso previsto di un pezzo**: il socio legge peso e prezzo al chilo e sa che paga il peso vero.",
+        "Se il fornitore consegna pezzi di peso diverso (una zucca, un formaggio), spunta **Il prezzo dipende dal peso effettivo** e scrivi quanto pesa circa un pezzo: il socio legge il peso e sa che il prezzo finale può cambiare.",
         "Cambiare il prezzo non tocca i cicli già chiusi: la versione precedente resta nello storico.",
         "Un prodotto che non c'è più si **archivia**. Per un ciclo già aperto, toglilo anche da **Prodotti** del ciclo.",
       ],

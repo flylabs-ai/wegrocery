@@ -226,7 +226,7 @@ export const en: Strings = {
       newTab: "(opens in a new tab)",
       chooserCloses: (day: string) => `closes ${day}`,
     },
-    byWeight: (kg: string, price: string) => `About ${kg} kg, ${price}/kg: you pay the real weight`,
+    byWeight: (kg: string) => `About ${kg} kg: the final price depends on the actual weight`,
     stock: {
       soldOut: "Sold out",
       maxReached: (n: number) => `At most ${n} per member`,
@@ -1549,13 +1549,12 @@ export const en: Strings = {
       helpIcona: "Emoji shown next to the product. Click to choose or search. The one you pick goes to every product with this name, in the catalogue and in the cycles, and the next imports keep it.",
       helpNote: 'Free-text notes, shown to members. E.g. "Greenhouse-grown", "Consume within 3 days".',
       weight: {
-        byWeight: "Paid by weight",
-        help: "Members order pieces. After the delivery you weigh each piece and the app works out what each member pays, in proportion to the price of a piece and its expected weight.",
+        byWeight: "The price depends on the actual weight",
+        help: "For products ordered by the piece and paid by weight, like a pumpkin or a cheese. In Price, write what a piece of the weight below costs. After the delivery you write the real kilos and the app works out the cost: a 1 kg piece at €10 that weighs 1.2 kg costs €12.",
         expected: "Expected weight of one piece (kg)",
-        about: "about",
+        about: "One piece weighs about",
         placeholder: "1.5",
         invalid: "Weight not valid: write the kilos of one piece, for example 1.5.",
-        memberReads: "The member reads:",
         badge: (kg: string) => `by weight · about ${kg} kg`,
       },
       stock: {
