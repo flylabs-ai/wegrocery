@@ -1148,6 +1148,7 @@ export async function getAllSuppliersAdmin() {
       website: suppliers.website,
       address: suppliers.address,
       notes: suppliers.notes,
+      orderSheet: suppliers.orderSheet,
       active: suppliers.active,
       cycleCount: sql<string>`count(distinct ${orderCycles.cycleId})`,
     })

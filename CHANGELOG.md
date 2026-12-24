@@ -24,6 +24,11 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Added
+
+- 🧺 **Choose what the supplier receives.** Totals only, with no member names, or the sheet by member as before. New suppliers start on totals; the ones you already have do not change.
+- 📋 **Copy the order as text.** Ready for a message to the supplier, with quantities and total.
+
 ## [1.69.0] - 2026-12-23
 
 *Prepare the cycle first, tell members when it is ready.*

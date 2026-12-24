@@ -84,6 +84,7 @@ export const EXPORT_TABLES = {
       active: "boolean",
       created_at: "timestamp",
       website: "text",
+      order_sheet: "text",
     },
   },
   supplier_products: {

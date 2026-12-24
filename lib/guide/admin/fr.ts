@@ -357,18 +357,19 @@ export const adminGuideFr: GuideContent = {
       slug: "inviare-distinta",
       topic: "fornitore",
       title: "Envoyer la commande au fournisseur",
-      intro: "Le fichier Excel récapitule les commandes par membre et par produit. Après la date limite, choisissez le mode d’envoi dans **Fournisseur**.",
+      intro: "Le fournisseur reçoit la commande en Excel : seulement les totaux par produit, ou une colonne par membre. Après la date limite, vous l'envoyez dans **Fournisseur**.",
       steps: [
         "Ouvrez le cycle et allez dans **Fournisseur**.",
-        "Étape 1 : **Télécharger l'Excel** si vous voulez le vérifier ou l'envoyer vous-même.",
+        "Étape 1 : choisissez **Totaux seuls** ou **Par membre** (le choix du fournisseur est proposé) et touchez **Télécharger l'Excel** si vous voulez le vérifier. **Copier en texte** sert pour un message.",
         "Étape 2 : vérifiez le destinataire et l'objet et touchez **Envoyer maintenant** : l'app envoie un email au fournisseur avec le bon en pièce jointe.",
         "Si vous avez passé la commande par email, par téléphone ou autrement, touchez **Envoyé par un autre moyen**. Les autres personnes qui gèrent le cycle voient cet état.",
       ],
       notes: [
         "Si **Fournisseur** n'apparaît pas, le cycle n'a pas de fournisseur ou la date limite n'est pas encore passée. Le fournisseur s'ajoute depuis **✎ Modifier**.",
         "Le destinataire est l'adresse enregistrée sur le fournisseur, dans **Catalogue**, **Fournisseurs**.",
+        "**Totaux seuls** ne contient aucun nom de membre. Pour importer un fichier complété avec les poids et prix réels, il faut **Par membre**.",
       ],
-      keywords: ["bon de commande", "excel", "email au fournisseur", "envoyer la commande", "expédition"],
+      keywords: ["bon de commande", "excel", "email au fournisseur", "envoyer la commande", "expédition", "totaux seuls", "noms des membres", "copier"],
     },
     {
       slug: "caricare-distinta",
@@ -537,6 +538,7 @@ export const adminGuideFr: GuideContent = {
       steps: [
         "Ouvrez **Catalogue**, **Fournisseurs** et touchez **Ajouter un fournisseur**.",
         "Écrivez au moins le **Nom**. L'**Email** est nécessaire pour lui envoyer le bon de commande depuis l'app.",
+        "Dans **Ce que reçoit le fournisseur**, laissez **Totaux seuls**, les quantités sans les noms des membres, ou choisissez **Par membre** s'il prépare un panier pour chacun.",
         "Enregistrez avec **Ajouter un fournisseur**.",
       ],
       notes: ["Un fournisseur que vous n'utilisez plus peut être **archivé** : il disparaît des choix mais reste dans l'historique des cycles."],

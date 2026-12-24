@@ -2164,7 +2164,20 @@ export const es: Strings = {
       openSupplierSent: "El pedido ya se había enviado al proveedor: vuelve a enviarlo o avisa al proveedor.",
       openOverCredit: "Atención: con este pedido el socio supera el límite de crédito.",
     },
+    orderSheet: {
+      label: "Qué recibe el proveedor",
+      totals: "Solo totales",
+      members: "Por socio",
+      totalsHint: "Cantidades por producto, sin nombres de los socios.",
+      membersHint: "Una columna por socio, con nombres e importes. El archivo completado se puede cargar.",
+      downloadTotals: "Excel con cantidades e importes por producto, sin nombres de los socios. El mismo archivo que se adjunta al correo.",
+      uploadTotals: "El archivo \"Solo totales\" no se puede cargar: no dice quién pidió qué. Las diferencias se registran en el ciclo cerrado, desde Corregir entrega en Resumen o tocando una línea en Pedidos. Aquí solo se carga la hoja \"Por socio\".",
+      copy: "Copiar como texto",
+      copied: "Pedido copiado",
+      copyFailed: "No se pudo copiar. Descarga el Excel o envía el correo.",
+    },
     supplierActions: {
+      noOrders: "No hay pedidos en este ciclo",
       stepLabel: (n: number) => `Paso ${n}`,
       downloadSection: "Descarga la hoja del pedido",
       downloadDescription:
@@ -3122,6 +3135,28 @@ export const es: Strings = {
       preferences: "Gestionar las notificaciones",
     },
     supplierOrderSubject: (orgName: string, cycleTitle: string) => `Pedido ${orgName}: ${cycleTitle}`,
+    supplierOrderTotalsBody: (input: {
+      orgName: string;
+      cycleTitle: string;
+      grandTotal: string;
+      productCount: number;
+      lines: string;
+    }) => `Hola:
+
+este es el pedido de ${input.orgName} para "${input.cycleTitle}". También está en el archivo Excel adjunto, con los precios.
+
+## Pedido
+${input.lines}
+
+## Resumen
+| Productos: ${input.productCount}
+|= Presupuesto: ${input.grandTotal}
+
+Si falta algo o hay cambios, basta con responder a este correo.
+
+Gracias,
+${input.orgName}
+`,
     supplierOrderBody: (input: {
       appName: string;
       orgName: string;
@@ -3175,6 +3210,10 @@ ${input.orgName}
     totpSheetName: "Totales por producto",
     totpColQtyTotal: "Cant. total pedida",
     totpColAmountTotal: "Importe total (€)",
+    columnMember: "Socio",
+    orderedNote: (quantity: number, unit: string) => `Pedido: ${quantity} ${unit || "ud."}`,
+    totalOrder: "Total del pedido",
+    totalsFilePrefix: "pedido",
     productTemplate: {
       sheetName: "Productos",
       columnName: "Nombre",
