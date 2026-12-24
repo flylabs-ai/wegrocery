@@ -83,11 +83,12 @@ npm run lint         # zero warnings allowed
 npm test             # unit tests, no database
 npx vitest run <file>  # only the tests of what you changed
 npm run test:int     # integration tests, on a test database only (operations.md)
+npm run verify       # the real app on this machine, invented data, no secrets (`.claude/skills/verify/SKILL.md`)
 npm run db:migrate   # applies pending migrations to .env.local's database
 npm run doctor       # configuration status, names only
 ```
 
-**How much to test.** While you work, run the tests of the files you change. Before pushing, run type check, lint and `npm test` once. After a failure, rerun what failed; do not rerun what passed, and do not benchmark or compare old and new unless the task asks for it. A bug that is hard to reproduce gets as many checks as it needs. CI covers the integration suite, the browser checks and the kit check on every PR: do not repeat them by hand unless you are fixing them. The exception is money, sign-in and migrations: there an integration test must cover the change, and you say in the PR if you could not run it.
+**How much to test.** While you work, run the tests of the files you change. Before pushing, run type check, lint and `npm test` once, plus `npm run verify` when a member or an admin sees the change, and look at its screenshots. After a failure, rerun what failed; do not rerun what passed, and do not benchmark or compare old and new unless the task asks for it. A bug that is hard to reproduce gets as many checks as it needs. CI covers the integration suite, the browser checks and the kit check on every PR: do not repeat them by hand unless you are fixing them. The exception is money, sign-in and migrations: there an integration test must cover the change, and you say in the PR if you could not run it.
 
 **Check the result, not only the tests.** For a UI change open the page at 390, 820 and 1280 px, light and dark, and put screenshots in the PR. A new page or a redesign gets a second look: treat the first version as a draft, fix what looks worst, two rounds at most. Report what you did not verify.
 
