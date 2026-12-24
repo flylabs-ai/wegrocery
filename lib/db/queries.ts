@@ -1064,6 +1064,7 @@ export async function getAdminCycleProducts(cycleId: string, alphabetical = fals
       format: products.format,
       unitPrice: products.unitPrice,
       pricePerKg: products.pricePerKg,
+      expectedWeightKg: products.expectedWeightKg,
       notes: products.notes,
       unit: products.unit,
       supplierName: suppliers.name,
@@ -1168,6 +1169,7 @@ export type CatalogProductItem = {
   unit: string | null;
   unitPrice: string;
   pricePerKg: string | null;
+  expectedWeightKg: string | null;
   notes: string | null;
   category: string | null;
   emoji: string | null;

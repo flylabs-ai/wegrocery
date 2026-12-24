@@ -19,7 +19,8 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-- What a supplier receives, "Totals only" or "By member" (`suppliers.order_sheet`, migration `0063`): existing suppliers keep the sheet by member. First of three PRs on supplier orders and weighed products; the next two add the expected weight on products and the weighings of a closed cycle.
+- What a supplier receives, "Totals only" or "By member" (`suppliers.order_sheet`, migration `0063`): existing suppliers keep the sheet by member.
+- Products paid by weight (`expected_weight_kg`, migration `0064`, `lib/products/weight.ts`): the switch, the expected weight and what members read. Weighing a closed cycle comes in the next PR; until then the kg have no effect on money.
 
 ## Just released, to check
 

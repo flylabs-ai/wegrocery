@@ -226,6 +226,7 @@ export const es: Strings = {
       newTab: "(se abre en una pestaña nueva)",
       chooserCloses: (day: string) => `cierra ${day}`,
     },
+    byWeight: (kg: string, price: string) => `Unos ${kg} kg, ${price}/kg: pagas el peso real`,
     stock: {
       soldOut: "Agotado",
       maxReached: (n: number) => `Máximo ${n} por socio`,
@@ -1547,6 +1548,15 @@ export const es: Strings = {
       helpCategoria: "Sirve para agrupar los productos en el formulario del pedido. Elige de la lista o añade una nueva.",
       helpIcona: "Emoji que aparece junto al producto. Haz clic para elegirlo o buscarlo. El que elijas pasa a todos los productos con este nombre, en el catálogo y en los ciclos, y las próximas importaciones lo mantienen.",
       helpNote: 'Notas libres, visibles para los socios. P. ej. "Cultivado en invernadero", "Consumir en 3 días".',
+      weight: {
+        byWeight: "Se paga por peso",
+        help: "Los socios piden piezas. Tras la entrega pesas cada pieza y la app calcula cuánto paga cada socio, en proporción al precio de una pieza y a su peso previsto.",
+        expected: "Peso previsto de una pieza (kg)",
+        placeholder: "p. ej. 1,5",
+        invalid: "Peso no válido: escribe los kilos de una pieza, por ejemplo 1,5.",
+        memberReads: "El socio lee:",
+        badge: (kg: string) => `por peso · unos ${kg} kg`,
+      },
       stock: {
         maxQuantity: "Disponibles",
         maxPerMember: "Máximo por socio",

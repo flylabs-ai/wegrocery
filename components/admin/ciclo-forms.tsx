@@ -1595,12 +1595,12 @@ export function CycleProductPicker({
                     <div className="flex items-center justify-between p-2.5 hover:bg-background/30">
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-[12px] font-medium text-foreground">{p.name}</div>
-                        <div className="flex items-center gap-2 text-label text-secondary-foreground">
+                        <div className="flex flex-wrap items-center gap-x-2 text-label text-secondary-foreground">
                           <span>{p.variant} {p.format && `(${p.format})`}</span>
                           <span className="tabular-nums font-bold text-primary-text">
                             {formatEur(parseFloat(p.unitPrice))}
                           </span>
-                          <PricePerKg value={p.pricePerKg} />
+                          <PricePerKg value={p.pricePerKg} expectedKg={p.expectedWeightKg} />
                           <StockBadge sold={p.sold} max={p.maxQuantity} />
                         </div>
                       </div>

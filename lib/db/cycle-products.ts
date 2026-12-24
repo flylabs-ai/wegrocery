@@ -25,6 +25,7 @@ export async function upsertCycleProducts(
     format: string | null;
     unitPrice: string | number;
     pricePerKg?: string | number | null;
+    expectedWeightKg?: string | null;
     unit: string | null;
     supplier: string | null;
     notes: string | null;
@@ -78,6 +79,7 @@ export async function upsertCycleProducts(
         .set({
           unitPrice: unitPriceStr,
           pricePerKg: pricePerKgStr ?? existing.pricePerKg,
+          expectedWeightKg: np.expectedWeightKg ?? existing.expectedWeightKg,
           notes: np.notes || existing.notes,
           category: guessedCategory ?? (np.category || existing.category),
           supplier: np.supplier || existing.supplier,
@@ -99,6 +101,7 @@ export async function upsertCycleProducts(
         unit: np.unit?.trim() || null,
         unitPrice: unitPriceStr,
         pricePerKg: pricePerKgStr,
+        expectedWeightKg: np.expectedWeightKg ?? null,
         supplier: np.supplier?.trim() || null,
         supplierId: np.supplierId?.trim() || null,
         notes: np.notes?.trim() || null,
