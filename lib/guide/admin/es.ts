@@ -384,6 +384,7 @@ export const adminGuideEs: GuideContent = {
         "Si todo está bien, **Aplicar cambios**.",
       ],
       notes: [
+        "Si el ciclo tiene productos por peso, el proveedor escribe los kilos en la hoja **Pesadas (kg)** y la app calcula el coste. Si te manda un archivo suyo, usa **Pesadas**, **Cargar desde Excel**. La hoja de los kilos está en .xlsx y .ods, no en .csv.",
         "Funciona con la hoja descargada de la app para el mismo ciclo, en .xlsx, .ods o .csv. Si hay un error no se guarda nada.",
         "Cada socio cuyo importe ha cambiado recibe un aviso y un movimiento de ajuste.",
       ],
@@ -397,16 +398,18 @@ export const adminGuideEs: GuideContent = {
       steps: [
         "Abre el ciclo cerrado, ve a **Resumen** y toca **Pesadas**.",
         "En cada producto escribe los kilos de cada socio: el coste se actualiza mientras escribes. Campo vacío significa como se pidió, cero significa no entregado.",
+        "¿Ya tienes los pesos en un archivo? Toca **Cargar desde Excel**: rellena de una vez los campos de todos los productos. Sirve la hoja del pedido con los kilos o un archivo del proveedor con nombres de socios, productos y pesos.",
         "Pasa a los demás productos con las flechas. Los pesos se quedan en ese dispositivo hasta que los apliques, así que puedes parar y seguir después.",
         "Toca **Revisar y aplicar**, comprueba cuánto cambia para cada socio y confirma con **Aplicar las pesadas**.",
       ],
       notes: [
+        "Los nombres que la app no reconoce en el archivo aparecen en una lista, y esos los escribes a mano. Ningún coste cambia hasta que tocas **Aplicar las pesadas**.",
         "Solo recibe un aviso quien tiene un coste distinto. Con el monedero el saldo cambia enseguida; con tarjeta la diferencia se ajusta con **Ajustar las cuentas**: haz antes las pesadas.",
         "¿Te has equivocado? Abre otra vez **Pesadas** y corrige los kilos, o usa **Deshacer la última corrección**.",
         "Si **Pesadas** no aparece, ningún producto pedido en el ciclo tiene **Se paga por peso**.",
       ],
       link: { href: "/admin?tab=ciclo", label: "Abrir Ciclo" },
-      keywords: ["pesadas", "pesar", "báscula", "kilos", "kg", "peso real", "al peso"],
+      keywords: ["excel", "pesadas", "pesar", "báscula", "kilos", "kg", "peso real", "al peso"],
     },
     {
       slug: "correggere-socio",

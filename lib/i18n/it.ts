@@ -2228,7 +2228,7 @@ export const it = {
       uploadSection: "Carica la distinta compilata",
       uploadAtClose: "Il ciclo è ancora aperto: quando il fornitore ti rimanda la distinta compilata, caricala da Chiudi ordini, Carica la distinta. Così il ciclo si chiude già con i costi veri.",
       uploadDescription:
-        "Quando il fornitore ti rimanda il file con le pesate, caricalo qui per applicare le rettifiche. Accetta .xlsx, .ods e .csv (col CSV il riconoscimento è per nome socio/prodotto).",
+        "Quando il fornitore ti rimanda il file con le pesate, caricalo qui per applicare le rettifiche. Accetta .xlsx, .ods e .csv (col CSV il riconoscimento è per nome socio/prodotto). Se ci sono prodotti a peso, il fornitore può scrivere i chili nel foglio \"Pesate (kg)\": il costo lo calcola l'app.",
       previewButton: "Anteprima modifiche",
       previewing: "Lettura in corso…",
       errorsTitle: "Errori, niente verrà salvato:",
@@ -3117,6 +3117,9 @@ export const it = {
     emailDisabledOutsideProduction:
       "Invio email disabilitato fuori produzione: imposta EMAIL_REDIRECT_TO per ricevere le email di test.",
     emailSendFailed: "Errore invio email",
+    distintaKgUnreadable: (memberName: string, productName: string) => `${memberName} · ${productName}: peso non leggibile, riga ignorata.`,
+    distintaKgAndAmount: (memberName: string, productName: string, amount: string) =>
+      `${memberName} · ${productName}: nel file ci sono sia i chili sia un importo scritto a mano. Vale l'importo: ${amount}.`,
     distintaWarningNoOrder: (memberName: string, productName: string, amount: string) =>
       `${memberName} · ${productName}: ${amount} inserito ma non c'era un ordine, ignorato.`,
     distintaOpenError: (detail: string) =>
@@ -3245,6 +3248,10 @@ ${input.orgName}
     totpColAmountTotal: "Importo totale (€)",
     columnMember: "Socio",
     orderedNote: (quantity: number, unit: string) => `Ordinato: ${quantity} ${unit || "pz"}`,
+    weightsSheetName: "Pesate (kg)",
+    weightsInstructions: "Scrivi i chili pesati nelle celle gialle, sommando i pezzi dello stesso socio. Cella vuota: come ordinato. Zero: non consegnato. Gli importi in euro si aggiornano da soli.",
+    columnExpectedKg: "Peso previsto (kg)",
+    weightsWhere: (sheet: string) => `I prodotti a peso si compilano in chili nel foglio "${sheet}".`,
     totalOrder: "Totale ordine",
     totalsFilePrefix: "ordine",
     productTemplate: {

@@ -2224,7 +2224,7 @@ export const fr: Strings = {
       uploadSection: "Importez le fichier complété",
       uploadAtClose: "Le cycle est encore ouvert : quand le fournisseur renvoie le fichier complété, importez-le depuis Clôturer les commandes, Importer le fichier du fournisseur. Le cycle se clôture alors avec les coûts réels.",
       uploadDescription:
-        "Quand le fournisseur renvoie le fichier avec les poids réels, importez-le ici pour appliquer les ajustements. Formats acceptés : .xlsx, .ods et .csv (avec le CSV, la correspondance se fait par nom de membre/produit).",
+        "Quand le fournisseur renvoie le fichier avec les poids réels, importez-le ici pour appliquer les ajustements. Formats acceptés : .xlsx, .ods et .csv (avec le CSV, la correspondance se fait par nom de membre/produit). Pour les produits au poids, le fournisseur peut écrire les kilos sur la feuille « Pesées (kg) » : l'app calcule le coût.",
       previewButton: "Aperçu des modifications",
       previewing: "Lecture…",
       errorsTitle: "Erreurs, rien ne sera enregistré :",
@@ -3108,6 +3108,9 @@ export const fr: Strings = {
     emailDisabledOutsideProduction:
       "Envoi d'emails désactivé hors production : définissez EMAIL_REDIRECT_TO pour recevoir les emails de test.",
     emailSendFailed: "Erreur lors de l'envoi de l'email",
+    distintaKgUnreadable: (memberName: string, productName: string) => `${memberName} · ${productName} : poids illisible, ligne ignorée.`,
+    distintaKgAndAmount: (memberName: string, productName: string, amount: string) =>
+      `${memberName} · ${productName} : le fichier contient à la fois les kilos et un montant écrit à la main. Le montant compte : ${amount}.`,
     distintaWarningNoOrder: (memberName: string, productName: string, amount: string) =>
       `${memberName} · ${productName} : ${amount} saisi mais aucune commande n'existait, ignoré.`,
     distintaOpenError: (detail: string) =>
@@ -3235,6 +3238,10 @@ ${input.orgName}
     totpColAmountTotal: "Montant total (€)",
     columnMember: "Membre",
     orderedNote: (quantity: number, unit: string) => `Commandé : ${quantity} ${unit || "pc"}`,
+    weightsSheetName: "Pesées (kg)",
+    weightsInstructions: "Écrivez les kilos pesés dans les cellules jaunes, en additionnant les pièces d'un même membre. Cellule vide : comme commandé. Zéro : non livré. Les montants en euros se mettent à jour tout seuls.",
+    columnExpectedKg: "Poids prévu (kg)",
+    weightsWhere: (sheet: string) => `Les produits au poids se remplissent en kilos sur la feuille « ${sheet} ».`,
     totalOrder: "Total de la commande",
     totalsFilePrefix: "commande",
     productTemplate: {

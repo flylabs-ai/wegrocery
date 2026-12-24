@@ -1889,7 +1889,8 @@ async function applyOrderLineActuals(
   db: ReturnType<typeof getDb>,
   adminEmail: string,
   input: OrderLineActualsInput,
-  opts: { notify?: boolean; expectedTotal?: number } = {},
+  // `weighedKg`: the kg that give input.actualLineTotal, from a sheet.
+  opts: { notify?: boolean; expectedTotal?: number; weighedKg?: number } = {},
 ): Promise<{ ok: true; newOrderTotal: number; correctionAmount: number } | { error: string }> {
   const [line] = await db
     .select({
@@ -1971,10 +1972,12 @@ async function applyOrderLineActuals(
       THEN 1 ELSE 0 END AS actuals_guard
     `),
     db.update(orders).set({
-      actualQuantity: newActualQty?.toFixed(3) ?? null,
+      actualQuantity: opts.weighedKg !== undefined
+        ? (opts.weighedKg === 0 ? "0" : line.quantity.toFixed(3))
+        : newActualQty?.toFixed(3) ?? null,
       actualLineTotal: newActualQty !== null || newActualTotal !== null ? newEffective.toFixed(2) : null,
-      // The kg weighed gave the cost this replaces.
-      weighedKg: null,
+      // Any kg saved before gave the cost this replaces.
+      weighedKg: opts.weighedKg?.toFixed(3) ?? null,
       updatedAt: now,
     }).where(eq(orders.orderLineId, line.orderLineId)),
     db.update(orderCycles).set({ deliveryVerifiedAt: null }).where(eq(orderCycles.cycleId, line.cycleId)),
@@ -1992,6 +1995,7 @@ async function applyOrderLineActuals(
         delta,
         actualQuantity: newActualQty,
         actualLineTotal: newActualTotal,
+        ...(opts.weighedKg !== undefined && { weighedKg: opts.weighedKg }),
       }),
       createdAt: now,
     }),
@@ -3343,11 +3347,13 @@ async function applyDistintaPreview(
         db,
         adminEmail,
         { orderLineId: c.orderLineId, actualQuantity: null, actualLineTotal: c.newTotal.toFixed(2) },
-        { notify: false, expectedTotal: c.oldTotal },
+        { notify: false, expectedTotal: c.oldTotal, weighedKg: c.kg },
       );
       if ("error" in res) {
         return { error: `Errore su ${c.memberName} · ${c.productName}: ${res.error}` };
       }
+      // A weight that costs what was ordered is no news for the member.
+      if (Math.abs(c.delta) < 0.005) continue;
       affected.add(account(c.memberId));
       const arr = linesByMember.get(account(c.memberId)) ?? [];
       arr.push({ product: c.productName, oldTotal: c.oldTotal, newTotal: c.newTotal });

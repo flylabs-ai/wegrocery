@@ -5,7 +5,13 @@ import { getDb } from "@/lib/db/client";
 import { INVARIANT_CHECKS } from "@/lib/invariants";
 import { previewSettlement, settleCycle } from "@/lib/payments/settlement-store";
 import { describeDb, makeScope } from "@/test/int/fixtures";
-import { adminApplyDistintaImport, adminEditClosedOrder, adminUpdateOrderLineActuals } from "./admin";
+import {
+  adminApplyDistintaImport,
+  adminCloseCycleWithDistinta,
+  adminEditClosedOrder,
+  adminPreviewDistintaImport,
+  adminUpdateOrderLineActuals,
+} from "./admin";
 import {
   applyCycleDelivery,
   applyCycleWeighings,
@@ -13,6 +19,7 @@ import {
   previewCycleDelivery,
   previewCycleDeliveryUndo,
   previewCycleWeighings,
+  readCycleWeightsFile,
   undoCycleDelivery,
 } from "./delivery";
 
@@ -39,7 +46,7 @@ describeDb("weighing a closed cycle", () => {
   afterAll(() => scope.cleanup());
 
   /** Anna ordered two pumpkins (24,00), Bruno one (12,00). */
-  async function closed(name: string, opts: { mode?: "wallet" | "per_order" } = {}) {
+  async function closed(name: string, opts: { mode?: "wallet" | "per_order"; open?: boolean } = {}) {
     const mode = opts.mode ?? "wallet";
     const { cycleId, productIds } = await scope.createCycle(name, {
       paymentMode: mode, products: [{ name: "Pumpkin", unitPrice: 12 }, { name: "Bread", unitPrice: 5 }],
@@ -54,9 +61,11 @@ describeDb("weighing a closed cycle", () => {
       await scope.createPaidOrderPayment(`${name}_a`, cycleId, 2400, anna);
       await scope.createPaidOrderPayment(`${name}_b`, cycleId, 1700, bruno);
     }
-    await scope.addLedger(`${name}_oa`, anna, "order_charge", -24, cycleId);
-    await scope.addLedger(`${name}_ob`, bruno, "order_charge", -17, cycleId);
-    await sql`UPDATE order_cycles SET status = 'closed', closed_at = now() WHERE cycle_id = ${cycleId}`;
+    if (!opts.open) {
+      await scope.addLedger(`${name}_oa`, anna, "order_charge", -24, cycleId);
+      await scope.addLedger(`${name}_ob`, bruno, "order_charge", -17, cycleId);
+      await sql`UPDATE order_cycles SET status = 'closed', closed_at = now() WHERE cycle_id = ${cycleId}`;
+    }
 
     const loaded = async () => {
       const r = await getCycleWeighings(cycleId);
@@ -206,7 +215,7 @@ describeDb("weighing a closed cycle", () => {
     await book.xlsx.load((await buildSupplierDistinta(c.cycleId)).content as never);
     let row = 0, column = 0;
     book.getWorksheet("_meta")!.eachRow((r) => {
-      if (r.getCell(4).value === c.productIds[0]) row = Number(r.getCell(2).value);
+      if (r.getCell(1).value === "product" && r.getCell(4).value === c.productIds[0]) row = Number(r.getCell(2).value);
       if (r.getCell(4).value === bruno) column = Number(r.getCell(3).value);
     });
     book.worksheets[0].getCell(row, column).value = 11;
@@ -214,6 +223,86 @@ describeDb("weighing a closed cycle", () => {
     await adminApplyDistintaImport({ cycleId: c.cycleId, fileBase64, fileName: "order.xlsx" });
     expect(await c.line(c.b)).toMatchObject({ kg: null, cost: 11 });
     expect(await c.charged()).toEqual([-24, -16]);
+  });
+
+  // The supplier's sheet of a cycle, with kg written for Anna and Bruno.
+  async function sheet(cycleId: string, kg: { anna?: unknown; bruno?: unknown }, edit?: (book: ExcelJS.Workbook, column: (id: string) => number) => void) {
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load((await buildSupplierDistinta(cycleId, { shortNames: true })).content as never);
+    const column = (id: string) => {
+      let found = 0;
+      book.getWorksheet("_meta")!.eachRow((r) => { if (r.getCell(4).value === id) found = Number(r.getCell(3).value); });
+      return found;
+    };
+    const weights = book.worksheets[1];
+    if (kg.anna !== undefined) weights.getCell(4, column(anna)).value = kg.anna as never;
+    if (kg.bruno !== undefined) weights.getCell(4, column(bruno)).value = kg.bruno as never;
+    edit?.(book, column);
+    return Buffer.from(await book.xlsx.writeBuffer()).toString("base64");
+  }
+
+  it("takes the kilos of the whole sheet at once, with the cost of a weighing", async () => {
+    const c = await closed("kgsheet");
+    const fileBase64 = await sheet(c.cycleId, { anna: 3.47, bruno: "1,21 kg" });
+    const preview = await adminPreviewDistintaImport({ cycleId: c.cycleId, fileBase64 });
+    expect(preview).toMatchObject({ ok: true, preview: { errors: [], warnings: [], shippingChanges: [] } });
+    expect(await adminApplyDistintaImport({ cycleId: c.cycleId, fileBase64 })).toMatchObject({ ok: true, corrections: 2 });
+    expect(await c.line(c.a)).toEqual({ kg: 3.47, qty: 2, cost: 27.76 });
+    expect(await c.line(c.b)).toEqual({ kg: 1.21, qty: 1, cost: 9.68 });
+    expect(await c.charged()).toEqual([-27.76, -14.68]);
+    // The same file again, or the sheet downloaded now and left alone, changes nothing.
+    for (const again of [fileBase64, await sheet(c.cycleId, {})]) {
+      expect(await adminPreviewDistintaImport({ cycleId: c.cycleId, fileBase64: again })).toMatchObject({ ok: true, preview: { corrections: [], warnings: [] } });
+    }
+    // Zero is not delivered, and "Pesate" goes on from there.
+    await adminApplyDistintaImport({ cycleId: c.cycleId, fileBase64: await sheet(c.cycleId, { bruno: 0 }) });
+    expect(await c.line(c.b)).toEqual({ kg: 0, qty: 0, cost: 0 });
+    await c.weigh([{ orderLineId: c.b, kg: 1.5 }]);
+    expect(await c.charged()).toEqual([-27.76, -17]);
+  });
+
+  it("saves a weight that costs what was ordered without telling anyone, and refuses to guess", async () => {
+    const c = await closed("kgsame");
+    await adminApplyDistintaImport({ cycleId: c.cycleId, fileBase64: await sheet(c.cycleId, { anna: 3 }) });
+    expect(await c.line(c.a)).toEqual({ kg: 3, qty: 2, cost: 24 });
+    expect(await sql`SELECT member_id FROM notifications WHERE cycle_id = ${c.cycleId}`).toEqual([]);
+
+    // Unreadable kg: the line is left alone. Kilos and an amount by hand: the amount counts.
+    const fileBase64 = await sheet(c.cycleId, { anna: "circa 3", bruno: 1.3 }, (book, column) => {
+      const row = Number(book.getWorksheet("_meta")!.getCell("B6").value) + 1; // Bread, then Pumpkin
+      book.worksheets[0].getCell(row, column(bruno)).value = 11;
+    });
+    const preview = await adminPreviewDistintaImport({ cycleId: c.cycleId, fileBase64 });
+    if ("error" in preview) throw new Error(preview.error);
+    expect(preview.preview.warnings).toHaveLength(2);
+    await adminApplyDistintaImport({ cycleId: c.cycleId, fileBase64 });
+    expect(await c.line(c.a)).toMatchObject({ kg: 3, cost: 24 });
+    expect(await c.line(c.b)).toEqual({ kg: null, qty: null, cost: 11 });
+    expect(await c.charged()).toEqual([-24, -16]);
+  });
+
+  it("closes a cycle with the kilos of the sheet", async () => {
+    const c = await closed("kgclose", { open: true });
+    const fileBase64 = await sheet(c.cycleId, { anna: 3.47 });
+    expect(await adminCloseCycleWithDistinta({ cycleId: c.cycleId, fileBase64 })).toMatchObject({ ok: true, corrections: 1 });
+    expect(await c.line(c.a)).toEqual({ kg: 3.47, qty: 2, cost: 27.76 });
+    expect(await c.charged()).toEqual([-27.76, -17]);
+  });
+
+  it("fills the fields from the sheet or from the supplier's own file, writing nothing", async () => {
+    const c = await closed("kgfile");
+    const own = await readCycleWeightsFile({ cycleId: c.cycleId, fileBase64: await sheet(c.cycleId, { anna: 3.47 }) });
+    expect(own).toEqual({ ok: true, weights: [{ orderLineId: c.a, kg: 3.47 }], unknown: [], farFromExpected: false });
+
+    const names = await sql`SELECT member_id, full_name FROM members WHERE member_id IN (${anna}, ${bruno})`;
+    const name = (id: string) => names.find((n) => n.member_id === id)!.full_name;
+    const file = (csv: string) => readCycleWeightsFile({ cycleId: c.cycleId, fileBase64: Buffer.from(csv).toString("base64"), fileName: "weights.csv" });
+    expect(await file(`Cliente;Prodotto;Peso\n${name(anna)};pumpkin;1,7\n${name(anna)};Pumpkin;1,8\n${name(bruno)};Pumpkin;1,21\nNessuno;Pumpkin;2\n`))
+      .toEqual({ ok: true, weights: [{ orderLineId: c.a, kg: 3.5 }, { orderLineId: c.b, kg: 1.21 }], unknown: ["Nessuno"], farFromExpected: false });
+    expect(await file(`;${name(anna)};${name(bruno)}\nPumpkin;24;12\n`)).toMatchObject({ ok: true, farFromExpected: true });
+    expect(await file("niente;qui\n1;2\n")).toMatchObject({ ok: false });
+    expect(await c.line(c.a)).toEqual({ kg: null, qty: null, cost: null });
+    expect(await c.charged()).toEqual([-24, -17]);
   });
 
   it("charges the family account and remembers who ordered", async () => {

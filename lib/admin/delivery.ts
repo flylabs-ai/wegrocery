@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { weighedCostCents } from "@/lib/products/weight";
+import { MAX_WEIGHED_KG, weighedCostCents } from "@/lib/products/weight";
 
 export type DeliveryChange = {
   orderLineId: string;
@@ -90,7 +90,6 @@ export type DeliveryPlan = {
 // Orders and ledger amounts are numeric(10, 2), represented here in cents.
 const MAX_LEDGER_CENTS = 9_999_999_999;
 const MAX_ACTUAL_QUANTITY = 9_999_999.999;
-export const MAX_WEIGHED_KG = 9_999.999;
 
 function hash(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");

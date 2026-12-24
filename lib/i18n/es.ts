@@ -2224,7 +2224,7 @@ export const es: Strings = {
       uploadSection: "Sube la hoja completada",
       uploadAtClose: "El ciclo sigue abierto: cuando el proveedor devuelva la hoja completada, súbela desde Cerrar pedidos, Subir la hoja del proveedor. Así el ciclo se cierra con los costes reales.",
       uploadDescription:
-        "Cuando el proveedor devuelva el archivo con los pesos reales, súbelo aquí para aplicar los ajustes. Acepta .xlsx, .ods y .csv (con CSV, la correspondencia se hace por nombre de socio/producto).",
+        "Cuando el proveedor devuelva el archivo con los pesos reales, súbelo aquí para aplicar los ajustes. Acepta .xlsx, .ods y .csv (con CSV, la correspondencia se hace por nombre de socio/producto). Si hay productos por peso, el proveedor puede escribir los kilos en la hoja \"Pesadas (kg)\": la app calcula el coste.",
       previewButton: "Vista previa de los cambios",
       previewing: "Leyendo…",
       errorsTitle: "Errores, no se guardará nada:",
@@ -3107,6 +3107,9 @@ export const es: Strings = {
     emailDisabledOutsideProduction:
       "Envío de emails desactivado fuera de producción: configura EMAIL_REDIRECT_TO para recibir los emails de prueba.",
     emailSendFailed: "Error al enviar el email",
+    distintaKgUnreadable: (memberName: string, productName: string) => `${memberName} · ${productName}: peso ilegible, línea ignorada.`,
+    distintaKgAndAmount: (memberName: string, productName: string, amount: string) =>
+      `${memberName} · ${productName}: el archivo tiene los kilos y un importe escrito a mano. Cuenta el importe: ${amount}.`,
     distintaWarningNoOrder: (memberName: string, productName: string, amount: string) =>
       `${memberName} · ${productName}: ${amount} introducido pero no había pedido, ignorado.`,
     distintaOpenError: (detail: string) =>
@@ -3234,6 +3237,10 @@ ${input.orgName}
     totpColAmountTotal: "Importe total (€)",
     columnMember: "Socio",
     orderedNote: (quantity: number, unit: string) => `Pedido: ${quantity} ${unit || "ud."}`,
+    weightsSheetName: "Pesadas (kg)",
+    weightsInstructions: "Escribe los kilos pesados en las celdas amarillas, sumando las piezas del mismo socio. Celda vacía: como se pidió. Cero: no entregado. Los importes en euros se actualizan solos.",
+    columnExpectedKg: "Peso previsto (kg)",
+    weightsWhere: (sheet: string) => `Los productos por peso se rellenan en kilos en la hoja "${sheet}".`,
     totalOrder: "Total del pedido",
     totalsFilePrefix: "pedido",
     productTemplate: {
