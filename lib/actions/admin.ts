@@ -42,6 +42,13 @@ import type { DistintaImportPreview, DistintaShippingChange } from "@/lib/csv/di
 import { supplierOrderReady } from "@/lib/admin/cycle-views";
 import { normalizeWebsite } from "@/lib/suppliers/website";
 import {
+  NEW_SUPPLIER_ORDER_SHEET,
+  normalizeOrderSheet,
+  orderTotalsText,
+  type OrderSheet,
+  type OrderTotal,
+} from "@/lib/suppliers/order-sheet";
+import {
   normalizeShippingMode,
   planShippingRecompute,
   resolveShippingUpdate,
@@ -88,6 +95,7 @@ import { previewSettlement, settleCycle, type SettleResult } from "@/lib/payment
 import { getStripe } from "@/lib/payments/stripe";
 import { isAboveMaxBalance } from "@/lib/payments/settings";
 import { DEFAULT_ACCESS_LEVEL, normalizeAccessLevel, normalizeRole, type AccessLevel } from "@/lib/roles";
+import { parseExpectedWeight } from "@/lib/products/weight";
 import { applyProductEmojiEverywhere, loadSavedProductEmojis } from "@/lib/db/product-emoji";
 import { productEmojiKey } from "@/lib/products/emoji";
 
@@ -1170,6 +1178,8 @@ export async function adminUpdateCycleProduct(
     category?: string;
     unitPrice: number;
     pricePerKg?: number | null;
+    // The kg typed for one piece ("" = not paid by weight).
+    expectedWeightKg?: string;
     notes?: string;
     // The icon picked in the form: when it changes, every product with this
     // name gets it (catalogues and cycles, applyProductEmojiEverywhere).
@@ -1189,6 +1199,8 @@ export async function adminUpdateCycleProduct(
     if (limits && (limits.maxQuantity === "invalid" || limits.maxPerMember === "invalid")) {
       return { error: t.admin.products.stock.invalid };
     }
+    const expectedWeight = parseExpectedWeight(data.expectedWeightKg);
+    if (expectedWeight === "invalid") return { error: t.admin.products.weight.invalid };
     const db = getDb();
     const pricePerKg =
       data.pricePerKg != null && !Number.isNaN(data.pricePerKg)
@@ -1211,6 +1223,7 @@ export async function adminUpdateCycleProduct(
         category: data.category || null,
         unitPrice: data.unitPrice.toFixed(2),
         pricePerKg,
+        ...(data.expectedWeightKg === undefined ? {} : { expectedWeightKg: expectedWeight?.toFixed(3) ?? null }),
         notes: data.notes || null,
         ...(newEmoji ? { emoji: newEmoji } : {}),
       })
@@ -1641,6 +1654,12 @@ export async function adminGetSupplierEmailDefaults(cycleId: string): Promise<
       cc: string[];
       subject: string;
       supplierName: string;
+      /** What this supplier usually receives. */
+      orderSheet: OrderSheet;
+      /** The order as text to copy, no member in it; null with no orders. */
+      orderText: string | null;
+      /** Who is behind each numbered first name of this order ("Anna 2"). */
+      numberedNames: { label: string; fullName: string }[];
     }
   | { error: string }
 > {
@@ -1656,6 +1675,7 @@ export async function adminGetSupplierEmailDefaults(cycleId: string): Promise<
         supplierId: orderCycles.supplierId,
         supplierEmail: suppliers.email,
         supplierName: suppliers.name,
+        orderSheet: suppliers.orderSheet,
       })
       .from(orderCycles)
       .leftJoin(suppliers, eq(orderCycles.supplierId, suppliers.supplierId))
@@ -1671,18 +1691,55 @@ export async function adminGetSupplierEmailDefaults(cycleId: string): Promise<
 
     const { getMailFromDefault } = await import("@/lib/email/resend");
     const from = getMailFromDefault() ?? "";
+    const { orgName } = await getBrand();
+    const { orderGrandTotal, readOrderTotals } = await import("@/lib/csv/order-totals-builder");
+    const { readShortNames } = await import("@/lib/suppliers/short-names");
+    const [totals, labels, people] = await Promise.all([
+      readOrderTotals(cycleId),
+      readShortNames(db),
+      db
+        .selectDistinct({ memberId: members.memberId, fullName: members.fullName })
+        .from(orders)
+        .innerJoin(members, eq(orders.memberId, members.memberId))
+        .where(eq(orders.cycleId, cycleId)),
+    ]);
 
     return {
       ok: true,
       to: cycle.supplierEmail ?? "",
       from,
       cc: Array.from(new Set([admin.email, ...[(await getBrand()).archiveCcEmail].filter((e): e is string => Boolean(e))])),
-      subject: `Ordine ${(await getBrand()).orgName}: ${cycle.title}`,
+      subject: t.email.supplierOrderSubject(orgName, cycle.title),
       supplierName: cycle.supplierName,
+      orderSheet: normalizeOrderSheet(cycle.orderSheet),
+      orderText: totals.length > 0 ? orderTotalsText({ orgName, cycleTitle: cycle.title, totals, grandTotal: orderGrandTotal(totals) }) : null,
+      numberedNames: people
+        .map((p) => ({ label: labels.get(p.memberId) ?? "", fullName: p.fullName }))
+        .filter((p) => / \d+$/.test(p.label))
+        .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true })),
     };
   } catch (e) {
     return { error: e instanceof Error ? e.message : t.errors.genericError };
   }
+}
+
+// The file for the supplier in the chosen shape. `totals` is set only for
+// "Solo totali", whose memberCount stays 0: that message says nothing of them.
+async function buildSupplierFile(cycleId: string, orderSheet: OrderSheet): Promise<{
+  filename: string;
+  content: Buffer;
+  productCount: number;
+  memberCount: number;
+  grandTotal: number;
+  totals?: OrderTotal[];
+}> {
+  if (orderSheet === "totals") {
+    const { buildOrderTotals } = await import("@/lib/csv/order-totals-builder");
+    const r = await buildOrderTotals(cycleId);
+    return { ...r, productCount: r.totals.length, memberCount: 0 };
+  }
+  const { buildSupplierDistinta } = await import("@/lib/csv/distinta-builder");
+  return buildSupplierDistinta(cycleId, { shortNames: orderSheet === "names" });
 }
 
 // Sends the closed cycle's order summary as a CSV attachment to the
@@ -1697,7 +1754,7 @@ export async function adminGetSupplierEmailDefaults(cycleId: string): Promise<
 // adminGetSupplierEmailDefaults so the two stay in sync.
 export async function adminSendSupplierEmail(
   cycleId: string,
-  overrides?: { to?: string; from?: string; cc?: string[]; subject?: string },
+  overrides?: { to?: string; from?: string; cc?: string[]; subject?: string; orderSheet?: OrderSheet },
 ): Promise<{ ok: true; recipient: string; rowCount: number } | { error: string }> {
   try {
     const admin = await requireCycleManager(cycleId);
@@ -1713,6 +1770,7 @@ export async function adminSendSupplierEmail(
         supplierId: orderCycles.supplierId,
         supplierEmail: suppliers.email,
         supplierName: suppliers.name,
+        orderSheet: suppliers.orderSheet,
       })
       .from(orderCycles)
       .leftJoin(suppliers, eq(orderCycles.supplierId, suppliers.supplierId))
@@ -1726,10 +1784,10 @@ export async function adminSendSupplierEmail(
     const to = overrides?.to?.trim() || cycle.supplierEmail || "";
     if (!to) return { error: t.errors.recipientMissing };
 
-    const { buildSupplierDistinta } = await import("@/lib/csv/distinta-builder");
-    let distinta: Awaited<ReturnType<typeof buildSupplierDistinta>>;
+    const orderSheet = normalizeOrderSheet(overrides?.orderSheet ?? cycle.orderSheet);
+    let distinta: Awaited<ReturnType<typeof buildSupplierFile>>;
     try {
-      distinta = await buildSupplierDistinta(cycleId);
+      distinta = await buildSupplierFile(cycleId, orderSheet);
     } catch (e) {
       return { error: e instanceof Error ? e.message : t.errors.distintaBuildError };
     }
@@ -1741,6 +1799,7 @@ export async function adminSendSupplierEmail(
       grandTotal: distinta.grandTotal,
       productCount: distinta.productCount,
       memberCount: distinta.memberCount,
+      totals: distinta.totals,
     }, await getBrand());
     const subject = overrides?.subject?.trim() || defaults.subject;
 
@@ -1774,6 +1833,7 @@ export async function adminSendSupplierEmail(
       from: overrides?.from?.trim() || null,
       subject,
       filename: distinta.filename,
+      orderSheet,
       productCount: distinta.productCount,
       memberCount: distinta.memberCount,
       grandTotal: distinta.grandTotal,
@@ -1829,7 +1889,8 @@ async function applyOrderLineActuals(
   db: ReturnType<typeof getDb>,
   adminEmail: string,
   input: OrderLineActualsInput,
-  opts: { notify?: boolean; expectedTotal?: number } = {},
+  // `weighedKg`: the kg that give input.actualLineTotal, from a sheet.
+  opts: { notify?: boolean; expectedTotal?: number; weighedKg?: number } = {},
 ): Promise<{ ok: true; newOrderTotal: number; correctionAmount: number } | { error: string }> {
   const [line] = await db
     .select({
@@ -1911,8 +1972,12 @@ async function applyOrderLineActuals(
       THEN 1 ELSE 0 END AS actuals_guard
     `),
     db.update(orders).set({
-      actualQuantity: newActualQty?.toFixed(3) ?? null,
+      actualQuantity: opts.weighedKg !== undefined
+        ? (opts.weighedKg === 0 ? "0" : line.quantity.toFixed(3))
+        : newActualQty?.toFixed(3) ?? null,
       actualLineTotal: newActualQty !== null || newActualTotal !== null ? newEffective.toFixed(2) : null,
+      // Any kg saved before gave the cost this replaces.
+      weighedKg: opts.weighedKg?.toFixed(3) ?? null,
       updatedAt: now,
     }).where(eq(orders.orderLineId, line.orderLineId)),
     db.update(orderCycles).set({ deliveryVerifiedAt: null }).where(eq(orderCycles.cycleId, line.cycleId)),
@@ -1930,6 +1995,7 @@ async function applyOrderLineActuals(
         delta,
         actualQuantity: newActualQty,
         actualLineTotal: newActualTotal,
+        ...(opts.weighedKg !== undefined && { weighedKg: opts.weighedKg }),
       }),
       createdAt: now,
     }),
@@ -2141,6 +2207,7 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
             lineTotal: u.lineTotal,
             actualQuantity: null,
             actualLineTotal: null,
+            weighedKg: null,
             updatedAt: now,
           })
           .where(eq(orders.orderLineId, u.orderLineId)),
@@ -2817,6 +2884,8 @@ export type UpsertSupplierInput = {
   email?: string;
   /** Typed by the admin; normalized and checked by normalizeWebsite. */
   website?: string;
+  /** What the supplier receives with the order; left as it is when missing. */
+  orderSheet?: OrderSheet;
   address?: string;
   notes?: string;
   active?: boolean;
@@ -2845,6 +2914,7 @@ export async function adminUpsertSupplier(data: UpsertSupplierInput): Promise<{ 
           website: site.value,
           address: trim(data.address),
           notes: trim(data.notes),
+          ...(data.orderSheet !== undefined && { orderSheet: normalizeOrderSheet(data.orderSheet) }),
           active: data.active ?? true,
         })
         .where(eq(suppliers.supplierId, data.supplierId));
@@ -2861,6 +2931,7 @@ export async function adminUpsertSupplier(data: UpsertSupplierInput): Promise<{ 
         website: site.value,
         address: trim(data.address),
         notes: trim(data.notes),
+        orderSheet: normalizeOrderSheet(data.orderSheet ?? NEW_SUPPLIER_ORDER_SHEET),
         active: data.active ?? true,
         createdAt: now,
       });
@@ -2917,6 +2988,8 @@ export type UpsertCatalogProductInput = {
   unit?: string;
   unitPrice: number;
   pricePerKg?: number | null;
+  /** The kg typed for one piece ("" = not paid by weight, absent = as it is). */
+  expectedWeightKg?: string;
   notes?: string;
   category?: string;
   emoji?: string;
@@ -2929,6 +3002,9 @@ export type UpsertCatalogProductInput = {
 export async function adminUpsertCatalogProduct(data: UpsertCatalogProductInput): Promise<{error?: string; archived?: boolean}> {
   try {
     const admin = await requireOrderManager();
+    const typedWeight = parseExpectedWeight(data.expectedWeightKg);
+    if (typedWeight === "invalid") return { error: t.admin.products.weight.invalid };
+    const weight = typedWeight?.toFixed(3) ?? null;
     const db = getDb();
     const now = new Date();
     const picked = data.emojiPicked === true ? data.emoji?.trim() || null : null;
@@ -2952,6 +3028,7 @@ export async function adminUpsertCatalogProduct(data: UpsertCatalogProductInput)
         .limit(1);
 
       if (!existing) return { error: t.errors.catalogProductNotFound };
+      const expectedWeightKg = data.expectedWeightKg === undefined ? existing.expectedWeightKg : weight;
 
       const pricePerKg =
         data.pricePerKg != null && !Number.isNaN(data.pricePerKg)
@@ -2971,6 +3048,7 @@ export async function adminUpsertCatalogProduct(data: UpsertCatalogProductInput)
           unit: data.unit || null,
           unitPrice: data.unitPrice.toFixed(2),
           pricePerKg,
+          expectedWeightKg,
           notes: data.notes || null,
           category: data.category || null,
           emoji: data.emoji || null,
@@ -2992,6 +3070,7 @@ export async function adminUpsertCatalogProduct(data: UpsertCatalogProductInput)
             unit: data.unit || null,
             unitPrice: data.unitPrice.toString(),
             pricePerKg,
+            expectedWeightKg,
             notes: data.notes || null,
             category: data.category || null,
             emoji: data.emoji || null,
@@ -3017,6 +3096,7 @@ export async function adminUpsertCatalogProduct(data: UpsertCatalogProductInput)
         unit: data.unit || null,
         unitPrice: data.unitPrice.toString(),
         pricePerKg,
+        expectedWeightKg: weight,
         notes: data.notes || null,
         category: data.category || null,
         emoji: data.emoji || null,
@@ -3065,6 +3145,7 @@ export async function adminLoadFromCatalog(cycleId: string, catalogProductIds: s
       format: p.format,
       unitPrice: p.unitPrice,
       pricePerKg: p.pricePerKg,
+      expectedWeightKg: p.expectedWeightKg,
       unit: p.unit,
       supplier: null, // the cycle supplier is implicit
       supplierId: p.supplierId,
@@ -3125,11 +3206,11 @@ export async function adminGetCycleProductsForReview(cycleId: string) {
 // JSON-safe.
 export async function adminBuildSupplierDistinta(
   cycleId: string,
+  orderSheet: OrderSheet = "members",
 ): Promise<{ ok: true; filename: string; base64: string } | { error: string }> {
   try {
     await requireCycleManager(cycleId);
-    const { buildSupplierDistinta } = await import("@/lib/csv/distinta-builder");
-    const r = await buildSupplierDistinta(cycleId);
+    const r = await buildSupplierFile(cycleId, normalizeOrderSheet(orderSheet));
     return { ok: true, filename: r.filename, base64: r.content.toString("base64") };
   } catch (e) {
     return { error: e instanceof Error ? e.message : t.errors.distintaGenerationError };
@@ -3266,11 +3347,13 @@ async function applyDistintaPreview(
         db,
         adminEmail,
         { orderLineId: c.orderLineId, actualQuantity: null, actualLineTotal: c.newTotal.toFixed(2) },
-        { notify: false, expectedTotal: c.oldTotal },
+        { notify: false, expectedTotal: c.oldTotal, weighedKg: c.kg },
       );
       if ("error" in res) {
         return { error: `Errore su ${c.memberName} · ${c.productName}: ${res.error}` };
       }
+      // A weight that costs what was ordered is no news for the member.
+      if (Math.abs(c.delta) < 0.005) continue;
       affected.add(account(c.memberId));
       const arr = linesByMember.get(account(c.memberId)) ?? [];
       arr.push({ product: c.productName, oldTotal: c.oldTotal, newTotal: c.newTotal });

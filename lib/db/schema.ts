@@ -128,6 +128,9 @@ export const suppliers = pgTable("suppliers", {
   // The supplier's website, https only (drizzle/0058_supplier_website.sql,
   // lib/suppliers/website.ts): a link for members on the order page.
   website: text("website"),
+  // What the supplier receives with the order: 'members' | 'totals'
+  // (drizzle/0063_supplier_order_sheet.sql, lib/suppliers/order-sheet.ts).
+  orderSheet: text("order_sheet").notNull().default("members"),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
 });
@@ -200,6 +203,9 @@ export const supplierProducts = pgTable("supplier_products", {
   // compare. Distinct from `unitPrice`, which is the price actually charged
   // for one packaged unit.
   pricePerKg: numeric("price_per_kg", { precision: 10, scale: 2 }),
+  // Paid by weight: what one piece should weigh, NULL = not by weight
+  // (drizzle/0064_weighed_products.sql, lib/products/weight.ts).
+  expectedWeightKg: numeric("expected_weight_kg", { precision: 8, scale: 3 }),
   notes: text("notes"),
   category: text("category"),
   emoji: text("emoji"),
@@ -220,6 +226,7 @@ export const products = pgTable(
     format: text("format"),
     unitPrice: numeric("unit_price", { precision: 10, scale: 2 }).notNull(),
     pricePerKg: numeric("price_per_kg", { precision: 10, scale: 2 }),
+    expectedWeightKg: numeric("expected_weight_kg", { precision: 8, scale: 3 }),
     unit: text("unit"),
     supplier: text("supplier"),
     notes: text("notes"),
@@ -275,6 +282,10 @@ export const orders = pgTable(
     // was ordered. NULL = delivered exactly as ordered.
     actualQuantity: numeric("actual_quantity", { precision: 10, scale: 3 }),
     actualLineTotal: numeric("actual_line_total", { precision: 10, scale: 2 }),
+    // The kg weighed for a product paid by weight, NULL = never weighed. The
+    // cost is actual_line_total, always set with it; whoever writes the
+    // actuals from elsewhere must clear it.
+    weighedKg: numeric("weighed_kg", { precision: 10, scale: 3 }),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
   },
   (table) => [

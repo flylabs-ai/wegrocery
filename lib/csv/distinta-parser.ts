@@ -11,9 +11,12 @@ import {
   products,
 } from "@/lib/db/schema";
 import { DISTINTA_FORMAT_VERSION } from "./distinta-builder";
+import { byWeight, weighedCostCents } from "@/lib/products/weight";
+import { norm, readKg } from "./cells";
 import { parseOds } from "./ods-reader";
+import { readShortNames } from "@/lib/suppliers/short-names";
 import { t } from "@/lib/i18n";
-import { formatMoney } from "@/lib/i18n/format";
+import { formatDecimalInput, formatMoney } from "@/lib/i18n/format";
 
 const EPS = 0.005;
 
@@ -26,6 +29,8 @@ export type DistintaCorrection = {
   oldTotal: number;
   newTotal: number;
   delta: number; // newTotal - oldTotal (positive = supplier charging more)
+  /** The kg behind newTotal, for a product paid by weight. */
+  kg?: number;
 };
 
 export type DistintaShippingChange = {
@@ -60,6 +65,8 @@ type Collected = {
   cycleTitle: string;
   cells: RawCorrection[];
   shipping: RawShipping[];
+  /** The kg sheet of the products paid by weight; empty when there is none. */
+  weights: RawCorrection[];
   errors: string[];
   warnings: string[];
 };
@@ -93,17 +100,6 @@ function a1(ref: string): [number, number] {
   return [parseInt(m[2], 10), col];
 }
 
-// Diacritic-insensitive, case-insensitive, whitespace-normalized key for
-// matching CSV header/label text against DB member and product names.
-function norm(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-}
-
 // ── Shared cell grid abstraction (1-based, exceljs-compatible) ──
 interface CellGrid {
   cell(row: number, col: number): unknown;
@@ -119,7 +115,7 @@ interface SheetSource {
 export function collectViaMeta(source: SheetSource, expectedCycleId: string): Collected {
   const errors: string[] = [];
   const warnings: string[] = [];
-  const empty: Collected = { cycleId: expectedCycleId, cycleTitle: "", cells: [], shipping: [], errors, warnings };
+  const empty: Collected = { cycleId: expectedCycleId, cycleTitle: "", cells: [], shipping: [], weights: [], errors, warnings };
 
   const meta = source.sheet("_meta");
   const ws = source.sheet("Distinta");
@@ -163,6 +159,7 @@ export function collectViaMeta(source: SheetSource, expectedCycleId: string): Co
   // Read mapping table (row 13+ in _meta).
   const productByRow = new Map<number, string>();
   const memberByCol = new Map<number, string>();
+  const weightByRow = new Map<number, string>();
   let mr = 13;
   while (true) {
     const kind = meta.cell(...a1(`A${mr}`));
@@ -174,6 +171,8 @@ export function collectViaMeta(source: SheetSource, expectedCycleId: string): Co
       productByRow.set(sheetRow, id);
     } else if (kind === "member" && sheetCol != null && id) {
       memberByCol.set(sheetCol, id);
+    } else if (kind === "weight" && sheetRow != null && id) {
+      weightByRow.set(sheetRow, id);
     }
     mr++;
     if (mr > 5000) break; // sanity guard
@@ -195,7 +194,17 @@ export function collectViaMeta(source: SheetSource, expectedCycleId: string): Co
     shipping.push({ memberId, raw: ws.cell(shippingRow!, colIdx) });
   }
 
-  return { cycleId, cycleTitle, cells, shipping, errors, warnings };
+  // Same member columns on the kg sheet, named in B11 since it follows the
+  // group's language.
+  const kgSheet = source.sheet(String(mcell("B11") ?? ""));
+  const weights: RawCorrection[] = [];
+  if (kgSheet) {
+    for (const [rowIdx, productId] of weightByRow) {
+      for (const [colIdx, memberId] of memberByCol) weights.push({ productId, memberId, raw: kgSheet.cell(rowIdx, colIdx) });
+    }
+  }
+
+  return { cycleId, cycleTitle, cells, shipping, weights, errors, warnings };
 }
 
 // ── Collector B: name-based (.csv) ──
@@ -207,7 +216,7 @@ export function collectViaMeta(source: SheetSource, expectedCycleId: string): Co
 async function collectViaCsv(grid: string[][], expectedCycleId: string): Promise<Collected> {
   const errors: string[] = [];
   const warnings: string[] = [];
-  const empty: Collected = { cycleId: expectedCycleId, cycleTitle: "", cells: [], shipping: [], errors, warnings };
+  const empty: Collected = { cycleId: expectedCycleId, cycleTitle: "", cells: [], shipping: [], weights: [], errors, warnings };
 
   // Locate the header row: col 0 == "Prodotto" and a "Totale prodotto" column.
   const headerProduct = norm(t.csv.columnProduct);
@@ -238,7 +247,11 @@ async function collectViaCsv(grid: string[][], expectedCycleId: string): Promise
   // Resolve member columns and product rows against the DB.
   const db = getDb();
   const memberRows = await db.select({ memberId: members.memberId, fullName: members.fullName }).from(members);
-  const memberByName = buildNameIndex(memberRows.map((m) => [m.fullName, m.memberId]));
+  // The columns carry full names, or the short ones of a "Solo nomi" sheet.
+  const memberByName = buildNameIndex([
+    ...memberRows.map((m): [string, string] => [m.fullName, m.memberId]),
+    ...[...(await readShortNames(db))].map(([memberId, label]): [string, string] => [label, memberId]),
+  ]);
 
   const productRows = await db
     .select({ productId: products.productId, name: products.name, variant: products.variant })
@@ -307,7 +320,14 @@ async function collectViaCsv(grid: string[][], expectedCycleId: string): Promise
     }
   }
 
-  return { cycleId: expectedCycleId, cycleTitle: "", cells, shipping, errors, warnings };
+  return { cycleId: expectedCycleId, cycleTitle: "", cells, shipping, weights: [], errors, warnings };
+}
+
+// Our own formula, still pointing at the kg sheet. Its saved result can be old,
+// in a file filled by an app that does not recalculate.
+function fromKgSheet(raw: unknown): boolean {
+  const formula = (raw as { formula?: unknown } | null)?.formula;
+  return typeof formula === "string" && formula.includes("!");
 }
 
 const AMBIGUOUS = Symbol("ambiguous");
@@ -365,6 +385,11 @@ async function buildPreviewFromRaw(c: Collected, opts: DistintaParseOptions = {}
       lineTotal: orders.lineTotal,
       actualLineTotal: orders.actualLineTotal,
       productName: products.name,
+      quantity: orders.quantity,
+      weighedKg: orders.weighedKg,
+      unitPrice: orders.unitPriceSnapshot,
+      pricePerKg: products.pricePerKg,
+      expectedWeightKg: products.expectedWeightKg,
     })
     .from(orders)
     .innerJoin(products, eq(orders.productId, products.productId))
@@ -391,6 +416,7 @@ async function buildPreviewFromRaw(c: Collected, opts: DistintaParseOptions = {}
       );
 
   // ── Corrections ──
+  const kgByKey = new Map(c.weights.map((w) => [`${w.productId}::${w.memberId}`, w.raw]));
   const corrections: DistintaCorrection[] = [];
   for (const { productId, memberId, raw } of c.cells) {
     const productName = productNameById.get(productId) ?? productId;
@@ -399,32 +425,46 @@ async function buildPreviewFromRaw(c: Collected, opts: DistintaParseOptions = {}
     const existing = linesByKey.get(`${productId}::${memberId}`);
 
     if (!existing) {
+      const kg = readKg(kgByKey.get(`${productId}::${memberId}`));
       if (newTotal != null && Math.abs(newTotal) >= EPS) {
         warnings.push(t.errors.distintaWarningNoOrder(memberName, productName, formatMoney(newTotal)));
+      } else if (kg) {
+        warnings.push(t.errors.distintaWarningNoOrder(memberName, productName, `${formatDecimalInput(kg)} kg`));
       }
       continue;
     }
     matched.lines++;
-    if (newTotal == null) {
-      warnings.push(`${memberName} · ${productName}: valore non leggibile come numero, ignorato.`);
-      continue;
-    }
     const currentEffective =
       existing.actualLineTotal != null
         ? parseFloat(existing.actualLineTotal)
         : parseFloat(existing.lineTotal);
+    const entry = { orderLineId: existing.orderLineId, memberId, memberName, productId, productName, oldTotal: currentEffective };
+
+    // Paid by weight: the kg give the cost, by the rule of "Pesate". The
+    // amount next to them is our own formula, unless someone typed over it.
+    const priced = byWeight(existing);
+    const kg = priced ? readKg(kgByKey.get(`${productId}::${memberId}`)) : null;
+    if (kg !== null && Number.isNaN(kg)) {
+      warnings.push(t.errors.distintaKgUnreadable(memberName, productName));
+      continue;
+    }
+    if (priced && kg !== null) {
+      const cost = weighedCostCents(priced, kg) / 100;
+      const savedKg = existing.weighedKg == null ? null : Number(existing.weighedKg);
+      const typedOver = !fromKgSheet(raw) && newTotal != null && Math.abs(newTotal - currentEffective) >= EPS && Math.abs(newTotal - cost) > 0.011;
+      if (!typedOver) {
+        if (kg !== savedKg) corrections.push({ ...entry, newTotal: cost, delta: cost - currentEffective, kg });
+        continue;
+      }
+      if (kg !== savedKg) warnings.push(t.errors.distintaKgAndAmount(memberName, productName, formatMoney(newTotal)));
+    }
+    if (newTotal == null) {
+      warnings.push(`${memberName} · ${productName}: valore non leggibile come numero, ignorato.`);
+      continue;
+    }
     if (Math.abs(newTotal - currentEffective) < EPS) continue;
 
-    corrections.push({
-      orderLineId: existing.orderLineId,
-      memberId,
-      memberName,
-      productId,
-      productName,
-      oldTotal: currentEffective,
-      newTotal,
-      delta: newTotal - currentEffective,
-    });
+    corrections.push({ ...entry, newTotal, delta: newTotal - currentEffective });
   }
 
   // ── Shipping ──
@@ -442,7 +482,7 @@ async function buildPreviewFromRaw(c: Collected, opts: DistintaParseOptions = {}
 }
 
 // ── exceljs adapter (.xlsx) ──
-function excelSource(wb: ExcelJS.Workbook): SheetSource {
+export function excelSource(wb: ExcelJS.Workbook): SheetSource {
   return {
     sheet(name) {
       const ws = wb.getWorksheet(name);
@@ -522,7 +562,7 @@ const CP1252_HIGH = [
 
 // Picks the collector by file format. Extension drives detection; if absent we
 // sniff the magic bytes (zip → .xlsx/.ods, otherwise text → .csv).
-function detectFormat(fileBuffer: Buffer, fileName?: string): "xlsx" | "ods" | "csv" {
+export function detectFormat(fileBuffer: Buffer, fileName?: string): "xlsx" | "ods" | "csv" {
   const ext = fileName?.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1];
   if (ext === "csv") return "csv";
   if (ext === "ods") return "ods";

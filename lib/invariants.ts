@@ -148,6 +148,17 @@ export const INVARIANT_CHECKS: InvariantCheck[] = [
       HAVING sum(p.amount) <> 0`,
   },
   {
+    name: "weighed_line_cost",
+    // A product paid by weight (lib/products/weight.ts): the kg explain the
+    // final cost, so they never stay without one, and nothing delivered costs
+    // nothing.
+    description: "an order line with a weight also has its final cost, and zero kg cost zero",
+    query: sql`
+      SELECT order_line_id AS id FROM orders
+      WHERE weighed_kg IS NOT NULL
+        AND (actual_line_total IS NULL OR actual_quantity IS NULL OR (weighed_kg = 0 AND actual_line_total <> 0))`,
+  },
+  {
     name: "handling_charge_matches",
     // Since the order preparation fee (Lotto B3) a close writes, with each
     // order_charge, its handling_charge in the same batch (same created_at),

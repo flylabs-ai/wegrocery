@@ -20,6 +20,7 @@ import { t } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/app-ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { WeightFields } from "@/components/admin/weight-fields";
 
 // Help copy shared by every product form (catalog + cycle edit). Centralising
 // it keeps the wording consistent across the admin UI.
@@ -74,6 +75,7 @@ export function CatalogProductForm({
       unit: product?.unit ?? undefined,
       unitPrice: parseFloat((fd.get("unitPrice") as string).replace(",", ".")),
       pricePerKg: pricePerKg != null && !Number.isNaN(pricePerKg) ? pricePerKg : null,
+      expectedWeightKg: String(fd.get("expectedWeightKg") ?? ""),
       notes: fd.get("notes") as string,
       category: fd.get("category") as string,
       emoji: fd.get("emoji") as string,
@@ -184,6 +186,7 @@ export function CatalogProductForm({
             placeholder={t.admin.products.priceKgPlaceholder}
           />
         </div>
+        <WeightFields defaultValue={product?.expectedWeightKg} />
         <div className="col-span-2">
           <Label>
             {t.admin.products.categoryFilter}<FieldHelp text={HELP.categoria} />
@@ -404,7 +407,7 @@ export function CatalogLoadForm({
         {catalogProducts.map((p) => (
           <label
             key={p.catalogProductId}
-            className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-background/50"
+            className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 pointer-coarse:min-h-11 hover:bg-background/50"
           >
             <Checkbox checked={selected.has(p.catalogProductId)} onCheckedChange={() => toggle(p.catalogProductId)} />
             <div className="flex-1 text-[13px] text-foreground">
@@ -448,6 +451,7 @@ export function EditCycleProductForm({
     unit: string | null;
     unitPrice: string;
     pricePerKg: string | null;
+    expectedWeightKg?: string | null;
     notes: string | null;
     category: string | null;
     emoji?: string | null;
@@ -478,6 +482,7 @@ export function EditCycleProductForm({
       unit: product.unit ?? undefined,
       unitPrice: parseFloat((fd.get("unitPrice") as string).replace(",", ".")),
       pricePerKg: pricePerKg != null && !Number.isNaN(pricePerKg) ? pricePerKg : null,
+      expectedWeightKg: String(fd.get("expectedWeightKg") ?? ""),
       notes: (fd.get("notes") as string) || undefined,
       category: (fd.get("category") as string) || undefined,
       ...(emojiTouched ? { emoji: currentEmoji } : {}),
@@ -583,9 +588,10 @@ export function EditCycleProductForm({
             placeholder={t.admin.products.priceKgOptional}
           />
         </div>
+        <WeightFields defaultValue={product.expectedWeightKg} />
         {stockEnabled && (
           <>
-            <div className="col-span-1 sm:col-span-2">
+            <div className="col-span-1 self-end sm:col-span-2">
               <Label>
                 {t.admin.products.stock.maxQuantity}
                 <FieldHelp text={t.admin.products.stock.maxQuantityHelp} />
@@ -600,7 +606,7 @@ export function EditCycleProductForm({
                 placeholder={t.admin.products.stock.unlimited}
               />
             </div>
-            <div className="col-span-1 sm:col-span-2">
+            <div className="col-span-1 self-end sm:col-span-2">
               <Label>
                 {t.admin.products.stock.maxPerMember}
                 <FieldHelp text={t.admin.products.stock.maxPerMemberHelp} />

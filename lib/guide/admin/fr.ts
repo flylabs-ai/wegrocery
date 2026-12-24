@@ -357,18 +357,20 @@ export const adminGuideFr: GuideContent = {
       slug: "inviare-distinta",
       topic: "fornitore",
       title: "Envoyer la commande au fournisseur",
-      intro: "Le fichier Excel récapitule les commandes par membre et par produit. Après la date limite, choisissez le mode d’envoi dans **Fournisseur**.",
+      intro: "Le fournisseur reçoit la commande en Excel : seulement les totaux par produit, ou une colonne par membre. Après la date limite, vous l'envoyez dans **Fournisseur**.",
       steps: [
         "Ouvrez le cycle et allez dans **Fournisseur**.",
-        "Étape 1 : **Télécharger l'Excel** si vous voulez le vérifier ou l'envoyer vous-même.",
+        "Étape 1 : choisissez **Totaux seuls**, **Prénoms seuls** ou **Par membre** (le choix du fournisseur est proposé) et touchez **Télécharger l'Excel** si vous voulez le vérifier. **Copier en texte** sert pour un message.",
         "Étape 2 : vérifiez le destinataire et l'objet et touchez **Envoyer maintenant** : l'app envoie un email au fournisseur avec le bon en pièce jointe.",
         "Si vous avez passé la commande par email, par téléphone ou autrement, touchez **Envoyé par un autre moyen**. Les autres personnes qui gèrent le cycle voient cet état.",
       ],
       notes: [
         "Si **Fournisseur** n'apparaît pas, le cycle n'a pas de fournisseur ou la date limite n'est pas encore passée. Le fournisseur s'ajoute depuis **✎ Modifier**.",
         "Le destinataire est l'adresse enregistrée sur le fournisseur, dans **Catalogue**, **Fournisseurs**.",
+        "**Totaux seuls** ne contient aucun nom de membre. Pour importer un fichier complété avec les poids et prix réels, il faut **Prénoms seuls** ou **Par membre**.",
+        "Avec **Prénoms seuls**, les personnes au même prénom reçoivent un numéro (Anna 1, Anna 2), toujours le même. **Qui est qui** vous dit à qui il correspond au moment de remettre les sacs.",
       ],
-      keywords: ["bon de commande", "excel", "email au fournisseur", "envoyer la commande", "expédition"],
+      keywords: ["bon de commande", "excel", "email au fournisseur", "envoyer la commande", "expédition", "totaux seuls", "noms des membres", "copier"],
     },
     {
       slug: "caricare-distinta",
@@ -382,10 +384,32 @@ export const adminGuideFr: GuideContent = {
         "Si tout est correct, **Appliquer les modifications**.",
       ],
       notes: [
+        "Si le cycle contient des produits au poids, le fournisseur écrit les kilos sur la feuille **Pesées (kg)** et l'app calcule le coût. S'il envoie son propre fichier, utilisez **Pesées**, **Importer depuis Excel**. La feuille des kilos existe en .xlsx et .ods, pas en .csv.",
         "Cela marche avec le bon téléchargé depuis l'app pour le même cycle, en .xlsx, .ods ou .csv. En cas d'erreur, rien n'est enregistré.",
         "Chaque membre dont le montant a changé reçoit une notification et un mouvement d'ajustement.",
       ],
       keywords: ["pesée", "poids", "prix réels", "fichier du fournisseur", "ajustements"],
+    },
+    {
+      slug: "pesate",
+      topic: "fornitore",
+      title: "Peser les produits payés au poids",
+      intro: "Pour les produits avec **Le prix dépend du poids réel**, le membre commande des pièces et paie les kilos réels. Vous les saisissez une fois le cycle clôturé, à l'arrivée des produits.",
+      steps: [
+        "Ouvrez le cycle clôturé, allez dans **Vue d'ensemble** et touchez **Pesées**.",
+        "Pour chaque produit, saisissez les kilos de chaque membre : le coût se met à jour pendant la saisie. Champ vide : comme commandé. Zéro : non livré.",
+        "Vous avez déjà les poids dans un fichier ? Touchez **Importer depuis Excel** : tous les produits se remplissent d'un coup. Le bon de commande avec les kilos convient, tout comme un fichier du fournisseur avec noms des membres, produits et poids.",
+        "Passez aux autres produits avec les flèches. Les poids restent sur cet appareil jusqu'à ce que vous les appliquiez : vous pouvez vous arrêter et reprendre.",
+        "Touchez **Vérifier et appliquer**, contrôlez ce qui change pour chaque membre et confirmez avec **Appliquer les pesées**.",
+      ],
+      notes: [
+        "Les noms que l'app ne reconnaît pas dans le fichier sont listés, et vous les saisissez à la main. Aucun coût ne change tant que vous n'avez pas touché **Appliquer les pesées**.",
+        "Seuls les membres dont le coût change sont prévenus. Avec le porte-monnaie, le solde change tout de suite ; par carte, l'écart se règle avec **Solder les comptes** : faites d'abord les pesées.",
+        "Une erreur ? Rouvrez **Pesées** et corrigez les kilos, ou touchez **Annuler la dernière correction**.",
+        "Si **Pesées** n'apparaît pas, aucun produit commandé dans le cycle n'a **Le prix dépend du poids réel**.",
+      ],
+      link: { href: "/admin?tab=ciclo", label: "Ouvrir Cycle" },
+      keywords: ["excel", "pesées", "peser", "balance", "kilos", "kg", "poids réel", "au poids"],
     },
     {
       slug: "correggere-socio",
@@ -537,6 +561,7 @@ export const adminGuideFr: GuideContent = {
       steps: [
         "Ouvrez **Catalogue**, **Fournisseurs** et touchez **Ajouter un fournisseur**.",
         "Écrivez au moins le **Nom**. L'**Email** est nécessaire pour lui envoyer le bon de commande depuis l'app.",
+        "Dans **Ce que reçoit le fournisseur**, laissez **Totaux seuls**, les quantités sans les noms des membres, **Prénoms seuls** s'il prépare un sac pour chacun, **Par membre** s'il a aussi besoin du nom de famille.",
         "Enregistrez avec **Ajouter un fournisseur**.",
       ],
       notes: ["Un fournisseur que vous n'utilisez plus peut être **archivé** : il disparaît des choix mais reste dans l'historique des cycles."],
@@ -572,6 +597,7 @@ export const adminGuideFr: GuideContent = {
         "Enregistrez.",
       ],
       notes: [
+        "Si le fournisseur livre des pièces de poids différents (une courge, un fromage), cochez **Le prix dépend du poids réel** et écrivez le poids approximatif d'une pièce : le membre lit le poids et sait que le prix final peut changer.",
         "Changer le prix ne touche pas les cycles clôturés : la version précédente reste dans l'historique.",
         "Un produit qui n'est plus disponible peut être **archivé**. Pour un cycle déjà ouvert, retirez-le aussi des **Produits** du cycle.",
       ],

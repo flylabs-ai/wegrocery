@@ -357,18 +357,20 @@ export const adminGuideEs: GuideContent = {
       slug: "inviare-distinta",
       topic: "fornitore",
       title: "Enviar el pedido al proveedor",
-      intro: "La hoja Excel resume los pedidos por socio y por producto. Tras la fecha límite, elige cómo enviarla en **Proveedor**.",
+      intro: "El proveedor recibe el pedido en Excel: solo los totales por producto o una columna por socio. Tras la fecha límite, lo envías en **Proveedor**.",
       steps: [
         "Abre el ciclo y ve a **Proveedor**.",
-        "Paso 1: **Descargar Excel** si quieres revisarla o enviarla tú.",
+        "Paso 1: elige **Solo totales**, **Solo nombres** o **Por socio** (parte de la opción del proveedor) y toca **Descargar Excel** si quieres revisarlo. **Copiar como texto** sirve para un mensaje.",
         "Paso 2: revisa el destinatario y el asunto y toca **Enviar ahora**: la app manda un email al proveedor con la hoja adjunta.",
         "Si enviaste el pedido por email, teléfono u otra vía, toca **Enviado por otro medio**. Las demás personas que gestionan el ciclo pueden ver ese estado.",
       ],
       notes: [
         "Si no aparece **Proveedor**, el ciclo no tiene proveedor o la fecha límite aún no ha pasado. El proveedor se añade desde **✎ Editar**.",
         "El destinatario es la dirección guardada en el proveedor, en **Catálogo**, **Proveedores**.",
+        "**Solo totales** no contiene nombres de socios. Para cargar un archivo completado con pesos y precios reales hace falta **Solo nombres** o **Por socio**.",
+        "Con **Solo nombres**, quienes tienen el mismo nombre reciben un número (Anna 1, Anna 2), siempre el mismo. **Quién es quién** te dice a quién corresponde al repartir las bolsas.",
       ],
-      keywords: ["hoja del pedido", "excel", "email al proveedor", "enviar pedido", "envío"],
+      keywords: ["hoja del pedido", "excel", "email al proveedor", "enviar pedido", "envío", "solo totales", "nombres de los socios", "copiar"],
     },
     {
       slug: "caricare-distinta",
@@ -382,10 +384,32 @@ export const adminGuideEs: GuideContent = {
         "Si todo está bien, **Aplicar cambios**.",
       ],
       notes: [
+        "Si el ciclo tiene productos por peso, el proveedor escribe los kilos en la hoja **Pesadas (kg)** y la app calcula el coste. Si te manda un archivo suyo, usa **Pesadas**, **Cargar desde Excel**. La hoja de los kilos está en .xlsx y .ods, no en .csv.",
         "Funciona con la hoja descargada de la app para el mismo ciclo, en .xlsx, .ods o .csv. Si hay un error no se guarda nada.",
         "Cada socio cuyo importe ha cambiado recibe un aviso y un movimiento de ajuste.",
       ],
       keywords: ["pesaje", "pesos", "precios reales", "archivo del proveedor", "ajustes"],
+    },
+    {
+      slug: "pesate",
+      topic: "fornitore",
+      title: "Pesar los productos que se pagan por peso",
+      intro: "En los productos con **El precio depende del peso real** el socio pide piezas y paga los kilos reales. Los escribes con el ciclo cerrado, cuando llega la mercancía.",
+      steps: [
+        "Abre el ciclo cerrado, ve a **Resumen** y toca **Pesadas**.",
+        "En cada producto escribe los kilos de cada socio: el coste se actualiza mientras escribes. Campo vacío significa como se pidió, cero significa no entregado.",
+        "¿Ya tienes los pesos en un archivo? Toca **Cargar desde Excel**: rellena de una vez los campos de todos los productos. Sirve la hoja del pedido con los kilos o un archivo del proveedor con nombres de socios, productos y pesos.",
+        "Pasa a los demás productos con las flechas. Los pesos se quedan en ese dispositivo hasta que los apliques, así que puedes parar y seguir después.",
+        "Toca **Revisar y aplicar**, comprueba cuánto cambia para cada socio y confirma con **Aplicar las pesadas**.",
+      ],
+      notes: [
+        "Los nombres que la app no reconoce en el archivo aparecen en una lista, y esos los escribes a mano. Ningún coste cambia hasta que tocas **Aplicar las pesadas**.",
+        "Solo recibe un aviso quien tiene un coste distinto. Con el monedero el saldo cambia enseguida; con tarjeta la diferencia se ajusta con **Ajustar las cuentas**: haz antes las pesadas.",
+        "¿Te has equivocado? Abre otra vez **Pesadas** y corrige los kilos, o usa **Deshacer la última corrección**.",
+        "Si **Pesadas** no aparece, ningún producto pedido en el ciclo tiene **El precio depende del peso real**.",
+      ],
+      link: { href: "/admin?tab=ciclo", label: "Abrir Ciclo" },
+      keywords: ["excel", "pesadas", "pesar", "báscula", "kilos", "kg", "peso real", "al peso"],
     },
     {
       slug: "correggere-socio",
@@ -537,6 +561,7 @@ export const adminGuideEs: GuideContent = {
       steps: [
         "Abre **Catálogo**, **Proveedores** y toca **Añadir proveedor**.",
         "Escribe al menos el **Nombre**. El **Email** hace falta para enviarle la hoja del pedido desde la app.",
+        "En **Qué recibe el proveedor** deja **Solo totales**, las cantidades sin los nombres de los socios, **Solo nombres** si prepara una bolsa para cada uno, **Por socio** si también necesita el apellido.",
         "Guarda con **Añadir proveedor**.",
       ],
       notes: ["Un proveedor que ya no usas se puede **archivar**: desaparece de las opciones pero se queda en el historial de los ciclos."],
@@ -572,6 +597,7 @@ export const adminGuideEs: GuideContent = {
         "Guarda.",
       ],
       notes: [
+        "Si el proveedor entrega piezas de distinto peso (una calabaza, un queso), marca **El precio depende del peso real** y escribe cuánto pesa más o menos una pieza: el socio lee el peso y sabe que el precio final puede cambiar.",
         "Cambiar el precio no toca los ciclos cerrados: la versión anterior se queda en el historial.",
         "Un producto que ya no está disponible se puede **archivar**. En un ciclo ya abierto, quítalo también de los **Productos** del ciclo.",
       ],

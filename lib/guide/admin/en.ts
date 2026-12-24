@@ -357,18 +357,20 @@ export const adminGuideEn: GuideContent = {
       slug: "inviare-distinta",
       topic: "fornitore",
       title: "Sending the order to the supplier",
-      intro: "The Excel order sheet summarises orders by member and by product. Once the deadline passes, choose how to send it in **Supplier**.",
+      intro: "The supplier receives the order in Excel: only the totals per product, or a column per member. Once the deadline passes, you send it in **Supplier**.",
       steps: [
         "Open the cycle and go to **Supplier**.",
-        "Step 1: **Download Excel** if you want to check it or send it yourself.",
+        "Step 1: pick **Totals only**, **First names only** or **By member** (it starts from the supplier's choice) and tap **Download Excel** if you want to check it. **Copy as text** is for a message.",
         "Step 2: check the recipient and subject and tap **Send now**: the app emails the supplier with the sheet attached.",
         "If you sent the order by email, phone or another route, tap **Sent externally**. Everyone managing the cycle can see that status.",
       ],
       notes: [
         "If **Supplier** does not show, the cycle has no supplier or the deadline has not passed yet. The supplier is added from **✎ Edit**.",
         "The recipient is the address saved on the supplier, in **Catalogue**, **Suppliers**.",
+        "**Totals only** holds no members' names. To upload a file completed with real weights and prices you need **First names only** or **By member**.",
+        "With **First names only**, people with the same name get a number (Anna 1, Anna 2), always the same one. **Who is who** tells you who it is when you hand out the bags.",
       ],
-      keywords: ["order sheet", "excel", "supplier email", "send order", "dispatch"],
+      keywords: ["order sheet", "excel", "supplier email", "send order", "dispatch", "totals only", "member names", "copy"],
     },
     {
       slug: "caricare-distinta",
@@ -382,10 +384,32 @@ export const adminGuideEn: GuideContent = {
         "If everything is right, **Apply changes**.",
       ],
       notes: [
+        "If the cycle has products paid by weight, the supplier writes the kilos on the **Weights (kg)** sheet and the app works out the cost. If they send a file of their own, use **Weighings**, **Upload from Excel**. The kilos sheet comes with .xlsx and .ods, not with .csv.",
         "It works with the sheet downloaded from the app for the same cycle, as .xlsx, .ods or .csv. If there is an error nothing is saved.",
         "Every member whose amount changed gets a notification and an adjustment movement.",
       ],
       keywords: ["weighing", "weights", "real prices", "supplier file", "adjustments"],
+    },
+    {
+      slug: "pesate",
+      topic: "fornitore",
+      title: "Weighing products paid by weight",
+      intro: "For products marked **The price depends on the actual weight**, members order pieces and pay the real kilos. You write them once the cycle is closed and the goods arrive.",
+      steps: [
+        "Open the closed cycle, go to **Overview** and tap **Weighings**.",
+        "For each product, write each member's kilos: the cost updates as you type. An empty field means as ordered, zero means not delivered.",
+        "Already have the weights in a file? Tap **Upload from Excel**: it fills in the fields of every product at once. The order sheet with the kilos works, and so does a supplier's own file with member names, products and weights.",
+        "Move to the other products with the arrows. The weights stay on that device until you apply them, so you can stop and carry on later.",
+        "Tap **Review and apply**, check what changes for each member and confirm with **Apply the weighings**.",
+      ],
+      notes: [
+        "Names the app does not recognise in the file are listed, and you write those by hand. No cost changes until you tap **Apply the weighings**.",
+        "Only members with a different cost are told. With the wallet the balance changes at once; with cards the difference is settled with **Settle accounts**, so weigh first.",
+        "Made a mistake? Open **Weighings** again and correct the kilos, or use **Undo last adjustment**.",
+        "If **Weighings** does not show, no ordered product in the cycle has **The price depends on the actual weight**.",
+      ],
+      link: { href: "/admin?tab=ciclo", label: "Open Cycle" },
+      keywords: ["excel", "weighing", "weigh", "scale", "kilos", "kg", "real weight", "by weight"],
     },
     {
       slug: "correggere-socio",
@@ -537,6 +561,7 @@ export const adminGuideEn: GuideContent = {
       steps: [
         "Open **Catalogue**, **Suppliers** and tap **Add supplier**.",
         "Write at least the **Name**. The **Email** is needed to send them the order sheet from the app.",
+        "In **What the supplier receives** keep **Totals only**, the quantities without members' names, **First names only** if they pack a bag for each one, **By member** if they also need the surname.",
         "Save with **Add supplier**.",
       ],
       notes: ["A supplier you no longer use can be **archived**: it disappears from the choices but stays in the cycles' history."],
@@ -572,6 +597,7 @@ export const adminGuideEn: GuideContent = {
         "Save.",
       ],
       notes: [
+        "If the supplier delivers pieces of different weights (a pumpkin, a cheese), tick **The price depends on the actual weight** and write roughly what one piece weighs: the member reads the weight and knows the final price can change.",
         "Changing the price does not touch closed cycles: the previous version stays in the history.",
         "A product that is no longer available can be **archived**. For a cycle already open, also remove it from the cycle's **Products**.",
       ],

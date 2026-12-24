@@ -462,6 +462,7 @@ export async function getMemberStorico(memberId: string | string[]): Promise<Cyc
         lineTotal: orders.lineTotal,
         actualQuantity: orders.actualQuantity,
         actualLineTotal: orders.actualLineTotal,
+        weighedKg: orders.weighedKg,
         unit: products.unit,
         supplierName: suppliers.name,
         productSupplier: products.supplier,
@@ -1052,6 +1053,17 @@ export async function getCycleProductsForReview(
   }));
 }
 
+/** Whether anyone ordered a product paid by weight in this cycle ("Pesate"). */
+export async function hasWeighedOrders(cycleId: string): Promise<boolean> {
+  const rows = await getDb()
+    .select({ id: orders.orderLineId })
+    .from(orders)
+    .innerJoin(products, eq(orders.productId, products.productId))
+    .where(and(eq(orders.cycleId, cycleId), isNotNull(products.expectedWeightKg)))
+    .limit(1);
+  return rows.length > 0;
+}
+
 // In the members' order; `alphabetical` ignores a custom order (the starting
 // point of one).
 export async function getAdminCycleProducts(cycleId: string, alphabetical = false) {
@@ -1064,6 +1076,7 @@ export async function getAdminCycleProducts(cycleId: string, alphabetical = fals
       format: products.format,
       unitPrice: products.unitPrice,
       pricePerKg: products.pricePerKg,
+      expectedWeightKg: products.expectedWeightKg,
       notes: products.notes,
       unit: products.unit,
       supplierName: suppliers.name,
@@ -1148,6 +1161,7 @@ export async function getAllSuppliersAdmin() {
       website: suppliers.website,
       address: suppliers.address,
       notes: suppliers.notes,
+      orderSheet: suppliers.orderSheet,
       active: suppliers.active,
       cycleCount: sql<string>`count(distinct ${orderCycles.cycleId})`,
     })
@@ -1167,6 +1181,7 @@ export type CatalogProductItem = {
   unit: string | null;
   unitPrice: string;
   pricePerKg: string | null;
+  expectedWeightKg: string | null;
   notes: string | null;
   category: string | null;
   emoji: string | null;

@@ -196,6 +196,7 @@ export default async function OrdinePage({
           format: p.format,
           unitPrice: p.unitPrice,
           pricePerKg: p.pricePerKg,
+          expectedWeightKg: p.expectedWeightKg,
           notes: p.notes,
           unit: p.unit,
           category: p.category,

@@ -29,6 +29,8 @@ import { CycleNotes } from "@/components/cycle-notes";
 import { HelpLink } from "@/components/guide/help-link";
 import { formatLongDay } from "@/lib/i18n/deadline";
 import { CycleHeader } from "./cycle-header";
+import { WeightNote } from "@/components/weight-note";
+import { byWeight, shownPricePerKg } from "@/lib/products/weight";
 import { Input } from "@/components/ui/input";
 
 type Product = {
@@ -39,6 +41,8 @@ type Product = {
   unit: string | null;
   unitPrice: string;
   pricePerKg: string | null;
+  /** Paid by weight: what one piece should weigh, in kg. */
+  expectedWeightKg?: string | null;
   notes: string | null;
   category: string | null;
   emoji: string | null;
@@ -808,6 +812,7 @@ export function OrderForm({
           {prods.map((p) => {
             const qty = draft[p.productId] ?? 0;
             const meta = [p.variant, p.format].filter(Boolean).join(" · ");
+            const priced = byWeight({ ...p, expectedWeightKg: p.expectedWeightKg });
             const cap = capOf(p.productId);
             const atCap = cap !== null && qty >= cap;
             // "Esaurito" only when nothing is left for anyone (D3: never a number).
@@ -830,12 +835,16 @@ export function OrderForm({
                       <span className="text-[14px] font-semibold tabular-nums text-primary-text">
                         {formatEur(parseFloat(p.unitPrice))}
                       </span>
-                      {p.pricePerKg && (
+                      {/* By weight, only a price per kg that agrees with the piece's. */}
+                      {p.pricePerKg && (!priced || shownPricePerKg(priced) === parseFloat(p.pricePerKg)) && (
                         <span className="text-[13px] tabular-nums text-muted-foreground">
                           ({formatEur(parseFloat(p.pricePerKg))}/kg)
                         </span>
                       )}
                     </div>
+                    {priced && (
+                      <p className="mt-0.5 text-[13px] text-secondary-foreground"><WeightNote product={priced} /></p>
+                    )}
                     {p.notes && (
                       <p className="mt-0.5 text-[13px] leading-[1.4] text-muted-foreground">{p.notes}</p>
                     )}

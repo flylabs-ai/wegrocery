@@ -307,7 +307,7 @@ function CycleDetail({ entry, bankRefs }: { entry: CycleHistoryEntry; bankRefs: 
                         <span className="font-semibold text-foreground">
                           {formatEur(l.actualLineTotal)}
                         </span>
-                        {l.actualQuantity !== null &&
+                        {l.weighedKg === null && l.actualQuantity !== null &&
                           ` · ${t.history.received(
                             `${formatNumber(l.actualQuantity)}${l.unit ? ` ${l.unit}` : ""}`,
                           )}`}
@@ -315,6 +315,7 @@ function CycleDetail({ entry, bankRefs }: { entry: CycleHistoryEntry; bankRefs: 
                     ) : (
                       formatEur(l.lineTotal)
                     )}
+                    {l.weighedKg !== null && ` · ${t.history.received(`${formatNumber(l.weighedKg)} kg`)}`}
                   </div>
                 </div>
               </div>

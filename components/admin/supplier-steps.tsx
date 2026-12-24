@@ -16,6 +16,8 @@ import { t } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/app-ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { OrderSheetChoice } from "@/components/admin/order-sheet-choice";
+import { normalizeOrderSheet, type OrderSheet } from "@/lib/suppliers/order-sheet";
 import { supplierEmailFormValues } from "@/lib/admin/supplier-email-form";
 import { Button } from "@/components/ui/button";
 
@@ -53,6 +55,10 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
   const [from, setFrom] = useState("");
   const [cc, setCc] = useState("");
   const [subject, setSubject] = useState("");
+  // What this send carries: the supplier's usual choice, changed for this time.
+  const [orderSheet, setOrderSheet] = useState<OrderSheet>("members");
+  const [orderText, setOrderText] = useState<string | null>(null);
+  const [numberedNames, setNumberedNames] = useState<{ label: string; fullName: string }[]>([]);
 
   // ── Action transitions ─────────────────────────────────────────────────
   const [downloading, startDownload] = useTransition();
@@ -79,6 +85,9 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
       setFrom(values.from);
       setCc(values.cc);
       setSubject(values.subject);
+      setOrderSheet(normalizeOrderSheet(r.orderSheet));
+      setOrderText(r.orderText);
+      setNumberedNames(r.numberedNames);
     });
     return () => {
       cancelled = true;
@@ -89,7 +98,7 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
 
   function handleDownload() {
     startDownload(async () => {
-      const r = await adminBuildSupplierDistinta(cycleId);
+      const r = await adminBuildSupplierDistinta(cycleId, orderSheet);
       if ("error" in r) {
         toast.error(r.error);
         return;
@@ -110,6 +119,17 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
     });
   }
 
+  // The text is already here: Safari refuses a copy that waits for the server.
+  async function handleCopy() {
+    if (!orderText) return;
+    try {
+      await navigator.clipboard.writeText(orderText);
+      toast.success(t.admin.orderSheet.copied);
+    } catch {
+      toast.error(t.admin.orderSheet.copyFailed);
+    }
+  }
+
   function handleSendMail() {
     const ccList = cc.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean);
     if (!to.trim()) {
@@ -126,6 +146,7 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
         from: from.trim() || undefined,
         cc: ccList,
         subject: subject.trim(),
+        orderSheet,
       });
       if ("error" in r) {
         toast.error(r.error);
@@ -182,14 +203,36 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
 
   return (
     <ol className="space-y-4">
-      <Step n={1} title={sa.downloadSection} description={sa.downloadDescription}>
-        <button
-          onClick={handleDownload}
-          disabled={downloading}
-          className="min-h-11 w-full rounded-xl px-5 sm:w-auto border border-accent/30 bg-accent-bg py-2.5 text-[13px] font-bold text-accent-text active:scale-95 disabled:opacity-50"
-        >
-          {downloading ? t.admin.supplierActions.downloading : t.admin.supplierActions.downloadButton}
-        </button>
+      <Step n={1} title={sa.downloadSection} description={orderSheet === "totals" ? t.admin.orderSheet.downloadTotals : sa.downloadDescription}>
+        <div className="mb-3">
+          <OrderSheetChoice name={`sheet-${cycleId}`} value={orderSheet} onChange={setOrderSheet} disabled={defaultsLoading || sending} />
+          {orderSheet === "names" && numberedNames.length > 0 && (
+            <details className="mt-2 rounded-xl border border-border px-3 text-[13px]">
+              <summary className="min-h-11 cursor-pointer content-center font-semibold text-foreground">
+                {t.admin.orderSheet.whoIsWho}
+              </summary>
+              <ul className="space-y-1 pb-3 text-secondary-foreground">
+                {numberedNames.map((p) => (
+                  <li key={p.label}><span className="font-semibold text-foreground">{p.label}</span>: {p.fullName}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={handleDownload}
+            disabled={downloading || defaultsLoading}
+            className="min-h-11 w-full rounded-xl px-5 sm:w-auto border border-accent/30 bg-accent-bg py-2.5 text-[13px] font-bold text-accent-text active:scale-95 disabled:opacity-50"
+          >
+            {downloading ? t.admin.supplierActions.downloading : t.admin.supplierActions.downloadButton}
+          </button>
+          {orderText && (
+            <Button variant="outline" className="w-full sm:w-auto" onClick={handleCopy}>
+              {t.admin.orderSheet.copy}
+            </Button>
+          )}
+        </div>
       </Step>
 
       <Step n={2} title={sa.emailSection} description={sa.emailDescription}>
@@ -258,9 +301,9 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
 
       {completed ? null : cycleOpen ? (
         // Open past the deadline: the completed sheet is applied by the close itself.
-        <Step n={3} title={sa.uploadSection} description={sa.uploadAtClose} />
+        <Step n={3} title={sa.uploadSection} description={orderSheet === "totals" ? t.admin.orderSheet.uploadTotals : sa.uploadAtClose} />
       ) : (
-      <Step n={3} title={sa.uploadSection} description={sa.uploadDescription}>
+      <Step n={3} title={sa.uploadSection} description={orderSheet === "totals" ? t.admin.orderSheet.uploadTotals : sa.uploadDescription}>
         <input
           type="file"
           aria-label={t.admin.supplierActions.uploadSection}

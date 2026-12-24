@@ -359,18 +359,20 @@ export const adminGuideIt: GuideContent = {
       slug: "inviare-distinta",
       topic: "fornitore",
       title: "Mandare l'ordine al fornitore",
-      intro: "La distinta Excel riepiloga l’ordine per socio e per prodotto. In **Fornitore** puoi scegliere come inviarla dopo la scadenza.",
+      intro: "Il fornitore riceve l'ordine in Excel: solo i totali per prodotto, oppure una colonna per socio. In **Fornitore** lo mandi dopo la scadenza.",
       steps: [
         "Apri il ciclo e vai in **Fornitore**.",
-        "Passo 1: **Scarica Excel** se vuoi controllarla o mandarla tu.",
+        "Passo 1: scegli **Solo totali**, **Solo nomi** o **Per socio** (parte dalla scelta del fornitore) e tocca **Scarica Excel** se vuoi controllarlo. **Copia come testo** serve per un messaggio.",
         "Passo 2: controlla destinatario e oggetto e tocca **Invia ora**: l'app manda la mail al fornitore con la distinta allegata.",
         "Se hai mandato l’ordine via email, telefono o in altro modo, tocca **Inviato esternamente**. Lo stato è condiviso con chi gestisce il ciclo.",
       ],
       notes: [
         "Se **Fornitore** non compare, il ciclo non ha un fornitore o la scadenza non è ancora passata. Il fornitore si aggiunge da **✎ Modifica**.",
         "L'indirizzo del destinatario è quello salvato nel fornitore, in **Catalogo**, **Fornitori**.",
+        "**Solo totali** non contiene nomi dei soci. Per ricaricare un file compilato con pesi e prezzi veri serve **Solo nomi** o **Per socio**.",
+        "Con **Solo nomi** chi ha lo stesso nome prende un numero (Anna 1, Anna 2), sempre lo stesso. **Chi è chi** ti dice a chi corrisponde quando dai le buste.",
       ],
-      keywords: ["distinta", "excel", "mail fornitore", "inviare ordine", "spedire"],
+      keywords: ["distinta", "excel", "mail fornitore", "inviare ordine", "spedire", "solo totali", "nomi dei soci", "copia"],
     },
     {
       slug: "caricare-distinta",
@@ -384,10 +386,32 @@ export const adminGuideIt: GuideContent = {
         "Se è tutto giusto, **Applica modifiche**.",
       ],
       notes: [
+        "Se nel ciclo ci sono prodotti a peso, il fornitore scrive i chili nel foglio **Pesate (kg)** della distinta e l'app calcola il costo. Se ti manda un file suo, usa **Pesate**, **Carica da Excel**. Il foglio dei chili c'è in .xlsx e .ods, non in .csv.",
         "Funziona con la distinta scaricata dall'app per lo stesso ciclo, in formato .xlsx, .ods o .csv. Se c'è un errore non viene salvato niente.",
         "Ogni socio con un importo cambiato riceve un avviso e un movimento di rettifica.",
       ],
       keywords: ["pesate", "pesi", "prezzi veri", "file fornitore", "rettifiche"],
+    },
+    {
+      slug: "pesate",
+      topic: "fornitore",
+      title: "Pesare i prodotti che si pagano a peso",
+      intro: "Se un prodotto ha **Il prezzo dipende dal peso effettivo**, il socio ordina a pezzi e paga i chili veri. Li scrivi a ciclo chiuso, quando arriva la merce.",
+      steps: [
+        "Apri il ciclo chiuso, vai in **Panoramica** e tocca **Pesate**.",
+        "Per ogni prodotto scrivi i chili di ciascun socio: il costo si aggiorna mentre scrivi. Campo vuoto vuol dire come ordinato, zero vuol dire non consegnato.",
+        "Hai già i pesi in un file? Tocca **Carica da Excel**: riempie i campi di tutti i prodotti in una volta. Va bene la distinta con i chili o un file del fornitore con nomi dei soci, prodotti e pesi.",
+        "Passa agli altri prodotti con le frecce. I pesi restano su quel dispositivo finché non li applichi, quindi puoi fermarti e riprendere.",
+        "Tocca **Controlla e applica**, guarda quanto cambia per ogni socio e conferma con **Applica le pesate**.",
+      ],
+      notes: [
+        "I nomi che l'app non riconosce nel file sono elencati, e quelli li scrivi a mano. Finché non tocchi **Applica le pesate** non cambia nessun costo.",
+        "Riceve un avviso solo chi ha un costo diverso. Con il borsellino il saldo si aggiorna subito, con la carta la differenza si regola con **Chiudi i conti**: fai le pesate prima.",
+        "Hai sbagliato? Riapri **Pesate** e correggi i chili, oppure usa **Annulla l’ultima correzione**.",
+        "Se **Pesate** non compare, nel ciclo nessun prodotto ordinato ha **Il prezzo dipende dal peso effettivo**.",
+      ],
+      link: { href: "/admin?tab=ciclo", label: "Apri Ciclo" },
+      keywords: ["excel", "pesate", "pesare", "bilancia", "chili", "kg", "peso vero", "a peso"],
     },
     {
       slug: "correggere-socio",
@@ -539,6 +563,7 @@ export const adminGuideIt: GuideContent = {
       steps: [
         "Apri **Catalogo**, **Fornitori** e tocca **Aggiungi fornitore**.",
         "Scrivi almeno il **Nome**. L'**Email** serve per mandargli la distinta dall'app.",
+        "In **Cosa riceve il fornitore** lascia **Solo totali**, le quantità senza i nomi dei soci, **Solo nomi** se prepara una busta per ognuno, **Per socio** se gli serve anche il cognome.",
         "Salva con **Aggiungi fornitore**.",
       ],
       notes: ["Un fornitore che non usi più si **archivia**: sparisce dalle scelte ma resta nello storico dei cicli."],
@@ -574,6 +599,7 @@ export const adminGuideIt: GuideContent = {
         "Salva.",
       ],
       notes: [
+        "Se il fornitore consegna pezzi di peso diverso (una zucca, un formaggio), spunta **Il prezzo dipende dal peso effettivo** e scrivi quanto pesa circa un pezzo: il socio legge il peso e sa che il prezzo finale può cambiare.",
         "Cambiare il prezzo non tocca i cicli già chiusi: la versione precedente resta nello storico.",
         "Un prodotto che non c'è più si **archivia**. Per un ciclo già aperto, toglilo anche da **Prodotti** del ciclo.",
       ],

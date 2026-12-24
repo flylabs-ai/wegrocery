@@ -42,6 +42,7 @@ export async function adminGetCycleOrderDetails(cycleId: string) {
           lineTotal: orders.lineTotal,
           actualQuantity: orders.actualQuantity,
           actualLineTotal: orders.actualLineTotal,
+          weighedKg: orders.weighedKg,
         })
         .from(orders)
         .innerJoin(members, eq(orders.memberId, members.memberId))

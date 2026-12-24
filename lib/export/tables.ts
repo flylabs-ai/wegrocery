@@ -84,6 +84,7 @@ export const EXPORT_TABLES = {
       active: "boolean",
       created_at: "timestamp",
       website: "text",
+      order_sheet: "text",
     },
   },
   supplier_products: {
@@ -103,6 +104,7 @@ export const EXPORT_TABLES = {
       created_at: "timestamp",
       archived_at: "timestamp",
       price_per_kg: "decimal",
+      expected_weight_kg: "decimal",
     },
   },
   order_cycles: {
@@ -161,6 +163,7 @@ export const EXPORT_TABLES = {
       price_per_kg: "decimal",
       max_quantity: "integer",
       max_per_member: "integer",
+      expected_weight_kg: "decimal",
     },
   },
   orders: {
@@ -176,6 +179,7 @@ export const EXPORT_TABLES = {
       updated_at: "timestamp",
       actual_quantity: "decimal",
       actual_line_total: "decimal",
+      weighed_kg: "decimal",
     },
   },
   order_drafts: {

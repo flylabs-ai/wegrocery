@@ -18,6 +18,8 @@ import { Input } from "@/components/ui/input";
 import { labelClass } from "@/components/app-ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { websiteHost } from "@/lib/suppliers/website";
+import { NEW_SUPPLIER_ORDER_SHEET, normalizeOrderSheet } from "@/lib/suppliers/order-sheet";
+import { OrderSheetChoice } from "./order-sheet-choice";
 import { Button } from "@/components/ui/button";
 
 type Supplier = {
@@ -30,6 +32,7 @@ type Supplier = {
   website: string | null;
   address: string | null;
   notes: string | null;
+  orderSheet: string;
   active: boolean;
   cycleCount: number;
 };
@@ -47,6 +50,7 @@ export function FornitoriForm({
   const close = onClose ?? closeCreate;
   const [isPending, startTransition] = useTransition();
   const isEdit = !!supplier;
+  const [orderSheet, setOrderSheet] = useState(supplier ? normalizeOrderSheet(supplier.orderSheet) : NEW_SUPPLIER_ORDER_SHEET);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -61,6 +65,7 @@ export function FornitoriForm({
       website: (fd.get("website") as string) || undefined,
       address: (fd.get("address") as string) || undefined,
       notes: (fd.get("notes") as string) || undefined,
+      orderSheet,
       active: true,
     };
     startTransition(async () => {
@@ -173,6 +178,9 @@ export function FornitoriForm({
                 defaultValue={supplier?.address ?? ""}
               />
             </label>
+          </div>
+          <div className="col-span-2">
+            <OrderSheetChoice name="orderSheet" value={orderSheet} onChange={setOrderSheet} />
           </div>
           <div className="col-span-2">
             <label className="block">

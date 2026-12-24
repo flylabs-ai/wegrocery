@@ -191,7 +191,7 @@ function MultiSelect({
                 return (
                   <label
                     key={o.id}
-                    className={`flex cursor-pointer items-center gap-2 px-3 py-1.5 text-[12px] hover:bg-background/60 ${
+                    className={`flex cursor-pointer items-center gap-2 px-3 py-1.5 text-[12px] pointer-coarse:min-h-11 hover:bg-background/60 ${
                       checked ? "bg-primary-bg/40" : ""
                     }`}
                   >

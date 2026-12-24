@@ -21,6 +21,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { ChevronDown, ChevronUp, GripVertical, Pencil, Trash2 } from "lucide-react";
 import { formatEur, getProductEmoji } from "@/lib/utils";
 import { t } from "@/lib/i18n";
+import { formatNumber } from "@/lib/i18n/format";
 import {
   flattenGroups,
   groupCycleProducts,
@@ -49,6 +50,7 @@ export type OrderableProduct = {
   category: string | null;
   emoji: string | null;
   pricePerKg?: string | null;
+  expectedWeightKg?: string | null;
   notes?: string | null;
   maxQuantity?: number | null;
   maxPerMember?: number | null;
@@ -290,10 +292,10 @@ function SortableRow({
       </span>
       <div className="min-w-0 flex-1 pl-1">
         <div className="truncate text-[13px] font-medium text-foreground">{p.name}</div>
-        <div className="flex items-center gap-2 text-label text-secondary-foreground">
+        <div className="flex flex-wrap items-center gap-x-2 text-label text-secondary-foreground">
           {meta && <span className="truncate">{meta}</span>}
           <span className="shrink-0 font-bold tabular-nums text-primary-text">{formatEur(parseFloat(p.unitPrice))}</span>
-          <PricePerKg value={p.pricePerKg} />
+          <PricePerKg value={p.pricePerKg} expectedKg={p.expectedWeightKg} />
           <StockBadge sold={p.sold} max={p.maxQuantity} />
         </div>
       </div>
@@ -339,7 +341,11 @@ export function StockBadge({ sold, max }: { sold: number | undefined; max: numbe
   );
 }
 
-export function PricePerKg({ value }: { value: string | null | undefined }) {
+/** The price per kg of a cycle product, or "a peso · circa 1,5 kg" when it is paid by weight. */
+export function PricePerKg({ value, expectedKg }: { value: string | null | undefined; expectedKg?: string | null }) {
+  if (expectedKg) {
+    return <span className="shrink-0 tabular-nums">{t.admin.products.weight.badge(formatNumber(Number(expectedKg)))}</span>;
+  }
   if (!value) return null;
   return <span className="shrink-0 tabular-nums">({formatEur(parseFloat(value))}/kg)</span>;
 }

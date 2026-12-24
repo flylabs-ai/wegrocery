@@ -18,6 +18,7 @@ function stateQuery(cycleId: string) {
       'accessLevel', c.access_level,
       'paymentMode', c.payment_mode,
       'completed', c.completed_at IS NOT NULL,
+      'settled', c.settled_at IS NOT NULL,
       'revision', c.xmin::text,
       'lines', COALESCE((
         SELECT jsonb_agg(jsonb_build_object(
@@ -28,11 +29,15 @@ function stateQuery(cycleId: string) {
           'memberId', account.member_id,
           'memberName', account.full_name,
           'orderedBy', m.full_name,
+          'sourceId', m.member_id,
           'orderedQuantity', o.quantity,
           'unitPriceCents', (o.unit_price_snapshot * 100)::bigint,
           'orderedTotalCents', (o.line_total * 100)::bigint,
           'actualQuantity', o.actual_quantity,
           'actualTotalCents', (o.actual_line_total * 100)::bigint,
+          'expectedKg', p.expected_weight_kg,
+          'pricePerKg', p.price_per_kg,
+          'weighedKg', o.weighed_kg,
           'revision', o.xmin::text
         ) ORDER BY o.order_line_id)
         FROM orders o
@@ -51,8 +56,9 @@ function stateQuery(cycleId: string) {
       'latestAdjustment', (
         SELECT jsonb_build_object('id', audit_id, 'action', action, 'payload', payload_json::jsonb,
           'accounts', (SELECT jsonb_agg(jsonb_build_object('memberId', credited.member_id,
-              'memberName', credited.full_name, 'deltaCents', item."deltaCents") ORDER BY item."memberId")
-            FROM jsonb_to_recordset(payload_json::jsonb -> 'members') item("memberId" text, "deltaCents" integer)
+              'memberName', credited.full_name, 'sourceId', item."sourceId", 'deltaCents', item."deltaCents")
+              ORDER BY item."memberId", item."sourceId")
+            FROM jsonb_to_recordset(payload_json::jsonb -> 'members') item("memberId" text, "sourceId" text, "deltaCents" bigint)
             JOIN members credited ON credited.member_id = ${responsibleAccount(sql`item."memberId"`, sql`c.cycle_id`, sql`audit_log.created_at`)}))
         FROM audit_log
         WHERE entity_id = c.cycle_id AND entity_type = 'cycle'
@@ -90,15 +96,16 @@ export async function commitDelivery(
 ): Promise<boolean> {
   const now = new Date();
   const writes: BatchItem<"pg">[] = [];
-  const corrections = plan.preview.members.filter((member) => member.deltaCents !== 0);
+  const { corrections } = plan;
   if (corrections.length > 0) {
-    const note = deliveryNote(Boolean(plan.undoOf));
-    writes.push(db.insert(ledgerEntries).values(corrections.map((member) => ({
+    const note = deliveryNote(plan.undoOf ? "undone" : plan.weighing ? "weighed" : "adjusted");
+    writes.push(db.insert(ledgerEntries).values(corrections.map((correction) => ({
       entryId: `led_${crypto.randomUUID().replace(/-/g, "")}`,
-      memberId: member.memberId,
+      memberId: correction.memberId,
+      orderSource: correction.sourceId ?? null,
       entryDate: now,
       type: "correction",
-      amount: (member.deltaCents / 100).toFixed(2),
+      amount: (correction.deltaCents / 100).toFixed(2),
       cycleId: state.cycleId,
       note,
       createdBy: adminEmail,
@@ -116,7 +123,8 @@ export async function commitDelivery(
       'lineRevision', pg_current_xact_id()::xid::text,
       'changes', ${JSON.stringify(plan.changes)}::jsonb,
       'undoOf', ${plan.undoOf ?? null}::text,
-      'members', ${JSON.stringify(plan.preview.members.map(({ memberId, deltaCents }) => ({ memberId, deltaCents })))}::jsonb
+      'weighing', ${plan.weighing ?? false}::boolean,
+      'members', ${JSON.stringify(corrections)}::jsonb
     )::text`,
     createdAt: sql`transaction_timestamp()`,
   }));
@@ -127,6 +135,7 @@ export async function commitDelivery(
     id: orderLineId,
     quantity: after.actualQuantity,
     cents: after.actualTotalCents,
+    kg: after.weighedKg ?? null,
   }));
   try {
     await db.batch([
@@ -144,8 +153,9 @@ export async function commitDelivery(
       `),
       db.execute(sql`
         UPDATE orders SET actual_quantity = patch.quantity, actual_line_total = patch.cents / 100,
+          weighed_kg = patch.kg,
           updated_at = ${now.toISOString()}::timestamptz
-        FROM jsonb_to_recordset(${JSON.stringify(patch)}::jsonb) AS patch(id text, quantity numeric, cents numeric)
+        FROM jsonb_to_recordset(${JSON.stringify(patch)}::jsonb) AS patch(id text, quantity numeric, cents numeric, kg numeric)
         WHERE orders.cycle_id = ${state.cycleId} AND orders.order_line_id = patch.id
       `),
       ...writes,

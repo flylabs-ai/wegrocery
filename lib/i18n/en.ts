@@ -226,6 +226,7 @@ export const en: Strings = {
       newTab: "(opens in a new tab)",
       chooserCloses: (day: string) => `closes ${day}`,
     },
+    byWeight: (kg: string) => `About ${kg} kg: the final price depends on the actual weight`,
     stock: {
       soldOut: "Sold out",
       maxReached: (n: number) => `At most ${n} per member`,
@@ -1547,6 +1548,15 @@ export const en: Strings = {
       helpCategoria: "Used to group products in the order form. Choose from the list or add a new one.",
       helpIcona: "Emoji shown next to the product. Click to choose or search. The one you pick goes to every product with this name, in the catalogue and in the cycles, and the next imports keep it.",
       helpNote: 'Free-text notes, shown to members. E.g. "Greenhouse-grown", "Consume within 3 days".',
+      weight: {
+        byWeight: "The price depends on the actual weight",
+        help: "For products ordered by the piece and paid by weight, like a pumpkin or a cheese. In Price, write what a piece of the weight below costs. After the delivery you write the real kilos and the app works out the cost: a 1 kg piece at €10 that weighs 1.2 kg costs €12.",
+        expected: "Expected weight of one piece (kg)",
+        about: "One piece weighs about",
+        placeholder: "1.5",
+        invalid: "Weight not valid: write the kilos of one piece, for example 1.5.",
+        badge: (kg: string) => `by weight · about ${kg} kg`,
+      },
       stock: {
         maxQuantity: "Available",
         maxPerMember: "Limit per member",
@@ -2164,7 +2174,31 @@ export const en: Strings = {
       openSupplierSent: "The order had already gone to the supplier: send it again or tell the supplier.",
       openOverCredit: "Note: with this order the member goes past the credit limit.",
     },
+    orderSheet: {
+      label: "What the supplier receives",
+      totals: "Totals only",
+      names: "First names only",
+      members: "By member",
+      hints: {
+        totals: "Quantities per product. For suppliers who deliver everything together: you pack the bags.",
+        names: "A column per member, without surnames. For suppliers who pack the bags. The number tells apart people with the same name and stays theirs. The completed file can be uploaded.",
+        members: "A column per member, with name and surname. For suppliers who need the full name. The completed file can be uploaded.",
+      },
+      supplierReads: "The supplier reads:",
+      examples: {
+        totals: "12 pumpkins, 8 loaves",
+        names: "Anna 1, Anna 2, Marco",
+        members: "Anna Rossi, Anna Bianchi, Marco Galli",
+      },
+      whoIsWho: "Who is who",
+      downloadTotals: "Excel with quantities and amounts per product, without members' names. The same file attached to the email.",
+      uploadTotals: "The \"Totals only\" file cannot be uploaded: it does not say who ordered what. Record differences on the closed cycle, from Adjust delivery in Overview or by tapping a line in Orders. Only the \"First names only\" and \"By member\" sheets are uploaded here.",
+      copy: "Copy as text",
+      copied: "Order copied",
+      copyFailed: "Could not copy. Download the Excel or send the email.",
+    },
     supplierActions: {
+      noOrders: "No orders in this cycle",
       stepLabel: (n: number) => `Step ${n}`,
       downloadSection: "Download the order sheet",
       downloadDescription:
@@ -2189,7 +2223,7 @@ export const en: Strings = {
       uploadSection: "Upload the completed sheet",
       uploadAtClose: "The cycle is still open: when the supplier sends back the completed sheet, upload it from Close orders, Upload the supplier sheet. The cycle then closes with the real costs.",
       uploadDescription:
-        "When the supplier sends back the file with actual weights, upload it here to apply adjustments. Accepts .xlsx, .ods and .csv (with CSV, matching is by member/product name).",
+        "When the supplier sends back the file with actual weights, upload it here to apply adjustments. Accepts .xlsx, .ods and .csv (with CSV, matching is by member/product name). For products paid by weight, the supplier can write the kilos on the \"Weights (kg)\" sheet: the app works out the cost.",
       previewButton: "Preview changes",
       previewing: "Reading…",
       errorsTitle: "Errors, nothing will be saved:",
@@ -3071,6 +3105,9 @@ export const en: Strings = {
     emailDisabledOutsideProduction:
       "Email sending disabled outside production: set EMAIL_REDIRECT_TO to receive test emails.",
     emailSendFailed: "Error sending email",
+    distintaKgUnreadable: (memberName: string, productName: string) => `${memberName} · ${productName}: weight not readable, line ignored.`,
+    distintaKgAndAmount: (memberName: string, productName: string, amount: string) =>
+      `${memberName} · ${productName}: the file has both the kilos and an amount written by hand. The amount counts: ${amount}.`,
     distintaWarningNoOrder: (memberName: string, productName: string, amount: string) =>
       `${memberName} · ${productName}: ${amount} entered but no order existed, ignored.`,
     distintaOpenError: (detail: string) =>
@@ -3121,6 +3158,28 @@ export const en: Strings = {
       preferences: "Manage notifications",
     },
     supplierOrderSubject: (orgName: string, cycleTitle: string) => `Order ${orgName}: ${cycleTitle}`,
+    supplierOrderTotalsBody: (input: {
+      orgName: string;
+      cycleTitle: string;
+      grandTotal: string;
+      productCount: number;
+      lines: string;
+    }) => `Hello,
+
+here is the order from ${input.orgName} for "${input.cycleTitle}". It is also in the attached Excel file, with prices.
+
+## Order
+${input.lines}
+
+## Summary
+| Products: ${input.productCount}
+|= Estimate: ${input.grandTotal}
+
+If anything is missing or changes, just reply to this email.
+
+Thank you,
+${input.orgName}
+`,
     supplierOrderBody: (input: {
       appName: string;
       orgName: string;
@@ -3174,6 +3233,14 @@ ${input.orgName}
     totpSheetName: "Totals by product",
     totpColQtyTotal: "Total qty ordered",
     totpColAmountTotal: "Total amount (€)",
+    columnMember: "Member",
+    orderedNote: (quantity: number, unit: string) => `Ordered: ${quantity} ${unit || "pcs"}`,
+    weightsSheetName: "Weights (kg)",
+    weightsInstructions: "Write the kilos weighed in the yellow cells, adding up the pieces of the same member. Empty cell: as ordered. Zero: not delivered. The amounts in euros update by themselves.",
+    columnExpectedKg: "Expected weight (kg)",
+    weightsWhere: (sheet: string) => `Products paid by weight are filled in kilos on the "${sheet}" sheet.`,
+    totalOrder: "Order total",
+    totalsFilePrefix: "order",
     productTemplate: {
       sheetName: "Products",
       columnName: "Name",

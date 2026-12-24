@@ -226,6 +226,7 @@ export const es: Strings = {
       newTab: "(se abre en una pestaña nueva)",
       chooserCloses: (day: string) => `cierra ${day}`,
     },
+    byWeight: (kg: string) => `Unos ${kg} kg: el precio final depende del peso real`,
     stock: {
       soldOut: "Agotado",
       maxReached: (n: number) => `Máximo ${n} por socio`,
@@ -1547,6 +1548,15 @@ export const es: Strings = {
       helpCategoria: "Sirve para agrupar los productos en el formulario del pedido. Elige de la lista o añade una nueva.",
       helpIcona: "Emoji que aparece junto al producto. Haz clic para elegirlo o buscarlo. El que elijas pasa a todos los productos con este nombre, en el catálogo y en los ciclos, y las próximas importaciones lo mantienen.",
       helpNote: 'Notas libres, visibles para los socios. P. ej. "Cultivado en invernadero", "Consumir en 3 días".',
+      weight: {
+        byWeight: "El precio depende del peso real",
+        help: "Para lo que se pide por piezas y se paga por peso, como una calabaza o un queso. En Precio escribe cuánto cuesta una pieza del peso indicado. Tras la entrega escribes los kilos reales y la app calcula el coste: una pieza de 1 kg a 10 € que pesa 1,2 kg cuesta 12 €.",
+        expected: "Peso previsto de una pieza (kg)",
+        about: "Una pieza pesa unos",
+        placeholder: "1,5",
+        invalid: "Peso no válido: escribe los kilos de una pieza, por ejemplo 1,5.",
+        badge: (kg: string) => `por peso · unos ${kg} kg`,
+      },
       stock: {
         maxQuantity: "Disponibles",
         maxPerMember: "Máximo por socio",
@@ -2164,7 +2174,31 @@ export const es: Strings = {
       openSupplierSent: "El pedido ya se había enviado al proveedor: vuelve a enviarlo o avisa al proveedor.",
       openOverCredit: "Atención: con este pedido el socio supera el límite de crédito.",
     },
+    orderSheet: {
+      label: "Qué recibe el proveedor",
+      totals: "Solo totales",
+      names: "Solo nombres",
+      members: "Por socio",
+      hints: {
+        totals: "Cantidades por producto. Para quien entrega todo junto: las bolsas las hacéis vosotros.",
+        names: "Una columna por socio, sin apellidos. Para quien prepara las bolsas. El número distingue a quienes tienen el mismo nombre y no cambia. El archivo completado se puede cargar.",
+        members: "Una columna por socio, con nombre y apellidos. Para quien necesita el nombre completo. El archivo completado se puede cargar.",
+      },
+      supplierReads: "El proveedor lee:",
+      examples: {
+        totals: "12 calabazas, 8 panes",
+        names: "Anna 1, Anna 2, Marco",
+        members: "Anna Rossi, Anna Bianchi, Marco Galli",
+      },
+      whoIsWho: "Quién es quién",
+      downloadTotals: "Excel con cantidades e importes por producto, sin nombres de los socios. El mismo archivo que se adjunta al correo.",
+      uploadTotals: "El archivo \"Solo totales\" no se puede cargar: no dice quién pidió qué. Las diferencias se registran en el ciclo cerrado, desde Corregir entrega en Resumen o tocando una línea en Pedidos. Aquí se cargan las hojas \"Solo nombres\" y \"Por socio\".",
+      copy: "Copiar como texto",
+      copied: "Pedido copiado",
+      copyFailed: "No se pudo copiar. Descarga el Excel o envía el correo.",
+    },
     supplierActions: {
+      noOrders: "No hay pedidos en este ciclo",
       stepLabel: (n: number) => `Paso ${n}`,
       downloadSection: "Descarga la hoja del pedido",
       downloadDescription:
@@ -2189,7 +2223,7 @@ export const es: Strings = {
       uploadSection: "Sube la hoja completada",
       uploadAtClose: "El ciclo sigue abierto: cuando el proveedor devuelva la hoja completada, súbela desde Cerrar pedidos, Subir la hoja del proveedor. Así el ciclo se cierra con los costes reales.",
       uploadDescription:
-        "Cuando el proveedor devuelva el archivo con los pesos reales, súbelo aquí para aplicar los ajustes. Acepta .xlsx, .ods y .csv (con CSV, la correspondencia se hace por nombre de socio/producto).",
+        "Cuando el proveedor devuelva el archivo con los pesos reales, súbelo aquí para aplicar los ajustes. Acepta .xlsx, .ods y .csv (con CSV, la correspondencia se hace por nombre de socio/producto). Si hay productos por peso, el proveedor puede escribir los kilos en la hoja \"Pesadas (kg)\": la app calcula el coste.",
       previewButton: "Vista previa de los cambios",
       previewing: "Leyendo…",
       errorsTitle: "Errores, no se guardará nada:",
@@ -3072,6 +3106,9 @@ export const es: Strings = {
     emailDisabledOutsideProduction:
       "Envío de emails desactivado fuera de producción: configura EMAIL_REDIRECT_TO para recibir los emails de prueba.",
     emailSendFailed: "Error al enviar el email",
+    distintaKgUnreadable: (memberName: string, productName: string) => `${memberName} · ${productName}: peso ilegible, línea ignorada.`,
+    distintaKgAndAmount: (memberName: string, productName: string, amount: string) =>
+      `${memberName} · ${productName}: el archivo tiene los kilos y un importe escrito a mano. Cuenta el importe: ${amount}.`,
     distintaWarningNoOrder: (memberName: string, productName: string, amount: string) =>
       `${memberName} · ${productName}: ${amount} introducido pero no había pedido, ignorado.`,
     distintaOpenError: (detail: string) =>
@@ -3122,6 +3159,28 @@ export const es: Strings = {
       preferences: "Gestionar las notificaciones",
     },
     supplierOrderSubject: (orgName: string, cycleTitle: string) => `Pedido ${orgName}: ${cycleTitle}`,
+    supplierOrderTotalsBody: (input: {
+      orgName: string;
+      cycleTitle: string;
+      grandTotal: string;
+      productCount: number;
+      lines: string;
+    }) => `Hola:
+
+este es el pedido de ${input.orgName} para "${input.cycleTitle}". También está en el archivo Excel adjunto, con los precios.
+
+## Pedido
+${input.lines}
+
+## Resumen
+| Productos: ${input.productCount}
+|= Presupuesto: ${input.grandTotal}
+
+Si falta algo o hay cambios, basta con responder a este correo.
+
+Gracias,
+${input.orgName}
+`,
     supplierOrderBody: (input: {
       appName: string;
       orgName: string;
@@ -3175,6 +3234,14 @@ ${input.orgName}
     totpSheetName: "Totales por producto",
     totpColQtyTotal: "Cant. total pedida",
     totpColAmountTotal: "Importe total (€)",
+    columnMember: "Socio",
+    orderedNote: (quantity: number, unit: string) => `Pedido: ${quantity} ${unit || "ud."}`,
+    weightsSheetName: "Pesadas (kg)",
+    weightsInstructions: "Escribe los kilos pesados en las celdas amarillas, sumando las piezas del mismo socio. Celda vacía: como se pidió. Cero: no entregado. Los importes en euros se actualizan solos.",
+    columnExpectedKg: "Peso previsto (kg)",
+    weightsWhere: (sheet: string) => `Los productos por peso se rellenan en kilos en la hoja "${sheet}".`,
+    totalOrder: "Total del pedido",
+    totalsFilePrefix: "pedido",
     productTemplate: {
       sheetName: "Productos",
       columnName: "Nombre",

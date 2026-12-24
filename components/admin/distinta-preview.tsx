@@ -3,6 +3,7 @@
 import type { DistintaImportPreview } from "@/lib/csv/distinta-parser";
 import { formatEur } from "@/lib/utils";
 import { t } from "@/lib/i18n";
+import { formatNumber } from "@/lib/i18n/format";
 
 // What a supplier sheet would change, before anything is written: shown in
 // Fornitore, step 3, and in the cycle-close sheet when closing with it.
@@ -60,7 +61,7 @@ export function DistintaPreviewPanel({ preview }: { preview: DistintaImportPrevi
         empty={sa.noCorrections}
         rows={preview.corrections.map((c) => ({
           key: c.orderLineId,
-          left: `${c.memberName} · ${c.productName}`,
+          left: `${c.memberName} · ${c.productName}${c.kg === undefined ? "" : ` · ${formatNumber(c.kg)} kg`}`,
           oldVal: c.oldTotal,
           newVal: c.newTotal,
           delta: c.delta,
