@@ -591,7 +591,7 @@ export function EditCycleProductForm({
         <WeightFields defaultValue={product.expectedWeightKg} />
         {stockEnabled && (
           <>
-            <div className="col-span-1 sm:col-span-2">
+            <div className="col-span-1 self-end sm:col-span-2">
               <Label>
                 {t.admin.products.stock.maxQuantity}
                 <FieldHelp text={t.admin.products.stock.maxQuantityHelp} />
@@ -606,7 +606,7 @@ export function EditCycleProductForm({
                 placeholder={t.admin.products.stock.unlimited}
               />
             </div>
-            <div className="col-span-1 sm:col-span-2">
+            <div className="col-span-1 self-end sm:col-span-2">
               <Label>
                 {t.admin.products.stock.maxPerMember}
                 <FieldHelp text={t.admin.products.stock.maxPerMemberHelp} />

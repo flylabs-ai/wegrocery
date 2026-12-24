@@ -226,7 +226,7 @@ export const es: Strings = {
       newTab: "(se abre en una pestaña nueva)",
       chooserCloses: (day: string) => `cierra ${day}`,
     },
-    byWeight: (kg: string, price: string) => `Unos ${kg} kg, ${price}/kg: pagas el peso real`,
+    byWeight: (kg: string) => `Unos ${kg} kg: el precio final depende del peso real`,
     stock: {
       soldOut: "Agotado",
       maxReached: (n: number) => `Máximo ${n} por socio`,
@@ -1549,13 +1549,12 @@ export const es: Strings = {
       helpIcona: "Emoji que aparece junto al producto. Haz clic para elegirlo o buscarlo. El que elijas pasa a todos los productos con este nombre, en el catálogo y en los ciclos, y las próximas importaciones lo mantienen.",
       helpNote: 'Notas libres, visibles para los socios. P. ej. "Cultivado en invernadero", "Consumir en 3 días".',
       weight: {
-        byWeight: "Se paga por peso",
-        help: "Los socios piden piezas. Tras la entrega pesas cada pieza y la app calcula cuánto paga cada socio, en proporción al precio de una pieza y a su peso previsto.",
+        byWeight: "El precio depende del peso real",
+        help: "Para lo que se pide por piezas y se paga por peso, como una calabaza o un queso. En Precio escribe cuánto cuesta una pieza del peso indicado. Tras la entrega escribes los kilos reales y la app calcula el coste: una pieza de 1 kg a 10 € que pesa 1,2 kg cuesta 12 €.",
         expected: "Peso previsto de una pieza (kg)",
-        about: "unos",
+        about: "Una pieza pesa unos",
         placeholder: "1,5",
         invalid: "Peso no válido: escribe los kilos de una pieza, por ejemplo 1,5.",
-        memberReads: "El socio lee:",
         badge: (kg: string) => `por peso · unos ${kg} kg`,
       },
       stock: {

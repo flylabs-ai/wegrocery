@@ -226,7 +226,7 @@ export const it = {
       newTab: "(si apre in una nuova scheda)",
       chooserCloses: (day: string) => `chiude ${day}`,
     },
-    byWeight: (kg: string, price: string) => `Circa ${kg} kg, ${price}/kg: paghi il peso vero`,
+    byWeight: (kg: string) => `Circa ${kg} kg: il prezzo finale dipende dal peso effettivo`,
     stock: {
       soldOut: "Esaurito",
       maxReached: (n: number) => `Massimo ${n} per socio`,
@@ -1552,13 +1552,12 @@ export const it = {
       helpIcona: "Emoji mostrata accanto al prodotto. Clicca per scegliere o cercare. Quella che scegli passa a tutti i prodotti con questo nome, nel catalogo e nei cicli, e i prossimi import la tengono.",
       helpNote: 'Note libere, mostrate al socio. Es: "Coltivata in serra", "Da consumare entro 3 giorni".',
       weight: {
-        byWeight: "Si paga a peso",
-        help: "I soci ordinano a pezzi. Dopo la consegna pesi ogni pezzo e l'app calcola quanto paga ogni socio, in proporzione al prezzo di un pezzo e al suo peso previsto.",
+        byWeight: "Il prezzo dipende dal peso effettivo",
+        help: "Per ciò che si ordina a pezzi e si paga a peso, come una zucca o un formaggio. In Prezzo scrivi quanto costa un pezzo del peso indicato. Dopo la consegna scrivi i chili veri e l'app calcola il costo: un pezzo da 1 kg a 10 € che pesa 1,2 kg costa 12 €.",
         expected: "Peso previsto di un pezzo (kg)",
-        about: "circa",
+        about: "Un pezzo pesa circa",
         placeholder: "1,5",
         invalid: "Peso non valido: scrivi i chili di un pezzo, per esempio 1,5.",
-        memberReads: "Il socio legge:",
         badge: (kg: string) => `a peso · circa ${kg} kg`,
       },
       stock: {

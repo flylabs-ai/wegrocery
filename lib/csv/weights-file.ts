@@ -22,6 +22,7 @@ type Lookup = (value: unknown) => { id: string } | "ambiguous" | undefined;
 const text = (value: unknown) => String(plainCell(value) ?? "").trim();
 const HEADER_ROWS = 50;
 const KG_HEADER = /(^|[^a-z])(kg|chil[io]|kilos?|kilogram\w*|pes[oi]|pesat[ae]|weights?|poids|pesada)([^a-z]|$)/;
+const NET = /nett|(^|[^a-z])net([^a-z]|$)/;
 // Rows and columns that are no member and no product.
 const OTHER = /total|spediz|shipping|envio|livraison/;
 const NOT_WEIGHED = /€|eur|prezz|price|prec|prix|\/ ?kg|previst|expected|prevu|ordin|order|pedid|command|total/;
@@ -131,16 +132,23 @@ type Read = (person: unknown, product: unknown, raw: unknown, implied?: string) 
 function readList(grid: Grid, findPerson: Lookup, findProduct: Lookup, implied: string | undefined, read: Read): boolean {
   for (let r = 0; r < Math.min(grid.length, HEADER_ROWS); r++) {
     const header = grid[r].map((cell) => (typeof plainCell(cell) === "string" ? norm(text(cell)) : ""));
-    const kgCol = header.findIndex((h) => KG_HEADER.test(h) && !NOT_WEIGHED.test(h));
+    const kgCols = header.flatMap((h, c) => (KG_HEADER.test(h) && !NOT_WEIGHED.test(h) ? [c] : []));
+    // Gross and net side by side: members pay the net.
+    const kgCol = kgCols.find((c) => NET.test(header[c])) ?? kgCols[0] ?? -1;
     if (kgCol < 0) continue;
     const personCol = bestColumn(grid, r + 1, findPerson);
     const productCol = bestColumn(grid, r + 1, findProduct);
     if (personCol < 0 || (productCol < 0 && !implied)) continue;
     const grams = /\((g|gr)\)|gramm/.test(header[kgCol]);
+    // A name written once above its rows goes for the ones below too, but a row
+    // with neither name is a total.
+    let person: unknown, product: unknown;
     for (const row of grid.slice(r + 1)) {
       const value = plainCell(row[kgCol]);
-      if (!text(row[personCol])) continue;
-      read(row[personCol], productCol < 0 ? "" : row[productCol], grams && typeof value === "number" ? value / 1000 : value,
+      if (productCol < 0 ? !text(row[personCol]) : !text(row[personCol]) && !text(row[productCol])) continue;
+      if (text(row[personCol])) person = row[personCol];
+      if (productCol >= 0 && text(row[productCol])) product = row[productCol];
+      read(person, productCol < 0 ? "" : product, grams && typeof value === "number" ? value / 1000 : value,
         productCol < 0 ? implied : undefined);
     }
     return true;

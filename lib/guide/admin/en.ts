@@ -394,7 +394,7 @@ export const adminGuideEn: GuideContent = {
       slug: "pesate",
       topic: "fornitore",
       title: "Weighing products paid by weight",
-      intro: "For products marked **Paid by weight**, members order pieces and pay the real kilos. You write them once the cycle is closed and the goods arrive.",
+      intro: "For products marked **The price depends on the actual weight**, members order pieces and pay the real kilos. You write them once the cycle is closed and the goods arrive.",
       steps: [
         "Open the closed cycle, go to **Overview** and tap **Weighings**.",
         "For each product, write each member's kilos: the cost updates as you type. An empty field means as ordered, zero means not delivered.",
@@ -406,7 +406,7 @@ export const adminGuideEn: GuideContent = {
         "Names the app does not recognise in the file are listed, and you write those by hand. No cost changes until you tap **Apply the weighings**.",
         "Only members with a different cost are told. With the wallet the balance changes at once; with cards the difference is settled with **Settle accounts**, so weigh first.",
         "Made a mistake? Open **Weighings** again and correct the kilos, or use **Undo last adjustment**.",
-        "If **Weighings** does not show, no ordered product in the cycle is **Paid by weight**.",
+        "If **Weighings** does not show, no ordered product in the cycle has **The price depends on the actual weight**.",
       ],
       link: { href: "/admin?tab=ciclo", label: "Open Cycle" },
       keywords: ["excel", "weighing", "weigh", "scale", "kilos", "kg", "real weight", "by weight"],
@@ -597,7 +597,7 @@ export const adminGuideEn: GuideContent = {
         "Save.",
       ],
       notes: [
-        "If the supplier delivers pieces of different weights (a pumpkin, a cheese), tick **Paid by weight** and write the **Expected weight of one piece**: the member reads the weight and the price per kilo and knows they pay the real weight.",
+        "If the supplier delivers pieces of different weights (a pumpkin, a cheese), tick **The price depends on the actual weight** and write roughly what one piece weighs: the member reads the weight and knows the final price can change.",
         "Changing the price does not touch closed cycles: the previous version stays in the history.",
         "A product that is no longer available can be **archived**. For a cycle already open, also remove it from the cycle's **Products**.",
       ],
