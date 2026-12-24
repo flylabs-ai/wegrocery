@@ -362,14 +362,15 @@ export const adminGuideIt: GuideContent = {
       intro: "Il fornitore riceve l'ordine in Excel: solo i totali per prodotto, oppure una colonna per socio. In **Fornitore** lo mandi dopo la scadenza.",
       steps: [
         "Apri il ciclo e vai in **Fornitore**.",
-        "Passo 1: scegli **Solo totali** o **Per socio** (parte dalla scelta del fornitore) e tocca **Scarica Excel** se vuoi controllarlo. **Copia come testo** serve per un messaggio.",
+        "Passo 1: scegli **Solo totali**, **Solo nomi** o **Per socio** (parte dalla scelta del fornitore) e tocca **Scarica Excel** se vuoi controllarlo. **Copia come testo** serve per un messaggio.",
         "Passo 2: controlla destinatario e oggetto e tocca **Invia ora**: l'app manda la mail al fornitore con la distinta allegata.",
         "Se hai mandato l’ordine via email, telefono o in altro modo, tocca **Inviato esternamente**. Lo stato è condiviso con chi gestisce il ciclo.",
       ],
       notes: [
         "Se **Fornitore** non compare, il ciclo non ha un fornitore o la scadenza non è ancora passata. Il fornitore si aggiunge da **✎ Modifica**.",
         "L'indirizzo del destinatario è quello salvato nel fornitore, in **Catalogo**, **Fornitori**.",
-        "**Solo totali** non contiene nomi dei soci. Per ricaricare un file compilato con pesi e prezzi veri serve **Per socio**.",
+        "**Solo totali** non contiene nomi dei soci. Per ricaricare un file compilato con pesi e prezzi veri serve **Solo nomi** o **Per socio**.",
+        "Con **Solo nomi** chi ha lo stesso nome prende un numero (Anna 1, Anna 2), sempre lo stesso. **Chi è chi** ti dice a chi corrisponde quando dai le buste.",
       ],
       keywords: ["distinta", "excel", "mail fornitore", "inviare ordine", "spedire", "solo totali", "nomi dei soci", "copia"],
     },
@@ -559,7 +560,7 @@ export const adminGuideIt: GuideContent = {
       steps: [
         "Apri **Catalogo**, **Fornitori** e tocca **Aggiungi fornitore**.",
         "Scrivi almeno il **Nome**. L'**Email** serve per mandargli la distinta dall'app.",
-        "In **Cosa riceve il fornitore** lascia **Solo totali**, le quantità senza i nomi dei soci, oppure scegli **Per socio** se prepara una cassetta per ognuno.",
+        "In **Cosa riceve il fornitore** lascia **Solo totali**, le quantità senza i nomi dei soci, **Solo nomi** se prepara una busta per ognuno, **Per socio** se gli serve anche il cognome.",
         "Salva con **Aggiungi fornitore**.",
       ],
       notes: ["Un fornitore che non usi più si **archivia**: sparisce dalle scelte ma resta nello storico dei cicli."],

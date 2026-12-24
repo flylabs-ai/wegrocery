@@ -1658,6 +1658,8 @@ export async function adminGetSupplierEmailDefaults(cycleId: string): Promise<
       orderSheet: OrderSheet;
       /** The order as text to copy, no member in it; null with no orders. */
       orderText: string | null;
+      /** Who is behind each numbered first name of this order ("Anna 2"). */
+      numberedNames: { label: string; fullName: string }[];
     }
   | { error: string }
 > {
@@ -1691,7 +1693,16 @@ export async function adminGetSupplierEmailDefaults(cycleId: string): Promise<
     const from = getMailFromDefault() ?? "";
     const { orgName } = await getBrand();
     const { orderGrandTotal, readOrderTotals } = await import("@/lib/csv/order-totals-builder");
-    const totals = await readOrderTotals(cycleId);
+    const { readShortNames } = await import("@/lib/suppliers/short-names");
+    const [totals, labels, people] = await Promise.all([
+      readOrderTotals(cycleId),
+      readShortNames(db),
+      db
+        .selectDistinct({ memberId: members.memberId, fullName: members.fullName })
+        .from(orders)
+        .innerJoin(members, eq(orders.memberId, members.memberId))
+        .where(eq(orders.cycleId, cycleId)),
+    ]);
 
     return {
       ok: true,
@@ -1702,6 +1713,10 @@ export async function adminGetSupplierEmailDefaults(cycleId: string): Promise<
       supplierName: cycle.supplierName,
       orderSheet: normalizeOrderSheet(cycle.orderSheet),
       orderText: totals.length > 0 ? orderTotalsText({ orgName, cycleTitle: cycle.title, totals, grandTotal: orderGrandTotal(totals) }) : null,
+      numberedNames: people
+        .map((p) => ({ label: labels.get(p.memberId) ?? "", fullName: p.fullName }))
+        .filter((p) => / \d+$/.test(p.label))
+        .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true })),
     };
   } catch (e) {
     return { error: e instanceof Error ? e.message : t.errors.genericError };
@@ -1724,7 +1739,7 @@ async function buildSupplierFile(cycleId: string, orderSheet: OrderSheet): Promi
     return { ...r, productCount: r.totals.length, memberCount: 0 };
   }
   const { buildSupplierDistinta } = await import("@/lib/csv/distinta-builder");
-  return buildSupplierDistinta(cycleId);
+  return buildSupplierDistinta(cycleId, { shortNames: orderSheet === "names" });
 }
 
 // Sends the closed cycle's order summary as a CSV attachment to the

@@ -102,6 +102,47 @@ describeDb("the order a supplier receives", () => {
     expect(defaults.orderText).toContain("1 × Aglio");
   });
 
+  it("writes first names only, in every part of the file, and still reads it back", async () => {
+    await sql`UPDATE members SET full_name = 'Ortensia Altrasocia' WHERE member_id = ${other}`;
+    try {
+      const built = await adminBuildSupplierDistinta(cycleId, "names");
+      if ("error" in built) throw new Error(built.error);
+      const content = Buffer.from(built.base64, "base64");
+      const file = await everythingIn(content);
+      expect(file).not.toMatch(/Provasocia|Altrasocia|@/);
+      const defaults = await adminGetSupplierEmailDefaults(cycleId);
+      if ("error" in defaults) throw new Error(defaults.error);
+      expect(defaults.numberedNames.map((p) => p.fullName).sort()).toEqual(["Ortensia Altrasocia", "Ortensia Provasocia"]);
+      for (const { label } of defaults.numberedNames) expect(file).toContain(label);
+
+      const label = defaults.numberedNames.find((p) => p.fullName === "Ortensia Altrasocia")!.label;
+      const wb = new ExcelJS.Workbook();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await wb.xlsx.load(content as any);
+      const ws = wb.worksheets[0];
+      let column = 0;
+      ws.getRow(4).eachCell((cell, c) => { if (cell.value === label) column = c; });
+      ws.getCell(5, column).value = 1.5; // Aglio
+      const expected = { memberName: "Ortensia Altrasocia", productName: "Aglio", newTotal: 1.5 };
+      const xlsx = Buffer.from(await wb.xlsx.writeBuffer()).toString("base64");
+      const r = await adminPreviewDistintaImport({ cycleId, fileBase64: xlsx, fileName: "ordine.xlsx" });
+      expect(r).toMatchObject({ ok: true, preview: { errors: [], corrections: [expected] } });
+
+      // Saved as CSV the hidden sheet is lost: the labels alone find the person.
+      const rows: string[] = [];
+      ws.eachRow({ includeEmpty: true }, (row) => {
+        rows.push(Array.from({ length: ws.columnCount }, (_, c) => {
+          const v = row.getCell(c + 1).value;
+          return v && typeof v === "object" ? "" : String(v ?? "");
+        }).join(";"));
+      });
+      const csv = await adminPreviewDistintaImport({ cycleId, fileBase64: Buffer.from(rows.join("\n")).toString("base64"), fileName: "ordine.csv" });
+      expect(csv).toMatchObject({ ok: true, preview: { errors: [], corrections: [expected] } });
+    } finally {
+      await sql`UPDATE members SET full_name = 'Gualtiero Provasocio' WHERE member_id = ${other}`;
+    }
+  });
+
   it("sums the members' lines per product, alphabetically, with the order's total", async () => {
     const built = await adminBuildSupplierDistinta(cycleId, "totals");
     if ("error" in built) throw new Error(built.error);

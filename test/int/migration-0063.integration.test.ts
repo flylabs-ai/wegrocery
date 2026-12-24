@@ -13,6 +13,8 @@ describeDb("migration 0063 (what a supplier receives)", () => {
 
   afterAll(async () => {
     await apply();
+    // 0063 narrows the check that 0065 widened.
+    await run("drizzle/0065_supplier_short_names.sql");
     await sql`DELETE FROM suppliers WHERE supplier_id = ${id}`;
   });
 

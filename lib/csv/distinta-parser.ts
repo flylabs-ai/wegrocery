@@ -12,6 +12,7 @@ import {
 } from "@/lib/db/schema";
 import { DISTINTA_FORMAT_VERSION } from "./distinta-builder";
 import { parseOds } from "./ods-reader";
+import { readShortNames } from "@/lib/suppliers/short-names";
 import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
 
@@ -238,7 +239,11 @@ async function collectViaCsv(grid: string[][], expectedCycleId: string): Promise
   // Resolve member columns and product rows against the DB.
   const db = getDb();
   const memberRows = await db.select({ memberId: members.memberId, fullName: members.fullName }).from(members);
-  const memberByName = buildNameIndex(memberRows.map((m) => [m.fullName, m.memberId]));
+  // The columns carry full names, or the short ones of a "Solo nomi" sheet.
+  const memberByName = buildNameIndex([
+    ...memberRows.map((m): [string, string] => [m.fullName, m.memberId]),
+    ...[...(await readShortNames(db))].map(([memberId, label]): [string, string] => [label, memberId]),
+  ]);
 
   const productRows = await db
     .select({ productId: products.productId, name: products.name, variant: products.variant })

@@ -19,6 +19,7 @@ vi.mock("@/lib/db/client", () => ({
       q.innerJoin = self;
       q.leftJoin = self;
       q.limit = self;
+      q.orderBy = self;
       q.then = (resolve: (v: unknown) => void) => resolve(rows.get(table) ?? []);
       return q;
     },

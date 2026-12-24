@@ -360,14 +360,15 @@ export const adminGuideEs: GuideContent = {
       intro: "El proveedor recibe el pedido en Excel: solo los totales por producto o una columna por socio. Tras la fecha límite, lo envías en **Proveedor**.",
       steps: [
         "Abre el ciclo y ve a **Proveedor**.",
-        "Paso 1: elige **Solo totales** o **Por socio** (parte de la opción del proveedor) y toca **Descargar Excel** si quieres revisarlo. **Copiar como texto** sirve para un mensaje.",
+        "Paso 1: elige **Solo totales**, **Solo nombres** o **Por socio** (parte de la opción del proveedor) y toca **Descargar Excel** si quieres revisarlo. **Copiar como texto** sirve para un mensaje.",
         "Paso 2: revisa el destinatario y el asunto y toca **Enviar ahora**: la app manda un email al proveedor con la hoja adjunta.",
         "Si enviaste el pedido por email, teléfono u otra vía, toca **Enviado por otro medio**. Las demás personas que gestionan el ciclo pueden ver ese estado.",
       ],
       notes: [
         "Si no aparece **Proveedor**, el ciclo no tiene proveedor o la fecha límite aún no ha pasado. El proveedor se añade desde **✎ Editar**.",
         "El destinatario es la dirección guardada en el proveedor, en **Catálogo**, **Proveedores**.",
-        "**Solo totales** no contiene nombres de socios. Para cargar un archivo completado con pesos y precios reales hace falta **Por socio**.",
+        "**Solo totales** no contiene nombres de socios. Para cargar un archivo completado con pesos y precios reales hace falta **Solo nombres** o **Por socio**.",
+        "Con **Solo nombres**, quienes tienen el mismo nombre reciben un número (Anna 1, Anna 2), siempre el mismo. **Quién es quién** te dice a quién corresponde al repartir las bolsas.",
       ],
       keywords: ["hoja del pedido", "excel", "email al proveedor", "enviar pedido", "envío", "solo totales", "nombres de los socios", "copiar"],
     },
@@ -557,7 +558,7 @@ export const adminGuideEs: GuideContent = {
       steps: [
         "Abre **Catálogo**, **Proveedores** y toca **Añadir proveedor**.",
         "Escribe al menos el **Nombre**. El **Email** hace falta para enviarle la hoja del pedido desde la app.",
-        "En **Qué recibe el proveedor** deja **Solo totales**, las cantidades sin los nombres de los socios, o elige **Por socio** si prepara una caja para cada uno.",
+        "En **Qué recibe el proveedor** deja **Solo totales**, las cantidades sin los nombres de los socios, **Solo nombres** si prepara una bolsa para cada uno, **Por socio** si también necesita el apellido.",
         "Guarda con **Añadir proveedor**.",
       ],
       notes: ["Un proveedor que ya no usas se puede **archivar**: desaparece de las opciones pero se queda en el historial de los ciclos."],

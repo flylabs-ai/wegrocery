@@ -360,14 +360,15 @@ export const adminGuideEn: GuideContent = {
       intro: "The supplier receives the order in Excel: only the totals per product, or a column per member. Once the deadline passes, you send it in **Supplier**.",
       steps: [
         "Open the cycle and go to **Supplier**.",
-        "Step 1: pick **Totals only** or **By member** (it starts from the supplier's choice) and tap **Download Excel** if you want to check it. **Copy as text** is for a message.",
+        "Step 1: pick **Totals only**, **First names only** or **By member** (it starts from the supplier's choice) and tap **Download Excel** if you want to check it. **Copy as text** is for a message.",
         "Step 2: check the recipient and subject and tap **Send now**: the app emails the supplier with the sheet attached.",
         "If you sent the order by email, phone or another route, tap **Sent externally**. Everyone managing the cycle can see that status.",
       ],
       notes: [
         "If **Supplier** does not show, the cycle has no supplier or the deadline has not passed yet. The supplier is added from **✎ Edit**.",
         "The recipient is the address saved on the supplier, in **Catalogue**, **Suppliers**.",
-        "**Totals only** holds no members' names. To upload a file completed with real weights and prices you need **By member**.",
+        "**Totals only** holds no members' names. To upload a file completed with real weights and prices you need **First names only** or **By member**.",
+        "With **First names only**, people with the same name get a number (Anna 1, Anna 2), always the same one. **Who is who** tells you who it is when you hand out the bags.",
       ],
       keywords: ["order sheet", "excel", "supplier email", "send order", "dispatch", "totals only", "member names", "copy"],
     },
@@ -557,7 +558,7 @@ export const adminGuideEn: GuideContent = {
       steps: [
         "Open **Catalogue**, **Suppliers** and tap **Add supplier**.",
         "Write at least the **Name**. The **Email** is needed to send them the order sheet from the app.",
-        "In **What the supplier receives** keep **Totals only**, the quantities without members' names, or pick **By member** if they pack a box for each one.",
+        "In **What the supplier receives** keep **Totals only**, the quantities without members' names, **First names only** if they pack a bag for each one, **By member** if they also need the surname.",
         "Save with **Add supplier**.",
       ],
       notes: ["A supplier you no longer use can be **archived**: it disappears from the choices but stays in the cycles' history."],

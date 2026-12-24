@@ -2,15 +2,17 @@ import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
 
 // What a supplier receives with the order (drizzle/0063): the round-trip sheet
-// with a column per member, or the quantities per product and nothing about
-// who ordered them.
-export type OrderSheet = "members" | "totals";
+// with a column per member, the same with first names only (drizzle/0065,
+// lib/suppliers/short-names.ts), or the quantities per product and nothing
+// about who ordered them.
+export const ORDER_SHEETS = ["totals", "names", "members"] as const;
+export type OrderSheet = (typeof ORDER_SHEETS)[number];
 
 /** For a supplier created in the app; the ones already there keep 'members'. */
 export const NEW_SUPPLIER_ORDER_SHEET: OrderSheet = "totals";
 
 export function normalizeOrderSheet(value: unknown): OrderSheet {
-  return value === "totals" ? "totals" : "members";
+  return ORDER_SHEETS.find((sheet) => sheet === value) ?? "members";
 }
 
 /** One product of an order, summed over the members: no member in it. */

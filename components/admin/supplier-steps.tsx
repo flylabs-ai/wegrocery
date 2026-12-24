@@ -58,6 +58,7 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
   // What this send carries: the supplier's usual choice, changed for this time.
   const [orderSheet, setOrderSheet] = useState<OrderSheet>("members");
   const [orderText, setOrderText] = useState<string | null>(null);
+  const [numberedNames, setNumberedNames] = useState<{ label: string; fullName: string }[]>([]);
 
   // ── Action transitions ─────────────────────────────────────────────────
   const [downloading, startDownload] = useTransition();
@@ -86,6 +87,7 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
       setSubject(values.subject);
       setOrderSheet(normalizeOrderSheet(r.orderSheet));
       setOrderText(r.orderText);
+      setNumberedNames(r.numberedNames);
     });
     return () => {
       cancelled = true;
@@ -204,6 +206,18 @@ function SupplierSession({ cycleId, completed, cycleOpen = false }: SupplierStep
       <Step n={1} title={sa.downloadSection} description={orderSheet === "totals" ? t.admin.orderSheet.downloadTotals : sa.downloadDescription}>
         <div className="mb-3">
           <OrderSheetChoice name={`sheet-${cycleId}`} value={orderSheet} onChange={setOrderSheet} disabled={defaultsLoading || sending} />
+          {orderSheet === "names" && numberedNames.length > 0 && (
+            <details className="mt-2 rounded-xl border border-border px-3 text-[13px]">
+              <summary className="min-h-11 cursor-pointer content-center font-semibold text-foreground">
+                {t.admin.orderSheet.whoIsWho}
+              </summary>
+              <ul className="space-y-1 pb-3 text-secondary-foreground">
+                {numberedNames.map((p) => (
+                  <li key={p.label}><span className="font-semibold text-foreground">{p.label}</span>: {p.fullName}</li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <button
