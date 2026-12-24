@@ -8,10 +8,10 @@ Last updated: 2026-12-24.
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.69.0 (2026-12-23) | up to `0062` |
-| Public demos, English and Italian (`main`) | 1.69.0 | up to `0062` |
-| Example brand installation | 1.69.0 | up to `0062` (migrates on build) |
-| Staging (`staging`) | 1.69.0 | up to `0062` |
+| Production (`main`) | 1.70.0 (2026-12-24) | up to `0065` |
+| Public demos, English and Italian (`main`) | 1.70.0 | up to `0065` |
+| Example brand installation | 1.70.0 | up to `0065` (migrates on build) |
+| Staging (`staging`) | 1.70.0 | up to `0065` |
 
 FlyLabs Kit 0.40 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
@@ -19,12 +19,11 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-- What a supplier receives, "Totals only", "First names only" (`lib/suppliers/short-names.ts`) or "By member" (`suppliers.order_sheet`, migrations `0063` and `0065`): existing suppliers keep the sheet by member.
-- Products paid by weight (`expected_weight_kg`, migration `0064`, `lib/products/weight.ts`): the switch, the expected weight and what members read.
-- Weighings of a closed cycle (`components/admin/weighings.tsx`, `lib/admin/delivery.ts`): kg per member, one review and one write, undo, nightly check `weighed_line_cost`. The kg also come from a file: the kg sheet of the distinta (`lib/csv/distinta-builder.ts`), or any list or table of the supplier read by `lib/csv/weights-file.ts`, which only fills the fields. Wallet cycles, and card cycles until the accounts are settled.
+Nothing.
 
 ## Just released, to check
 
+- 1.70.0: the kg sheet of the distinta updates its amounts in Microsoft Excel (tried with LibreOffice only); the first nightly run of `weighed_line_cost` in production is green.
 - 1.69.0: the first nightly run of `closed_cycle_amount` in production is green.
 - 1.68.0: "Export all data" opens in Microsoft Excel and the email reaches the admins; `scripts/create-backup-role.mjs` has not been run on a real Neon project yet.
 - 1.67.1: the nightly UI check stays green on the demo with the 44 px rule.

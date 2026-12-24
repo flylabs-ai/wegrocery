@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.70.0] - 2026-12-24
+
+*The order the way the supplier needs it, and the right price for what gets weighed.*
+
 ### Added
 
 - 🧺 **Choose what the supplier receives.** Totals only, first names only (Anna 1, Anna 2) for those who pack the bags, or full names as before. New suppliers start on totals; the ones you already have do not change.

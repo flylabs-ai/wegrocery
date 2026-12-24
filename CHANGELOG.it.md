@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.70.0] - 2026-12-24
+
+*L'ordine al fornitore come serve a lui, e il prezzo giusto per ciò che si pesa.*
+
 ### Aggiunte
 
 - 🧺 **Scegli cosa riceve il fornitore.** Solo i totali, solo i nomi (Anna 1, Anna 2) per chi prepara le buste, oppure nome e cognome come prima. I fornitori nuovi partono con i totali; per quelli che hai già non cambia niente.

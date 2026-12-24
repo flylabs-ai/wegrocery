@@ -3,19 +3,19 @@
 Ogni mese, le cose nuove che puoi usare. L'elenco completo delle versioni è in CHANGELOG.it.md.
 
 ## [in-corso] Dicembre 2026
-Versioni: 1.56.0 - 1.69.0
+Versioni: 1.56.0 - 1.70.0
 
-- 💳 **Ogni pagamento copre le quote giuste.** Se la ripartizione cambia mentre paghi, il sistema ricontrolla le quote anche quando il totale resta uguale.
+- ⚖️ **Prodotti a peso, senza sorprese.** Leggi quanto pesa circa un pezzo. Dopo la consegna paghi il peso effettivo.
 - ⏱️ **Date e produttore nella pagina Ordine.** Trovi il conto alla rovescia, le date del ciclo e il sito del produttore se disponibile.
 - 🧾 **Una sola email a conti chiusi.** Scegli i canali nel Profilo. Se paghi per ordine, ricevi un riepilogo con costi finali, rimborsi e conguagli.
 - 👨‍👩‍👧 **Ognuno in famiglia sceglie le sue notifiche.** Chi è in una famiglia imposta da solo app, email e telefono e riceve gli avvisi sui suoi canali.
 - 📲 **Ti invitiamo a installare l'app, senza insistere.** Dall'app installata ti proponiamo le notifiche sul telefono; se dici di no, ti lasciamo in pace.
-- 📬 **Avvisi ed email più chiari.** Ogni avviso è un titolo e una riga. Nelle email ritiro, importo o saldo stanno in un riquadro in evidenza.
 - 🏦 **Addebito bancario senza sorprese.** Si sceglie solo se il ciclo chiude abbastanza tardi, e l'ordine dice che il pagamento è in attesa.
 - 📒 **Home e Storico più chiari.** In Home il totale comprende tutte le spese. Nello Storico ogni movimento indica il suo ordine.
 - [admin] 📝 **Prepara il ciclo in bozza.** Aggiungi i prodotti con calma: i soci lo vedono e ricevono l'avviso solo quando apri gli ordini.
 - [admin] 🧭 **Pagine Admin più ordinate.** Titolo, aiuto e azione principale sono sempre in alto. Se chiudi un ciclo in anticipo, ti avvisiamo.
-- [admin] 📦 **Verifica la consegna.** Le rettifiche seguono il saldo trasferito. I rimborsi tornano sulla carta usata.
+- [admin] 🥕 **Pesate alla consegna.** Scrivi i chili di ogni socio o caricali da Excel: l'app calcola i costi.
+- [admin] 🧺 **Scegli cosa riceve il fornitore.** Solo i totali, solo i nomi per preparare le buste, o nome e cognome.
 - [admin] 📤 **Scarica tutti i dati del gruppo.** In Impostazioni, Tecniche, salvi soci, ordini, movimenti e catalogo in tabelle da aprire con Excel.
 
 ## [2026-12-01] Novembre 2026
