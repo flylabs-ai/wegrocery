@@ -2168,7 +2168,20 @@ export const it = {
       openSupplierSent: "L'ordine al fornitore era già partito: rimandalo o avvisa il fornitore.",
       openOverCredit: "Attenzione: con questo ordine il socio supera il limite di credito.",
     },
+    orderSheet: {
+      label: "Cosa riceve il fornitore",
+      totals: "Solo totali",
+      members: "Per socio",
+      totalsHint: "Quantità per prodotto, senza nomi dei soci.",
+      membersHint: "Una colonna per socio, con nomi e importi. Il file compilato si ricarica.",
+      downloadTotals: "Excel con quantità e importi per prodotto, senza nomi dei soci. Lo stesso file che viene allegato alla mail.",
+      uploadTotals: "Il file \"Solo totali\" non si può ricaricare: non dice chi ha ordinato cosa. Le differenze si registrano nel ciclo chiuso, da Correggi consegna in Panoramica o toccando una riga in Ordini. Qui si carica solo la distinta \"Per socio\".",
+      copy: "Copia come testo",
+      copied: "Ordine copiato",
+      copyFailed: "Copia non riuscita. Scarica l'Excel oppure invia la mail.",
+    },
     supplierActions: {
+      noOrders: "Nessun ordine in questo ciclo",
       stepLabel: (n: number) => `Passo ${n}`,
       downloadSection: "Scarica la distinta",
       downloadDescription:
@@ -3133,6 +3146,28 @@ export const it = {
       preferences: "Gestisci le notifiche",
     },
     supplierOrderSubject: (orgName: string, cycleTitle: string) => `Ordine ${orgName}: ${cycleTitle}`,
+    supplierOrderTotalsBody: (input: {
+      orgName: string;
+      cycleTitle: string;
+      grandTotal: string;
+      productCount: number;
+      lines: string;
+    }) => `Buongiorno,
+
+ecco l'ordine di ${input.orgName} per "${input.cycleTitle}". Lo trova anche nel file Excel allegato, con i prezzi.
+
+## Ordine
+${input.lines}
+
+## Riepilogo
+| Prodotti: ${input.productCount}
+|= Preventivo: ${input.grandTotal}
+
+Se qualcosa manca o cambia, basta rispondere a questa email.
+
+Grazie,
+${input.orgName}
+`,
     supplierOrderBody: (input: {
       appName: string;
       orgName: string;
@@ -3186,6 +3221,10 @@ ${input.orgName}
     totpSheetName: "Totali per prodotto",
     totpColQtyTotal: "Qta totale ordinata",
     totpColAmountTotal: "Importo totale (€)",
+    columnMember: "Socio",
+    orderedNote: (quantity: number, unit: string) => `Ordinato: ${quantity} ${unit || "pz"}`,
+    totalOrder: "Totale ordine",
+    totalsFilePrefix: "ordine",
     productTemplate: {
       sheetName: "Prodotti",
       columnName: "Nome",

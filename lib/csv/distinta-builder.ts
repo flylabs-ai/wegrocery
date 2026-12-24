@@ -22,12 +22,12 @@ export const DISTINTA_FORMAT_VERSION = 1;
 const FILL_EDITABLE = "FFFFF7D6";
 // Green fill for derived totals (formulas) — visually marks them as
 // "don't type here, this is auto".
-const FILL_TOTAL = "FFE6F4EA";
+export const FILL_TOTAL = "FFE6F4EA";
 // Grey for the locked reference columns / header.
 const FILL_REF = "FFF1EFEA";
-const FILL_HEADER = "FF2D2B29";
+export const FILL_HEADER = "FF2D2B29";
 
-const slug = (s: string): string =>
+export const slug = (s: string): string =>
   s
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -309,8 +309,7 @@ export async function buildSupplierDistinta(cycleId: string): Promise<DistintaBu
         cell.numFmt = "0.00";
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: FILL_EDITABLE } };
         cell.protection = { locked: false };
-        const qtyLabel = unit ? `${line.quantity} ${unit}` : `${line.quantity} pz`;
-        cell.note = `Ordinato: ${qtyLabel}`;
+        cell.note = t.csv.orderedNote(line.quantity, unit);
       } else {
         // No order from this member for this product: leave blank, lock it
         // so the supplier can't accidentally type into it (any value goes
@@ -435,10 +434,10 @@ export async function buildSupplierDistinta(cycleId: string): Promise<DistintaBu
   // so the supplier can scan everything a single member ordered in one block.
   const riep = wb.addWorksheet(t.csv.riepSheetName);
   const riepHeaders = [
-    "Socio",
-    "Prodotto",
-    "Varietà",
-    "Formato",
+    t.csv.columnMember,
+    t.csv.columnProduct,
+    t.csv.columnVariant,
+    t.csv.columnFormat,
     t.csv.riepColQtyOrdered,
     t.csv.riepColUnitPrice,
     t.csv.riepColTotalOrdered,
@@ -490,9 +489,9 @@ export async function buildSupplierDistinta(cycleId: string): Promise<DistintaBu
   // sees in Distinta.
   const totp = wb.addWorksheet(t.csv.totpSheetName);
   const totpHeaders = [
-    "Prodotto",
-    "Varietà",
-    "Formato",
+    t.csv.columnProduct,
+    t.csv.columnVariant,
+    t.csv.columnFormat,
     t.csv.totpColQtyTotal,
     t.csv.totpColAmountTotal,
   ];

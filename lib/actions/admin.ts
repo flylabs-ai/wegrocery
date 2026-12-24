@@ -42,6 +42,13 @@ import type { DistintaImportPreview, DistintaShippingChange } from "@/lib/csv/di
 import { supplierOrderReady } from "@/lib/admin/cycle-views";
 import { normalizeWebsite } from "@/lib/suppliers/website";
 import {
+  NEW_SUPPLIER_ORDER_SHEET,
+  normalizeOrderSheet,
+  orderTotalsText,
+  type OrderSheet,
+  type OrderTotal,
+} from "@/lib/suppliers/order-sheet";
+import {
   normalizeShippingMode,
   planShippingRecompute,
   resolveShippingUpdate,
@@ -1641,6 +1648,10 @@ export async function adminGetSupplierEmailDefaults(cycleId: string): Promise<
       cc: string[];
       subject: string;
       supplierName: string;
+      /** What this supplier usually receives. */
+      orderSheet: OrderSheet;
+      /** The order as text to copy, no member in it; null with no orders. */
+      orderText: string | null;
     }
   | { error: string }
 > {
@@ -1656,6 +1667,7 @@ export async function adminGetSupplierEmailDefaults(cycleId: string): Promise<
         supplierId: orderCycles.supplierId,
         supplierEmail: suppliers.email,
         supplierName: suppliers.name,
+        orderSheet: suppliers.orderSheet,
       })
       .from(orderCycles)
       .leftJoin(suppliers, eq(orderCycles.supplierId, suppliers.supplierId))
@@ -1671,18 +1683,42 @@ export async function adminGetSupplierEmailDefaults(cycleId: string): Promise<
 
     const { getMailFromDefault } = await import("@/lib/email/resend");
     const from = getMailFromDefault() ?? "";
+    const { orgName } = await getBrand();
+    const { orderGrandTotal, readOrderTotals } = await import("@/lib/csv/order-totals-builder");
+    const totals = await readOrderTotals(cycleId);
 
     return {
       ok: true,
       to: cycle.supplierEmail ?? "",
       from,
       cc: Array.from(new Set([admin.email, ...[(await getBrand()).archiveCcEmail].filter((e): e is string => Boolean(e))])),
-      subject: `Ordine ${(await getBrand()).orgName}: ${cycle.title}`,
+      subject: t.email.supplierOrderSubject(orgName, cycle.title),
       supplierName: cycle.supplierName,
+      orderSheet: normalizeOrderSheet(cycle.orderSheet),
+      orderText: totals.length > 0 ? orderTotalsText({ orgName, cycleTitle: cycle.title, totals, grandTotal: orderGrandTotal(totals) }) : null,
     };
   } catch (e) {
     return { error: e instanceof Error ? e.message : t.errors.genericError };
   }
+}
+
+// The file for the supplier in the chosen shape. `totals` is set only for
+// "Solo totali", whose memberCount stays 0: that message says nothing of them.
+async function buildSupplierFile(cycleId: string, orderSheet: OrderSheet): Promise<{
+  filename: string;
+  content: Buffer;
+  productCount: number;
+  memberCount: number;
+  grandTotal: number;
+  totals?: OrderTotal[];
+}> {
+  if (orderSheet === "totals") {
+    const { buildOrderTotals } = await import("@/lib/csv/order-totals-builder");
+    const r = await buildOrderTotals(cycleId);
+    return { ...r, productCount: r.totals.length, memberCount: 0 };
+  }
+  const { buildSupplierDistinta } = await import("@/lib/csv/distinta-builder");
+  return buildSupplierDistinta(cycleId);
 }
 
 // Sends the closed cycle's order summary as a CSV attachment to the
@@ -1697,7 +1733,7 @@ export async function adminGetSupplierEmailDefaults(cycleId: string): Promise<
 // adminGetSupplierEmailDefaults so the two stay in sync.
 export async function adminSendSupplierEmail(
   cycleId: string,
-  overrides?: { to?: string; from?: string; cc?: string[]; subject?: string },
+  overrides?: { to?: string; from?: string; cc?: string[]; subject?: string; orderSheet?: OrderSheet },
 ): Promise<{ ok: true; recipient: string; rowCount: number } | { error: string }> {
   try {
     const admin = await requireCycleManager(cycleId);
@@ -1713,6 +1749,7 @@ export async function adminSendSupplierEmail(
         supplierId: orderCycles.supplierId,
         supplierEmail: suppliers.email,
         supplierName: suppliers.name,
+        orderSheet: suppliers.orderSheet,
       })
       .from(orderCycles)
       .leftJoin(suppliers, eq(orderCycles.supplierId, suppliers.supplierId))
@@ -1726,10 +1763,10 @@ export async function adminSendSupplierEmail(
     const to = overrides?.to?.trim() || cycle.supplierEmail || "";
     if (!to) return { error: t.errors.recipientMissing };
 
-    const { buildSupplierDistinta } = await import("@/lib/csv/distinta-builder");
-    let distinta: Awaited<ReturnType<typeof buildSupplierDistinta>>;
+    const orderSheet = normalizeOrderSheet(overrides?.orderSheet ?? cycle.orderSheet);
+    let distinta: Awaited<ReturnType<typeof buildSupplierFile>>;
     try {
-      distinta = await buildSupplierDistinta(cycleId);
+      distinta = await buildSupplierFile(cycleId, orderSheet);
     } catch (e) {
       return { error: e instanceof Error ? e.message : t.errors.distintaBuildError };
     }
@@ -1741,6 +1778,7 @@ export async function adminSendSupplierEmail(
       grandTotal: distinta.grandTotal,
       productCount: distinta.productCount,
       memberCount: distinta.memberCount,
+      totals: distinta.totals,
     }, await getBrand());
     const subject = overrides?.subject?.trim() || defaults.subject;
 
@@ -1774,6 +1812,7 @@ export async function adminSendSupplierEmail(
       from: overrides?.from?.trim() || null,
       subject,
       filename: distinta.filename,
+      orderSheet,
       productCount: distinta.productCount,
       memberCount: distinta.memberCount,
       grandTotal: distinta.grandTotal,
@@ -2817,6 +2856,8 @@ export type UpsertSupplierInput = {
   email?: string;
   /** Typed by the admin; normalized and checked by normalizeWebsite. */
   website?: string;
+  /** What the supplier receives with the order; left as it is when missing. */
+  orderSheet?: OrderSheet;
   address?: string;
   notes?: string;
   active?: boolean;
@@ -2845,6 +2886,7 @@ export async function adminUpsertSupplier(data: UpsertSupplierInput): Promise<{ 
           website: site.value,
           address: trim(data.address),
           notes: trim(data.notes),
+          ...(data.orderSheet !== undefined && { orderSheet: normalizeOrderSheet(data.orderSheet) }),
           active: data.active ?? true,
         })
         .where(eq(suppliers.supplierId, data.supplierId));
@@ -2861,6 +2903,7 @@ export async function adminUpsertSupplier(data: UpsertSupplierInput): Promise<{ 
         website: site.value,
         address: trim(data.address),
         notes: trim(data.notes),
+        orderSheet: normalizeOrderSheet(data.orderSheet ?? NEW_SUPPLIER_ORDER_SHEET),
         active: data.active ?? true,
         createdAt: now,
       });
@@ -3125,11 +3168,11 @@ export async function adminGetCycleProductsForReview(cycleId: string) {
 // JSON-safe.
 export async function adminBuildSupplierDistinta(
   cycleId: string,
+  orderSheet: OrderSheet = "members",
 ): Promise<{ ok: true; filename: string; base64: string } | { error: string }> {
   try {
     await requireCycleManager(cycleId);
-    const { buildSupplierDistinta } = await import("@/lib/csv/distinta-builder");
-    const r = await buildSupplierDistinta(cycleId);
+    const r = await buildSupplierFile(cycleId, normalizeOrderSheet(orderSheet));
     return { ok: true, filename: r.filename, base64: r.content.toString("base64") };
   } catch (e) {
     return { error: e instanceof Error ? e.message : t.errors.distintaGenerationError };

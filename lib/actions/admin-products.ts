@@ -6,6 +6,7 @@ import { requireOrderManager } from "@/lib/auth/session";
 import { t } from "@/lib/i18n";
 import { getDb } from "@/lib/db/client";
 import { supplierProducts, auditLog, suppliers } from "@/lib/db/schema";
+import { NEW_SUPPLIER_ORDER_SHEET } from "@/lib/suppliers/order-sheet";
 import {
   getProductEmoji,
   guessProductCategory,
@@ -470,6 +471,7 @@ export async function adminApplySupplierListingImport(
         email: null,
         address: null,
         notes: null,
+        orderSheet: NEW_SUPPLIER_ORDER_SHEET,
         active: true,
         createdAt: now,
       });

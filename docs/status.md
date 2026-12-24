@@ -2,7 +2,7 @@
 
 What is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. It is a snapshot, not a history: what each version contains is in `CHANGELOG.md` and the release PRs, so replace lines here instead of adding a section per release.
 
-Last updated: 2026-12-23.
+Last updated: 2026-12-24.
 
 ## Versions and migrations
 
@@ -19,7 +19,7 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-Nothing.
+- What a supplier receives, "Totals only" or "By member" (`suppliers.order_sheet`, migration `0063`): existing suppliers keep the sheet by member. First of three PRs on supplier orders and weighed products; the next two add the expected weight on products and the weighings of a closed cycle.
 
 ## Just released, to check
 

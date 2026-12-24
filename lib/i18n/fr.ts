@@ -2164,7 +2164,20 @@ export const fr: Strings = {
       openSupplierSent: "La commande était déjà partie chez le fournisseur : renvoyez-la ou prévenez le fournisseur.",
       openOverCredit: "Attention : avec cette commande, le membre dépasse la limite de crédit.",
     },
+    orderSheet: {
+      label: "Ce que reçoit le fournisseur",
+      totals: "Totaux seuls",
+      members: "Par membre",
+      totalsHint: "Quantités par produit, sans les noms des membres.",
+      membersHint: "Une colonne par membre, avec noms et montants. Le fichier complété peut être importé.",
+      downloadTotals: "Excel avec quantités et montants par produit, sans les noms des membres. Le même fichier que celui joint à l'e-mail.",
+      uploadTotals: "Le fichier « Totaux seuls » ne peut pas être importé : il ne dit pas qui a commandé quoi. Les écarts s'enregistrent sur le cycle clôturé, depuis Corriger la livraison dans Vue d'ensemble ou en touchant une ligne dans Commandes. Ici, on importe seulement le fichier « Par membre ».",
+      copy: "Copier en texte",
+      copied: "Commande copiée",
+      copyFailed: "Copie impossible. Téléchargez l'Excel ou envoyez l'e-mail.",
+    },
     supplierActions: {
+      noOrders: "Aucune commande dans ce cycle",
       stepLabel: (n: number) => `Étape ${n}`,
       downloadSection: "Téléchargez le bon de commande",
       downloadDescription:
@@ -3123,6 +3136,28 @@ export const fr: Strings = {
       preferences: "Gérer les notifications",
     },
     supplierOrderSubject: (orgName: string, cycleTitle: string) => `Commande ${orgName} : ${cycleTitle}`,
+    supplierOrderTotalsBody: (input: {
+      orgName: string;
+      cycleTitle: string;
+      grandTotal: string;
+      productCount: number;
+      lines: string;
+    }) => `Bonjour,
+
+voici la commande de ${input.orgName} pour « ${input.cycleTitle} ». Elle est aussi dans le fichier Excel joint, avec les prix.
+
+## Commande
+${input.lines}
+
+## Récapitulatif
+| Produits : ${input.productCount}
+|= Estimation : ${input.grandTotal}
+
+S'il manque quelque chose ou en cas de changement, il suffit de répondre à cet e-mail.
+
+Merci,
+${input.orgName}
+`,
     supplierOrderBody: (input: {
       appName: string;
       orgName: string;
@@ -3176,6 +3211,10 @@ ${input.orgName}
     totpSheetName: "Totaux par produit",
     totpColQtyTotal: "Qté totale commandée",
     totpColAmountTotal: "Montant total (€)",
+    columnMember: "Membre",
+    orderedNote: (quantity: number, unit: string) => `Commandé : ${quantity} ${unit || "pc"}`,
+    totalOrder: "Total de la commande",
+    totalsFilePrefix: "commande",
     productTemplate: {
       sheetName: "Produits",
       columnName: "Nom",

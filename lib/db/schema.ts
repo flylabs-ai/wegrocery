@@ -128,6 +128,9 @@ export const suppliers = pgTable("suppliers", {
   // The supplier's website, https only (drizzle/0058_supplier_website.sql,
   // lib/suppliers/website.ts): a link for members on the order page.
   website: text("website"),
+  // What the supplier receives with the order: 'members' | 'totals'
+  // (drizzle/0063_supplier_order_sheet.sql, lib/suppliers/order-sheet.ts).
+  orderSheet: text("order_sheet").notNull().default("members"),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
 });

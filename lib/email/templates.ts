@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/i18n/format";
 import { formatPickupSlot } from "@/lib/i18n/deadline";
 import { getAppBaseUrl } from "./base-url";
+import { orderTotalLine, type OrderTotal } from "@/lib/suppliers/order-sheet";
 import { emailSectionsText, type EmailSection } from "@/lib/notifications/email-sections";
 
 type SupplierEmailInput = {
@@ -12,6 +13,8 @@ type SupplierEmailInput = {
   grandTotal: number;
   productCount: number;
   memberCount: number;
+  /** The products of a "Solo totali" order: listed in the text, with no word on the members. */
+  totals?: readonly OrderTotal[];
 };
 
 // A pickup with no time (stored at 00:00) shows the day alone, not "00:00".
@@ -26,6 +29,18 @@ export function supplierOrderEmail(input: SupplierEmailInput, identity: Pick<Bra
   const subject = t.email.supplierOrderSubject(identity.orgName, cycleTitle);
   const pickupStr = pickupDate ? formatPickup(pickupDate) : null;
   const grandTotalStr = formatMoney(grandTotal);
+  if (input.totals) {
+    return {
+      subject,
+      text: t.email.supplierOrderTotalsBody({
+        orgName: identity.orgName,
+        cycleTitle,
+        grandTotal: grandTotalStr,
+        productCount: input.totals.length,
+        lines: input.totals.map((p) => `• ${orderTotalLine(p)}`).join("\n"),
+      }),
+    };
+  }
   const text = t.email.supplierOrderBody({
     appName: identity.appName,
     orgName: identity.orgName,
