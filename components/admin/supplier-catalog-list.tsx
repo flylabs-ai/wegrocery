@@ -8,6 +8,7 @@ import { formatEur, getProductEmoji } from "@/lib/utils";
 import { toast } from "@/components/app-ui/toast";
 import { CatalogCsvActions, CatalogProductForm, GuidedImportButton } from "./prodotti-forms";
 import { t } from "@/lib/i18n";
+import { formatNumber } from "@/lib/i18n/format";
 import { NativeSelect } from "@/components/ui/native-select";
 import { labelClass } from "@/components/app-ui/label";
 import { Input } from "@/components/ui/input";
@@ -268,7 +269,11 @@ export function SupplierCatalogList({
                       <div className="tabular-nums text-[13px] font-bold text-foreground">
                         {formatEur(parseFloat(product.unitPrice))}
                       </div>
-                      {product.pricePerKg && (
+                      {product.expectedWeightKg ? (
+                        <div className="tabular-nums text-label text-muted-foreground">
+                          {t.admin.products.weight.badge(formatNumber(Number(product.expectedWeightKg)))}
+                        </div>
+                      ) : product.pricePerKg && (
                         <div className="tabular-nums text-label text-muted-foreground">
                           ({formatEur(parseFloat(product.pricePerKg))}/kg)
                         </div>

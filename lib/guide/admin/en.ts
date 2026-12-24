@@ -574,6 +574,7 @@ export const adminGuideEn: GuideContent = {
         "Save.",
       ],
       notes: [
+        "If the supplier delivers pieces of different weights (a pumpkin, a cheese), tick **Paid by weight** and write the **Expected weight of one piece**: the member reads the weight and the price per kilo and knows they pay the real weight.",
         "Changing the price does not touch closed cycles: the previous version stays in the history.",
         "A product that is no longer available can be **archived**. For a cycle already open, also remove it from the cycle's **Products**.",
       ],

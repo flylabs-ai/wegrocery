@@ -29,6 +29,7 @@ dettagli tecnici", la release su GitHub la tiene.
 
 - 🧺 **Scegli cosa riceve il fornitore.** Solo i totali, senza i nomi dei soci, oppure la distinta per socio come prima. I fornitori nuovi partono con i totali; per quelli che hai già non cambia niente.
 - 📋 **Copia l'ordine come testo.** Pronto per un messaggio al fornitore, con quantità e totale.
+- ⚖️ **Prodotti che si pagano a peso.** I soci ordinano a pezzi e leggono il peso previsto e il prezzo al chilo. Si accende su ogni prodotto, nel catalogo o nel ciclo.
 
 ## [1.69.0] - 2026-12-23
 

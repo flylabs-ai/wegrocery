@@ -95,6 +95,7 @@ import { previewSettlement, settleCycle, type SettleResult } from "@/lib/payment
 import { getStripe } from "@/lib/payments/stripe";
 import { isAboveMaxBalance } from "@/lib/payments/settings";
 import { DEFAULT_ACCESS_LEVEL, normalizeAccessLevel, normalizeRole, type AccessLevel } from "@/lib/roles";
+import { parseExpectedWeight } from "@/lib/products/weight";
 import { applyProductEmojiEverywhere, loadSavedProductEmojis } from "@/lib/db/product-emoji";
 import { productEmojiKey } from "@/lib/products/emoji";
 
@@ -1177,6 +1178,8 @@ export async function adminUpdateCycleProduct(
     category?: string;
     unitPrice: number;
     pricePerKg?: number | null;
+    // The kg typed for one piece ("" = not paid by weight).
+    expectedWeightKg?: string;
     notes?: string;
     // The icon picked in the form: when it changes, every product with this
     // name gets it (catalogues and cycles, applyProductEmojiEverywhere).
@@ -1196,6 +1199,8 @@ export async function adminUpdateCycleProduct(
     if (limits && (limits.maxQuantity === "invalid" || limits.maxPerMember === "invalid")) {
       return { error: t.admin.products.stock.invalid };
     }
+    const expectedWeight = parseExpectedWeight(data.expectedWeightKg);
+    if (expectedWeight === "invalid") return { error: t.admin.products.weight.invalid };
     const db = getDb();
     const pricePerKg =
       data.pricePerKg != null && !Number.isNaN(data.pricePerKg)
@@ -1218,6 +1223,7 @@ export async function adminUpdateCycleProduct(
         category: data.category || null,
         unitPrice: data.unitPrice.toFixed(2),
         pricePerKg,
+        ...(data.expectedWeightKg === undefined ? {} : { expectedWeightKg: expectedWeight?.toFixed(3) ?? null }),
         notes: data.notes || null,
         ...(newEmoji ? { emoji: newEmoji } : {}),
       })
@@ -2960,6 +2966,8 @@ export type UpsertCatalogProductInput = {
   unit?: string;
   unitPrice: number;
   pricePerKg?: number | null;
+  /** The kg typed for one piece ("" = not paid by weight, absent = as it is). */
+  expectedWeightKg?: string;
   notes?: string;
   category?: string;
   emoji?: string;
@@ -2972,6 +2980,9 @@ export type UpsertCatalogProductInput = {
 export async function adminUpsertCatalogProduct(data: UpsertCatalogProductInput): Promise<{error?: string; archived?: boolean}> {
   try {
     const admin = await requireOrderManager();
+    const typedWeight = parseExpectedWeight(data.expectedWeightKg);
+    if (typedWeight === "invalid") return { error: t.admin.products.weight.invalid };
+    const weight = typedWeight?.toFixed(3) ?? null;
     const db = getDb();
     const now = new Date();
     const picked = data.emojiPicked === true ? data.emoji?.trim() || null : null;
@@ -2995,6 +3006,7 @@ export async function adminUpsertCatalogProduct(data: UpsertCatalogProductInput)
         .limit(1);
 
       if (!existing) return { error: t.errors.catalogProductNotFound };
+      const expectedWeightKg = data.expectedWeightKg === undefined ? existing.expectedWeightKg : weight;
 
       const pricePerKg =
         data.pricePerKg != null && !Number.isNaN(data.pricePerKg)
@@ -3014,6 +3026,7 @@ export async function adminUpsertCatalogProduct(data: UpsertCatalogProductInput)
           unit: data.unit || null,
           unitPrice: data.unitPrice.toFixed(2),
           pricePerKg,
+          expectedWeightKg,
           notes: data.notes || null,
           category: data.category || null,
           emoji: data.emoji || null,
@@ -3035,6 +3048,7 @@ export async function adminUpsertCatalogProduct(data: UpsertCatalogProductInput)
             unit: data.unit || null,
             unitPrice: data.unitPrice.toString(),
             pricePerKg,
+            expectedWeightKg,
             notes: data.notes || null,
             category: data.category || null,
             emoji: data.emoji || null,
@@ -3060,6 +3074,7 @@ export async function adminUpsertCatalogProduct(data: UpsertCatalogProductInput)
         unit: data.unit || null,
         unitPrice: data.unitPrice.toString(),
         pricePerKg,
+        expectedWeightKg: weight,
         notes: data.notes || null,
         category: data.category || null,
         emoji: data.emoji || null,
@@ -3108,6 +3123,7 @@ export async function adminLoadFromCatalog(cycleId: string, catalogProductIds: s
       format: p.format,
       unitPrice: p.unitPrice,
       pricePerKg: p.pricePerKg,
+      expectedWeightKg: p.expectedWeightKg,
       unit: p.unit,
       supplier: null, // the cycle supplier is implicit
       supplierId: p.supplierId,

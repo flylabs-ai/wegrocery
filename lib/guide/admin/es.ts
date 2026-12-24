@@ -574,6 +574,7 @@ export const adminGuideEs: GuideContent = {
         "Guarda.",
       ],
       notes: [
+        "Si el proveedor entrega piezas de distinto peso (una calabaza, un queso), marca **Se paga por peso** y escribe el **Peso previsto de una pieza**: el socio lee el peso y el precio por kilo y sabe que paga el peso real.",
         "Cambiar el precio no toca los ciclos cerrados: la versión anterior se queda en el historial.",
         "Un producto que ya no está disponible se puede **archivar**. En un ciclo ya abierto, quítalo también de los **Productos** del ciclo.",
       ],

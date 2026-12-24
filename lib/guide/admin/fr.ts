@@ -574,6 +574,7 @@ export const adminGuideFr: GuideContent = {
         "Enregistrez.",
       ],
       notes: [
+        "Si le fournisseur livre des pièces de poids différents (une courge, un fromage), cochez **Payé au poids** et écrivez le **Poids prévu d'une pièce** : le membre lit le poids et le prix au kilo et sait qu'il paie le poids réel.",
         "Changer le prix ne touche pas les cycles clôturés : la version précédente reste dans l'historique.",
         "Un produit qui n'est plus disponible peut être **archivé**. Pour un cycle déjà ouvert, retirez-le aussi des **Produits** du cycle.",
       ],

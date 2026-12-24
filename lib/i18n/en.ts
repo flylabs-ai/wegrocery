@@ -226,6 +226,7 @@ export const en: Strings = {
       newTab: "(opens in a new tab)",
       chooserCloses: (day: string) => `closes ${day}`,
     },
+    byWeight: (kg: string, price: string) => `About ${kg} kg, ${price}/kg: you pay the real weight`,
     stock: {
       soldOut: "Sold out",
       maxReached: (n: number) => `At most ${n} per member`,
@@ -1547,6 +1548,15 @@ export const en: Strings = {
       helpCategoria: "Used to group products in the order form. Choose from the list or add a new one.",
       helpIcona: "Emoji shown next to the product. Click to choose or search. The one you pick goes to every product with this name, in the catalogue and in the cycles, and the next imports keep it.",
       helpNote: 'Free-text notes, shown to members. E.g. "Greenhouse-grown", "Consume within 3 days".',
+      weight: {
+        byWeight: "Paid by weight",
+        help: "Members order pieces. After the delivery you weigh each piece and the app works out what each member pays, in proportion to the price of a piece and its expected weight.",
+        expected: "Expected weight of one piece (kg)",
+        placeholder: "e.g. 1.5",
+        invalid: "Weight not valid: write the kilos of one piece, for example 1.5.",
+        memberReads: "The member reads:",
+        badge: (kg: string) => `by weight · about ${kg} kg`,
+      },
       stock: {
         maxQuantity: "Available",
         maxPerMember: "Limit per member",

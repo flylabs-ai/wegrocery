@@ -226,6 +226,7 @@ export const it = {
       newTab: "(si apre in una nuova scheda)",
       chooserCloses: (day: string) => `chiude ${day}`,
     },
+    byWeight: (kg: string, price: string) => `Circa ${kg} kg, ${price}/kg: paghi il peso vero`,
     stock: {
       soldOut: "Esaurito",
       maxReached: (n: number) => `Massimo ${n} per socio`,
@@ -1550,6 +1551,15 @@ export const it = {
       helpCategoria: "Serve a raggruppare i prodotti nel form ordine. Scegli dall'elenco o aggiungine una nuova.",
       helpIcona: "Emoji mostrata accanto al prodotto. Clicca per scegliere o cercare. Quella che scegli passa a tutti i prodotti con questo nome, nel catalogo e nei cicli, e i prossimi import la tengono.",
       helpNote: 'Note libere, mostrate al socio. Es: "Coltivata in serra", "Da consumare entro 3 giorni".',
+      weight: {
+        byWeight: "Si paga a peso",
+        help: "I soci ordinano a pezzi. Dopo la consegna pesi ogni pezzo e l'app calcola quanto paga ogni socio, in proporzione al prezzo di un pezzo e al suo peso previsto.",
+        expected: "Peso previsto di un pezzo (kg)",
+        placeholder: "es. 1,5",
+        invalid: "Peso non valido: scrivi i chili di un pezzo, per esempio 1,5.",
+        memberReads: "Il socio legge:",
+        badge: (kg: string) => `a peso · circa ${kg} kg`,
+      },
       stock: {
         maxQuantity: "Disponibili",
         maxPerMember: "Massimo per socio",

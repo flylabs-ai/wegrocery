@@ -382,6 +382,7 @@ async function loadExistingCatalogForSupplier(supplierId: string) {
       format: supplierProducts.format,
       unitPrice: supplierProducts.unitPrice,
       pricePerKg: supplierProducts.pricePerKg,
+      expectedWeightKg: supplierProducts.expectedWeightKg,
       emoji: supplierProducts.emoji,
     })
     .from(supplierProducts)
@@ -502,6 +503,7 @@ export async function adminApplySupplierListingImport(
     };
     type Update = {
       catalogProductId: string;
+      expectedWeightKg: string | null;
       row: WizardRow;
     };
     type Skip = {
@@ -537,7 +539,7 @@ export async function adminApplySupplierListingImport(
         skipped++;
         skippedRows.push({ hit, row });
       } else if (input.updatePriceOnDuplicate) {
-        updates.push({ catalogProductId: hit.catalogProductId, row });
+        updates.push({ catalogProductId: hit.catalogProductId, row, expectedWeightKg: hit.expectedWeightKg });
       } else {
         skipped++;
         skippedRows.push({ hit, row });
@@ -602,12 +604,14 @@ export async function adminApplySupplierListingImport(
     let limitsSet = 0;
     let limitsBelowSold = 0;
     if (input.cycleId) {
-      const cycleRows = [...inserts, ...updates].map(({ row }) => ({
+      // A listing says nothing about products paid by weight: the catalogue does.
+      const cycleRows = [...inserts.map((i) => ({ ...i, expectedWeightKg: null })), ...updates].map(({ row, expectedWeightKg }) => ({
         name: row.name,
         variant: row.variant,
         format: row.format,
         unitPrice: row.unitPrice,
         pricePerKg: row.pricePerKg,
+        expectedWeightKg,
         unit: null,
         supplier: null,
         supplierId,
@@ -626,6 +630,7 @@ export async function adminApplySupplierListingImport(
           format: hit.format,
           unitPrice: hit.unitPrice,
           pricePerKg: hit.pricePerKg,
+          expectedWeightKg: hit.expectedWeightKg,
           unit: null,
           supplier: null,
           supplierId,

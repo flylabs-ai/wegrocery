@@ -576,6 +576,7 @@ export const adminGuideIt: GuideContent = {
         "Salva.",
       ],
       notes: [
+        "Se il fornitore consegna pezzi di peso diverso (una zucca, un formaggio), spunta **Si paga a peso** e scrivi il **Peso previsto di un pezzo**: il socio legge peso e prezzo al chilo e sa che paga il peso vero.",
         "Cambiare il prezzo non tocca i cicli già chiusi: la versione precedente resta nello storico.",
         "Un prodotto che non c'è più si **archivia**. Per un ciclo già aperto, toglilo anche da **Prodotti** del ciclo.",
       ],
