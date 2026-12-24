@@ -2224,7 +2224,7 @@ export const en: Strings = {
       uploadSection: "Upload the completed sheet",
       uploadAtClose: "The cycle is still open: when the supplier sends back the completed sheet, upload it from Close orders, Upload the supplier sheet. The cycle then closes with the real costs.",
       uploadDescription:
-        "When the supplier sends back the file with actual weights, upload it here to apply adjustments. Accepts .xlsx, .ods and .csv (with CSV, matching is by member/product name).",
+        "When the supplier sends back the file with actual weights, upload it here to apply adjustments. Accepts .xlsx, .ods and .csv (with CSV, matching is by member/product name). For products paid by weight, the supplier can write the kilos on the \"Weights (kg)\" sheet: the app works out the cost.",
       previewButton: "Preview changes",
       previewing: "Reading…",
       errorsTitle: "Errors, nothing will be saved:",
@@ -3106,6 +3106,9 @@ export const en: Strings = {
     emailDisabledOutsideProduction:
       "Email sending disabled outside production: set EMAIL_REDIRECT_TO to receive test emails.",
     emailSendFailed: "Error sending email",
+    distintaKgUnreadable: (memberName: string, productName: string) => `${memberName} · ${productName}: weight not readable, line ignored.`,
+    distintaKgAndAmount: (memberName: string, productName: string, amount: string) =>
+      `${memberName} · ${productName}: the file has both the kilos and an amount written by hand. The amount counts: ${amount}.`,
     distintaWarningNoOrder: (memberName: string, productName: string, amount: string) =>
       `${memberName} · ${productName}: ${amount} entered but no order existed, ignored.`,
     distintaOpenError: (detail: string) =>
@@ -3233,6 +3236,10 @@ ${input.orgName}
     totpColAmountTotal: "Total amount (€)",
     columnMember: "Member",
     orderedNote: (quantity: number, unit: string) => `Ordered: ${quantity} ${unit || "pcs"}`,
+    weightsSheetName: "Weights (kg)",
+    weightsInstructions: "Write the kilos weighed in the yellow cells, adding up the pieces of the same member. Empty cell: as ordered. Zero: not delivered. The amounts in euros update by themselves.",
+    columnExpectedKg: "Expected weight (kg)",
+    weightsWhere: (sheet: string) => `Products paid by weight are filled in kilos on the "${sheet}" sheet.`,
     totalOrder: "Order total",
     totalsFilePrefix: "order",
     productTemplate: {

@@ -98,6 +98,16 @@ export class OdsSheet {
   cell(row: number, col: number): string | number | null {
     return this.cells.get(`${row}:${col}`) ?? null;
   }
+
+  /** Every row, 0-based, with the empty cells as null. */
+  grid(): (string | number | null)[][] {
+    const rows: (string | number | null)[][] = [];
+    for (const [key, value] of this.cells) {
+      const [row, col] = key.split(":").map(Number);
+      (rows[row - 1] ??= [])[col - 1] = value;
+    }
+    return Array.from(rows, (row) => Array.from(row ?? [], (value) => value ?? null));
+  }
 }
 
 export class OdsWorkbook {
@@ -105,6 +115,10 @@ export class OdsWorkbook {
 
   sheet(name: string): OdsSheet | undefined {
     return this.sheets.get(name);
+  }
+
+  grids(): { name: string; grid: (string | number | null)[][] }[] {
+    return [...this.sheets].map(([name, sheet]) => ({ name, grid: sheet.grid() }));
   }
 }
 

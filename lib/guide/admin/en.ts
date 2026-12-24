@@ -384,6 +384,7 @@ export const adminGuideEn: GuideContent = {
         "If everything is right, **Apply changes**.",
       ],
       notes: [
+        "If the cycle has products paid by weight, the supplier writes the kilos on the **Weights (kg)** sheet and the app works out the cost. If they send a file of their own, use **Weighings**, **Upload from Excel**. The kilos sheet comes with .xlsx and .ods, not with .csv.",
         "It works with the sheet downloaded from the app for the same cycle, as .xlsx, .ods or .csv. If there is an error nothing is saved.",
         "Every member whose amount changed gets a notification and an adjustment movement.",
       ],
@@ -397,16 +398,18 @@ export const adminGuideEn: GuideContent = {
       steps: [
         "Open the closed cycle, go to **Overview** and tap **Weighings**.",
         "For each product, write each member's kilos: the cost updates as you type. An empty field means as ordered, zero means not delivered.",
+        "Already have the weights in a file? Tap **Upload from Excel**: it fills in the fields of every product at once. The order sheet with the kilos works, and so does a supplier's own file with member names, products and weights.",
         "Move to the other products with the arrows. The weights stay on that device until you apply them, so you can stop and carry on later.",
         "Tap **Review and apply**, check what changes for each member and confirm with **Apply the weighings**.",
       ],
       notes: [
+        "Names the app does not recognise in the file are listed, and you write those by hand. No cost changes until you tap **Apply the weighings**.",
         "Only members with a different cost are told. With the wallet the balance changes at once; with cards the difference is settled with **Settle accounts**, so weigh first.",
         "Made a mistake? Open **Weighings** again and correct the kilos, or use **Undo last adjustment**.",
         "If **Weighings** does not show, no ordered product in the cycle is **Paid by weight**.",
       ],
       link: { href: "/admin?tab=ciclo", label: "Open Cycle" },
-      keywords: ["weighing", "weigh", "scale", "kilos", "kg", "real weight", "by weight"],
+      keywords: ["excel", "weighing", "weigh", "scale", "kilos", "kg", "real weight", "by weight"],
     },
     {
       slug: "correggere-socio",

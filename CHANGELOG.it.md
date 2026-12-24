@@ -31,6 +31,7 @@ dettagli tecnici", la release su GitHub la tiene.
 - 📋 **Copia l'ordine come testo.** Pronto per un messaggio al fornitore, con quantità e totale.
 - ⚖️ **Prodotti che si pagano a peso.** I soci ordinano a pezzi e leggono il peso previsto e il prezzo al chilo. Si accende su ogni prodotto, nel catalogo o nel ciclo.
 - 🥕 **Pesate a ciclo chiuso.** Scrivi i chili di ogni socio e vedi subito il costo. Un controllo, una conferma, e l'avviso arriva solo a chi paga un importo diverso. Si può annullare.
+- 📥 **Pesate da Excel.** La distinta ha un foglio per i chili, e Pesate legge anche un file del fornitore: si riempiono tutti i prodotti in una volta, poi controlli e applichi.
 - 🌙 [tecnico] **Un controllo notturno in più.** Una riga d'ordine con un peso deve avere anche il costo definitivo.
 
 ## [1.69.0] - 2026-12-23

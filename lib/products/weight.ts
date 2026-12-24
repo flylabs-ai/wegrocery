@@ -2,6 +2,7 @@
 // pieces, each with an expected weight, and pay what theirs really weighs.
 
 export const MAX_EXPECTED_KG = 1000;
+export const MAX_WEIGHED_KG = 9_999.999;
 
 /** The kg typed for one piece: null when empty, "invalid" when it is not a weight. */
 export function parseExpectedWeight(raw: string | null | undefined): number | null | "invalid" {
@@ -33,6 +34,14 @@ function writtenRateCents({ unitPriceCents, pricePerKg, expectedKg }: Priced): n
 export function shownPricePerKg(product: Priced): number {
   const rate = writtenRateCents(product) ?? Math.round(product.unitPriceCents / product.expectedKg);
   return rate / 100;
+}
+
+/** The same cost as a spreadsheet formula, in euros, for the kg in `cell`. */
+export function weighedCostFormula(product: Priced, cell: string): string {
+  const rate = writtenRateCents(product);
+  return rate !== null
+    ? `ROUND(${cell}*${rate / 100},2)`
+    : `ROUND(${cell}*${product.unitPriceCents / 100}/${product.expectedKg},2)`;
 }
 
 /** The cost of `kg`, in cents. Integer grams and cents, so no half cent is lost to a float. */

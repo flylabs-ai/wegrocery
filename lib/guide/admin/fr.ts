@@ -384,6 +384,7 @@ export const adminGuideFr: GuideContent = {
         "Si tout est correct, **Appliquer les modifications**.",
       ],
       notes: [
+        "Si le cycle contient des produits au poids, le fournisseur écrit les kilos sur la feuille **Pesées (kg)** et l'app calcule le coût. S'il envoie son propre fichier, utilisez **Pesées**, **Importer depuis Excel**. La feuille des kilos existe en .xlsx et .ods, pas en .csv.",
         "Cela marche avec le bon téléchargé depuis l'app pour le même cycle, en .xlsx, .ods ou .csv. En cas d'erreur, rien n'est enregistré.",
         "Chaque membre dont le montant a changé reçoit une notification et un mouvement d'ajustement.",
       ],
@@ -397,16 +398,18 @@ export const adminGuideFr: GuideContent = {
       steps: [
         "Ouvrez le cycle clôturé, allez dans **Vue d'ensemble** et touchez **Pesées**.",
         "Pour chaque produit, saisissez les kilos de chaque membre : le coût se met à jour pendant la saisie. Champ vide : comme commandé. Zéro : non livré.",
+        "Vous avez déjà les poids dans un fichier ? Touchez **Importer depuis Excel** : tous les produits se remplissent d'un coup. Le bon de commande avec les kilos convient, tout comme un fichier du fournisseur avec noms des membres, produits et poids.",
         "Passez aux autres produits avec les flèches. Les poids restent sur cet appareil jusqu'à ce que vous les appliquiez : vous pouvez vous arrêter et reprendre.",
         "Touchez **Vérifier et appliquer**, contrôlez ce qui change pour chaque membre et confirmez avec **Appliquer les pesées**.",
       ],
       notes: [
+        "Les noms que l'app ne reconnaît pas dans le fichier sont listés, et vous les saisissez à la main. Aucun coût ne change tant que vous n'avez pas touché **Appliquer les pesées**.",
         "Seuls les membres dont le coût change sont prévenus. Avec le porte-monnaie, le solde change tout de suite ; par carte, l'écart se règle avec **Solder les comptes** : faites d'abord les pesées.",
         "Une erreur ? Rouvrez **Pesées** et corrigez les kilos, ou touchez **Annuler la dernière correction**.",
         "Si **Pesées** n'apparaît pas, aucun produit commandé dans le cycle n'est **Payé au poids**.",
       ],
       link: { href: "/admin?tab=ciclo", label: "Ouvrir Cycle" },
-      keywords: ["pesées", "peser", "balance", "kilos", "kg", "poids réel", "au poids"],
+      keywords: ["excel", "pesées", "peser", "balance", "kilos", "kg", "poids réel", "au poids"],
     },
     {
       slug: "correggere-socio",

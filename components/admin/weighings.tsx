@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { ChevronLeft, ChevronRight, Scale } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileSpreadsheet, Scale } from "lucide-react";
 import { DeliveryReview } from "@/components/admin/delivery-adjustments";
+import { DISTINTA_ACCEPT, readFileAsBase64 } from "@/components/admin/distinta-preview";
 import { labelClass } from "@/components/app-ui/label";
 import { Sheet, SheetActions } from "@/components/app-ui/sheet";
 import { toast } from "@/components/app-ui/toast";
@@ -13,6 +14,7 @@ import {
   getCycleWeighings,
   previewCycleDeliveryUndo,
   previewCycleWeighings,
+  readCycleWeightsFile,
   undoCycleDelivery,
   type WeighingProduct,
 } from "@/lib/actions/delivery";
@@ -28,6 +30,7 @@ type Loaded = Extract<Awaited<ReturnType<typeof getCycleWeighings>>, { ok: true 
 type Review =
   | { kind: "weigh"; weights: WeighingChange[]; preview: DeliveryPreview }
   | { kind: "undo"; adjustmentId: string; preview: DeliveryPreview };
+type FileResult = Awaited<ReturnType<typeof readCycleWeightsFile>>;
 type Failure = "invalid" | "stale" | "unavailable";
 
 /**
@@ -41,6 +44,8 @@ export function Weighings({ cycleId, card }: { cycleId: string; card: boolean })
   const [index, setIndex] = useState(0);
   const [review, setReview] = useState<Review | null>(null);
   const [error, setError] = useState<Failure | null>(null);
+  const [reading, setReading] = useState(false);
+  const [fileResult, setFileResult] = useState<FileResult | null>(null);
   const [isPending, startTransition] = useTransition();
   const reviewHeading = useRef<HTMLHeadingElement>(null);
 
@@ -53,6 +58,7 @@ export function Weighings({ cycleId, card }: { cycleId: string; card: boolean })
     setLoaded(null);
     setReview(null);
     setError(null);
+    setFileResult(null);
     startTransition(async () => {
       try {
         const result = await getCycleWeighings(cycleId);
@@ -78,6 +84,29 @@ export function Weighings({ cycleId, card }: { cycleId: string; card: boolean })
     const next = { ...typed, [orderLineId]: value };
     setTyped(next);
     saveTypedWeights(cycleId, next);
+  }
+
+  /** Fills the fields of every product; what is typed for the others stays. */
+  function readFile(file: File) {
+    setFileResult(null);
+    setReading(true);
+    startTransition(async () => {
+      try {
+        const result = await readCycleWeightsFile({ cycleId, fileBase64: await readFileAsBase64(file), fileName: file.name });
+        setFileResult(result);
+        if (!result.ok) return;
+        const next = {
+          ...typed,
+          ...Object.fromEntries(result.weights.map(({ orderLineId, kg }) => [orderLineId, formatDecimalInput(kg)])),
+        };
+        setTyped(next);
+        saveTypedWeights(cycleId, next);
+      } catch {
+        setFileResult({ ok: false, error: s.unavailable });
+      } finally {
+        setReading(false);
+      }
+    });
   }
 
   const products = loaded?.products ?? [];
@@ -194,6 +223,7 @@ export function Weighings({ cycleId, card }: { cycleId: string; card: boolean })
           </div>
         ) : loaded && product && (
           <div className="space-y-4">
+            {loaded.editable && <WeightsFile result={fileResult} reading={reading} disabled={isPending} onFile={readFile} />}
             <ProductPicker products={products} index={index} typed={typed} onPick={setIndex} />
             <ProductWeights
               key={product.productId}
@@ -222,6 +252,59 @@ export function Weighings({ cycleId, card }: { cycleId: string; card: boolean })
         )}
       </Sheet>
     </>
+  );
+}
+
+function WeightsFile({
+  result,
+  reading,
+  disabled,
+  onFile,
+}: {
+  result: FileResult | null;
+  reading: boolean;
+  disabled: boolean;
+  onFile: (file: File) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <div>
+      <input
+        ref={input}
+        type="file"
+        hidden
+        accept={DISTINTA_ACCEPT}
+        aria-label={s.upload}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          // The same file, corrected, can be picked again.
+          event.target.value = "";
+          if (file) onFile(file);
+        }}
+      />
+      <Button variant="outline" block disabled={disabled} onClick={() => input.current?.click()}>
+        <FileSpreadsheet aria-hidden="true" size={16} />
+        {reading ? s.uploading : s.upload}
+      </Button>
+      {!result && <p className="mt-1 text-sm text-muted-foreground">{s.uploadHint}</p>}
+      {result && !result.ok && (
+        <p role="alert" className="mt-2 rounded-lg bg-danger-bg p-3 text-sm text-destructive">{result.error}</p>
+      )}
+      {result?.ok && (
+        <div role="status" className="mt-2 rounded-lg border border-border bg-background p-3 text-sm">
+          <p><span className="font-semibold">{s.fileRead(result.weights.length)}</span> {s.fileCheck}</p>
+          {result.farFromExpected && <p className="mt-1 font-medium text-destructive">{s.fileEuros}</p>}
+          {result.unknown.length > 0 && (
+            <>
+              <p className="mt-2 font-medium">{s.fileUnknown}</p>
+              <ul className="list-disc pl-5">
+                {result.unknown.map((name) => <li key={name}>{name}</li>)}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { createHash } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { actionErrorMessage } from "@/lib/action-error";
 import {
@@ -21,9 +22,13 @@ import {
 import { commitDelivery, deliveryWasApplied, readDeliveryState } from "@/lib/admin/delivery-store";
 import { managesCycle, requireCycleManager } from "@/lib/auth/manager";
 import { getDb } from "@/lib/db/client";
+import { products } from "@/lib/db/schema";
 import { deliveryNotice } from "@/lib/i18n/delivery";
+import { weighingText } from "@/lib/i18n/weighings";
 import { getMemberEmails, prepareNotificationBatch } from "@/lib/notifications/dispatch";
 import { reportError } from "@/lib/observability";
+import { readShortNames } from "@/lib/suppliers/short-names";
+import { decodeUploadBase64 } from "@/lib/upload-limit";
 
 type PreviewResult = { ok: true; preview: DeliveryPreview } | DeliveryError;
 type ApplyResult = { ok: true; adjustmentId: string } | DeliveryError;
@@ -100,10 +105,10 @@ export async function getCycleWeighings(cycleId: string): Promise<{
     const context = await authorizedState(cycleId);
     if (!context || context.state.status !== "closed") return unavailable;
     const { state } = context;
-    const products = new Map<string, WeighingProduct>();
+    const weighed = new Map<string, WeighingProduct>();
     for (const line of state.lines) {
       if (!line.expectedKg) continue;
-      const product = products.get(line.productId) ?? {
+      const product = weighed.get(line.productId) ?? {
         productId: line.productId,
         name: line.productName,
         expectedKg: line.expectedKg,
@@ -119,19 +124,71 @@ export async function getCycleWeighings(cycleId: string): Promise<{
         unitPriceCents: line.unitPriceCents,
         weighedKg: line.weighedKg ?? null,
       });
-      products.set(line.productId, product);
+      weighed.set(line.productId, product);
     }
-    for (const product of products.values()) product.lines.sort((a, b) => a.memberName.localeCompare(b.memberName));
+    for (const product of weighed.values()) product.lines.sort((a, b) => a.memberName.localeCompare(b.memberName));
     return {
       ok: true,
       editable: weighingAvailable(state),
-      products: [...products.values()].sort((a, b) => a.name.localeCompare(b.name)),
+      products: [...weighed.values()].sort((a, b) => a.name.localeCompare(b.name)),
       loadedSnapshot: deliverySnapshot(state),
       latestAdjustmentId: undoableDeliveryId(state),
     };
   } catch (error) {
     actionErrorMessage(error, "", "getCycleWeighings");
     return unavailable;
+  }
+}
+
+/**
+ * The kg in a supplier's file, for the lines paid by weight. It writes nothing:
+ * they land in the fields of "Pesate", to be reviewed like typed ones.
+ */
+export async function readCycleWeightsFile(input: { cycleId: string; fileBase64: string; fileName?: string }): Promise<
+  | { ok: true; weights: { orderLineId: string; kg: number }[]; unknown: string[]; farFromExpected: boolean }
+  | { ok: false; error: string }
+> {
+  try {
+    const context = await authorizedState(input.cycleId);
+    if (!context || !weighingAvailable(context.state)) return { ok: false, error: weighingText.unavailable };
+    const { state, db } = context;
+    const { readWeightsFile } = await import("@/lib/csv/weights-file");
+    const [labels, variants] = await Promise.all([
+      readShortNames(db),
+      db.select({ id: products.productId, name: products.name, variant: products.variant, kg: products.expectedWeightKg })
+        .from(products).where(eq(products.cycleId, input.cycleId)),
+    ]);
+    const people = new Map(state.lines.map((line) => {
+      const id = line.sourceId ?? line.memberId;
+      return [id, { id, fullName: line.orderedBy ?? line.memberName, shortName: labels.get(id) }];
+    }));
+    const file = await readWeightsFile(
+      decodeUploadBase64(input.fileBase64),
+      input.fileName,
+      input.cycleId,
+      [...people.values()],
+      variants.map((p) => ({ id: p.id, name: p.name, variant: p.variant, byWeight: p.kg !== null })),
+    );
+    if ("error" in file) return { ok: false, error: file.error };
+
+    const weights: { orderLineId: string; kg: number }[] = [];
+    const unknown = [...file.unknown];
+    let far = 0;
+    for (const { personId, productId, kg } of file.cells) {
+      const line = state.lines.find((l) => l.productId === productId && (l.sourceId ?? l.memberId) === personId);
+      if (!line?.expectedKg) {
+        // Weighed for someone who had not ordered it.
+        if (kg > 0) unknown.push([people.get(personId)?.fullName, variants.find((p) => p.id === productId)?.name].filter(Boolean).join(", "));
+        continue;
+      }
+      const ratio = kg / (line.expectedKg * line.orderedQuantity);
+      if (kg > 0 && (ratio > 1.5 || ratio < 0.5)) far++;
+      weights.push({ orderLineId: line.orderLineId, kg });
+    }
+    if (weights.length === 0) return { ok: false, error: weighingText.fileNone };
+    return { ok: true, weights, unknown: [...new Set(unknown)], farFromExpected: far * 2 > weights.length };
+  } catch (error) {
+    return { ok: false, error: actionErrorMessage(error, weighingText.unavailable, "readCycleWeightsFile") };
   }
 }
 

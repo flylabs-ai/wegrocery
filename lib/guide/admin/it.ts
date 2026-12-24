@@ -386,6 +386,7 @@ export const adminGuideIt: GuideContent = {
         "Se è tutto giusto, **Applica modifiche**.",
       ],
       notes: [
+        "Se nel ciclo ci sono prodotti a peso, il fornitore scrive i chili nel foglio **Pesate (kg)** della distinta e l'app calcola il costo. Se ti manda un file suo, usa **Pesate**, **Carica da Excel**. Il foglio dei chili c'è in .xlsx e .ods, non in .csv.",
         "Funziona con la distinta scaricata dall'app per lo stesso ciclo, in formato .xlsx, .ods o .csv. Se c'è un errore non viene salvato niente.",
         "Ogni socio con un importo cambiato riceve un avviso e un movimento di rettifica.",
       ],
@@ -399,16 +400,18 @@ export const adminGuideIt: GuideContent = {
       steps: [
         "Apri il ciclo chiuso, vai in **Panoramica** e tocca **Pesate**.",
         "Per ogni prodotto scrivi i chili di ciascun socio: il costo si aggiorna mentre scrivi. Campo vuoto vuol dire come ordinato, zero vuol dire non consegnato.",
+        "Hai già i pesi in un file? Tocca **Carica da Excel**: riempie i campi di tutti i prodotti in una volta. Va bene la distinta con i chili o un file del fornitore con nomi dei soci, prodotti e pesi.",
         "Passa agli altri prodotti con le frecce. I pesi restano su quel dispositivo finché non li applichi, quindi puoi fermarti e riprendere.",
         "Tocca **Controlla e applica**, guarda quanto cambia per ogni socio e conferma con **Applica le pesate**.",
       ],
       notes: [
+        "I nomi che l'app non riconosce nel file sono elencati, e quelli li scrivi a mano. Finché non tocchi **Applica le pesate** non cambia nessun costo.",
         "Riceve un avviso solo chi ha un costo diverso. Con il borsellino il saldo si aggiorna subito, con la carta la differenza si regola con **Chiudi i conti**: fai le pesate prima.",
         "Hai sbagliato? Riapri **Pesate** e correggi i chili, oppure usa **Annulla l’ultima correzione**.",
         "Se **Pesate** non compare, nel ciclo nessun prodotto ordinato ha **Si paga a peso**.",
       ],
       link: { href: "/admin?tab=ciclo", label: "Apri Ciclo" },
-      keywords: ["pesate", "pesare", "bilancia", "chili", "kg", "peso vero", "a peso"],
+      keywords: ["excel", "pesate", "pesare", "bilancia", "chili", "kg", "peso vero", "a peso"],
     },
     {
       slug: "correggere-socio",

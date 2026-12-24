@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 import { brand } from "@/lib/brand";
 import { getDb } from "@/lib/db/client";
 import { projectedCloseShipping } from "@/lib/cycle-close-store";
+import { byWeight, weighedCostFormula } from "@/lib/products/weight";
 import { readShortNames } from "@/lib/suppliers/short-names";
 import {
   ledgerEntries,
@@ -27,6 +28,8 @@ export const FILL_TOTAL = "FFE6F4EA";
 // Grey for the locked reference columns / header.
 const FILL_REF = "FFF1EFEA";
 export const FILL_HEADER = "FF2D2B29";
+// First product row of the kg sheet: instructions, blank, header.
+const KG_ROW_START = 4;
 
 export const slug = (s: string): string =>
   s
@@ -63,6 +66,8 @@ type Row = {
   quantity: number;
   lineTotal: string;
   actualLineTotal: string | null;
+  expectedWeightKg: string | null;
+  weighedKg: string | null;
 };
 
 // Legacy "Unità" field was often saved as the literal "1" (placeholder).
@@ -139,6 +144,8 @@ export async function buildSupplierDistinta(
       quantity: orders.quantity,
       lineTotal: orders.lineTotal,
       actualLineTotal: orders.actualLineTotal,
+      expectedWeightKg: products.expectedWeightKg,
+      weighedKg: orders.weighedKg,
     })
     .from(orders)
     .innerJoin(members, eq(orders.memberId, members.memberId))
@@ -210,6 +217,11 @@ export async function buildSupplierDistinta(
     }
   }
 
+  // Products paid by weight get a second sheet for the kg, with the member
+  // columns of the first; there the amounts follow the kg by themselves.
+  const weighedProducts = productOrder.filter((pid) => byWeight(productMeta.get(pid)!) !== null);
+  const kgRow = new Map(weighedProducts.map((pid, i) => [pid, KG_ROW_START + i]));
+
   // Original line totals indexed by (productId, memberId) for fast lookup.
   const lineByKey = new Map<string, Row>();
   for (const r of rows) lineByKey.set(`${r.productId}::${r.memberId}`, r);
@@ -241,10 +253,12 @@ export async function buildSupplierDistinta(
   // R2: instructions — merged
   ws.mergeCells(2, 1, 2, lastCol);
   const instrCell = ws.getCell(2, 1);
-  instrCell.value = t.csv.distintaInstructions;
+  instrCell.value = weighedProducts.length > 0
+    ? `${t.csv.weightsWhere(t.csv.weightsSheetName)} ${t.csv.distintaInstructions}`
+    : t.csv.distintaInstructions;
   instrCell.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FF555555" } };
   instrCell.alignment = { vertical: "middle", horizontal: "left", wrapText: true };
-  ws.getRow(2).height = 36;
+  ws.getRow(2).height = weighedProducts.length > 0 ? 50 : 36;
 
   // R4: header
   const HEADER_ROW = 4;
@@ -316,7 +330,16 @@ export async function buildSupplierDistinta(
         const v = line.actualLineTotal != null
           ? parseFloat(line.actualLineTotal)
           : parseFloat(line.lineTotal);
-        cell.value = v;
+        const priced = byWeight(line);
+        const weighedRow = kgRow.get(pid);
+        if (priced && weighedRow) {
+          const kgCell = `'${t.csv.weightsSheetName}'!${colLetter(memberColStart + i)}${weighedRow}`;
+          // An emptied weight goes back to the order.
+          const without = line.weighedKg != null ? parseFloat(line.lineTotal) : v;
+          cell.value = { formula: `IF(${kgCell}="",${without},${weighedCostFormula(priced, kgCell)})`, result: v };
+        } else {
+          cell.value = v;
+        }
         cell.numFmt = "0.00";
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: FILL_EDITABLE } };
         cell.protection = { locked: false };
@@ -438,6 +461,8 @@ export async function buildSupplierDistinta(
     autoFilter: false,
     pivotTables: false,
   });
+
+  if (weighedProducts.length > 0) await addWeightsSheet();
 
   // ── Riepilogo Ordini Soci sheet ──
   // Read-only itemized list — one row per (socio, prodotto). Same rows we
@@ -561,6 +586,11 @@ export async function buildSupplierDistinta(
   meta.getCell("A10").value = "memberColEnd";
   meta.getCell("B10").value = memberColEnd;
 
+  if (weighedProducts.length > 0) {
+    meta.getCell("A11").value = "weightsSheet";
+    meta.getCell("B11").value = t.csv.weightsSheetName;
+  }
+
   // Mapping table starts at row 12. Header on row 12, data row 13+.
   meta.getCell("A12").value = "kind";
   meta.getCell("B12").value = "sheetRow";
@@ -587,6 +617,14 @@ export async function buildSupplierDistinta(
     mr++;
   }
 
+  for (const [pid, sheetRow] of kgRow) {
+    meta.getCell(`A${mr}`).value = "weight";
+    meta.getCell(`B${mr}`).value = sheetRow;
+    meta.getCell(`D${mr}`).value = pid;
+    meta.getCell(`E${mr}`).value = productMeta.get(pid)!.productName;
+    mr++;
+  }
+
   const grandTotal = rows.reduce(
     (s, x) =>
       s + (x.actualLineTotal != null ? parseFloat(x.actualLineTotal) : parseFloat(x.lineTotal)),
@@ -601,4 +639,55 @@ export async function buildSupplierDistinta(
     memberCount: memberOrder.length,
     grandTotal,
   };
+
+  // The kg to write, one row per product paid by weight. The first columns are
+  // as many as in the other sheet, so a member keeps the same letter.
+  async function addWeightsSheet(): Promise<void> {
+    const kg = wb.addWorksheet(t.csv.weightsSheetName, {
+      views: [{ state: "frozen", xSplit: 1, ySplit: KG_ROW_START - 1 }],
+    });
+    kg.mergeCells(1, 1, 1, memberColEnd);
+    kg.getCell(1, 1).value = t.csv.weightsInstructions;
+    kg.getCell(1, 1).font = { name: "Calibri", size: 11, italic: true, color: { argb: "FF555555" } };
+    kg.getCell(1, 1).alignment = { vertical: "middle", horizontal: "left", wrapText: true };
+    kg.getRow(1).height = 36;
+    const titles = [
+      t.csv.columnProduct,
+      t.csv.columnVariant,
+      t.csv.columnFormat,
+      t.csv.riepColQtyOrdered,
+      t.csv.columnPricePerUnit,
+      t.csv.columnExpectedKg,
+      ...memberOrder.map((mid) => memberName.get(mid) ?? "-"),
+    ];
+    titles.forEach((title, i) => {
+      const cell = kg.getCell(KG_ROW_START - 1, i + 1);
+      cell.value = title;
+      cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: FILL_HEADER } };
+      cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+      kg.getColumn(i + 1).width = i === 0 ? 22 : 12;
+    });
+    for (const [pid, sheetRow] of kgRow) {
+      const product = productMeta.get(pid)!;
+      const pieces = rows.filter((row) => row.productId === pid).reduce((sum, row) => sum + row.quantity, 0);
+      const reference = [product.productName, product.variant ?? "", product.format ?? "", pieces, parseFloat(product.unitPrice), Number(product.expectedWeightKg)];
+      for (let c = 1; c <= memberColEnd; c++) {
+        const cell = kg.getCell(sheetRow, c);
+        const line = c >= memberColStart ? lineByKey.get(`${pid}::${memberOrder[c - memberColStart]}`) : undefined;
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: line ? FILL_EDITABLE : FILL_REF } };
+        cell.protection = { locked: !line };
+        cell.alignment = { vertical: "middle", horizontal: c <= 3 ? "left" : "right" };
+        if (c <= REF_COLS) {
+          cell.value = reference[c - 1];
+          if (c === 5) cell.numFmt = "0.00";
+        } else if (line) {
+          if (line.weighedKg != null) cell.value = Number(line.weighedKg);
+          cell.numFmt = "0.###";
+          cell.note = t.csv.orderedNote(line.quantity, realUnit(line.unit));
+        }
+      }
+    }
+    await kg.protect("", { selectLockedCells: true, selectUnlockedCells: true, formatCells: true, formatColumns: true, formatRows: true });
+  }
 }
