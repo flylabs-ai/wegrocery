@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { labelClass } from "@/components/app-ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldHelp } from "@/components/ui/field-help";
 import { Input } from "@/components/ui/input";
@@ -12,8 +11,8 @@ import { byWeight, parseExpectedWeight } from "@/lib/products/weight";
 import { WeightNote } from "@/components/weight-note";
 
 /**
- * "Si paga a peso" and the expected weight of one piece, inside a product
- * form. Turning it on suggests the weight written in the format or the name;
+ * "Si paga a peso" and the expected weight of one piece on one row, inside a
+ * product form. Turning it on suggests the weight written in the format or the name;
  * the line below is what the member will read.
  */
 export function WeightFields({ defaultValue }: { defaultValue: string | null | undefined }) {
@@ -52,38 +51,39 @@ export function WeightFields({ defaultValue }: { defaultValue: string | null | u
     prices && typeof parsed === "number" ? byWeight({ ...prices, expectedWeightKg: String(parsed) }) : null;
 
   return (
-    <div ref={root} className="col-span-full rounded-lg border border-border p-3">
-      <div className="flex items-center gap-2">
-        <label className="flex min-h-(--control-h) flex-1 cursor-pointer items-center gap-2 text-[13px] font-semibold text-foreground">
+    <div ref={root} className="col-span-full">
+      <div className="flex min-h-(--control-h) flex-wrap items-center gap-x-2">
+        <label className="flex min-h-(--control-h) cursor-pointer items-center gap-2 text-[13px] font-semibold text-foreground pointer-coarse:min-h-11">
           <Checkbox checked={on} onCheckedChange={(checked) => toggle(checked === true)} />
           {w.byWeight}
         </label>
         <FieldHelp text={w.help} />
-      </div>
-      {on && (
-        <div className="mt-2">
-          <label>
-            <span className={labelClass}>{w.expected}</span>
+        {on && (
+          <label className="ml-auto flex items-center gap-1.5 sm:ml-4 text-[13px] text-secondary-foreground">
+            <span aria-hidden="true" className="hidden sm:inline">{w.about}</span>
             <Input
               name="expectedWeightKg"
               inputMode="decimal"
               required
               autoComplete="off"
+              className="w-18 text-right tabular-nums"
+              aria-label={w.expected}
               value={kg}
               aria-invalid={parsed === "invalid"}
               placeholder={w.placeholder}
               onChange={(event) => setKg(event.target.value)}
             />
+            <span aria-hidden="true">kg</span>
           </label>
-          {parsed === "invalid" ? (
-            <p role="alert" className="mt-1 text-[13px] text-destructive">{w.invalid}</p>
-          ) : priced ? (
-            <p className="mt-1 text-[13px] text-secondary-foreground">
-              {w.memberReads} <WeightNote product={priced} />
-            </p>
-          ) : null}
-        </div>
-      )}
+        )}
+      </div>
+      {on && parsed === "invalid" ? (
+        <p role="alert" className="mt-1 text-[13px] text-destructive">{w.invalid}</p>
+      ) : on && priced ? (
+        <p className="mt-1 text-[13px] text-secondary-foreground">
+          {w.memberReads} <WeightNote product={priced} />
+        </p>
+      ) : null}
     </div>
   );
 }

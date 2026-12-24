@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 import { brand } from "@/lib/brand";
 import { getDb } from "@/lib/db/client";
 import { projectedCloseShipping } from "@/lib/cycle-close-store";
+import { readShortNames } from "@/lib/suppliers/short-names";
 import {
   ledgerEntries,
   members,
@@ -94,7 +95,13 @@ export type DistintaBuildResult = {
 // Hidden _meta sheet carries the cycleId + (rowIndex → productId) and
 // (colLetter → memberId) mappings so the parser can round-trip without
 // any name-based heuristic.
-export async function buildSupplierDistinta(cycleId: string): Promise<DistintaBuildResult> {
+//
+// `shortNames` ("Solo nomi") writes first names instead of full ones, hidden
+// parts included; the way back still goes through the ids in _meta.
+export async function buildSupplierDistinta(
+  cycleId: string,
+  { shortNames = false }: { shortNames?: boolean } = {},
+): Promise<DistintaBuildResult> {
   const db = getDb();
 
   const [cycle] = await db
@@ -149,6 +156,10 @@ export async function buildSupplierDistinta(cycleId: string): Promise<DistintaBu
 
   if (rows.length === 0) {
     throw new Error(t.errors.genericError);
+  }
+  if (shortNames) {
+    const labels = await readShortNames(db);
+    for (const row of rows) row.memberName = labels.get(row.memberId) ?? t.csv.columnMember;
   }
 
   // Per-member shipping currently on file (absolute value — ledger stores

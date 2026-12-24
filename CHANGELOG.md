@@ -26,7 +26,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ### Added
 
-- 🧺 **Choose what the supplier receives.** Totals only, with no member names, or the sheet by member as before. New suppliers start on totals; the ones you already have do not change.
+- 🧺 **Choose what the supplier receives.** Totals only, first names only (Anna 1, Anna 2) for those who pack the bags, or full names as before. New suppliers start on totals; the ones you already have do not change.
 - 📋 **Copy the order as text.** Ready for a message to the supplier, with quantities and total.
 - ⚖️ **Products paid by weight.** Members order pieces and read the expected weight and the price per kilo. Turn it on for each product, in the catalogue or in the cycle.
 - 🥕 **Weighings of a closed cycle.** Write each member's kilos and see the cost live. One review, one confirmation, and only those who pay a different amount are told. It can be undone.

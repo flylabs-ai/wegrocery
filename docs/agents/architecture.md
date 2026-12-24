@@ -88,7 +88,7 @@ User interaction → Server Action ("use server") → auth check → DB mutation
 | `audit_log` | Append-only admin action log |
 | `usage_events` | Usage counters (migration 0037): `day`, `name` (a fixed list in `lib/usage/events.ts`), `count`; no member id, no text, no amount, and `DEMO_MODE` records nothing. Written by `recordUsage` (never throws), read by Admin → Statistiche; pruned after 400 days at sign-in |
 | `guide_search_misses` | Guide searches with no results, counted with no member id (migration 0032): `query` normalized by `missQuery` (`lib/guide/search-misses.ts`, which drops addresses, long numbers and sentences), `count`, `last_at`; pruned after 90 days, listed in admin → Impostazioni |
-| `suppliers` | Supplier registry. `order_sheet` (migration 0063): `totals` or `members`, what the order file and email contain; any one send can override it |
+| `suppliers` | Supplier registry. `order_sheet` (migrations 0063, 0065): `totals`, `names` (first names, numbered group-wide when shared) or `members`, what the order file and email contain; any one send can override it |
 | `supplier_products` | Supplier product catalog (source for cycle products) |
 
 ID prefix convention: `cyc_*`, `mem_*`, `prd_*`, `ord_*`, `led_*`, `not_*`, `aud_*`, `sup_*`, `spr_*`, `pay_*`, `ref_*`.

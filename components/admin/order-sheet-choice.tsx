@@ -2,9 +2,9 @@
 
 import { labelClass } from "@/components/app-ui/label";
 import { t } from "@/lib/i18n";
-import type { OrderSheet } from "@/lib/suppliers/order-sheet";
+import { ORDER_SHEETS, type OrderSheet } from "@/lib/suppliers/order-sheet";
 
-/** "Solo totali" or "Per socio": what the supplier receives, with what it means. */
+/** What the supplier receives: each choice says who it suits and what they read. */
 export function OrderSheetChoice({
   value,
   onChange,
@@ -20,8 +20,8 @@ export function OrderSheetChoice({
   return (
     <fieldset disabled={disabled}>
       <legend className={labelClass}>{s.label}</legend>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {(["totals", "members"] as const).map((option) => (
+      <div className="grid gap-2">
+        {ORDER_SHEETS.map((option) => (
           <label
             key={option}
             className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-xl border px-3 py-2.5 ${
@@ -38,7 +38,8 @@ export function OrderSheetChoice({
             />
             <span className="min-w-0">
               <span className="block text-[13px] font-semibold text-foreground">{s[option]}</span>
-              <span className="block text-label text-secondary-foreground">{option === "totals" ? s.totalsHint : s.membersHint}</span>
+              <span className="block text-label text-secondary-foreground">{s.hints[option]}</span>
+              <span className="mt-0.5 block text-label text-muted-foreground">{s.supplierReads} {s.examples[option]}</span>
             </span>
           </label>
         ))}
