@@ -3,19 +3,19 @@
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
 ## [in-progress] December 2026
-Versions: 1.56.0 - 1.69.0
+Versions: 1.56.0 - 1.70.0
 
-- 💳 **Payments cover the right shares.** If the split changes during payment, the app checks each share again even when the total stays the same.
+- ⚖️ **Products by weight, no surprises.** See about how much one piece weighs. After the delivery you pay the actual weight.
 - ⏱️ **Dates and producer on the Order page.** See the countdown, cycle dates and the producer’s website when available.
 - 🧾 **One closing email.** Choose your channels in Profile. For pay-per-order cycles, one summary shows final costs, refunds and amounts due.
 - 👨‍👩‍👧 **Everyone in a family chooses their own notifications.** A person in a family sets app, email and phone alone and gets the notices on their own channels.
 - 📲 **Invites to install the app, kept gentle.** From the installed app we offer phone notifications; if you say no, we leave you alone.
-- 📬 **Clearer notices and emails.** Each notice is a title and one line. In emails the pickup, amount or balance sits in a highlighted box.
 - 🏦 **Bank debit without surprises.** Offered only when the cycle closes late enough, and the order says the payment is pending.
 - 📒 **Clearer Home and History.** Home shows the total with all costs included. In History each movement names its order.
 - [admin] 📝 **Prepare the cycle as a draft.** Add the products at your own pace: members see it and are told only when you open the orders.
 - [admin] 🧭 **Tidier Admin pages.** Title, help and main action are always at the top. Closing a cycle early now shows a warning.
-- [admin] 📦 **Check deliveries before pickup.** Balance corrections follow the transferred balance. Refunds return to the paying card.
+- [admin] 🥕 **Weighings at delivery.** Write each member's kilos or upload them from Excel: the app works out the costs.
+- [admin] 🧺 **Choose what the supplier receives.** Totals only, first names to pack the bags, or full names.
 - [admin] 📤 **Download all your group's data.** In Settings, Technical, save members, orders, movements and catalogue as tables to open with Excel.
 
 ## [2026-12-01] November 2026

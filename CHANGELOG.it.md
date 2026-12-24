@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.70.0] - 2026-12-24
+
+*L'ordine al fornitore come serve a lui, e il prezzo giusto per ciò che si pesa.*
+
 ### Aggiunte
 
 - 🧺 **Scegli cosa riceve il fornitore.** Solo i totali, solo i nomi (Anna 1, Anna 2) per chi prepara le buste, oppure nome e cognome come prima. I fornitori nuovi partono con i totali; per quelli che hai già non cambia niente.
@@ -33,6 +37,10 @@ dettagli tecnici", la release su GitHub la tiene.
 - 🥕 **Pesate a ciclo chiuso.** Scrivi i chili di ogni socio e vedi subito il costo. Un controllo, una conferma, e l'avviso arriva solo a chi paga un importo diverso. Si può annullare.
 - 📥 **Pesate da Excel.** La distinta ha un foglio per i chili, e Pesate legge anche un file del fornitore: si riempiono tutti i prodotti in una volta, poi controlli e applichi.
 - 🌙 [tecnico] **Un controllo notturno in più.** Una riga d'ordine con un peso deve avere anche il costo definitivo.
+
+### Modificato
+
+- ☑️ **Le spunte sembrano spunte.** Quadratini in tutta l'app, non più cerchi vuoti alti come un campo. Si toccano con la stessa facilità di prima.
 
 ## [1.69.0] - 2026-12-23
 

@@ -652,17 +652,17 @@ function Step3Review({
         </div>
       )}
       <div className="flex flex-wrap items-center gap-3 rounded-lg bg-primary-bg px-3 py-2 text-[12px]">
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 pointer-coarse:min-h-11">
           <Checkbox checked={updatePriceOnDup} onCheckedChange={(checked) => setUpdatePriceOnDup(checked)} />
           {t.admin.importWizard.updatePriceOnDup}
         </label>
         {hasCycle && (
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 pointer-coarse:min-h-11">
             <Checkbox checked={addToCycle} onCheckedChange={(checked) => setAddToCycle(checked)} />
             {t.admin.importWizard.addToCycle}
           </label>
         )}
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 pointer-coarse:min-h-11">
           <Checkbox checked={computePpk} onCheckedChange={(checked) => setComputePpk(checked)} />
           {t.admin.importWizard.computePricePerKg}
         </label>

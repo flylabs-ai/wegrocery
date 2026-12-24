@@ -1,7 +1,7 @@
 {
   "app": "wegrocery",
   "profile": "white-label",
-  "kit": "0.39",
+  "kit": "0.40",
   "variants": {
     "firma": "inline"
   },
@@ -162,7 +162,7 @@
       "path": "lib/brand"
     },
     "ui": {
-      "version": "1.2",
+      "version": "1.2.1",
       "path": "components/ui"
     },
     "web-push": {

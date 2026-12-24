@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.70.0] - 2026-12-24
+
+*The order the way the supplier needs it, and the right price for what gets weighed.*
+
 ### Added
 
 - 🧺 **Choose what the supplier receives.** Totals only, first names only (Anna 1, Anna 2) for those who pack the bags, or full names as before. New suppliers start on totals; the ones you already have do not change.
@@ -32,6 +36,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 - 🥕 **Weighings of a closed cycle.** Write each member's kilos and see the cost live. One review, one confirmation, and only those who pay a different amount are told. It can be undone.
 - 📥 **Weighings from Excel.** The order sheet has a page for the kilos, and Weighings also reads a supplier's own file: every product is filled in at once, then you check and apply.
 - 🌙 [tech] **One more nightly check.** An order line with a weight must also have its final cost.
+
+### Changed
+
+- ☑️ **Checkboxes look like checkboxes.** Small squares across the app, no longer empty circles as tall as a field. They are as easy to tap as before.
 
 ## [1.69.0] - 2026-12-23
 
