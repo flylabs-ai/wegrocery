@@ -33,6 +33,7 @@ type OrderDetail = {
   lineTotal: string;
   actualQuantity: string | null;
   actualLineTotal: string | null;
+  weighedKg?: string | null;
 };
 
 // The legacy "Unità" field is often the literal string "1" — a leftover
@@ -327,6 +328,13 @@ function OrderLineRow({
                     : String(line.quantity);
                 const showBreakdown = effQty > 0;
                 const effUnit = showBreakdown ? effective / effQty : null;
+                if (line.weighedKg != null) {
+                  return (
+                    <span className="block font-bold text-foreground">
+                      {formatNumber(parseFloat(line.weighedKg))} kg = {formatEur(effective)}
+                    </span>
+                  );
+                }
                 return (
                   <span className="block font-bold text-foreground">
                     {qtyLabel}

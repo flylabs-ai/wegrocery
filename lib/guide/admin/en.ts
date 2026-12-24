@@ -389,6 +389,25 @@ export const adminGuideEn: GuideContent = {
       keywords: ["weighing", "weights", "real prices", "supplier file", "adjustments"],
     },
     {
+      slug: "pesate",
+      topic: "fornitore",
+      title: "Weighing products paid by weight",
+      intro: "For products marked **Paid by weight**, members order pieces and pay the real kilos. You write them once the cycle is closed and the goods arrive.",
+      steps: [
+        "Open the closed cycle, go to **Overview** and tap **Weighings**.",
+        "For each product, write each member's kilos: the cost updates as you type. An empty field means as ordered, zero means not delivered.",
+        "Move to the other products with the arrows. The weights stay on that device until you apply them, so you can stop and carry on later.",
+        "Tap **Review and apply**, check what changes for each member and confirm with **Apply the weighings**.",
+      ],
+      notes: [
+        "Only members with a different cost are told. With the wallet the balance changes at once; with cards the difference is settled with **Settle accounts**, so weigh first.",
+        "Made a mistake? Open **Weighings** again and correct the kilos, or use **Undo last adjustment**.",
+        "If **Weighings** does not show, no ordered product in the cycle is **Paid by weight**.",
+      ],
+      link: { href: "/admin?tab=ciclo", label: "Open Cycle" },
+      keywords: ["weighing", "weigh", "scale", "kilos", "kg", "real weight", "by weight"],
+    },
+    {
       slug: "correggere-socio",
       topic: "fornitore",
       title: "Correcting one member's weight or quantity",

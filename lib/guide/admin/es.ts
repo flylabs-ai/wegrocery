@@ -389,6 +389,25 @@ export const adminGuideEs: GuideContent = {
       keywords: ["pesaje", "pesos", "precios reales", "archivo del proveedor", "ajustes"],
     },
     {
+      slug: "pesate",
+      topic: "fornitore",
+      title: "Pesar los productos que se pagan por peso",
+      intro: "En los productos con **Se paga por peso** el socio pide piezas y paga los kilos reales. Los escribes con el ciclo cerrado, cuando llega la mercancía.",
+      steps: [
+        "Abre el ciclo cerrado, ve a **Resumen** y toca **Pesadas**.",
+        "En cada producto escribe los kilos de cada socio: el coste se actualiza mientras escribes. Campo vacío significa como se pidió, cero significa no entregado.",
+        "Pasa a los demás productos con las flechas. Los pesos se quedan en ese dispositivo hasta que los apliques, así que puedes parar y seguir después.",
+        "Toca **Revisar y aplicar**, comprueba cuánto cambia para cada socio y confirma con **Aplicar las pesadas**.",
+      ],
+      notes: [
+        "Solo recibe un aviso quien tiene un coste distinto. Con el monedero el saldo cambia enseguida; con tarjeta la diferencia se ajusta con **Ajustar las cuentas**: haz antes las pesadas.",
+        "¿Te has equivocado? Abre otra vez **Pesadas** y corrige los kilos, o usa **Deshacer la última corrección**.",
+        "Si **Pesadas** no aparece, ningún producto pedido en el ciclo tiene **Se paga por peso**.",
+      ],
+      link: { href: "/admin?tab=ciclo", label: "Abrir Ciclo" },
+      keywords: ["pesadas", "pesar", "báscula", "kilos", "kg", "peso real", "al peso"],
+    },
+    {
       slug: "correggere-socio",
       topic: "fornitore",
       title: "Corregir el peso o la cantidad de un socio",

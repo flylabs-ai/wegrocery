@@ -29,6 +29,8 @@ A bullet that only matters to whoever hosts, runs or develops the app
 - 🧺 **Choose what the supplier receives.** Totals only, with no member names, or the sheet by member as before. New suppliers start on totals; the ones you already have do not change.
 - 📋 **Copy the order as text.** Ready for a message to the supplier, with quantities and total.
 - ⚖️ **Products paid by weight.** Members order pieces and read the expected weight and the price per kilo. Turn it on for each product, in the catalogue or in the cycle.
+- 🥕 **Weighings of a closed cycle.** Write each member's kilos and see the cost live. One review, one confirmation, and only those who pay a different amount are told. It can be undone.
+- 🌙 [tech] **One more nightly check.** An order line with a weight must also have its final cost.
 
 ## [1.69.0] - 2026-12-23
 

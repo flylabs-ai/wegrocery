@@ -8,6 +8,7 @@ import {
   getLastHandlingFee,
   getOpenCycleStats,
   getRequestedRefundCount,
+  hasWeighedOrders,
 } from "@/lib/db/queries";
 import { getDb } from "@/lib/db/client";
 import { brand } from "@/lib/brand";
@@ -26,6 +27,7 @@ import { adminHref } from "@/lib/admin/nav";
 import { CYCLE_VIEW_LABELS, cycleViews, defaultCycleId, resolveCycleView, settlementCandidate, settlementPending, supplierOrderReady, viewsFor, type CycleView } from "@/lib/admin/cycle-views";
 import { CycleTodo } from "./cycle-todo";
 import { BulkCompletion, Completion, ExternalOrder, type DeliveryReview } from "./cycle-completion";
+import { Weighings } from "@/components/admin/weighings";
 import { DeliveryAdjustments } from "./delivery-adjustments";
 import { completionText as copy } from "@/lib/i18n/cycle-completion";
 import { cycleTasks } from "@/lib/admin/cycle-phase";
@@ -300,10 +302,11 @@ async function SelectedCycle({
   const isDraft = c.status === "draft";
   const notOpenYet = isDraft || isPlanned;
   const perOrder = c.paymentMode === "per_order";
-  const [rawStats, settlement, pickups] = await Promise.all([
+  const [rawStats, settlement, pickups, weighed] = await Promise.all([
     isOpen ? getOpenCycleStats(c.cycleId) : null,
     perOrder && isAfterClose(c.status) && access === "admin" ? getSettlementStatus(getDb(), c.cycleId) : null,
     c.status === "closed" ? getCyclePickups(c.cycleId) : [],
+    c.status === "closed" && view === "panoramica" ? hasWeighedOrders(c.cycleId) : false,
   ]);
   const collected = pickups.filter((p) => p.pickedUpAt).length;
   const stats = {
@@ -380,7 +383,10 @@ async function SelectedCycle({
 
       {view === "panoramica" && c.status === "closed" && (
         <>
-          {!perOrder && !c.completedAt && <DeliveryAdjustments cycleId={c.cycleId} />}
+          <div className="mb-3 flex flex-wrap gap-2 empty:hidden">
+            {weighed && <Weighings cycleId={c.cycleId} card={perOrder} />}
+            {!perOrder && !c.completedAt && <DeliveryAdjustments cycleId={c.cycleId} />}
+          </div>
           <Completion item={review} completed={!!c.completedAt} />
         </>
       )}

@@ -1958,6 +1958,8 @@ async function applyOrderLineActuals(
     db.update(orders).set({
       actualQuantity: newActualQty?.toFixed(3) ?? null,
       actualLineTotal: newActualQty !== null || newActualTotal !== null ? newEffective.toFixed(2) : null,
+      // The kg weighed gave the cost this replaces.
+      weighedKg: null,
       updatedAt: now,
     }).where(eq(orders.orderLineId, line.orderLineId)),
     db.update(orderCycles).set({ deliveryVerifiedAt: null }).where(eq(orderCycles.cycleId, line.cycleId)),
@@ -2186,6 +2188,7 @@ export async function adminEditClosedOrder(input: EditClosedOrderInput): Promise
             lineTotal: u.lineTotal,
             actualQuantity: null,
             actualLineTotal: null,
+            weighedKg: null,
             updatedAt: now,
           })
           .where(eq(orders.orderLineId, u.orderLineId)),

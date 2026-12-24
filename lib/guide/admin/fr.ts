@@ -389,6 +389,25 @@ export const adminGuideFr: GuideContent = {
       keywords: ["pesée", "poids", "prix réels", "fichier du fournisseur", "ajustements"],
     },
     {
+      slug: "pesate",
+      topic: "fornitore",
+      title: "Peser les produits payés au poids",
+      intro: "Pour les produits **Payé au poids**, le membre commande des pièces et paie les kilos réels. Vous les saisissez une fois le cycle clôturé, à l'arrivée des produits.",
+      steps: [
+        "Ouvrez le cycle clôturé, allez dans **Vue d'ensemble** et touchez **Pesées**.",
+        "Pour chaque produit, saisissez les kilos de chaque membre : le coût se met à jour pendant la saisie. Champ vide : comme commandé. Zéro : non livré.",
+        "Passez aux autres produits avec les flèches. Les poids restent sur cet appareil jusqu'à ce que vous les appliquiez : vous pouvez vous arrêter et reprendre.",
+        "Touchez **Vérifier et appliquer**, contrôlez ce qui change pour chaque membre et confirmez avec **Appliquer les pesées**.",
+      ],
+      notes: [
+        "Seuls les membres dont le coût change sont prévenus. Avec le porte-monnaie, le solde change tout de suite ; par carte, l'écart se règle avec **Solder les comptes** : faites d'abord les pesées.",
+        "Une erreur ? Rouvrez **Pesées** et corrigez les kilos, ou touchez **Annuler la dernière correction**.",
+        "Si **Pesées** n'apparaît pas, aucun produit commandé dans le cycle n'est **Payé au poids**.",
+      ],
+      link: { href: "/admin?tab=ciclo", label: "Ouvrir Cycle" },
+      keywords: ["pesées", "peser", "balance", "kilos", "kg", "poids réel", "au poids"],
+    },
+    {
       slug: "correggere-socio",
       topic: "fornitore",
       title: "Corriger le poids ou la quantité d'un membre",
