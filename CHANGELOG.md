@@ -26,6 +26,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ### Changed
 
+- 💳 **A failed refund says why.** The notice to admins includes the reason Stripe gives, in plain words.
 - 🔗 [tech] **A link to the demo says what it is.** Shared in a chat, it shows a picture and a description in the demo's language.
 - 📖 [tech] **An honest installation guide.** The update command that works every time, the email domain as a requirement, which groups can use Vercel's free plan, how long it takes. The deploy button now asks for `CRON_SECRET` too.
 

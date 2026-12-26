@@ -2826,8 +2826,17 @@ export const it = {
     refundFailedTitle: "Rimborso non riuscito",
     refundFailedBody: (amount: string, balance: string) =>
       `Il rimborso di ${amount} sulla carta non è andato a buon fine e l'importo è tornato sul tuo saldo (ora ${balance}).`,
-    refundFailedAdminBody: (amount: string, name: string) =>
-      `Il rimborso di ${amount} sulla carta di ${name} non è andato a buon fine e l'importo è tornato sul suo saldo.`,
+    refundFailedAdminBody: (amount: string, name: string, reason: string) =>
+      `Il rimborso di ${amount} sulla carta di ${name} non è andato a buon fine e l'importo è tornato sul suo saldo. Motivo indicato da Stripe: ${reason}.`,
+    refundFailureReasons: {
+      charge_for_pending_refund_disputed: "il pagamento è stato contestato mentre il rimborso era in corso",
+      declined: "la banca del socio ha rifiutato il rimborso",
+      expired_or_canceled_card: "la carta o il conto non è più attivo",
+      insufficient_funds: "saldo Stripe del gruppo insufficiente",
+      lost_or_stolen_card: "la carta risulta smarrita o rubata",
+      merchant_request: "annullato su richiesta del gruppo",
+      unknown: "non specificato",
+    },
     orderPaidTitle: "Ordine pagato",
     orderPaidBody: (amount: string) => `Ordine confermato, pagati ${amount}.`,
     balancePaidTitle: "Saldo pagato",

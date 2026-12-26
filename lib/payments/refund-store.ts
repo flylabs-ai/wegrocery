@@ -8,6 +8,7 @@ import { dispatchToMembers } from "@/lib/notifications/dispatch";
 import { selectCycleAccessMembers } from "@/lib/notifications/reminder";
 import { audit, genId, notifyMember, type Db } from "./effects";
 import {
+  refundFailureText,
   refundAudience,
   planRefundTransition,
   refundedCentsDelta,
@@ -235,6 +236,7 @@ async function afterTransition(
     status: plan.status,
     amountCents: input.amountCents,
     movement: posted ? plan.movement : null,
+    ...(input.failureReason ? { failureReason: input.failureReason } : {}),
   });
   if (!posted) return;
   const amount = formatMoney(input.amountCents / 100);
@@ -266,7 +268,7 @@ async function afterTransition(
       (balance) => [`${t.notificationsServer.facts.credited}: ${amount}`, `${t.notificationsServer.facts.newBalance}: ${balance}`],
     );
     await notifyAdminsOfRefund(db, row.member_id, t.notificationsServer.refundFailedTitle, (name) =>
-      t.notificationsServer.refundFailedAdminBody(amount, name), personal,
+      t.notificationsServer.refundFailedAdminBody(amount, name, refundFailureText(input.failureReason, t.notificationsServer.refundFailureReasons)), personal,
     );
   }
 }

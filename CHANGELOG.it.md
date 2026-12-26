@@ -27,6 +27,7 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ### Modificato
 
+- 💳 **Un rimborso non riuscito dice perché.** L'avviso agli admin riporta il motivo indicato da Stripe, in parole semplici.
 - 🔗 [tecnico] **Il link alla demo dice cos'è.** Condiviso in una chat mostra un'immagine e una descrizione nella lingua della demo.
 - 📖 [tecnico] **Una guida di installazione onesta.** Il comando di aggiornamento che funziona sempre, il dominio email come requisito, quali gruppi possono usare il piano gratuito di Vercel, quanto tempo serve. Il bottone di installazione ora chiede anche `CRON_SECRET`.
 
