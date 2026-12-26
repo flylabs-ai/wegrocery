@@ -83,11 +83,12 @@ npm run lint         # zero warnings allowed
 npm test             # unit tests, no database
 npx vitest run <file>  # only the tests of what you changed
 npm run test:int     # integration tests, on a test database only (operations.md)
+npm run verify       # the real app on this machine, invented data, no secrets (`.claude/skills/verify/SKILL.md`)
 npm run db:migrate   # applies pending migrations to .env.local's database
 npm run doctor       # configuration status, names only
 ```
 
-**How much to test.** While you work, run the tests of the files you change. Before pushing, run type check, lint and `npm test` once. After a failure, rerun what failed; do not rerun what passed, and do not benchmark or compare old and new unless the task asks for it. A bug that is hard to reproduce gets as many checks as it needs. CI covers the integration suite, the browser checks and the kit check on every PR: do not repeat them by hand unless you are fixing them. The exception is money, sign-in and migrations: there an integration test must cover the change, and you say in the PR if you could not run it.
+**How much to test.** While you work, run the tests of the files you change. Before pushing, run type check, lint and `npm test` once, plus `npm run verify` when a member or an admin sees the change, and look at its screenshots. After a failure, rerun what failed; do not rerun what passed, and do not benchmark or compare old and new unless the task asks for it. A bug that is hard to reproduce gets as many checks as it needs. CI covers the integration suite, the browser checks and the kit check on every PR: do not repeat them by hand unless you are fixing them. The exception is money, sign-in and migrations: there an integration test must cover the change, and you say in the PR if you could not run it.
 
 **Check the result, not only the tests.** For a UI change open the page at 390, 820 and 1280 px, light and dark, and put screenshots in the PR. A new page or a redesign gets a second look: treat the first version as a draft, fix what looks worst, two rounds at most. Report what you did not verify.
 
@@ -95,7 +96,7 @@ Before changing schedules or polling, run `node --test scripts/compute-budget.mj
 
 ## Git flow
 
-- Branch from an up-to-date `staging`; PR to `staging`, squash-merged. `staging` goes to `main` with a merge commit and the release template. A merge to `main` deploys production and the demo; the example-brand installation is aligned right after.
+- Branch from an up-to-date `staging`; PR to `staging`, squash-merged. `staging` goes to `main` with a merge commit and the release template. A merge to `main` deploys production and the demos; the example-brand installation is aligned right after. Groups installed from the FlyLabs Console are updated from there, one at a time (`docs/agents/operations.md`, Releases).
 - Claude Code and Codex work here in parallel and do not see each other's memory. Before starting, fetch, read `docs/status.md` and check the open PRs for the same files. Do not touch the other agent's branches.
 - In the same PR: the changelog entry in both languages when users notice the change, `docs/status.md` when the picture changes, and the file in `docs/agents/` when a rule changes.
 - No force push on shared branches, no skipped or disabled test to get a green run.

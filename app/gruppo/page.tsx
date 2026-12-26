@@ -12,6 +12,7 @@ import { getPublicCycles, getPublicProducts } from "@/lib/db/public";
 import { t } from "@/lib/i18n";
 import { formatDate, formatDateTime, formatMoney, formatTime } from "@/lib/i18n/format";
 import { getDb } from "@/lib/db/client";
+import { demoShare } from "@/lib/demo/share";
 import { getPaymentSettings } from "@/lib/payments/get-settings";
 import { readSoldOutProductIds } from "@/lib/products/stock";
 import { joinAction, pickPublicCycle } from "@/lib/public-page";
@@ -27,6 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description: brand.description,
     robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: { title: brand.appName, description: brand.description, images: [{ url: brand.logoUrl }] },
+    // "/" lands here first: on the demo, a link to it says what the app does.
+    ...demoShare(),
   };
 }
 

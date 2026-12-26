@@ -852,6 +852,7 @@ export const es: Strings = {
     banner: "Demo con datos ficticios, se reinicia cada noche.",
     language: "Idioma de la demo",
     failed: "No se pudo entrar en la demo. Inténtalo de nuevo en un momento.",
+    share: "Demo con datos ficticios, sin registro.",
     login: {
       title: "La app para gestionar tu grupo de consumo",
       points: [
@@ -873,7 +874,7 @@ export const es: Strings = {
       explore: "Seguir explorando",
       learnMore: "Descubre cómo tenerla",
       steps: [
-        { title: "El socio pide", body: "Toca + en algunos productos y confirma. El total está siempre a la vista y el pedido se puede cambiar hasta el cierre." },
+        { title: "El socio pide", body: "Toca + en algunos productos y confirma; si ya hay un pedido, toca Editar pedido. El total está siempre a la vista y el pedido se puede cambiar hasta el cierre." },
         { title: "Y ve adónde va su dinero", body: "Recargas, pedidos y envío: cada movimiento está escrito aquí, con el saldo al día." },
         { title: "Ahora estás al otro lado", body: "Los pedidos de todos llegan al ciclo mientras está abierto. Si pediste en el primer paso, el tuyo también está." },
         { title: "Un solo resumen para el productor", body: "Este ciclo ya está cerrado: las cantidades están sumadas, listas para enviar por email o descargar." },

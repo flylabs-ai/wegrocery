@@ -3,6 +3,8 @@ import { brandImagePatterns } from "./lib/brand/image-patterns";
 import { securityHeaderRules } from "./lib/security/headers";
 
 const nextConfig: NextConfig = {
+  // `npm run verify`: no `next dev` badge over the page, no upgrade reminder in AGENTS.md.
+  ...(process.env.VERIFY_BRIDGE ? { devIndicators: false as const, experimental: { agentUpgrade: false as const } } : {}),
   poweredByHeader: false,
   // Keep unzipper's optional S3 client lazy. ExcelJS reads local workbooks only.
   serverExternalPackages: ["unzipper"],

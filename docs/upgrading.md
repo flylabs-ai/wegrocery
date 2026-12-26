@@ -107,6 +107,7 @@ the role end to end, and the whole integration suite passes with it.
 
 | Version | Migration | Environment | Stripe webhook events |
 |---|---|---|---|
+| 1.70.1 | none | No new variable. The Deploy to Vercel button now also asks for `CRON_SECRET`: an installation without it can add it (at least 32 characters) to run the scheduled jobs. Rollback: redeploy the previous version | none |
 | 1.70.0 (first names for a supplier) | `0065_supplier_short_names.sql` (lets `suppliers.order_sheet` be `names`; no row changes). Apply before deploying, after `0063`. Rollback: redeploy the previous version, then run `0065_supplier_short_names_down.sql`, which moves the suppliers on `names` to `totals` | none | none |
 | 1.70.0 (products by weight) | `0064_weighed_products.sql` (adds `expected_weight_kg` to `supplier_products` and `products`, `weighed_kg` to `orders`, all NULL). Apply before deploying: the new code selects them, the running code ignores them. Rollback: redeploy the previous version, then run `0064_weighed_products_down.sql`; costs already written after a weighing stay, only the kg are lost | none | none |
 | 1.70.0 (supplier order) | `0063_supplier_order_sheet.sql` (adds `suppliers.order_sheet`, `members` by default, so every existing supplier keeps receiving the sheet by member; suppliers created from now on start on `totals`). Apply before deploying: the new code reads the column, the running code ignores it. Rollback: redeploy the previous version, then run `0063_supplier_order_sheet_down.sql` | none | none |

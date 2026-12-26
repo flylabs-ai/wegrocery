@@ -2,16 +2,16 @@
 
 What is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. It is a snapshot, not a history: what each version contains is in `CHANGELOG.md` and the release PRs, so replace lines here instead of adding a section per release.
 
-Last updated: 2026-12-24.
+Last updated: 2026-12-26.
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.70.0 (2026-12-24) | up to `0065` |
-| Public demos, English and Italian (`main`) | 1.70.0 | up to `0065` |
-| Example brand installation | 1.70.0 | up to `0065` (migrates on build) |
-| Staging (`staging`) | 1.70.0 | up to `0065` |
+| Production (`main`) | 1.70.1 (2026-12-26) | up to `0065` |
+| Public demos, English and Italian (`main`) | 1.70.1 | up to `0065` |
+| Example brand installation | 1.70.1 | up to `0065` (migrates on build) |
+| Staging (`staging`) | 1.70.1 | up to `0065` |
 
 FlyLabs Kit 0.40 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
@@ -23,6 +23,7 @@ Nothing.
 
 ## Just released, to check
 
+- 1.70.1: the nightly UI check on the demo is green (issue #642). "Aggiorna flotta" in the FlyLabs Console, which reads `docs/fleet-releases.json` from `main`, has been tried with invented groups only.
 - 1.70.0: the kg sheet of the distinta updates its amounts in Microsoft Excel (tried with LibreOffice only); the first nightly run of `weighed_line_cost` in production is green.
 - 1.69.0: the first nightly run of `closed_cycle_amount` in production is green.
 - 1.68.0: "Export all data" opens in Microsoft Excel and the email reaches the admins; `scripts/create-backup-role.mjs` has not been run on a real Neon project yet.

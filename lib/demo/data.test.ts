@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_CYCLES, DEMO_LOCALES, DEMO_OTHERS, DEMO_PRODUCTS, DEMO_SUPPLIERS, DEMO_TEXT, demoBaskets, demoLocale, seededRandom } from "./demo-data";
+import { DEMO_CYCLES, DEMO_LOCALES, DEMO_OTHERS, DEMO_PRODUCTS, DEMO_SUPPLIERS, DEMO_TEXT, demoBaskets, demoLocale, seededRandom } from "./data";
 
 describe("the demo's data", () => {
   it("reads as a real group: enough people, products and cycles", () => {
