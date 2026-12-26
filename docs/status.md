@@ -19,7 +19,7 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-Nothing.
+- "Cancel order" on the Order page is 44 px tall on touch screens (it was 38; found by the UI check of issue #642 on a demo with an order). No migration.
 
 ## Just released, to check
 
