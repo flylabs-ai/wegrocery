@@ -25,6 +25,7 @@ Promotes staging to production: <!-- the PRs included, one line each -->
 - [ ] Smoke test: login page, Home, Order
 - [ ] Runtime logs (and Sentry, if on): no new errors
 - [ ] GitHub release published by the `GitHub Release` workflow (tag `vX.Y.Z`, notes from the CHANGELOG)
+- [ ] Groups installed from the FlyLabs Console: reminder sent to the maintainer with the groups to update and the steps (`docs/agents/operations.md`, Releases), or "none". No group names here
 
 ## Rollback
 <!-- How to go back: "Promote the previous deployment in Vercel" when there is no migration;
