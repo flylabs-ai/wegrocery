@@ -23,7 +23,7 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## Just released, to check
 
-- 1.70.1: the nightly UI check on the demo is green (issue #642). "Aggiorna flotta" in the FlyLabs Console, which reads `docs/fleet-releases.json` from `main`, has been tried with invented groups only.
+- 1.70.1: "Aggiorna flotta" in the FlyLabs Console, which reads `docs/fleet-releases.json` from `main`, has been tried with invented groups only.
 - 1.70.0: the kg sheet of the distinta updates its amounts in Microsoft Excel (tried with LibreOffice only); the first nightly run of `weighed_line_cost` in production is green.
 - 1.69.0: the first nightly run of `closed_cycle_amount` in production is green.
 - 1.68.0: "Export all data" opens in Microsoft Excel and the email reaches the admins; `scripts/create-backup-role.mjs` has not been run on a real Neon project yet.
