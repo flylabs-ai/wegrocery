@@ -96,7 +96,7 @@ Before changing schedules or polling, run `node --test scripts/compute-budget.mj
 
 ## Git flow
 
-- Branch from an up-to-date `staging`; PR to `staging`, squash-merged. `staging` goes to `main` with a merge commit and the release template. A merge to `main` deploys production and the demo; the example-brand installation is aligned right after.
+- Branch from an up-to-date `staging`; PR to `staging`, squash-merged. `staging` goes to `main` with a merge commit and the release template. A merge to `main` deploys production and the demos; the example-brand installation is aligned right after. Groups installed from the FlyLabs Console are updated from there, one at a time (`docs/agents/operations.md`, Releases).
 - Claude Code and Codex work here in parallel and do not see each other's memory. Before starting, fetch, read `docs/status.md` and check the open PRs for the same files. Do not touch the other agent's branches.
 - In the same PR: the changelog entry in both languages when users notice the change, `docs/status.md` when the picture changes, and the file in `docs/agents/` when a rule changes.
 - No force push on shared branches, no skipped or disabled test to get a green run.
