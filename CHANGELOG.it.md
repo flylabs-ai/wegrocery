@@ -25,6 +25,16 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Modificato
+
+- 🔗 [tecnico] **Il link alla demo dice cos'è.** Condiviso in una chat mostra un'immagine e una descrizione nella lingua della demo.
+- 📖 [tecnico] **Una guida di installazione onesta.** Il comando di aggiornamento che funziona sempre, il dominio email come requisito, quali gruppi possono usare il piano gratuito di Vercel, quanto tempo serve. Il bottone di installazione ora chiede anche `CRON_SECRET`.
+
+### Risolto
+
+- 🧭 [tecnico] **Il giro guidato della demo funziona sempre.** Se un altro visitatore ha chiuso il ciclo o ha già ordinato, il giro riparte da un ciclo aperto e da un ordine vuoto.
+- 👆 [tecnico] **Il link della lingua nella demo si tocca meglio.** Era 2 px troppo stretto per un dito.
+
 ## [1.70.0] - 2026-12-24
 
 *L'ordine al fornitore come serve a lui, e il prezzo giusto per ciò che si pesa.*

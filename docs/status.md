@@ -2,7 +2,7 @@
 
 What is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. It is a snapshot, not a history: what each version contains is in `CHANGELOG.md` and the release PRs, so replace lines here instead of adding a section per release.
 
-Last updated: 2026-12-24.
+Last updated: 2026-12-26.
 
 ## Versions and migrations
 
@@ -19,7 +19,7 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-Nothing.
+- Demo and installation guide for the launch: guided tour that repairs itself, link preview, README, self-hosting guide. No migration. After the release, issue #642 (nightly UI check) needs a green run on the demo before it is closed.
 
 ## Just released, to check
 

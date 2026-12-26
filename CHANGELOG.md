@@ -24,6 +24,16 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Changed
+
+- 🔗 [tech] **A link to the demo says what it is.** Shared in a chat, it shows a picture and a description in the demo's language.
+- 📖 [tech] **An honest installation guide.** The update command that works every time, the email domain as a requirement, which groups can use Vercel's free plan, how long it takes. The deploy button now asks for `CRON_SECRET` too.
+
+### Fixed
+
+- 🧭 [tech] **The demo's guided tour always works.** If another visitor has closed the cycle or already ordered, the tour starts from an open cycle and an empty order.
+- 👆 [tech] **The demo's language link is easier to tap.** It was 2 px too narrow for a finger.
+
 ## [1.70.0] - 2026-12-24
 
 *The order the way the supplier needs it, and the right price for what gets weighed.*

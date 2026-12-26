@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { FLYLABS_PRODUCT_SLUG } from "@/lib/brand/flylabs";
 import { flylabsHref } from "@/components/by-flylabs";
 import { brand } from "@/lib/brand";
-import { onTourPage, parseTourStep, TOUR_STEPS } from "@/lib/demo/tour";
+import { onTourPage, parseTourPlace, TOUR_STEPS } from "@/lib/demo/tour";
 import { t } from "@/lib/i18n";
 import { openTourStep, readTourRaw, storeTour } from "./demo-client";
 
@@ -20,15 +20,16 @@ export function DemoTour() {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   // usePathname re-renders on navigation, so the snapshot is read again.
-  const step = parseTourStep(useSyncExternalStore(never, readTourRaw, () => null));
+  const place = parseTourPlace(useSyncExternalStore(never, readTourRaw, () => null));
   const [closed, setClosed] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (step === null || closed) return null;
+  if (place === null || closed) return null;
 
+  const { step, href } = place;
   const s = t.demo.tour;
   const text = s.steps[step];
   const last = step === TOUR_STEPS.length - 1;
-  const here = onTourPage(TOUR_STEPS[step], pathname, search);
+  const here = onTourPage(href, pathname, search);
 
   function close() {
     storeTour(null);
