@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { t } from "@/lib/i18n";
 import { describeDb, makeScope } from "@/test/int/fixtures";
 import { applyWebhookAction, planWebhookAction } from "./webhook";
 
@@ -15,7 +16,14 @@ describeDb("stripe refunds on the database", () => {
   let c: { paymentId: string; paymentIntentId: string };
   const re = (name: string) => `re_${scope.prefix}_${name}`;
 
-  function refundEvent(type: string, id: string, paymentIntentId: string, amount: number, status: string): Stripe.Event {
+  function refundEvent(
+    type: string,
+    id: string,
+    paymentIntentId: string,
+    amount: number,
+    status: string,
+    failureReason?: string,
+  ): Stripe.Event {
     const object = {
       id,
       object: "refund",
@@ -25,6 +33,7 @@ describeDb("stripe refunds on the database", () => {
       status,
       created: Math.floor(Date.now() / 1000),
       metadata: {},
+      ...(failureReason ? { failure_reason: failureReason } : {}),
     };
     return { id: `evt_${id}_${status}`, type, livemode: false, data: { object } } as unknown as Stripe.Event;
   }
@@ -95,13 +104,25 @@ describeDb("stripe refunds on the database", () => {
   });
 
   it("reverses once a refund that fails after being paid", async () => {
-    await send(refundEvent("refund.failed", re("a1"), a.paymentIntentId, 400, "failed"));
-    await send(refundEvent("refund.failed", re("a1"), a.paymentIntentId, 400, "failed"));
+    await send(refundEvent("refund.failed", re("a1"), a.paymentIntentId, 400, "failed", "insufficient_funds"));
+    await send(refundEvent("refund.failed", re("a1"), a.paymentIntentId, 400, "failed", "insufficient_funds"));
     expect(await state(a.paymentId)).toEqual({
       payment: "partially_refunded 600",
       refunds: [`${re("a1")} failed 400`, `${re("a2")} succeeded 600`],
       ledger: ["correction -4.00", "correction -6.00", "refund_failed 4.00"],
     });
+  });
+
+  it("keeps Stripe's failure reason in the audit and in the admin notice", async () => {
+    const audits = await sql`SELECT payload_json::jsonb->>'failureReason' AS reason FROM audit_log
+      WHERE entity_id = ${a.paymentId} AND action = 'stripe_refund_failed'`;
+    expect(audits).toEqual([{ reason: "insufficient_funds" }]);
+    const notices = await sql`SELECT body FROM notifications
+      WHERE type = 'refund_failed' AND member_id <> ${scope.memberId} AND created_at >= ${start}
+        AND body LIKE ${`%${scope.memberName}%`}`;
+    for (const { body } of notices) {
+      expect(body).toContain(t.notificationsServer.refundFailureReasons.insufficient_funds);
+    }
   });
 
   it("tells the member once and each admin once about the failed refund", async () => {
