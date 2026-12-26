@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.70.1] - 2026-12-26
+
+*Una demo che funziona sempre e una guida di installazione onesta.*
+
 ### Modificato
 
 - 💳 **Un rimborso non riuscito dice perché.** L'avviso agli admin riporta il motivo indicato da Stripe, in parole semplici.

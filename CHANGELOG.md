@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.70.1] - 2026-12-26
+
+*A demo that always works, and an honest installation guide.*
+
 ### Changed
 
 - 💳 **A failed refund says why.** The notice to admins includes the reason Stripe gives, in plain words.
