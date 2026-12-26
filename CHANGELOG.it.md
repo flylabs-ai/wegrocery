@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.70.1] - 2026-12-26
+
+*Una demo che funziona sempre e una guida di installazione onesta.*
+
 ### Modificato
 
 - 🔗 [tecnico] **Il link alla demo dice cos'è.** Condiviso in una chat mostra un'immagine e una descrizione nella lingua della demo.
