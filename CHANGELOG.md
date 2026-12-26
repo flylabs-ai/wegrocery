@@ -24,6 +24,10 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+### Fixed
+
+- 👆 **"Cancel order" is easier to tap.** On phones and tablets the button is as tall as the others.
+
 ## [1.70.1] - 2026-12-26
 
 *A demo that always works, and an honest installation guide.*

@@ -25,6 +25,10 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+### Risolto
+
+- 👆 **"Cancella ordine" si tocca meglio.** Su telefono e tablet il pulsante è alto come gli altri.
+
 ## [1.70.1] - 2026-12-26
 
 *Una demo che funziona sempre e una guida di installazione onesta.*
