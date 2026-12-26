@@ -18,10 +18,12 @@ Part of [AGENTS.md](../../AGENTS.md). Read it before a release, a workflow or an
 
 **Groups installed from the FlyLabs Console**: they do not follow `main`. Their Vercel project builds only the commit in its `DEPLOY_COMMIT` variable (an Ignored Build Step), which the Console sets to the commit of a published release. After a release:
 
-1. The demos take the new version first, by themselves. Check their `/api/health`.
+1. The demos and the maintainer's own production installation follow `main` and take the new version at the merge. Production is the first real group to run it: check their `/api/health`, and the first nightly invariants on production when the release touches money.
 2. In the Console, "Aggiorna flotta" installs the release on the chosen groups, one at a time, with a Neon backup branch when it carries migrations. It stops at the first error.
 3. Groups are updated once a month, on a Tuesday or Wednesday, never on a day when one of their cycles closes or is delivered. A security or money fix goes out at once, still one group at a time.
 4. If something is wrong, "Torna indietro" on the group's page puts the previous version back online in seconds. The database stays migrated, so migrations must keep working with the previous version (additive only).
+
+**Reminder to the maintainer**: whoever makes the release (person or agent) ends it with a short message to the maintainer that lists the groups still to update. For each one: the version it runs (`/api/health`) and the one it goes to, whether the update carries a migration, whether it is `urgent`, and whether it crosses a `manual` version. Then the steps: open the Console, "Aggiorna flotta", choose the groups, check that none has a cycle closing or being delivered that day, start, and look at the result. The groups are the Vercel projects of the team with a `DEPLOY_COMMIT` variable, or the list on the Console home page. With no group to update, say so in one line. Never write group names in this repository: it is public.
 
 `docs/fleet-releases.json`, read by the Console from `main`, lists the versions it must never install or cross by itself (`manual`) and the fixes a group must not miss (`urgent`). In the release PR, add the version to `manual` when `docs/upgrading.md` asks for steps by hand, or to `urgent` for a security or money fix. Without a valid file the Console updates nobody.
 
