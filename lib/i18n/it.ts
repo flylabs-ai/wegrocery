@@ -852,6 +852,7 @@ export const it = {
     banner: "Demo con dati finti, si azzera ogni notte.",
     language: "Lingua della demo",
     failed: "Accesso alla demo non riuscito. Riprova tra poco.",
+    share: "Demo con dati finti, senza registrazione.",
     login: {
       title: "Il gestionale per il tuo gruppo d'acquisto",
       points: [
@@ -873,7 +874,7 @@ export const it = {
       explore: "Continua a esplorare",
       learnMore: "Scopri come averla",
       steps: [
-        { title: "Il socio ordina", body: "Tocca + su qualche prodotto e conferma. Il totale resta sempre in vista e l'ordine si può cambiare fino alla chiusura." },
+        { title: "Il socio ordina", body: "Tocca + su qualche prodotto e conferma; se c'è già un ordine, tocca Modifica ordine. Il totale resta sempre in vista e l'ordine si può cambiare fino alla chiusura." },
         { title: "E vede dove vanno i suoi soldi", body: "Ricariche, ordini e spedizione: ogni movimento è scritto qui, con il saldo aggiornato." },
         { title: "Ora sei dall'altra parte", body: "Gli ordini di tutti arrivano nel ciclo mentre è aperto. Se hai ordinato al primo passo, trovi anche il tuo." },
         { title: "Un solo riepilogo per il produttore", body: "Questo ciclo è già chiuso: le quantità sono sommate, pronte da mandare per email o da scaricare." },

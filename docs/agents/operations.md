@@ -85,8 +85,12 @@ variable for the nightly reset); a second demo in Italian is another Vercel
 project with its own Neon database, reset through the secret
 `DEMO_IT_DATABASE_URL`, and the language switch in
 the banner (`lib/demo/language.ts`) goes from one to the other through
-`DEMO_OTHER_LANGUAGE_URL`, so visitors see one demo in two languages. The data is in `scripts/demo-data.ts`; the guided
-tour (`lib/demo/tour.ts`) links two cycles by their fixed ids. "See it with
+`DEMO_OTHER_LANGUAGE_URL`, so visitors see one demo in two languages. The data is in `lib/demo/data.ts`; the guided
+tour (`lib/demo/tour.ts`) links two cycles by their fixed ids. Visitors share the
+database, so each step first asks `lib/demo/restore.ts` for its page: when someone
+has closed the open cycle it writes another one, numbered (`cyc_demo_open_2`), and
+never reopens or uncharges the closed one. A link to the demo previews with
+`public/demo/share-*.png` (`lib/demo/share.ts`). "See it with
 your name" is a cookie of the visitor, read only under `DEMO_MODE`.
 
 ```bash

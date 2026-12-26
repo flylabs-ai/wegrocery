@@ -20,6 +20,7 @@ Web Push is live in production and off on the demo and the example brand ([push.
 ## On staging, not released
 
 - Updates per group: `docs/fleet-releases.json` and the release guide in `docs/agents/operations.md`. The FlyLabs Console needs the file on `main` before it can update a group. No migration, nothing changes in the app.
+- Demo and installation guide for the launch: guided tour that repairs itself, link preview, README, self-hosting guide. No migration. After the release, issue #642 (nightly UI check) needs a green run on the demo before it is closed.
 
 ## Just released, to check
 

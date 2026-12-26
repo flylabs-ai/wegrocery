@@ -852,6 +852,7 @@ export const en: Strings = {
     banner: "Demo with fake data, reset every night.",
     language: "Demo language",
     failed: "Could not enter the demo. Try again in a moment.",
+    share: "Demo with fake data, no sign-up.",
     login: {
       title: "The app that runs your buying group",
       points: [
@@ -873,7 +874,7 @@ export const en: Strings = {
       explore: "Keep exploring",
       learnMore: "See how to get it",
       steps: [
-        { title: "A member orders", body: "Tap + on a few products and confirm. The total is always in view, and the order can change until it closes." },
+        { title: "A member orders", body: "Tap + on a few products and confirm; if there is an order already, tap Edit order. The total is always in view, and the order can change until it closes." },
         { title: "And sees where the money goes", body: "Top-ups, orders and shipping: every movement is written here, with the balance up to date." },
         { title: "Now you are on the other side", body: "Everyone's orders arrive in the cycle while it is open. If you ordered at the first step, yours is here too." },
         { title: "One summary for the producer", body: "This cycle is already closed: the quantities are added up, ready to email or download." },

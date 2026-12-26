@@ -852,6 +852,7 @@ export const fr: Strings = {
     banner: "Démo avec des données fictives, remise à zéro chaque nuit.",
     language: "Langue de la démo",
     failed: "Impossible d'entrer dans la démo. Réessayez dans un instant.",
+    share: "Démo avec des données fictives, sans inscription.",
     login: {
       title: "L'application pour gérer votre groupement d'achat",
       points: [
@@ -873,7 +874,7 @@ export const fr: Strings = {
       explore: "Continuer à explorer",
       learnMore: "Découvrir comment l'avoir",
       steps: [
-        { title: "Le membre commande", body: "Touchez + sur quelques produits et confirmez. Le total reste visible et la commande peut changer jusqu'à la clôture." },
+        { title: "Le membre commande", body: "Touchez + sur quelques produits et confirmez ; s'il y a déjà une commande, touchez Modifier la commande. Le total reste visible et la commande peut changer jusqu'à la clôture." },
         { title: "Et voit où va son argent", body: "Recharges, commandes et livraison : chaque mouvement est noté ici, avec le solde à jour." },
         { title: "Vous voilà de l'autre côté", body: "Les commandes de tous arrivent dans le cycle tant qu'il est ouvert. Si vous avez commandé à la première étape, la vôtre y est aussi." },
         { title: "Un seul récapitulatif pour le producteur", body: "Ce cycle est déjà clôturé : les quantités sont additionnées, prêtes à envoyer par email ou à télécharger." },

@@ -2,16 +2,18 @@
 
 # WeGrocery by [flylabs.ai](https://www.flylabs.ai/en)
 
-**Open-source, white-label platform for food co-ops and buying groups.**
-Members place orders inside weekly cycles and track a prepaid ledger balance;
-admins manage cycles, products, suppliers, top-ups, and analytics. One
-codebase, MIT licensed — every group gets its own deployment with its own
-name, logo, colors, and language, configured by a single environment variable.
+**The open-source app that runs a buying group or food co-op.** Members order
+from their phone before the deadline, you send each producer a single
+summary, and everyone's balance updates by itself.
+
+**[Try the demo](https://wegrocery-demo.vercel.app)** (no sign-up) ·
+**[Install it yourself](docs/self-hosting.md)** (free) ·
+**[Have us install it](#want-this-for-your-group)** (paid)
 
 | | |
 |---|---|
 | 🧪 **Try the public demo** | **[English](https://wegrocery-demo.vercel.app)** · **[Italiano](https://wegrocery-demo-it.vercel.app)**, one-click login, fake data |
-| 🟢 **In production** | [gas.portamoneta.org](https://gas.portamoneta.org) — a Milan residents' association, members only |
+| 🟢 **In production** | [gas.portamoneta.org](https://gas.portamoneta.org): a Milan residents' association, members only |
 | 📋 **Changelog** | [English](./CHANGELOG.md) · [Italiano](./CHANGELOG.it.md) |
 
 ![WeGrocery: member and admin walkthrough](./docs/demo.gif)
@@ -25,24 +27,20 @@ within a time-boxed window, the system tracks each member's prepaid balance
 like a ledger, and an admin closes the cycle, charges everyone, splits
 shipping, and emails the order to the supplier.
 
-It is **not a toy demo**: it has been in production since 2026 for
+It has been in production since 2026 for
 [Porta Moneta](https://www.portamoneta.org), a Milan residents' association
-running a food-buying group (GAS, *Gruppo di Acquisto Solidale*) that uses it
-every week — real money math,
-real concurrency control, real members. Porta Moneta is the first white-label
-deployment of this codebase.
-
-It is also a complete **reference implementation** of a modern Next.js app:
-App Router, React Server Components, Server Actions, Better Auth, Drizzle ORM
-on serverless Postgres, deployed on Vercel.
+whose food-buying group (GAS, *Gruppo di Acquisto Solidale*) uses it every
+week. Every group has its own installation, with its own database, name,
+logo, colours and language.
 
 **Who it's for:**
 
 - **Co-ops, GAS groups, buying clubs** that need an ordering + balance tool:
-  run it yourself for free, or [get a turnkey instance](#want-this-for-your-group).
-- **Developers** looking for a production-grade Next.js 16 / Server Actions /
-  Drizzle / Neon example to learn from — contributions welcome.
-- **Anyone evaluating the work** — recruiters, collaborators, potential clients.
+  run it yourself for free, or [have it installed](#want-this-for-your-group).
+- **Developers** who want to contribute, or to read a real Next.js 16 app
+  (Server Actions, Drizzle, Neon) that handles money.
+
+**What it does not do:** invoices, fiscal receipts, or warehouse stock.
 
 The app ships in **English, Italian, Spanish and French** (one language per deployment, picked
 by the brand config); code, identifiers, comments, and docs are all in English.
@@ -66,8 +64,9 @@ interactive demo running on fake data. The banner at the top switches it to
 5. **"See it with your name"** shows the app with your group's name and colour,
    in your browser only.
 
-Data is **fake and reset automatically every night**, so click around freely —
-nothing you do is permanent.
+Data is **fake and reset automatically every night**, so click around freely:
+nothing you do is permanent. Visitors share the same demo, so you may see what
+someone else has just done.
 
 > The production site ([gas.portamoneta.org](https://gas.portamoneta.org)) is
 > **private**: login is restricted to the co-op's members and holds real data.
@@ -78,8 +77,10 @@ nothing you do is permanent.
 ## White-label: run it for YOUR group
 
 **[docs/self-hosting.md](docs/self-hosting.md)** takes a group from nothing
-to a working installation in about 30 minutes, with a Deploy to Vercel
-button that creates the project and its database: no code to touch.
+to a working installation, with a Deploy to Vercel button that creates the
+project and its database: no code to touch. You need a domain whose DNS
+records you can edit (sign-in goes by email); set aside 2 to 4 hours the first
+time. The guide also says which groups can use Vercel's free plan.
 
 Every deployment is branded by one env var, `NEXT_PUBLIC_BRAND_JSON`. No env
 var = the neutral WeGrocery brand you see in the demo. Example (every field:
@@ -108,7 +109,7 @@ inlined at build time, so redeploy after changing it.
 
 Onboarding a new group = one Vercel project + one Neon database + one brand
 JSON. Same `main` branch serves every deployment, so a bug fix or feature
-lands everywhere with a single merge — no forks, no per-client branches.
+lands everywhere with a single merge: no forks, no per-client branches.
 The full operating model is documented in
 [docs/operating-two-environments.md](./docs/operating-two-environments.md).
 
@@ -120,7 +121,7 @@ The full operating model is documented in
 - **Postgres** on [Neon](https://neon.tech) (HTTP driver, serverless)
 - **Drizzle ORM** with hand-written migrations
 - **Better Auth**: sign-in with an email link (optional Google), only for addresses in the `members` table (or with a valid membership card, where that check is set up)
-- **Tailwind CSS v4** with a custom theme (orange/teal/warm white)
+- **Tailwind CSS v4** with the group's own colours
 - **Vercel** for hosting and CI/CD (auto-deploy on push to `main`)
 
 No charting library and no state-management library: the admin analytics
@@ -312,12 +313,14 @@ configurations are private to each deployment.
 <a name="want-this-for-your-group"></a>
 ## Want this for your group?
 
-**Run it yourself** — it's free and MIT licensed: clone, deploy, set your
-brand JSON.
+**Run it yourself.** It is free and MIT licensed, with no limit on members or
+orders: follow [docs/self-hosting.md](docs/self-hosting.md). You may have to pay
+the services it runs on (hosting, domain, card fees).
 
-**Or get it done for you.** I set up turnkey, white-label instances — your
-logo, colors, language, and domain, like the Porta Moneta deployment — and
-build custom features on top. Get in touch:
+**Or have it done for you, as a paid service.** We install it with your name,
+logo, colours, language and domain, help you keep it running, and build custom
+features. This is what funds the project; we take no commission on orders.
+Tell us how many households you are and how you order today:
 [info@flylabs.ai](mailto:info@flylabs.ai) ·
 [LinkedIn](https://www.linkedin.com/in/federicodecillia) ·
 [GitHub](https://github.com/federicodecillia)
