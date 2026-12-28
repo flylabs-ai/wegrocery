@@ -12,8 +12,11 @@ on:
   # staging, which needs a green status on the new SHA even for a fast-forward.
   push:
     branches: [main]
+  # A draft PR runs no tests: every job below skips it and ci-required stays
+  # red, so nothing merges untested. "Ready for review" starts the full run.
   pull_request:
     branches: [main, staging]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -24,6 +27,7 @@ concurrency:
 
 jobs:
   compute-budget:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -36,7 +40,7 @@ jobs:
       - run: node --test scripts/compute-budget.mjs scripts/ci-workflows.mjs
 
   check:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -98,7 +102,7 @@ jobs:
           timeout 120s node --test scripts/pwa-browser-check.mjs
 
   h0:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -118,7 +122,7 @@ jobs:
           npm run test:h0
 
   integration:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Most of the time goes in round trips to Neon (eu-central-1) from the
@@ -258,7 +262,14 @@ jobs:
       - name: Verify all job results
         env:
           NEEDS: ${{ toJSON(needs) }}
+          DRAFT: ${{ github.event.pull_request.draft == true }}
         run: |
+          # Red, not skipped: GitHub counts a skipped required check as passed,
+          # and the PR could merge between "Ready for review" and the new run.
+          if [ "$DRAFT" = "true" ]; then
+            echo "::error::Draft PR: no tests were run. They start when it is marked ready for review."
+            exit 1
+          fi
           jq -e --arg event "$GITHUB_EVENT_NAME" '
             .["compute-budget"].result == "success" and
             all(.[]; .result == "success" or ($event == "push" and .result == "skipped"))
