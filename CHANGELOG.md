@@ -24,6 +24,14 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.70.2] - 2026-12-30
+
+*A refund that fails says why.*
+
+### Changed
+
+- 💳 **A failed refund says why.** The notice to admins includes the reason Stripe gives, in plain words.
+
 ### Fixed
 
 - 👆 **"Cancel order" is easier to tap.** On phones and tablets the button is as tall as the others.

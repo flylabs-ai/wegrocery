@@ -3,7 +3,7 @@
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
 ## [in-progress] December 2026
-Versions: 1.56.0 - 1.70.0
+Versions: 1.56.0 - 1.70.2
 
 - ⚖️ **Products by weight, no surprises.** See about how much one piece weighs. After the delivery you pay the actual weight.
 - ⏱️ **Dates and producer on the Order page.** See the countdown, cycle dates and the producer’s website when available.
@@ -17,6 +17,7 @@ Versions: 1.56.0 - 1.70.0
 - [admin] 🥕 **Weighings at delivery.** Write each member's kilos or upload them from Excel: the app works out the costs.
 - [admin] 🧺 **Choose what the supplier receives.** Totals only, first names to pack the bags, or full names.
 - [admin] 📤 **Download all your group's data.** In Settings, Technical, save members, orders, movements and catalogue as tables to open with Excel.
+- [admin] 💳 **A failed refund says why.** The notice includes the reason given by Stripe, in plain words.
 
 ## [2026-12-01] November 2026
 Versions: 1.43.0 - 1.55.1

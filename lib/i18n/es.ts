@@ -2817,8 +2817,17 @@ export const es: Strings = {
     refundFailedTitle: "Reembolso fallido",
     refundFailedBody: (amount: string, balance: string) =>
       `El reembolso de ${amount} a tu tarjeta no se ha completado, así que el importe vuelve a tu saldo (ahora ${balance}).`,
-    refundFailedAdminBody: (amount: string, name: string) =>
-      `El reembolso de ${amount} a la tarjeta de ${name} no se ha completado y el importe ha vuelto a su saldo.`,
+    refundFailedAdminBody: (amount: string, name: string, reason: string) =>
+      `El reembolso de ${amount} a la tarjeta de ${name} no se completó y el importe volvió a su saldo. Motivo indicado por Stripe: ${reason}.`,
+    refundFailureReasons: {
+      charge_for_pending_refund_disputed: "el pago se disputó mientras el reembolso estaba en curso",
+      declined: "el banco del socio rechazó el reembolso",
+      expired_or_canceled_card: "la tarjeta o la cuenta ya no está activa",
+      insufficient_funds: "saldo de Stripe del grupo insuficiente",
+      lost_or_stolen_card: "la tarjeta figura como perdida o robada",
+      merchant_request: "cancelado a petición del grupo",
+      unknown: "no especificado",
+    },
     orderPaidTitle: "Pedido pagado",
     orderPaidBody: (amount: string) => `Pedido confirmado, pagados ${amount}.`,
     balancePaidTitle: "Saldo pagado",

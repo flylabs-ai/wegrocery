@@ -102,6 +102,7 @@ describe("planWebhookAction", () => {
           status: "succeeded",
           appRefundId: null,
           createdAt: 1790000000,
+          failureReason: null,
         },
       });
     }

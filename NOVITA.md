@@ -3,7 +3,7 @@
 Ogni mese, le cose nuove che puoi usare. L'elenco completo delle versioni è in CHANGELOG.it.md.
 
 ## [in-corso] Dicembre 2026
-Versioni: 1.56.0 - 1.70.0
+Versioni: 1.56.0 - 1.70.2
 
 - ⚖️ **Prodotti a peso, senza sorprese.** Leggi quanto pesa circa un pezzo. Dopo la consegna paghi il peso effettivo.
 - ⏱️ **Date e produttore nella pagina Ordine.** Trovi il conto alla rovescia, le date del ciclo e il sito del produttore se disponibile.
@@ -17,6 +17,7 @@ Versioni: 1.56.0 - 1.70.0
 - [admin] 🥕 **Pesate alla consegna.** Scrivi i chili di ogni socio o caricali da Excel: l'app calcola i costi.
 - [admin] 🧺 **Scegli cosa riceve il fornitore.** Solo i totali, solo i nomi per preparare le buste, o nome e cognome.
 - [admin] 📤 **Scarica tutti i dati del gruppo.** In Impostazioni, Tecniche, salvi soci, ordini, movimenti e catalogo in tabelle da aprire con Excel.
+- [admin] 💳 **Un rimborso non riuscito dice perché.** L'avviso riporta il motivo indicato da Stripe, in parole semplici.
 
 ## [2026-12-01] Novembre 2026
 Versioni: 1.43.0 - 1.55.1

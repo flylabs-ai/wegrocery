@@ -25,6 +25,14 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.70.2] - 2026-12-30
+
+*Un rimborso che non riesce dice perché.*
+
+### Modificato
+
+- 💳 **Un rimborso non riuscito dice perché.** L'avviso agli admin riporta il motivo indicato da Stripe, in parole semplici.
+
 ### Risolto
 
 - 👆 **"Cancella ordine" si tocca meglio.** Su telefono e tablet il pulsante è alto come gli altri.

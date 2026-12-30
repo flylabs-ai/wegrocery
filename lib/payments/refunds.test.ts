@@ -5,6 +5,7 @@ import {
   classifyRefundError,
   planRefundTransition,
   refundedCentsDelta,
+  refundFailureText,
   refundInputOf,
   refundLedgerRow,
   refundNoteKind,
@@ -36,6 +37,14 @@ describe("refundInputOf", () => {
       status: "succeeded",
       appRefundId: null,
       createdAt: 1790000000,
+      failureReason: null,
+    });
+  });
+
+  it("keeps Stripe's failure reason on a failed or canceled refund", () => {
+    expect(refundInputOf(stripeRefund({ status: "canceled", failure_reason: "unknown" }))).toMatchObject({
+      status: "canceled",
+      failureReason: "unknown",
     });
   });
 
@@ -47,6 +56,17 @@ describe("refundInputOf", () => {
   it("skips refunds with no payment intent or no status", () => {
     expect(refundInputOf(stripeRefund({ payment_intent: null }))).toBeNull();
     expect(refundInputOf(stripeRefund({ status: null }))).toBeNull();
+  });
+});
+
+describe("refundFailureText", () => {
+  const reasons = { unknown: "non specificato", insufficient_funds: "saldo insufficiente" };
+  it("names a known reason, a missing one as unknown, and keeps an unmapped code", () => {
+    expect(refundFailureText("insufficient_funds", reasons)).toBe("saldo insufficiente");
+    expect(refundFailureText(null, reasons)).toBe("non specificato");
+    expect(refundFailureText("unknown", reasons)).toBe("non specificato");
+    expect(refundFailureText("new_reason", reasons)).toBe("new_reason");
+    expect(refundFailureText("toString", reasons)).toBe("toString");
   });
 });
 

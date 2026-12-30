@@ -14,6 +14,19 @@ test("UI check subscribes to the completed demo reset by its current name", () =
   assert.deepEqual(trigger.types, ["completed"]);
 });
 
+const PR_ONLY = "github.event_name == 'pull_request' && !github.event.pull_request.draft";
+const PUSH_TOO = "github.event_name == 'push' || !github.event.pull_request.draft";
+
+test("a draft PR runs no job, and Ready for review starts them all", () => {
+  const { jobs, on } = workflow("ci");
+  assert.deepEqual(on.pull_request.types, ["opened", "synchronize", "reopened", "ready_for_review"]);
+  const { "ci-required": gate, ...upstream } = jobs;
+  assert.equal(gate.steps[0].env.DRAFT, "${{ github.event.pull_request.draft == true }}");
+  for (const [id, job] of Object.entries(upstream)) {
+    assert.equal(job.if, id === "compute-budget" ? PUSH_TOO : PR_ONLY, id);
+  }
+});
+
 test("ci-required covers every job and permits only expected main push skips", () => {
   const { jobs, on } = workflow("ci");
   const { "ci-required": gate, ...upstream } = jobs;
@@ -26,17 +39,17 @@ test("ci-required covers every job and permits only expected main push skips", (
 
   for (const event of ["pull_request", "push"]) {
     const expected = Object.fromEntries(Object.entries(upstream).map(([id, job]) => {
-      if (job.if) assert.equal(job.if, "github.event_name == 'pull_request'");
-      return [id, { result: event === "push" && job.if ? "skipped" : "success" }];
+      return [id, { result: event === "push" && job.if === PR_ONLY ? "skipped" : "success" }];
     }));
-    function run(results) {
+    function run(results, draft = "false") {
       const { status, error } = spawnSync("bash", ["-eo", "pipefail", "-c", step.run], {
-        env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: event, NEEDS: JSON.stringify(results) },
+        env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: event, NEEDS: JSON.stringify(results), DRAFT: draft },
       });
       assert.ifError(error);
       return status;
     }
     assert.equal(run(expected), 0, event);
+    if (event === "pull_request") assert.equal(run(expected, "true"), 1, "a draft never passes the gate");
     for (const id of gate.needs) {
       for (const result of ["failure", "cancelled", "skipped"]) {
         if (result === expected[id].result) continue;
