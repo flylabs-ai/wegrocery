@@ -11,7 +11,9 @@ Last updated: 2026-12-30.
 | Production (`main`) | 1.70.2 (2026-12-30) | up to `0065` |
 | Public demos, English and Italian (`main`) | 1.70.2 | up to `0065` |
 | Example brand installation | 1.70.2 | up to `0065` (migrates on build) |
-| Staging (`staging`) | 1.70.2 | up to `0065` |
+| WeGrocery, `wegrocery.flylabs.ai` (`main`) | 1.70.2 | up to `0065` (migrates on build) |
+| Staging, `wegrocery-staging.flylabs.ai` (`staging`) | 1.70.2 | up to `0065` |
+| Previous staging, until the new one has passed its checks (`staging`) | 1.70.2 | up to `0065` |
 
 FlyLabs Kit 0.40 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 

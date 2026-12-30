@@ -33,7 +33,7 @@ Part of [AGENTS.md](../../AGENTS.md). Read it before a release, a workflow or an
 
 **Schedules**: `crons` in `vercel.json` stays daily (`lib/push/schedule.test.ts`), because the Hobby plan refuses the whole deploy otherwise and a new group often starts there. Anything more frequent goes in `schedules`, with `"requestMethod": "GET"` (the default is POST) and the same `CRON_SECRET` header. Never list the same time in both: it would run twice.
 
-**Deploy health**: `.github/workflows/deploy-health.yml` runs on every successful Vercel deployment status (staging, production, demo): it calls `/api/health` with the `x-vercel-protection-bypass` header (secret `VERCEL_AUTOMATION_BYPASS_SECRET`, a "Protection Bypass for Automation" of the porta-moneta project; `VERCEL_AUTOMATION_BYPASS_SECRET_DEMO`, the same for wegrocery-demo, whose deployment URLs answer 302 to the Vercel login without it; the Console is not checked) and fails unless it answers ok, with the database, at the `package.json` version of the deployed commit. Agents read its run to know a deploy is healthy, also behind Deployment Protection.
+**Deploy health**: `.github/workflows/deploy-health.yml` runs on every successful Vercel deployment status (staging, production, demo): it calls `/api/health` with the `x-vercel-protection-bypass` header (secret `VERCEL_AUTOMATION_BYPASS_SECRET`, a "Protection Bypass for Automation" of the porta-moneta project; `VERCEL_AUTOMATION_BYPASS_SECRET_DEMO`, the same for wegrocery-demo, whose deployment URLs answer 302 to the Vercel login without it; `VERCEL_AUTOMATION_BYPASS_SECRET_WEGROCERY`, the same for the `wegrocery` project; the Console is not checked) and fails unless it answers ok, with the database, at the `package.json` version of the deployed commit. Agents read its run to know a deploy is healthy, also behind Deployment Protection.
 
 **Security headers**: `lib/security/headers.ts` lists the headers `next.config.ts` sends on every path (HSTS, nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy); `lib/security/headers.test.ts` checks them. A feature that needs the camera, the location or an iframe changes that list in the same PR. The Content Security Policy is in `lib/security/csp.ts`: `proxy.ts` sends it on every page with a new nonce (Next.js puts the nonce on its own scripts) as an enforced `Content-Security-Policy` (since 1.52, after the Report-Only week; on preview deploys `frame-src` also allows `https://vercel.live` for the Vercel Toolbar), and browsers report what it blocks to `/api/csp-report`, which logs one line per distinct violation (`csp-report {directive, blocked origin, page path}`) in the runtime logs. Never add an inline `<script>` without the nonce; a new external origin (scripts, fetch, forms, frames) goes into the policy in the same PR.
 
@@ -45,22 +45,20 @@ Part of [AGENTS.md](../../AGENTS.md). Read it before a release, a workflow or an
 
 ## Environments: production, staging, demo
 
-This repo deploys to **two** Vercel projects, differing only by environment
+This repo deploys to several Vercel projects, differing only by environment
 variables, plus a staging deployment of the `staging` branch:
 
-- **Production** — `gas.portamoneta.org`, real members, no `DEMO_MODE`,
-  built from `main`.
-- **Staging** — Preview deployment of the `staging` branch on the
-  `porta-moneta` project, reached through its stable branch URL
-  (`porta-moneta-git-staging-<scope>.vercel.app`). Env vars scoped to
-  Preview + Git branch `staging`: `DATABASE_URL` → the Neon branch `staging`, like
-  every Preview (a copy of production; called `dev` until 2026-11-06, same id
-  `br-blue-morning-alztuzoj`; migrations for staging go there),
-  `EMAIL_REDIRECT_TO` (set only on the `staging` branch: other previews share
-  the `staging` Neon branch but have none, so they refuse to send email),
-  `APP_BASE_URL`, `WALLYFOR_*`, `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`
-  (sandbox keys only). The Google OAuth client needs the staging
-  branch URL's `/api/auth/callback/google` as an extra redirect URI.
+- **Production** — `gas.portamoneta.org` (project `porta-moneta`), real
+  members, no `DEMO_MODE`, built from `main`.
+- **WeGrocery** — `wegrocery.flylabs.ai` (project `wegrocery`), the product's
+  own installation with invented data, built from `main`; it applies its
+  migrations on build.
+- **Staging** — `wegrocery-staging.flylabs.ai`, the Preview deployment of the
+  `staging` branch on the `wegrocery` project, with its own Neon branch
+  (`staging` of project `wegrocery`), sandbox Stripe keys only and
+  `EMAIL_REDIRECT_TO`. The previous one, `gas-staging.portamoneta.org` on
+  `porta-moneta`, stays on until the new one has passed its checks: until then
+  a staging migration goes to both databases.
 - **Public demo** — `wegrocery-demo.flylabs.ai`, fake data, `DEMO_MODE=true`,
   reseeded nightly, built from `main`. Italian twin: `wegrocery-demo-it.flylabs.ai`.
   Their old `vercel.app` addresses still work because `APP_BASE_URL` keeps them:
@@ -81,7 +79,7 @@ batch sends (broadcasts) are also capped to a few samples there. Never set
 Demo behaviour lives behind the `DEMO_MODE` flag (the `demo-login` provider in
 `auth.ts`, the banner in `components/demo/demo-banner.tsx`, the email short-circuit in
 `lib/email/resend.ts`) — it is **not** a separate branch. A merge to `main`
-rebuilds both deployments. Schema changes must be applied to **every**
+rebuilds all of them. Schema changes must be applied to **every**
 database (staging, production, demo), and demo-only changes go in a separate
 changelog section.
 
@@ -105,5 +103,5 @@ npm run db:seed:demo   # reseed the demo DB (reads .env.demo.local)
 
 See [`docs/operating-two-environments.md`](../operating-two-environments.md)
 for the full model: env matrix, staging setup, migration steps, promotion
-checklist, changelog split, and link privacy (gas.portamoneta.org and the
-staging URL are private; only the demo URL is for public use).
+checklist, changelog split, and link privacy (gas.portamoneta.org is
+private; only the demo URL is for public use).

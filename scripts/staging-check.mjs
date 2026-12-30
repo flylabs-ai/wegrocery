@@ -5,17 +5,17 @@
 // phone, an iPad and a desktop, saves a screenshot of each and runs axe.
 //
 // Read only: it opens pages and never presses a button that saves anything.
-// Staging holds a copy of real data, so nothing it does may create orders,
-// payments or movements.
+// Staging is shared, so nothing it does may create orders, payments or
+// movements.
 //
-//   STAGING_CHECK_URL=https://gas-staging.portamoneta.org \
-//   PREVIEW_LOGIN_SECRET=... VERCEL_STAGING_BYPASS=... \
+//   STAGING_CHECK_URL=https://wegrocery-staging.flylabs.ai \
+//   PREVIEW_LOGIN_SECRET=... \
 //   STAGING_CHECK_VERSION=1.51.0 STAGING_CHECK_OUT=/path/to/screens \
 //   node scripts/staging-check.mjs
 //
-// VERCEL_STAGING_BYPASS is the "Protection Bypass for Automation" key the
-// deploy's Deployment Protection asks for; it is sent only to the staging
-// origin. Exit code 1 when a page fails to open or axe finds a serious
+// VERCEL_STAGING_BYPASS is the "Protection Bypass for Automation" key a
+// protected vercel.app address asks for (the custom domain needs none); it is
+// sent only to the staging origin. Exit code 1 when a page fails to open or axe finds a serious
 // problem; a Markdown summary goes to stdout (and to $GITHUB_STEP_SUMMARY).
 
 import { appendFileSync, mkdirSync } from "node:fs";
