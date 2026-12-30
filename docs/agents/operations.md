@@ -61,8 +61,10 @@ variables, plus a staging deployment of the `staging` branch:
   `APP_BASE_URL`, `WALLYFOR_*`, `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`
   (sandbox keys only). The Google OAuth client needs the staging
   branch URL's `/api/auth/callback/google` as an extra redirect URI.
-- **Public demo** — `wegrocery-demo.vercel.app`, fake data, `DEMO_MODE=true`,
-  reseeded nightly, built from `main`.
+- **Public demo** — `wegrocery-demo.flylabs.ai`, fake data, `DEMO_MODE=true`,
+  reseeded nightly, built from `main`. Italian twin: `wegrocery-demo-it.flylabs.ai`.
+  Their old `vercel.app` addresses still work because `APP_BASE_URL` keeps them:
+  sign-in accepts `APP_BASE_URL` and the project's production domain only.
 
 **Git flow**: development PRs target `staging`; `staging` → `main` only after
 the change was tested on staging, following the promotion checklist (manual

@@ -22,7 +22,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Ways to contribute
 
 - **Report a bug**: open a [bug report](https://github.com/flylabs-ai/wegrocery/issues/new?template=bug_report.yml).
-  Reproduce it on the [public demo](https://wegrocery-demo.vercel.app) if you
+  Reproduce it on the [public demo](https://wegrocery-demo.flylabs.ai) if you
   can: it runs the same code on fake data.
 - **Suggest a feature**: open a [feature request](https://github.com/flylabs-ai/wegrocery/issues/new?template=feature_request.yml)
   that describes the problem your group has, not only the solution.

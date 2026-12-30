@@ -6,13 +6,13 @@
 from their phone before the deadline, you send each producer a single
 summary, and everyone's balance updates by itself.
 
-**[Try the demo](https://wegrocery-demo.vercel.app)** (no sign-up) ·
+**[Try the demo](https://wegrocery-demo.flylabs.ai)** (no sign-up) ·
 **[Install it yourself](docs/self-hosting.md)** (free) ·
 **[Have us install it](#want-this-for-your-group)** (paid)
 
 | | |
 |---|---|
-| 🧪 **Try the public demo** | **[English](https://wegrocery-demo.vercel.app)** · **[Italiano](https://wegrocery-demo-it.vercel.app)**, one-click login, fake data |
+| 🧪 **Try the public demo** | **[English](https://wegrocery-demo.flylabs.ai)** · **[Italiano](https://wegrocery-demo-it.flylabs.ai)**, one-click login, fake data |
 | 🟢 **In production** | [gas.portamoneta.org](https://gas.portamoneta.org): a Milan residents' association, members only |
 | 📋 **Changelog** | [English](./CHANGELOG.md) · [Italiano](./CHANGELOG.it.md) |
 
@@ -49,9 +49,9 @@ by the brand config); code, identifiers, comments, and docs are all in English.
 
 ## Try the demo
 
-[**wegrocery-demo.vercel.app**](https://wegrocery-demo.vercel.app) is a fully
+[**wegrocery-demo.flylabs.ai**](https://wegrocery-demo.flylabs.ai) is a fully
 interactive demo running on fake data. The banner at the top switches it to
-[Italian](https://wegrocery-demo-it.vercel.app).
+[Italian](https://wegrocery-demo-it.flylabs.ai).
 
 1. **"See one cycle in 90 seconds"** walks you through one: a member orders,
    the group sends one summary to the producer, balances settle themselves.

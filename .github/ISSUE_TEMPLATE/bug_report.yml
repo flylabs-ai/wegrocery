@@ -18,7 +18,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: If you can, reproduce it on the public demo (wegrocery-demo.vercel.app).
+      description: If you can, reproduce it on the public demo (wegrocery-demo.flylabs.ai).
       placeholder: |
         1. Sign in as a member
         2. Open Order
