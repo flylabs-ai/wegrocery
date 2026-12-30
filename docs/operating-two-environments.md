@@ -6,7 +6,7 @@ staging, in the Git branch they build from).
 
 | | Production | Staging | Demo |
 |---|---|---|---|
-| URL | `gas.portamoneta.org` | branch URL of `staging` on `porta-moneta` (see below) | `wegrocery-demo.vercel.app` |
+| URL | `gas.portamoneta.org` | branch URL of `staging` on `porta-moneta` (see below) | `wegrocery-demo.flylabs.ai` |
 | Vercel project | `porta-moneta` (client: Porta Moneta) | `porta-moneta`, Preview deployment | `wegrocery-demo` |
 | Git branch | `main` | `staging` | `main` |
 | Database | production Neon (real members) | Neon branch `staging` (a copy of production, shared with local dev and previews) | separate demo Neon (fake data) |
@@ -273,6 +273,6 @@ in the demo changelog.
   demos, or public links.
 - **The staging URL is private too.** It serves a copy of the real data:
   same rules as production.
-- **`wegrocery-demo.vercel.app` is the public showcase.** Use it in the
+- **`wegrocery-demo.flylabs.ai` is the public showcase.** Use it in the
   README, in any demo, and for all screenshots/GIFs (the `docs/demo.gif`
   walkthrough was recorded here).

@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/flylabs-ai/wegrocery/security/advisories/new
     about: Report it privately, never in a public issue.
   - name: Try the public demo
-    url: https://wegrocery-demo.vercel.app
+    url: https://wegrocery-demo.flylabs.ai
     about: Check whether the problem also happens on the demo, with fake data.

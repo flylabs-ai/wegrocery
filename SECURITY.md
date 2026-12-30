@@ -18,7 +18,7 @@ Report it privately through GitHub:
 
 - what an attacker can do, and which role they need (none, member, admin);
 - the steps to reproduce it, ideally on the public demo
-  ([wegrocery-demo.vercel.app](https://wegrocery-demo.vercel.app), fake data);
+  ([wegrocery-demo.flylabs.ai](https://wegrocery-demo.flylabs.ai), fake data);
 - the affected version or commit.
 
 Test only against the demo or your own installation. Do not test against a

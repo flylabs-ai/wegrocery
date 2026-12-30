@@ -8,7 +8,9 @@ name: Deploy Health
 #
 # Secrets: a "Protection Bypass for Automation" per Vercel project, sent as
 # the x-vercel-protection-bypass header. VERCEL_AUTOMATION_BYPASS_SECRET is
-# porta-moneta's, VERCEL_AUTOMATION_BYPASS_SECRET_DEMO wegrocery-demo's: each
+# porta-moneta's, VERCEL_AUTOMATION_BYPASS_SECRET_DEMO wegrocery-demo's,
+# VERCEL_AUTOMATION_BYPASS_SECRET_WEGROCERY that of the project named exactly
+# `wegrocery` (its own staging and production, with invented data): each
 # deployment URL is protected by its own project's key. Without the right one
 # a protected deployment answers 401 or redirects (302) to the Vercel login,
 # and the check fails, which says so.
@@ -38,7 +40,7 @@ jobs:
         env:
           URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
           ENVIRONMENT: ${{ github.event.deployment.environment }}
-          BYPASS: ${{ contains(github.event.deployment.environment, 'wegrocery-demo') && secrets.VERCEL_AUTOMATION_BYPASS_SECRET_DEMO || secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          BYPASS: ${{ contains(github.event.deployment.environment, 'wegrocery-demo') && secrets.VERCEL_AUTOMATION_BYPASS_SECRET_DEMO || endsWith(github.event.deployment.environment, ' wegrocery') && secrets.VERCEL_AUTOMATION_BYPASS_SECRET_WEGROCERY || secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: |
           expected=$(node -p 'require("./package.json").version')
           echo "Environment: $ENVIRONMENT, expected version $expected"
