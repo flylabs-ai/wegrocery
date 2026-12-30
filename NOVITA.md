@@ -17,7 +17,6 @@ Versioni: 1.56.0 - 1.70.2
 - [admin] 🥕 **Pesate alla consegna.** Scrivi i chili di ogni socio o caricali da Excel: l'app calcola i costi.
 - [admin] 🧺 **Scegli cosa riceve il fornitore.** Solo i totali, solo i nomi per preparare le buste, o nome e cognome.
 - [admin] 📤 **Scarica tutti i dati del gruppo.** In Impostazioni, Tecniche, salvi soci, ordini, movimenti e catalogo in tabelle da aprire con Excel.
-- [admin] 💳 **Un rimborso non riuscito dice perché.** L'avviso riporta il motivo indicato da Stripe, in parole semplici.
 
 ## [2026-12-01] Novembre 2026
 Versioni: 1.43.0 - 1.55.1

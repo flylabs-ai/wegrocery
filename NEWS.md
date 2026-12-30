@@ -17,7 +17,6 @@ Versions: 1.56.0 - 1.70.2
 - [admin] 🥕 **Weighings at delivery.** Write each member's kilos or upload them from Excel: the app works out the costs.
 - [admin] 🧺 **Choose what the supplier receives.** Totals only, first names to pack the bags, or full names.
 - [admin] 📤 **Download all your group's data.** In Settings, Technical, save members, orders, movements and catalogue as tables to open with Excel.
-- [admin] 💳 **A failed refund says why.** The notice includes the reason given by Stripe, in plain words.
 
 ## [2026-12-01] November 2026
 Versions: 1.43.0 - 1.55.1
