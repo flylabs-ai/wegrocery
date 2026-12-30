@@ -3,7 +3,7 @@
 Ogni mese, le cose nuove che puoi usare. L'elenco completo delle versioni è in CHANGELOG.it.md.
 
 ## [in-corso] Dicembre 2026
-Versioni: 1.56.0 - 1.70.0
+Versioni: 1.56.0 - 1.70.2
 
 - ⚖️ **Prodotti a peso, senza sorprese.** Leggi quanto pesa circa un pezzo. Dopo la consegna paghi il peso effettivo.
 - ⏱️ **Date e produttore nella pagina Ordine.** Trovi il conto alla rovescia, le date del ciclo e il sito del produttore se disponibile.
