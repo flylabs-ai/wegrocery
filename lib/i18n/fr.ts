@@ -2817,8 +2817,17 @@ export const fr: Strings = {
     refundFailedTitle: "Remboursement échoué",
     refundFailedBody: (amount: string, balance: string) =>
       `Le remboursement de ${amount} sur votre carte n'a pas abouti, le montant revient donc sur votre solde (désormais ${balance}).`,
-    refundFailedAdminBody: (amount: string, name: string) =>
-      `Le remboursement de ${amount} sur la carte de ${name} n'a pas abouti et le montant est revenu sur son solde.`,
+    refundFailedAdminBody: (amount: string, name: string, reason: string) =>
+      `Le remboursement de ${amount} sur la carte de ${name} a échoué et le montant est revenu sur son solde. Motif indiqué par Stripe : ${reason}.`,
+    refundFailureReasons: {
+      charge_for_pending_refund_disputed: "le paiement a été contesté pendant le remboursement",
+      declined: "la banque du membre a refusé le remboursement",
+      expired_or_canceled_card: "la carte ou le compte n'est plus actif",
+      insufficient_funds: "solde Stripe du groupe insuffisant",
+      lost_or_stolen_card: "la carte est déclarée perdue ou volée",
+      merchant_request: "annulé à la demande du groupe",
+      unknown: "non précisé",
+    },
     orderPaidTitle: "Commande payée",
     orderPaidBody: (amount: string) => `Commande confirmée, ${amount} payés.`,
     balancePaidTitle: "Solde réglé",

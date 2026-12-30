@@ -3,7 +3,7 @@
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
 ## [in-progress] December 2026
-Versions: 1.56.0 - 1.70.0
+Versions: 1.56.0 - 1.70.2
 
 - ⚖️ **Products by weight, no surprises.** See about how much one piece weighs. After the delivery you pay the actual weight.
 - ⏱️ **Dates and producer on the Order page.** See the countdown, cycle dates and the producer’s website when available.

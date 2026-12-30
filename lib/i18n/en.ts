@@ -2817,8 +2817,17 @@ export const en: Strings = {
     refundFailedTitle: "Refund failed",
     refundFailedBody: (amount: string, balance: string) =>
       `The ${amount} refund to your card did not go through, so the amount is back on your balance (now ${balance}).`,
-    refundFailedAdminBody: (amount: string, name: string) =>
-      `The ${amount} card refund to ${name} did not go through and the amount is back on their balance.`,
+    refundFailedAdminBody: (amount: string, name: string, reason: string) =>
+      `The ${amount} refund to ${name}'s card failed and the amount went back to their balance. Reason given by Stripe: ${reason}.`,
+    refundFailureReasons: {
+      charge_for_pending_refund_disputed: "the payment was disputed while the refund was pending",
+      declined: "the member's bank declined the refund",
+      expired_or_canceled_card: "the card or account is no longer active",
+      insufficient_funds: "the group's Stripe balance was too low",
+      lost_or_stolen_card: "the card was reported lost or stolen",
+      merchant_request: "canceled at the group's request",
+      unknown: "not specified",
+    },
     orderPaidTitle: "Order paid",
     orderPaidBody: (amount: string) => `Order confirmed, ${amount} paid.`,
     balancePaidTitle: "Balance paid",
