@@ -4,7 +4,8 @@ import { demoLanguages } from "@/lib/demo/language";
 import { t } from "@/lib/i18n";
 import { DemoBrandButton } from "./demo-brand-button";
 
-const LINK = "inline-flex min-h-6 items-center font-semibold text-primary-text underline pointer-coarse:min-h-11";
+// 44 px for a finger both ways (Playbook 2.6): "Italiano" is 42 px wide on its own.
+const LINK = "inline-flex min-h-6 items-center justify-center font-semibold text-primary-text underline pointer-coarse:min-h-11 pointer-coarse:min-w-11";
 
 export async function DemoBanner() {
   if (process.env.DEMO_MODE !== "true") return null;

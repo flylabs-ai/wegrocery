@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_BRAND } from "@/lib/brand/default";
 import { resolvePalette, brandContrastWarnings } from "@/lib/brand/roles";
 import { en } from "@/lib/i18n/en";
@@ -6,8 +7,10 @@ import { es } from "@/lib/i18n/es";
 import { fr } from "@/lib/i18n/fr";
 import { it as itStrings } from "@/lib/i18n/it";
 import { DEMO_COLORS, demoLogo, parseDemoBrand, withDemoBrand } from "./brand";
+import { t } from "@/lib/i18n";
 import { demoLanguages } from "./language";
-import { onTourPage, parseTourStep, TOUR_STEPS } from "./tour";
+import { demoShare } from "./share";
+import { onTourPage, parseTourPlace, TOUR_STEPS, tourHref, tourPlace } from "./tour";
 
 describe("the visitor's own brand", () => {
   it("takes a name and a colour, from the form or from the cookie", () => {
@@ -50,16 +53,41 @@ describe("the guided tour", () => {
   });
 
   it("resumes only at a step it has", () => {
-    expect(parseTourStep("0")).toBe(0);
-    expect(parseTourStep(String(TOUR_STEPS.length))).toBeNull();
-    for (const bad of [null, "", "-1", "x"]) expect(parseTourStep(bad)).toBeNull();
+    TOUR_STEPS.forEach(({ href }, step) => expect(parseTourPlace(tourPlace({ step, href }))).toEqual({ step, href }));
+    // "2": what the version before kept.
+    for (const bad of [null, "", "-1 /", "x", "2", `${TOUR_STEPS.length} /`, "0 https://example.com"]) expect(parseTourPlace(bad)).toBeNull();
+  });
+
+  it("moves a step to another cycle and changes nothing else", () => {
+    expect(TOUR_STEPS.map(({ href }) => tourHref(href, "cyc_x"))).toEqual([
+      "/ordine?cycleId=cyc_x",
+      "/storico?tab=movimenti",
+      "/admin?tab=ciclo&view=ordini&cycle=cyc_x",
+      "/admin?tab=ciclo&view=fornitore&cycle=cyc_x",
+      "/admin?tab=cassa",
+    ]);
   });
 
   it("knows whether its page is on screen", () => {
-    const cassa = { profile: "admin", href: "/admin?tab=cassa" } as const;
+    const cassa = "/admin?tab=cassa";
     expect(onTourPage(cassa, "/admin", "tab=cassa&balance=negative")).toBe(true);
     expect(onTourPage(cassa, "/admin", "tab=soci")).toBe(false);
     expect(onTourPage(cassa, "/", "")).toBe(false);
+  });
+});
+
+describe("a link to the demo", () => {
+  it("shows what the app does, and only on the demo", () => {
+    vi.stubEnv("DEMO_MODE", "");
+    expect(demoShare()).toEqual({});
+    vi.stubEnv("DEMO_MODE", "true");
+    const { description, openGraph } = demoShare();
+    expect(description).toContain(t.demo.share);
+    const [image] = openGraph!.images as { url: string; width: number; height: number }[];
+    // Width and height are in a PNG's first bytes.
+    const png = readFileSync(`public${image.url}`);
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([image.width, image.height]);
+    vi.unstubAllEnvs();
   });
 });
 

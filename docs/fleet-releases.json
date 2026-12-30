@@ -1,0 +1,9 @@
+{
+  "manual": [
+    {
+      "version": "1.64.0",
+      "reason": "quiet window, migrations 0060 and 0061 by hand and a check of family balances: docs/upgrading.md"
+    }
+  ],
+  "urgent": []
+}

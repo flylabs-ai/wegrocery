@@ -1,7 +1,13 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { brand } from "@/lib/brand";
+import { getDb } from "@/lib/db/client";
+import { reportError } from "@/lib/observability";
 import { DEMO_BRAND_COOKIE, parseDemoBrand } from "./brand";
+import { demoLocale } from "./data";
+import { prepareTourStep } from "./restore";
+import { TOUR_STEPS } from "./tour";
 
 // The visitor's own name and colour in the public demo (lib/demo/brand.ts):
 // only this browser's cookie, no member data and no database, so it needs no
@@ -23,4 +29,20 @@ export async function setDemoBrandAction(input: unknown): Promise<{ ok: boolean 
     httpOnly: true,
   });
   return { ok: true };
+}
+
+/**
+ * The page of a step of the guided tour, ready to be shown (lib/demo/restore.ts).
+ * Called before the sign-in, so without a session; it takes only the step's
+ * number and writes only fake data. Null outside the demo or on an error.
+ */
+export async function prepareTourStepAction(step: unknown): Promise<string | null> {
+  if (process.env.DEMO_MODE !== "true") return null;
+  if (typeof step !== "number" || !TOUR_STEPS[step]) return null;
+  try {
+    return await prepareTourStep(getDb(), step, demoLocale(brand.locale === "it" ? "it" : "en"), new Date());
+  } catch (e) {
+    reportError("demo tour step", e, { step });
+    return null;
+  }
 }

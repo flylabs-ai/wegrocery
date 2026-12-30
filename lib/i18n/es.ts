@@ -852,6 +852,7 @@ export const es: Strings = {
     banner: "Demo con datos ficticios, se reinicia cada noche.",
     language: "Idioma de la demo",
     failed: "No se pudo entrar en la demo. Inténtalo de nuevo en un momento.",
+    share: "Demo con datos ficticios, sin registro.",
     login: {
       title: "La app para gestionar tu grupo de consumo",
       points: [
@@ -873,7 +874,7 @@ export const es: Strings = {
       explore: "Seguir explorando",
       learnMore: "Descubre cómo tenerla",
       steps: [
-        { title: "El socio pide", body: "Toca + en algunos productos y confirma. El total está siempre a la vista y el pedido se puede cambiar hasta el cierre." },
+        { title: "El socio pide", body: "Toca + en algunos productos y confirma; si ya hay un pedido, toca Editar pedido. El total está siempre a la vista y el pedido se puede cambiar hasta el cierre." },
         { title: "Y ve adónde va su dinero", body: "Recargas, pedidos y envío: cada movimiento está escrito aquí, con el saldo al día." },
         { title: "Ahora estás al otro lado", body: "Los pedidos de todos llegan al ciclo mientras está abierto. Si pediste en el primer paso, el tuyo también está." },
         { title: "Un solo resumen para el productor", body: "Este ciclo ya está cerrado: las cantidades están sumadas, listas para enviar por email o descargar." },
@@ -2816,8 +2817,17 @@ export const es: Strings = {
     refundFailedTitle: "Reembolso fallido",
     refundFailedBody: (amount: string, balance: string) =>
       `El reembolso de ${amount} a tu tarjeta no se ha completado, así que el importe vuelve a tu saldo (ahora ${balance}).`,
-    refundFailedAdminBody: (amount: string, name: string) =>
-      `El reembolso de ${amount} a la tarjeta de ${name} no se ha completado y el importe ha vuelto a su saldo.`,
+    refundFailedAdminBody: (amount: string, name: string, reason: string) =>
+      `El reembolso de ${amount} a la tarjeta de ${name} no se completó y el importe volvió a su saldo. Motivo indicado por Stripe: ${reason}.`,
+    refundFailureReasons: {
+      charge_for_pending_refund_disputed: "el pago se disputó mientras el reembolso estaba en curso",
+      declined: "el banco del socio rechazó el reembolso",
+      expired_or_canceled_card: "la tarjeta o la cuenta ya no está activa",
+      insufficient_funds: "saldo de Stripe del grupo insuficiente",
+      lost_or_stolen_card: "la tarjeta figura como perdida o robada",
+      merchant_request: "cancelado a petición del grupo",
+      unknown: "no especificado",
+    },
     orderPaidTitle: "Pedido pagado",
     orderPaidBody: (amount: string) => `Pedido confirmado, pagados ${amount}.`,
     balancePaidTitle: "Saldo pagado",

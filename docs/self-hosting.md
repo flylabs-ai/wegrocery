@@ -1,9 +1,16 @@
 # Run WeGrocery for your group
 
-This guide takes a group from nothing to a working WeGrocery in about 30
-minutes, without touching the code: one Vercel project, one Neon database,
-one email domain. Everything else (online payments, Google sign-in, error
-reporting) can be added later.
+This guide takes a group from nothing to a working WeGrocery without
+touching the code: one Vercel project, one Neon database, one email domain.
+Everything else (online payments, Google sign-in, error reporting) can be
+added later.
+
+**How long it takes.** Set aside 2 to 4 hours if you have already used GitHub
+and added DNS records to a domain (an estimate, not a timed run). The deploy
+itself is a matter of minutes: the time goes into opening the accounts,
+verifying the email domain, and entering members and products. If DNS records
+are new to you, ask someone who manages your group's website or email to be
+there for step 2.
 
 The app tells you at every step what is still missing: admin → Impostazioni
 → *Configuration status*, or `npm run doctor` from a checkout with your
@@ -12,18 +19,42 @@ environment. It shows variable names and states, never a value.
 ## What you need
 
 - A **GitHub** account (the deploy copies the code into a repository of yours).
-- A **Vercel** account. Check that your plan fits your use: the Hobby plan is
-  for non-commercial use, a group that collects money through the app may
-  need Pro.
-- A **Resend** account ([resend.com](https://resend.com)) and a domain you can
-  add DNS records to: members sign in with a link sent by email.
+- A **Vercel** account, on the plan that fits your group: see
+  [Which Vercel plan](#which-vercel-plan) before you start.
+- **A domain of your own, with access to its DNS records.** This is required,
+  not optional: members sign in with a link sent by email, and Resend sends
+  only from a domain you have verified. A Gmail address or the free
+  `vercel.app` address will not do. A subdomain of a site you already have
+  (`mail.riverside.example`) works.
+- A **Resend** account ([resend.com](https://resend.com)), which sends those
+  emails. Its free plan has a daily limit (100 emails when this was written),
+  and WeGrocery stops ordinary notices before it (`MAIL_DAILY_CAP`, see
+  [upgrading.md](upgrading.md)): invite a large group over a few days.
 - The group's name, logo and colours (optional, see step 4).
 
 The database is created for you on **Neon** during the deploy.
 
+### Which Vercel plan
+
+Vercel's free Hobby plan is only for "personal or non-commercial use"
+([terms](https://vercel.com/legal/terms)), and its
+[fair use guidelines](https://vercel.com/docs/limits/fair-use-guidelines)
+count as commercial a site that earns money for anyone involved in making it,
+or that asks its visitors for payments. This is how we read them, not legal
+advice; Vercel decides, and the rules can change:
+
+| Your group | Plan |
+|---|---|
+| Volunteers, paid in cash or by bank transfer outside the app, installed by a member for free | Hobby is probably fine |
+| Volunteers, with card payments (Stripe) switched on | Unclear: ask Vercel support in writing first, or take Pro |
+| A co-op or shop that sells, or an installation you pay someone for | Pro |
+
+Pro is a monthly fee per seat: see [Vercel's pricing](https://vercel.com/pricing).
+The app works the same on both.
+
 ## 1. Deploy
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflylabs-ai%2Fwegrocery&project-name=wegrocery&repository-name=wegrocery&env=AUTH_SECRET%2CBOOTSTRAP_ADMIN_EMAIL%2CRESEND_API_KEY%2CMAIL_FROM%2CMIGRATE_ON_BUILD&envDefaults=%7B%22MIGRATE_ON_BUILD%22%3A%22true%22%7D&envDescription=AUTH_SECRET%3A%20run%20openssl%20rand%20-hex%2032.%20BOOTSTRAP_ADMIN_EMAIL%3A%20your%20address%2C%20it%20becomes%20the%20first%20admin.%20RESEND_API_KEY%20and%20MAIL_FROM%3A%20email%20from%20a%20domain%20verified%20on%20Resend.%20Keep%20MIGRATE_ON_BUILD%3Dtrue.&envLink=https%3A%2F%2Fgithub.com%2Fflylabs-ai%2Fwegrocery%2Fblob%2Fmain%2Fdocs%2Fself-hosting.md%232-the-variables-the-deploy-asks-for&stores=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fflylabs-ai%2Fwegrocery&project-name=wegrocery&repository-name=wegrocery&env=AUTH_SECRET%2CCRON_SECRET%2CBOOTSTRAP_ADMIN_EMAIL%2CRESEND_API_KEY%2CMAIL_FROM%2CMIGRATE_ON_BUILD&envDefaults=%7B%22MIGRATE_ON_BUILD%22%3A%22true%22%7D&envDescription=AUTH_SECRET%20and%20CRON_SECRET%3A%20two%20different%20values%2C%20run%20openssl%20rand%20-hex%2032%20twice.%20BOOTSTRAP_ADMIN_EMAIL%3A%20your%20address%2C%20it%20becomes%20the%20first%20admin.%20RESEND_API_KEY%20and%20MAIL_FROM%3A%20email%20from%20a%20domain%20verified%20on%20Resend.%20Keep%20MIGRATE_ON_BUILD%3Dtrue.&envLink=https%3A%2F%2Fgithub.com%2Fflylabs-ai%2Fwegrocery%2Fblob%2Fmain%2Fdocs%2Fself-hosting.md%232-the-variables-the-deploy-asks-for&stores=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%7D%5D)
 
 The button walks you through:
 
@@ -33,7 +64,8 @@ The button walks you through:
    members, switch **Auth off** (WeGrocery has its own sign-in; Neon Auth
    would only add tables and variables you do not use) and keep the free
    plan, enough to start. It sets `DATABASE_URL` on the project for you.
-3. **Environment variables**: the five in step 2 below.
+3. **Environment variables**: the six in step 2 below. Verify the email domain
+   first (end of step 2): it is the part that can take time.
 4. **Deploy**. The build applies every migration to the empty database
    (`MIGRATE_ON_BUILD`), then the app goes live at
    `https://<project>.vercel.app`.
@@ -52,14 +84,19 @@ them under Settings → Environment Variables, open Deployments → ⋯ →
 | Variable | What to put |
 |---|---|
 | `AUTH_SECRET` | A random key that signs the sessions. Generate it with `openssl rand -hex 32` and keep it: changing it signs everyone out. |
+| `CRON_SECRET` | Another random key, made the same way (at least 32 characters, not the same as `AUTH_SECRET`). It lets the scheduled jobs run: planned cycles open by themselves and members are reminded of an order left unconfirmed. |
 | `BOOTSTRAP_ADMIN_EMAIL` | Your email address. The first time you sign in with it you become the group's admin (step 3). |
 | `RESEND_API_KEY` | An API key from Resend → API Keys, with permission to send. |
 | `MAIL_FROM` | The sender of every email, on a domain verified on Resend, e.g. `Riverside GAS <noreply@riverside.example>`. |
 | `MIGRATE_ON_BUILD` | Leave `true`: every production build applies the new migrations first, so an update is just a redeploy. Preview builds never migrate. |
 
 To verify the domain on Resend: Resend → Domains → Add domain, then add the
-DNS records it shows at your domain provider. It takes a few minutes. Until
-the domain is verified no email leaves, so nobody can sign in.
+DNS records it shows at your domain provider. It often takes minutes, but a DNS
+change can take hours to be seen. Until the domain is verified no email
+leaves, so nobody can sign in, you included.
+
+No `openssl` on your computer? Any password manager can generate a random
+password of 40 or more letters and digits: use one for each key.
 
 ## 3. Become the admin
 
@@ -127,6 +164,9 @@ sign-in link.
 - Admin → Impostazioni → *Configuration status*: nothing required is
   *Missing*.
 - `https://<your app>/api/health` answers `{"ok":true,...}` with the version.
+  It only says that the app reaches its database, not that the tables are
+  there: if it answers ok but signing in fails, look for the migrations in
+  the build log and redeploy (end of step 1).
 
 ## Optional integrations
 
@@ -186,8 +226,9 @@ addresses or amounts. Without the variable the endpoint answers 404.
 `/api/cron/open-cycles`: a planned cycle with firm dates opens on the morning
 of its planned day and members are told, as when an admin taps "Open the
 orders"; with no products it stays planned and is tried again the next morning.
-Set `CRON_SECRET` (`openssl rand -hex 32`) on the Production
-environment and redeploy; without it the route answers 404 and admins open
+It needs `CRON_SECRET`, which the deploy asks for (step 2). An installation
+made before that sets it (`openssl rand -hex 32`) on the Production
+environment and redeploys; without it the route answers 404 and admins open
 planned cycles by hand. It works on the Hobby plan (Vercel then runs it at
 some minute of that hour).
 
@@ -265,9 +306,14 @@ environment variables, not in the code) and links the two histories. Every
 later update is just:
 
 ```bash
-git pull upstream main
+git pull --no-rebase --no-edit upstream main
 git push
 ```
+
+Keep `--no-rebase`: without it Git may stop with "Need to specify how to
+reconcile divergent branches", because your repository has commits of its own
+(the link above is one). If Git reports a conflict, you have changed a file
+that the new version changes too: `git merge --abort` puts everything back.
 
 The push triggers a production build, which applies the new migrations
 first (`MIGRATE_ON_BUILD`). Take a backup before (Neon → Branches → create a

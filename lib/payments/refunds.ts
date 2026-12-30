@@ -23,6 +23,8 @@ export type StripeRefundInput = {
   appRefundId: string | null;
   // When Stripe created it, in Unix seconds.
   createdAt: number;
+  // Stripe's failure_reason on a failed or canceled refund (e.g. insufficient_funds); null otherwise.
+  failureReason?: string | null;
 };
 
 export function refundInputOf(refund: Stripe.Refund): StripeRefundInput | null {
@@ -37,7 +39,16 @@ export function refundInputOf(refund: Stripe.Refund): StripeRefundInput | null {
     status: refund.status,
     appRefundId: refund.metadata?.refundId ?? null,
     createdAt: refund.created,
+    failureReason: refund.failure_reason ?? null,
   };
+}
+
+// Stripe's failure_reason in the admin's words (`reasons` comes from the
+// locale and has an `unknown` entry). A missing code reads as unknown; a code
+// the locale does not know is shown as Stripe wrote it.
+export function refundFailureText(code: string | null | undefined, reasons: Record<string, string> & { unknown: string }): string {
+  if (!code) return reasons.unknown;
+  return Object.hasOwn(reasons, code) ? reasons[code] : code;
 }
 
 // Stripe's status as one of ours. requires_action is accepted but not paid

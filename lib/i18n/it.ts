@@ -852,6 +852,7 @@ export const it = {
     banner: "Demo con dati finti, si azzera ogni notte.",
     language: "Lingua della demo",
     failed: "Accesso alla demo non riuscito. Riprova tra poco.",
+    share: "Demo con dati finti, senza registrazione.",
     login: {
       title: "Il gestionale per il tuo gruppo d'acquisto",
       points: [
@@ -873,7 +874,7 @@ export const it = {
       explore: "Continua a esplorare",
       learnMore: "Scopri come averla",
       steps: [
-        { title: "Il socio ordina", body: "Tocca + su qualche prodotto e conferma. Il totale resta sempre in vista e l'ordine si può cambiare fino alla chiusura." },
+        { title: "Il socio ordina", body: "Tocca + su qualche prodotto e conferma; se c'è già un ordine, tocca Modifica ordine. Il totale resta sempre in vista e l'ordine si può cambiare fino alla chiusura." },
         { title: "E vede dove vanno i suoi soldi", body: "Ricariche, ordini e spedizione: ogni movimento è scritto qui, con il saldo aggiornato." },
         { title: "Ora sei dall'altra parte", body: "Gli ordini di tutti arrivano nel ciclo mentre è aperto. Se hai ordinato al primo passo, trovi anche il tuo." },
         { title: "Un solo riepilogo per il produttore", body: "Questo ciclo è già chiuso: le quantità sono sommate, pronte da mandare per email o da scaricare." },
@@ -2825,8 +2826,17 @@ export const it = {
     refundFailedTitle: "Rimborso non riuscito",
     refundFailedBody: (amount: string, balance: string) =>
       `Il rimborso di ${amount} sulla carta non è andato a buon fine e l'importo è tornato sul tuo saldo (ora ${balance}).`,
-    refundFailedAdminBody: (amount: string, name: string) =>
-      `Il rimborso di ${amount} sulla carta di ${name} non è andato a buon fine e l'importo è tornato sul suo saldo.`,
+    refundFailedAdminBody: (amount: string, name: string, reason: string) =>
+      `Il rimborso di ${amount} sulla carta di ${name} non è andato a buon fine e l'importo è tornato sul suo saldo. Motivo indicato da Stripe: ${reason}.`,
+    refundFailureReasons: {
+      charge_for_pending_refund_disputed: "il pagamento è stato contestato mentre il rimborso era in corso",
+      declined: "la banca del socio ha rifiutato il rimborso",
+      expired_or_canceled_card: "la carta o il conto non è più attivo",
+      insufficient_funds: "saldo Stripe del gruppo insufficiente",
+      lost_or_stolen_card: "la carta risulta smarrita o rubata",
+      merchant_request: "annullato su richiesta del gruppo",
+      unknown: "non specificato",
+    },
     orderPaidTitle: "Ordine pagato",
     orderPaidBody: (amount: string) => `Ordine confermato, pagati ${amount}.`,
     balancePaidTitle: "Saldo pagato",

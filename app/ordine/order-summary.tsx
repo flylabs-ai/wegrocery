@@ -146,7 +146,7 @@ export function OrderSummary({
           type="button"
           onClick={onCancel}
           disabled={isPending}
-          className="w-full rounded-full py-2.5 text-[12px] font-semibold text-destructive transition-opacity hover:bg-danger-bg disabled:opacity-40"
+          className="w-full rounded-full py-2.5 pointer-coarse:min-h-11 text-[12px] font-semibold text-destructive transition-opacity hover:bg-danger-bg disabled:opacity-40"
         >
           {t.order.cancelOrder}
         </button>

@@ -2,7 +2,7 @@
 // everything first. Refuses to run unless DEMO_MODE=true so it can never be
 // pointed at production by accident (prod never sets that variable).
 //
-// DEMO_LOCALE=it|en picks the language of the data (scripts/demo-data.ts);
+// DEMO_LOCALE=it|en picks the language of the data (lib/demo/data.ts);
 // it goes with the "locale" of the deploy's brand JSON.
 //
 // Local:  npm run db:seed:demo   (reads .env.demo.local)
@@ -28,9 +28,10 @@ import { APP_TIME_ZONE } from "../lib/i18n/format";
 import { DEMO_LOGIN_EMAILS } from "../lib/auth/plugins";
 import { DEMO_DELIVERY_CYCLE_ID, DEMO_OPEN_CYCLE_ID } from "../lib/demo/tour";
 import {
-  DEMO_ADMIN, DEMO_CYCLES, DEMO_MEMBER, DEMO_OTHERS, DEMO_PRODUCTS, DEMO_SUPPLIERS, DEMO_TEXT,
-  demoBaskets, demoLocale, seededRandom, type SupplierKey,
-} from "./demo-data";
+  DEMO_ADMIN, DEMO_CYCLES, DEMO_HABITS, DEMO_MEMBER, DEMO_OTHERS, DEMO_PRODUCTS, DEMO_SHIPPING_CENTS, DEMO_SUPPLIERS, DEMO_TEXT,
+  demoBaskets, demoEmail, demoLocale, seededRandom, type SupplierKey,
+} from "../lib/demo/data";
+import { openCycleRows } from "../lib/demo/open-cycle";
 
 // The times below are the group's (pickup at 18:00), whatever machine runs this.
 process.env.TZ = APP_TIME_ZONE;
@@ -57,7 +58,6 @@ const daysFromNow = (d: number, hour = 12, minute = 0) => {
   return date;
 };
 
-const SHIPPING_CENTS = 150;
 const CREATED_BY = DEMO_LOGIN_EMAILS.admin;
 
 async function main() {
@@ -86,14 +86,13 @@ async function main() {
   const others = DEMO_OTHERS.map((m) =>
     mk(
       m.name[lang],
-      `${m.name[lang].toLowerCase().replace(/[^a-z]+/g, ".")}@example.com`,
+      demoEmail(m.name[lang]),
       m.role,
       m.referent,
       m.habit ? daysFromNow(-Math.ceil((11 - m.habit) * (1 + random() * 3)), 20) : null,
     ),
   );
   const allMembers = [demoAdmin, demoMember, ...others];
-  const habits = [7, 9, ...DEMO_OTHERS.map((m) => m.habit)];
   await db.insert(members).values(allMembers);
   // The two sign-in identities exist before anyone enters, so two visitors
   // arriving together right after the reset do not both try to create them.
@@ -157,12 +156,19 @@ async function main() {
   // balance runs low, except one member who forgets and goes into debt.
   const forgets = others[7].memberId;
   allMembers.forEach((m, i) => {
-    if (habits[i] > 0) move(m.memberId, daysFromNow(-115, 10), "topup", m.memberId === forgets ? 5000 : 10000, DEMO_TEXT.topup[lang]);
+    if (DEMO_HABITS[i] > 0) move(m.memberId, daysFromNow(-115, 10), "topup", m.memberId === forgets ? 5000 : 10000, DEMO_TEXT.topup[lang]);
   });
 
   for (const c of DEMO_CYCLES) {
-    // Fixed for the two cycles the guided tour opens (lib/demo/tour.ts).
-    const cycleId = c.state === "open" ? DEMO_OPEN_CYCLE_ID : c.state === "delivery" ? DEMO_DELIVERY_CYCLE_ID : id("cyc");
+    if (c.state === "open") {
+      const rows = openCycleRows({ cycleId: DEMO_OPEN_CYCLE_ID, lang, now, memberIds: allMembers.map((m) => m.memberId), supplierIds });
+      cycleRows.push(rows.cycle);
+      productRows.push(...rows.products);
+      orderRows.push(...rows.orders);
+      continue;
+    }
+    // Fixed, like the open one's, for the guided tour (lib/demo/tour.ts).
+    const cycleId = c.state === "delivery" ? DEMO_DELIVERY_CYCLE_ID : id("cyc");
     const closed = c.state === "completed" || c.state === "delivery";
     const closeAt = daysFromNow(c.close, 22);
     cycleRows.push({
@@ -172,7 +178,7 @@ async function main() {
       pickupEndTime: "19:30",
       pickup2Date: null,
       pickup2EndTime: null,
-      shippingCostPerMember: euros(SHIPPING_CENTS),
+      shippingCostPerMember: euros(DEMO_SHIPPING_CENTS),
       shippingMode: "fixed_per_member",
       shippingTotal: null,
       orderOpenAt: daysFromNow(c.open, 9),
@@ -211,11 +217,9 @@ async function main() {
       }),
     );
 
-    for (const [member, basket] of demoBaskets(random, habits, items, c.turnout)) {
+    for (const [member, basket] of demoBaskets(random, DEMO_HABITS, items, c.turnout)) {
       const m = allMembers[member];
-      // The open cycle waits for the visitor's own order.
-      if (c.state === "open" && (m === demoMember || m === demoAdmin)) continue;
-      const when = closed ? daysFromNow(c.close - 1, 9 + (member % 12), (member * 7) % 60) : new Date(now.getTime() - (member + 1) * 3_600_000 / 2);
+      const when = daysFromNow(c.close - 1, 9 + (member % 12), (member * 7) % 60);
       let total = 0;
       for (const line of basket) {
         const cents = Math.round(items[line.product].price * 100) * line.quantity;
@@ -233,12 +237,11 @@ async function main() {
           updatedAt: when,
         });
       }
-      if (!closed) continue;
-      if (m.memberId !== forgets && (balance.get(m.memberId) ?? 0) - total - SHIPPING_CENTS < 1000) {
+      if (m.memberId !== forgets && (balance.get(m.memberId) ?? 0) - total - DEMO_SHIPPING_CENTS < 1000) {
         move(m.memberId, daysFromNow(c.close - 1, 9), "topup", total > 6000 ? 15000 : 10000, DEMO_TEXT.topup[lang]);
       }
       move(m.memberId, closeAt, "order_charge", -total, DEMO_TEXT.orderCharge[lang], cycleId);
-      move(m.memberId, closeAt, "shipping_charge", -SHIPPING_CENTS, DEMO_TEXT.shipping[lang], cycleId);
+      move(m.memberId, closeAt, "shipping_charge", -DEMO_SHIPPING_CENTS, DEMO_TEXT.shipping[lang], cycleId);
       if (c.state === "completed") {
         const at = daysFromNow(c.pickup, 18, (member * 3) % 80);
         pickupRows.push({ cycleId, memberId: m.memberId, pickedUpAt: at, collectedBy: null, note: null, recordedBy: CREATED_BY, recordedAt: at });

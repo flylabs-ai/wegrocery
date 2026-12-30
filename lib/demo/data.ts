@@ -1,7 +1,7 @@
-// What the public demo is made of (scripts/seed-demo.ts), in Italian and in
+// What the public demo is made of (scripts/seed-demo.ts, lib/demo/open-cycle.ts), in Italian and in
 // English: the same group in both, so the two demos tell the same story.
 // Everyone and everything here is invented; addresses end in example.com.
-// Pure, so scripts/demo-data.test.ts can check it without a database.
+// Pure, so lib/demo/data.test.ts can check it without a database.
 
 export type DemoLocale = "it" | "en";
 export const DEMO_LOCALES: readonly DemoLocale[] = ["it", "en"];
@@ -48,6 +48,14 @@ export const DEMO_OTHERS: { name: Text; role: "attivi" | "utenti"; habit: number
   { name: tx("Teresa Gatti", "Teresa Gates"), role: "utenti", habit: 1 },
   { name: tx("Enrico Valle", "Henry Vale"), role: "utenti", habit: 0 },
 ];
+
+/** Invented like the name it comes from. */
+export const demoEmail = (name: string) => `${name.toLowerCase().replace(/[^a-z]+/g, ".")}@example.com`;
+
+/** Admin, member and the others, in the order the seed writes them. */
+export const DEMO_HABITS: readonly number[] = [7, 9, ...DEMO_OTHERS.map((m) => m.habit)];
+
+export const DEMO_SHIPPING_CENTS = 150;
 
 export type SupplierKey = "farm" | "bakery" | "dairy" | "honey" | "mill" | "citrus";
 

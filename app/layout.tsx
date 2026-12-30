@@ -11,6 +11,7 @@ import { getBrand } from "@/lib/brand/get-brand";
 import { pwaIcons } from "@/lib/pwa-icons";
 import { ServiceWorkerBridge } from "@/components/service-worker-bridge";
 import { workerMode } from "@/lib/pwa/worker-mode";
+import { demoShare } from "@/lib/demo/share";
 import { t } from "@/lib/i18n";
 
 const geistSans = Geist({
@@ -44,6 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: b.shortName,
     },
     formatDetection: { telephone: false },
+    ...demoShare(),
   };
 }
 
