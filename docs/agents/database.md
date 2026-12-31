@@ -4,24 +4,25 @@ Part of [AGENTS.md](../../AGENTS.md). Read it before a migration, a script on a 
 
 ## Database environments & access (since 2026-07-10)
 
-- **Local dev runs on the Neon branch `staging`** (project `wegrocery-porta-moneta`,
-  a copy-on-write child of `production`): `.env.local`'s `DATABASE_URL` points
-  there. The prod connection string lives ONLY in `.env.prod.local`, reserved
+- **Local dev runs on a Neon branch `staging`**, never on production:
+  `.env.local`'s `DATABASE_URL` points there. Staging's own database is the
+  branch `staging` of project `wegrocery` (`winter-union-96408543`, org FlyLabs.ai),
+  invented data only. The prod connection string lives ONLY in `.env.prod.local`, reserved
   for migrations the user explicitly confirmed. Never point local dev at prod.
 - **Agent access**: Neon MCP (registered in `.mcp.json`, OAuth on first use)
   or `neonctl` (machine-wide OAuth token). Agents operate autonomously on
   non-prod branches; anything touching `production` needs Federico's explicit
   per-operation confirmation.
-- **Refresh staging data on demand** (resets the branch to current prod, destroys
-  any test data on `staging`):
-  `npx -y neonctl branches reset staging --parent --project-id small-breeze-14972344 --org-id org-gentle-violet-55538692`
-- **Vercel Preview deployments use the `staging` Neon branch** (since 2026-07-11:
-  `DATABASE_URL` has two entries on the porta-moneta project: Preview → staging
-  branch, Production → prod). PR previews share that branch with local dev;
-  both are throwaway (reset on demand). The `staging` Git branch deployment uses
-  it too (the B2.1 Stripe check on staging wrote to it), so apply a
-  migration to the `staging` Neon branch before merging to `staging`. A per-PR Neon branch
-  integration would be a further upgrade, not required.
+- **Two installations, two Neon projects** (since 2026-12-30): `wegrocery`
+  (branches `production` and `staging`, both invented data) and Porta Moneta's
+  `wegrocery-porta-moneta` (`small-breeze-14972344`, real members). Never copy
+  data from the second to the first.
+- **Staging does not migrate on build**: apply a migration to the `staging`
+  branch of `wegrocery` before merging to `staging`. Until the previous staging is
+  closed, apply it to the `staging` branch of `wegrocery-porta-moneta` too
+  (`br-blue-morning-alztuzoj`), which `gas-staging.portamoneta.org` still uses.
+  `wegrocery.flylabs.ai` migrates itself on build (`MIGRATE_ON_BUILD`, with
+  `DATABASE_MIGRATION_URL` for the owner role).
 - **Migrations** (since 2026-07-11, issue #85; FlyLabs Kit module
   `migrazioni` 1.0 since 2026-11-16): `scripts/db-migrate.mjs` and
   `scripts/db-migrate-lib.mjs` are the kit's runner, copied unchanged (do not
@@ -61,7 +62,7 @@ Part of [AGENTS.md](../../AGENTS.md). Read it before a migration, a script on a 
   (Playbook 5.3, 6.1, 6.2; `docs/operating-two-environments.md`).
 - **Integration tests against a real DB by hand** (CI does it on its own project, see [operations.md](operations.md)): create
   a throwaway Neon branch, point the test run at it, delete it after —
-  `npx -y neonctl branches create --name test-x --parent production --project-id small-breeze-14972344 --org-id org-gentle-violet-55538692`
+  `npx -y neonctl branches create --name test-x --project-id fancy-violet-07607612 --org-id org-little-scene-27994536` (project `wegrocery-ci`, fake data only)
   then `npx -y neonctl branches delete test-x …`. Cheap (copy-on-write) and
   safe; the vitest suite itself stays pure by design.
 

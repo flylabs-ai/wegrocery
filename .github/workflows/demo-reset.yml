@@ -12,7 +12,8 @@ name: Nightly Demo Reset and Staging Fixtures
 # GitHub repository secrets, each optional:
 #   - DEMO_DATABASE_URL     Neon DEMO connection string (NOT production)
 #   - DEMO_IT_DATABASE_URL  the same for a second demo, in Italian
-#   - STAGING_DATABASE_URL  Neon STAGING branch connection string (NOT production)
+#   - STAGING_DATABASE_URL  app_rw connection string of the branch `staging` of
+#                           Neon project `wegrocery` (NOT production)
 # Without one (a client installation, a fork) its job is skipped with a
 # warning instead of failing every night.
 
