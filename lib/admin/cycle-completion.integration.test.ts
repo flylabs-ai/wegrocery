@@ -13,24 +13,25 @@ describeDb("cycle completion", () => {
   }
   const save = (d: Decision) => recordDecision(getDb(), d, "int-test", ["utenti", "attivi", "admin"]);
 
-  it("requires verification and pickup, never charges, never fabricates pickup marks, reopens for correction only", async () => {
+  it("one confirmation checks delivery and pickups, never charges, never fabricates pickup marks, reopens for correction only", async () => {
     await scope.createMember();
     const { cycleId } = await scope.createCycle("one", { products: [] });
     await scope.sql`UPDATE order_cycles SET status = 'closed' WHERE cycle_id = ${cycleId}`;
     const items = [await review(cycleId)];
     expect((await getAllCycles(1000)).find(c => c.cycleId === cycleId)?.revision).toBe(items[0].revision);
+    expect(await save({ action: "finish", items })).toBe(false);
     expect(await save({ action: "finish", items, collected: true })).toBe(false);
-    expect(await save({ action: "verify", items })).toBe(true);
-    expect(await save({ action: "finish", items, collected: true })).toBe(false);
-    const fresh = [await review(cycleId)];
-    expect(await save({ action: "finish", items: fresh })).toBe(false);
-    expect(await save({ action: "finish", items: fresh, collected: true })).toBe(true);
+    expect(await save({ action: "finish", items, collected: true, checked: true })).toBe(true);
+    // The same page confirmed twice: the second changes nothing.
+    expect(await save({ action: "finish", items, collected: true, checked: true })).toBe(false);
+    const [done] = await scope.sql`SELECT completed_at IS NOT NULL AS done, delivery_verified_at IS NOT NULL AS checked FROM order_cycles WHERE cycle_id = ${cycleId}`;
+    expect(done).toEqual({ done: true, checked: true });
     expect(await save({ action: "reopen", items: [await review(cycleId)] })).toBe(true);
     const [row] = await scope.sql`SELECT status, completed_at, delivery_verified_at FROM order_cycles WHERE cycle_id = ${cycleId}`;
     expect(row).toEqual({ status: "closed", completed_at: null, delivery_verified_at: null });
     expect(await scope.sql`SELECT * FROM cycle_pickups WHERE cycle_id = ${cycleId}`).toHaveLength(0);
     expect(await scope.sql`SELECT * FROM ledger_entries WHERE cycle_id = ${cycleId}`).toHaveLength(0);
-    expect(await scope.sql`SELECT * FROM audit_log WHERE entity_id = ${cycleId} AND action LIKE 'cycle_delivery_%'`).toHaveLength(3);
+    expect(await scope.sql`SELECT * FROM audit_log WHERE entity_id = ${cycleId} AND action LIKE 'cycle_delivery_%'`).toHaveLength(2);
   });
 
   it("requires both attestations and rejects a stale or unauthorized historical batch in full", async () => {

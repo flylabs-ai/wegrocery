@@ -2,7 +2,7 @@ import { dayOf } from "@/lib/calendar";
 
 const HOUR = 3_600_000;
 
-export type CycleStep = "overdue" | "to_open" | "to_fill" | "to_confirm_pickup" | "verify" | "complete" | "to_settle";
+export type CycleStep = "overdue" | "to_open" | "to_fill" | "to_confirm_pickup" | "complete" | "to_settle";
 
 export type CycleFacts = {
   cycleId: string;
@@ -22,13 +22,16 @@ export type CycleFacts = {
   supplierSent: boolean;
   /** A live correction, an imported sheet or per-member shipping on the cycle. */
   adjusted: boolean;
-  verified?: boolean;
   completed?: boolean;
   legacy?: boolean;
   /** settlementPending() of a card cycle; false for a wallet cycle. */
   settlementPending: boolean;
   /** The first pickup day; null while none is set. */
   pickupDate: Date | null;
+  /** The last pickup day, when there are two; absent = the first. */
+  lastPickupDate?: Date | null;
+  /** Paid by card: its accounts are part of what "ready" says. */
+  card?: boolean;
   /** "Ritiro da confermare"; absent = confirmed. */
   pickupTentative?: boolean;
   /** Members with an order whose pickup was marked (Admin → Ciclo → Ritiri). */
@@ -45,6 +48,9 @@ export type CycleTask = {
   hours: number | null;
   /** Members with no recorded pickup. */
   toCollect: number;
+  /** Members whose pickup was marked. */
+  pickedUp: number;
+  card: boolean;
   /** For "to_confirm_pickup": the pickup to confirm. */
   pickupDate: Date | null;
 };
@@ -69,13 +75,15 @@ export function cycleSteps(f: CycleFacts, now: Date, autoOpen = false): CycleSte
   // Accounting is independent of delivery, including after completion.
   if (f.settlementPending) return ["to_settle"];
   if (f.status !== "closed" || f.completed || f.legacy || !f.orderMembers) return [];
+  // Everyone collected: whatever the dates say, only the completion is left.
+  if (f.pickedUp >= f.orderMembers) return ["complete"];
   if (f.pickupDate && f.pickupTentative && f.pickupDate > now) return ["to_confirm_pickup"];
-  if (f.pickupDate && f.pickupDate > now && !f.verified) return [];
-  return f.verified ? ["complete"] : ["verify"];
+  const last = f.lastPickupDate ?? f.pickupDate;
+  return last && last > now ? [] : ["complete"];
 }
 
 const URGENCY: Record<CycleStep, number> = {
-  overdue: 0, to_fill: 1, to_open: 1, to_settle: 2, to_confirm_pickup: 3, verify: 4, complete: 5,
+  overdue: 0, to_fill: 1, to_open: 1, to_settle: 2, to_confirm_pickup: 3, complete: 4,
 };
 
 /**
@@ -104,7 +112,7 @@ export function cycleTasks(cycles: CycleFacts[], now: Date, autoOpen = false): C
           ? (close ?? Number.MAX_SAFE_INTEGER)
           : -(f.closedAt?.getTime() ?? 0);
     const toCollect = Math.max(0, f.orderMembers - f.pickedUp);
-    return [{ task: { cycleId: f.cycleId, title: f.title, steps, orderMembers: f.orderMembers, hours, toCollect, pickupDate: f.pickupDate }, when }];
+    return [{ task: { cycleId: f.cycleId, title: f.title, steps, orderMembers: f.orderMembers, hours, toCollect, pickedUp: f.pickedUp, card: !!f.card, pickupDate: f.pickupDate }, when }];
   });
   return tasks
     .sort((a, b) => URGENCY[a.task.steps[0]] - URGENCY[b.task.steps[0]] || a.when - b.when)

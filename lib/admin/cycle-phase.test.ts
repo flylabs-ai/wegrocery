@@ -75,23 +75,25 @@ describe("cycleSteps", () => {
     expect(cycleSteps(facts({ status: "open", orderCloseAt: null, closedAt: null }), now)).toEqual([]);
   });
 
-  it("requires explicit verification regardless of supplier mail, individual corrections or age", () => {
+  it("asks to complete regardless of supplier mail, individual corrections or age", () => {
     for (const supplierSent of [false, true]) {
-      expect(cycleSteps(facts({ supplierSent, adjusted: true, closedAt: h(-800) }), now)).toEqual(["verify"]);
+      expect(cycleSteps(facts({ supplierSent, adjusted: true, closedAt: h(-800) }), now)).toEqual(["complete"]);
     }
   });
 
   it("waits for pickup but flags tentative dates", () => {
     expect(cycleSteps(facts({ pickupDate: h(1) }), now)).toEqual([]);
     expect(cycleSteps(facts({ pickupDate: h(1), pickupTentative: true }), now)).toEqual(["to_confirm_pickup"]);
-    expect(cycleSteps(facts({ pickupDate: now }), now)).toEqual(["verify"]);
+    expect(cycleSteps(facts({ pickupDate: now }), now)).toEqual(["complete"]);
+    expect(cycleSteps(facts({ pickupDate: h(-20), lastPickupDate: h(4) }), now)).toEqual([]);
+    // Everyone collected early: nothing to wait for.
+    expect(cycleSteps(facts({ pickupDate: h(1), pickupTentative: true, pickedUp: 3 }), now)).toEqual(["complete"]);
   });
 
   it("shows missing marks without forcing individual registration", () => {
-    const [task] = cycleTasks([facts({ verified: true, pickedUp: 1 })], now);
+    const [task] = cycleTasks([facts({ pickedUp: 1, card: true })], now);
     expect(task.steps).toEqual(["complete"]);
-    expect(task.toCollect).toBe(2);
-    expect(cycleSteps(facts({ verified: true, pickedUp: 3 }), now)).toEqual(["complete"]);
+    expect(task).toMatchObject({ toCollect: 2, pickedUp: 1, card: true });
   });
 
   it("keeps settlement visible for completed, historical, empty and cancelled cycles", () => {

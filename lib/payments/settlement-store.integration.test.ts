@@ -126,6 +126,9 @@ describeDb("settlement of a pay-per-order cycle", () => {
     expect(await getSettlementStatus(getDb(), cycleId)).toBe("refunds_pending");
     await sql`UPDATE refunds SET status = 'failed', updated_at = now() WHERE refund_id = ${`settle_${scope.prefix}_pay_e_9`}`;
     expect(await getSettlementStatus(getDb(), cycleId)).toBe("refund_failed");
+    // Stripe can also cancel a refund days later: the same for the group.
+    await sql`UPDATE refunds SET status = 'canceled' WHERE refund_id = ${`settle_${scope.prefix}_pay_e_9`}`;
+    expect(await getSettlementStatus(getDb(), cycleId)).toBe("refund_failed");
   });
 
   it("claims a concurrent closing once, including email-only accounts and later changes", async () => {

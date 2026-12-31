@@ -248,7 +248,7 @@ export const adminGuideIt: GuideContent = {
       title: "Segnare chi ha ritirato",
       intro: "A ciclo chiuso la scheda **Ritiri** elenca chi ha ordinato: segni chi passa a ritirare e in alto vedi a che punto sei, per esempio **8/10 ritirati**.",
       steps: [
-        "Apri il ciclo chiuso e tocca **Ritiri**, oppure il contatore 📦 accanto al titolo.",
+        "Apri il ciclo chiuso e tocca **Ritiri**, oppure i ritiri nei passi sotto il titolo.",
         "Quando un socio ritira, tocca la spunta accanto al nome: vale l'orario di adesso.",
         "Per un altro orario, per dire chi ha ritirato al posto del socio o per una nota, tocca il nome e poi **Salva**.",
       ],
@@ -277,15 +277,19 @@ export const adminGuideIt: GuideContent = {
       slug: "completare-ciclo",
       topic: "ciclo",
       title: "Completare un ciclo dopo i ritiri",
-      intro: "In **Panoramica** verifica la consegna. In **Ritiri** registra chi ha effettivamente ritirato.",
+      intro: "Quando la merce è arrivata e tutti hanno ritirato, un solo passo chiude il lavoro sul ciclo.",
       steps: [
-        "Dopo aver controllato la merce, scegli **Tutto ricevuto** se la consegna corrisponde agli ordini o **Rettifiche concluse** dopo aver salvato le differenze.",
-        "Quando tutti hanno davvero ritirato, scegli **Completa ciclo**. Se mancano spunte in **Ritiri**, conferma esplicitamente che tutti hanno ricevuto l’ordine.",
+        "Registra pesi e prodotti mancanti. Nei cicli con carta usa poi **Chiudi i conti**.",
+        "Segna chi ritira in **Ritiri**. In testa al ciclo vedi sempre a che punto sei.",
+        "Quando non manca altro, scegli **Completa ciclo**. Se manca qualche spunta, la conferma ti chiede se tutti hanno davvero ritirato.",
         "Se dopo il completamento trovi un errore, scegli **Riapri per rettifiche** in **Panoramica**. Gli ordini dei soci restano chiusi.",
       ],
-      notes: ["In **Ciclo**, usa **Completa cicli precedenti** per gestire più cicli insieme. Selezionali e conferma sia la verifica delle consegne e la fine delle rettifiche, sia l’avvenuto ritiro di tutti gli ordini."],
+      notes: [
+        "Un ciclo con carta si completa da solo 7 giorni dopo l'ultimo ritiro, se i conti sono chiusi, tutti i ritiri sono segnati e nessun rimborso è in sospeso. Serve l'apertura automatica dei cicli attiva. Un ciclo riaperto per rettifiche si completa solo a mano.",
+        "In **Ciclo**, usa **Completa cicli precedenti** per gestire più cicli insieme. Selezionali e conferma sia la verifica delle consegne e la fine delle rettifiche, sia l’avvenuto ritiro di tutti gli ordini.",
+      ],
       link: { href: "/admin?tab=ciclo", label: "Apri Ciclo" },
-      keywords: ["completa ciclo", "storici", "riapri", "ritiri", "tutto ricevuto"],
+      keywords: ["completa ciclo", "storici", "riapri", "ritiri"],
     },
     {
       slug: "scadenza-passata",

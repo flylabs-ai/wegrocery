@@ -25,7 +25,7 @@ export function cardRefundableCentsSql(member: SQL, cycle: SQL): SQL {
     FROM payments p2
     WHERE p2.cycle_id = ${cycle} AND p2.member_id = ${member} AND p2.kind = 'order'
       AND p2.status IN ('succeeded', 'partially_refunded')
-      AND NOT EXISTS (SELECT 1 FROM refunds r4 WHERE r4.payment_id = p2.payment_id AND r4.status = 'failed')), 0)`;
+      AND NOT EXISTS (SELECT 1 FROM refunds r4 WHERE r4.payment_id = p2.payment_id AND r4.status IN ('failed', 'canceled'))), 0)`;
 }
 
 // True when a settlement run would still refund the member's card.

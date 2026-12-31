@@ -25,6 +25,22 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+*Finire un ciclo è un passo solo.*
+
+### Aggiunte
+
+- 🏁 **I cicli in ordine si completano da soli.** Un ciclo con carta si completa 7 giorni dopo l'ultimo ritiro, se i conti sono chiusi, tutti i ritiri sono segnati e nessun rimborso è in sospeso.
+- 🧭 **Vedi a che punto è il ciclo.** Sotto il titolo di un ciclo chiuso ci sono i passi: ordini, conti, ritiri, completato. Tocca un passo per andarci.
+
+### Modificato
+
+- ✅ **Un solo pulsante "Completa ciclo".** La verifica della consegna e il completamento sono un'unica conferma, proposta appena chiudi i conti o segni l'ultimo ritiro. **Da fare ora** dice cosa manca.
+- 🗂️ **I cicli vecchi si archiviano insieme.** Sono indicati "Da archiviare" invece che "In consegna" e si selezionano tutti con un tocco.
+
+### Risolto
+
+- 💳 **Un rimborso annullato da Stripe si vede.** In **Conti** il ciclo mostra "Rimborso non riuscito", come per un rimborso rifiutato.
+
 ## [1.70.2] - 2026-12-30
 
 *Un rimborso che non riesce dice perché.*
