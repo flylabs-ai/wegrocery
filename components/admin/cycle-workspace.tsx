@@ -26,6 +26,7 @@ import { formatDeadline, formatLongDay } from "@/lib/i18n/deadline";
 import { adminHref } from "@/lib/admin/nav";
 import { CYCLE_VIEW_LABELS, cycleViews, defaultCycleId, resolveCycleView, settlementCandidate, settlementPending, supplierOrderReady, viewsFor, type CycleView } from "@/lib/admin/cycle-views";
 import { CycleTodo } from "./cycle-todo";
+import { CycleProgress } from "./cycle-progress";
 import { BulkCompletion, Completion, ExternalOrder, type DeliveryReview } from "./cycle-completion";
 import { Weighings } from "@/components/admin/weighings";
 import { DeliveryAdjustments } from "./delivery-adjustments";
@@ -54,9 +55,9 @@ import { CycleDraftsSummary } from "./cycle-drafts-card";
 import { CyclePickupsView } from "./cycle-pickups-view";
 import { RichText } from "@/components/guide/rich-text";
 import { isAfterClose, isBeforeClose } from "@/lib/cycle-status";
+import { AUTO_COMPLETE_DAYS } from "@/lib/cycles/auto-complete";
 import { autoOpenEnabled } from "@/lib/cycles/cron-auth";
 import { getCyclePickups } from "@/lib/db/pickups";
-import { pickupProgressLabel } from "@/lib/pickups";
 
 type Props = {
   cycleId?: string;
@@ -136,13 +137,14 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
         closedAt: c.closedAt,
         productCount: f?.productCount,
         orderMembers: f?.orderMembers ?? 0,
-        verified: !!c.deliveryVerifiedAt,
         completed: !!c.completedAt,
         legacy: c.deliveryLegacy,
         supplierSent: !!c.supplierExternalAt || !!f?.supplierSent,
         adjusted: f?.adjusted ?? false,
         settlementPending: settlementPending(settleStates.get(c.cycleId) ?? null),
+        card: c.paymentMode === "per_order",
         pickupDate: c.pickupDate,
+        lastPickupDate: c.pickup2Date && c.pickupDate && c.pickup2Date > c.pickupDate ? c.pickup2Date : c.pickupDate,
         pickupTentative: c.pickupTentative,
         pickedUp: f?.pickedUp ?? 0,
       };
@@ -152,10 +154,13 @@ export async function CycleWorkspace({ cycleId: asked, view: askedView, creating
   );
   function review(c: FullCycle): DeliveryReview {
     const facts = taskFacts.get(c.cycleId);
+    const settlement = settleStates.get(c.cycleId) ?? null;
     return {
       id: c.cycleId, revision: c.revision, title: c.title,
       members: facts?.orderMembers ?? 0, marks: facts?.pickedUp ?? 0,
-      adjusted: !!facts?.adjusted, verified: !!c.deliveryVerifiedAt,
+      adjusted: !!facts?.adjusted,
+      accounts: referent || c.paymentMode !== "per_order" ? null : settlementPending(settlement) ? "open" : "closed",
+      autoDays: autoOpen && c.paymentMode === "per_order" && !facts?.reopened ? AUTO_COMPLETE_DAYS : null,
     };
   }
   const historical = cycles.filter(c => c.status === "closed" && c.deliveryLegacy && !c.completedAt).map(review);
@@ -274,7 +279,7 @@ function serialize(c: FullCycle): SerializedCycle {
 }
 
 function phaseLabel(c: FullCycle, now: Date) {
-  if (c.status === "closed") return c.completedAt ? copy.completed : copy.delivery;
+  if (c.status === "closed") return c.completedAt ? copy.completed : c.deliveryLegacy ? copy.archive : copy.delivery;
   if (c.status === "open" && c.orderCloseAt && c.orderCloseAt <= now) return copy.due;
 }
 
@@ -340,17 +345,6 @@ async function SelectedCycle({
             </CycleStatusBadge>
             {isPlanned && c.datesTentative && <Badge>{t.admin.cycle.tentativeBadge}</Badge>}
             {perOrder && <Badge variant="brand">💳 {t.admin.cycle.cardBadge}</Badge>}
-            {pickups.length > 0 && (
-              // The pickup counter: a link to Ritiri, so not a Badge (a status, never clickable).
-              <Link
-                href={adminHref("ciclo", "ritiri", { cycle: c.cycleId })}
-                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-label font-semibold tabular-nums underline-offset-2 hover:underline ${
-                  collected >= pickups.length ? "border-accent/20 bg-accent-bg text-accent-text" : "border-border bg-tint/[0.04] text-secondary-foreground"
-                }`}
-              >
-                📦 {pickupProgressLabel({ done: collected, total: pickups.length })}
-              </Link>
-            )}
           </div>
           <h2 id="cycle-title" className="text-[18px] font-black wrap-anywhere text-foreground">
             {c.title}
@@ -365,6 +359,16 @@ async function SelectedCycle({
           {notOpenYet && <PlannedCycleActions cycle={cycle} productCount={productCount} />}
         </div>
       </header>
+
+      {c.status === "closed" && (
+        <CycleProgress
+          cycleId={c.cycleId}
+          accounts={settlement === null ? null : !settlementPending(settlement)}
+          collected={collected}
+          members={pickups.length}
+          completed={!!c.completedAt}
+        />
+      )}
 
       <nav aria-label={t.admin.nav.views} className="mb-4 flex gap-4 overflow-x-auto border-b border-border px-1 [scrollbar-width:none]">
         {viewsFor(cycleViews(c.status, supplierOrderReady(c.status, c.orderCloseAt)), access).map((v) => (
@@ -389,6 +393,9 @@ async function SelectedCycle({
           </div>
           <Completion item={review} completed={!!c.completedAt} />
         </>
+      )}
+      {(view === "conti" || view === "ritiri") && c.status === "closed" && (
+        <Completion item={review} completed={!!c.completedAt} whenReady />
       )}
       {view === "fornitore" && !c.completedAt && (
         <ExternalOrder item={{ id: c.cycleId, revision: c.revision }} sent={sent} external={!!c.supplierExternalAt} />

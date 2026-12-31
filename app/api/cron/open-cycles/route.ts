@@ -1,10 +1,13 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db/client";
 import { cronAuthorized } from "@/lib/security/cron-auth";
+import { completeReadyCycles } from "@/lib/cycles/auto-complete";
 import { openDuePlannedCycles } from "@/lib/cycles/open-planned";
 
 // Once a day, early in the morning (vercel.json, Vercel Cron, Hobby too):
-// opens the planned cycles whose day has come (lib/cycles/open-planned.ts).
+// opens the planned cycles whose day has come (lib/cycles/open-planned.ts),
+// then completes the card cycles with nothing left to do
+// (lib/cycles/auto-complete.ts), in the same run so the database wakes once.
 // Closed (404) without CRON_SECRET.
 
 export const runtime = "nodejs";
@@ -26,9 +29,12 @@ export async function GET(request: Request): Promise<Response> {
       revalidatePath("/notifiche");
       revalidatePath("/gruppo");
     }
-    return Response.json({ ok: true, opened: opened.length });
+    const completed = await completeReadyCycles(getDb(), new Date());
+    console.info(`[auto_complete] ok, completed ${completed.length}${completed.length > 0 ? `: ${completed.join(", ")}` : ""}`);
+    if (completed.length > 0) revalidatePath("/admin");
+    return Response.json({ ok: true, opened: opened.length, completed: completed.length });
   } catch (e) {
-    console.error("[auto_open] failed:", e);
+    console.error("[open_cycles] failed:", e);
     return Response.json({ ok: false }, { status: 500 });
   }
 }

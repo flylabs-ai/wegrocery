@@ -24,6 +24,22 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+*Finishing a cycle takes one step.*
+
+### Added
+
+- 🏁 **Cycles in order complete by themselves.** A card cycle completes 7 days after the last pickup, if its accounts are settled, every pickup is marked and no refund is pending.
+- 🧭 **See where the cycle stands.** Under the title of a closed cycle you find its steps: orders, accounts, pickups, completed. Tap a step to go there.
+
+### Changed
+
+- ✅ **A single "Complete cycle" button.** The delivery check and the completion are one confirmation, offered as soon as you settle the accounts or mark the last pickup. **To do now** says what is missing.
+- 🗂️ **Old cycles are archived together.** They show "To archive" instead of "In delivery" and one tap selects them all.
+
+### Fixed
+
+- 💳 **A refund canceled by Stripe shows.** In **Accounts** the cycle says "Refund failed", as for a rejected refund.
+
 ## [1.70.2] - 2026-12-30
 
 *A refund that fails says why.*

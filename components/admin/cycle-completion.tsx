@@ -16,8 +16,14 @@ export type DeliveryReview = Review & {
   members: number;
   marks: number;
   adjusted: boolean;
-  verified: boolean;
+  /** A card cycle's accounts; null on a wallet cycle or for who does not see them. */
+  accounts: "open" | "closed" | null;
+  /** Days after the last pickup when a ready cycle completes by itself; null = only by hand. */
+  autoDays: number | null;
 };
+
+/** Nothing left but the completion: everyone collected and no accounts to settle. */
+const isReady = (item: DeliveryReview) => item.members > 0 && item.marks >= item.members && item.accounts !== "open";
 
 function useDecision() {
   const router = useRouter();
@@ -41,27 +47,44 @@ function useDecision() {
 function Summary({ item }: { item: DeliveryReview }) {
   return (
     <span className="block text-sm text-secondary-foreground">
-      {s.marks} {item.marks}/{item.members} · {item.verified ? s.ready : s.pending}
+      {[item.accounts === "closed" && s.accountsClosed, item.members > 0 && s.marks(item.marks, item.members)].filter(Boolean).join(" · ")}
       {item.adjusted && <span className="block">{s.adjusted}</span>}
     </span>
   );
 }
 
-export function Completion({ item, completed }: { item: DeliveryReview; completed: boolean }) {
+/**
+ * "Completa ciclo", one confirmation for delivery and pickups. In Panoramica
+ * it always shows; in Conti and Ritiri (`whenReady`) only once nothing else is
+ * left, so settling the accounts or marking the last pickup leads to it.
+ */
+export function Completion({
+  item,
+  completed,
+  whenReady = false,
+}: {
+  item: DeliveryReview;
+  completed: boolean;
+  whenReady?: boolean;
+}) {
   const { pending, save } = useDecision();
-  const action = completed ? "reopen" : item.verified ? "finish" : "verify";
-  const label = completed ? s.reopen : item.verified ? s.complete : item.adjusted ? s.corrected : s.received;
+  const ready = isReady(item);
+  if (whenReady && (completed || !ready)) return null;
+  const label = completed ? s.reopen : s.complete;
   async function submit() {
     const missing = item.members - item.marks;
-    const message = completed ? s.reopenHint : [missing > 0 && s.missing(missing), s.collected].filter(Boolean).join(" ");
-    if (action !== "verify" && !await confirm({ title: label, message, confirmLabel: label })) return;
-    save({ action, items: [{ id: item.id, revision: item.revision }], collected: action === "finish" });
+    const message = completed
+      ? s.reopenHint
+      : [item.accounts === "open" && s.accountsOpen, missing > 0 && `${s.marks(item.marks, item.members)}.`, s.collected].filter(Boolean).join(" ");
+    if (!await confirm({ title: label, message, confirmLabel: label })) return;
+    save({ action: completed ? "reopen" : "finish", items: [{ id: item.id, revision: item.revision }], collected: !completed, checked: !completed });
   }
   return (
     <section className="mb-4 space-y-2 rounded-xl border border-border bg-card p-4">
-      <h3 className="font-bold">{completed ? s.completed : item.verified ? s.ready : s.verify}</h3>
+      <h3 className="font-bold">{completed ? s.completed : ready ? s.nothingLeft : s.complete}</h3>
       {!completed && <Summary item={item} />}
-      {!completed && !item.verified && <p className="text-sm">{s.check}</p>}
+      {!completed && !ready && <p className="text-sm">{s.check}</p>}
+      {!completed && ready && item.autoDays != null && <p className="text-sm">{s.auto(item.autoDays)}</p>}
       <Button variant={completed ? "outline" : "brand"} disabled={pending} onClick={submit}>{label}</Button>
     </section>
   );
@@ -82,6 +105,9 @@ export function ExternalOrder({ item, sent, external }: { item: Review; sent: bo
   );
 }
 
+/** The most cycles one decision takes (validDecision). */
+const MAX_AT_ONCE = 50;
+
 export function BulkCompletion({ items }: { items: DeliveryReview[] }) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Review[]>([]);
@@ -95,22 +121,31 @@ export function BulkCompletion({ items }: { items: DeliveryReview[] }) {
     setCollected(false);
   }
   if (!items.length) return null;
+  const some = items.slice(0, MAX_AT_ONCE);
+  const all = selected.length >= some.length;
+  function choose(next: Review[]) {
+    setChecked(false);
+    setCollected(false);
+    setSelected(next);
+  }
   return (
     <>
       <Button className="mb-3" variant="ghost" onClick={() => setOpen(true)}>{s.history} ({items.length})</Button>
       <Sheet open={open} title={s.history} onRequestClose={() => { if (!pending) close(); }}>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <Button variant="outline" size="sm" disabled={pending} onClick={() => choose(all ? [] : some.map(({ id, revision }) => ({ id, revision })))}>
+            {all ? s.clearSelection : s.selectAll}
+          </Button>
+          {items.length > MAX_AT_ONCE && <span className="text-sm text-secondary-foreground">{s.selectLimit}</span>}
+        </div>
         <div className="divide-y divide-border">
           {items.map(item => {
             const active = selected.some(i => i.id === item.id);
             return (
               <label key={item.id} className="flex items-start gap-3 py-3">
                 <input type="checkbox" className="mt-1 accent-primary" checked={active}
-                  disabled={pending || (!active && selected.length >= 50)}
-                  onChange={() => {
-                    setChecked(false);
-                    setCollected(false);
-                    setSelected(active ? selected.filter(i => i.id !== item.id) : [...selected, { id: item.id, revision: item.revision }]);
-                  }} />
+                  disabled={pending || (!active && selected.length >= MAX_AT_ONCE)}
+                  onChange={() => choose(active ? selected.filter(i => i.id !== item.id) : [...selected, { id: item.id, revision: item.revision }])} />
                 <span className="min-w-0 wrap-anywhere"><strong>{item.title}</strong><Summary item={item} /></span>
               </label>
             );

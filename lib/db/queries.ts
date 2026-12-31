@@ -1723,9 +1723,9 @@ export async function getCycleLedgerRows(cycleId: string): Promise<CycleLedgerRo
  * collected their order (cycle_pickups). Read only.
  */
 export async function getCycleTaskFacts(cycleIds: string[]): Promise<
-  Map<string, { orderMembers: number; supplierSent: boolean; adjusted: boolean; pickedUp: number; productCount: number }>
+  Map<string, { orderMembers: number; supplierSent: boolean; adjusted: boolean; pickedUp: number; productCount: number; reopened: boolean }>
 > {
-  const out = new Map<string, { orderMembers: number; supplierSent: boolean; adjusted: boolean; pickedUp: number; productCount: number }>();
+  const out = new Map<string, { orderMembers: number; supplierSent: boolean; adjusted: boolean; pickedUp: number; productCount: number; reopened: boolean }>();
   if (cycleIds.length === 0) return out;
   const ids = sql.join(
     cycleIds.map((id) => sql`${id}`),
@@ -1738,6 +1738,7 @@ export async function getCycleTaskFacts(cycleIds: string[]): Promise<
     adjusted: boolean;
     picked_up: number;
     product_count: number;
+    reopened: boolean;
   }>(sql`
     SELECT c.cycle_id,
       (SELECT count(DISTINCT o.member_id)::int FROM orders o WHERE o.cycle_id = c.cycle_id) AS order_members,
@@ -1750,12 +1751,14 @@ export async function getCycleTaskFacts(cycleIds: string[]): Promise<
                    AND l.reversed_by IS NULL)) AS adjusted,
       (SELECT count(*)::int FROM cycle_pickups p WHERE p.cycle_id = c.cycle_id
          AND EXISTS (SELECT 1 FROM orders o WHERE o.cycle_id = p.cycle_id AND o.member_id = p.member_id)) AS picked_up,
-      (SELECT count(*)::int FROM products p WHERE p.cycle_id = c.cycle_id AND p.active) AS product_count
+      (SELECT count(*)::int FROM products p WHERE p.cycle_id = c.cycle_id AND p.active) AS product_count,
+      EXISTS (SELECT 1 FROM audit_log a WHERE a.entity_type = 'cycle' AND a.entity_id = c.cycle_id
+              AND a.action = 'cycle_delivery_reopen') AS reopened
     FROM order_cycles c
     WHERE c.cycle_id IN (${ids})
   `);
   for (const r of rows) {
-    out.set(r.cycle_id, { orderMembers: r.order_members, supplierSent: r.supplier_sent, adjusted: r.adjusted, pickedUp: r.picked_up, productCount: r.product_count });
+    out.set(r.cycle_id, { orderMembers: r.order_members, supplierSent: r.supplier_sent, adjusted: r.adjusted, pickedUp: r.picked_up, productCount: r.product_count, reopened: r.reopened });
   }
   return out;
 }

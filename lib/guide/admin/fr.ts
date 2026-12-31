@@ -246,7 +246,7 @@ export const adminGuideFr: GuideContent = {
       title: "Marquer qui a retiré",
       intro: "Une fois le cycle clôturé, l'onglet **Retraits** liste qui a commandé : vous cochez qui passe retirer et voyez en haut où vous en êtes, par exemple **8/10 retirées**.",
       steps: [
-        "Ouvrez le cycle clôturé et touchez **Retraits**, ou le compteur 📦 à côté du titre.",
+        "Ouvrez le cycle clôturé et touchez **Retraits**, ou les retraits dans les étapes sous le titre.",
         "Quand un membre retire, touchez la coche à côté du nom : l'heure est maintenant.",
         "Pour une autre heure, pour indiquer qui a retiré à la place du membre ou pour une note, touchez le nom puis **Enregistrer**.",
       ],
@@ -275,15 +275,19 @@ export const adminGuideFr: GuideContent = {
       slug: "completare-ciclo",
       topic: "ciclo",
       title: "Terminer un cycle après les retraits",
-      intro: "Vérifiez la livraison dans **Vue d'ensemble** et enregistrez les retraits dans **Retraits**.",
+      intro: "Une fois les produits arrivés et toutes les commandes retirées, une seule étape termine le travail sur le cycle.",
       steps: [
-        "Après contrôle des produits, choisissez **Tout reçu** si la livraison correspond aux commandes ou **Corrections terminées** après avoir enregistré les écarts.",
-        "Quand tout le monde a récupéré sa commande, choisissez **Terminer le cycle**. Si des retraits ne sont pas cochés dans **Retraits**, confirmez explicitement que chaque commande a été reçue.",
+        "Enregistrez les poids et les produits manquants. Pour les cycles par carte, utilisez ensuite **Solder les comptes**.",
+        "Cochez les retraits dans **Retraits**. En haut du cycle, vous voyez toujours où vous en êtes.",
+        "Quand il ne manque plus rien, choisissez **Terminer le cycle**. S'il manque des coches, la confirmation demande si tout le monde a bien retiré sa commande.",
         "Si vous trouvez une erreur une fois le cycle terminé, choisissez **Rouvrir pour corriger** dans **Vue d'ensemble**. Les commandes des membres restent closes.",
       ],
-      notes: ["Dans **Cycle**, utilisez **Terminer les cycles précédents** pour terminer plusieurs cycles ensemble. Sélectionnez-les et confirmez que les livraisons ont été vérifiées et les corrections terminées, puis que toutes les commandes ont été retirées."],
+      notes: [
+        "Un cycle par carte se termine tout seul 7 jours après le dernier retrait, si les comptes sont soldés, tous les retraits cochés et aucun remboursement en attente. L'ouverture automatique des cycles doit être active. Un cycle rouvert pour corriger se termine uniquement à la main.",
+        "Dans **Cycle**, utilisez **Terminer les cycles précédents** pour terminer plusieurs cycles ensemble. Sélectionnez-les et confirmez que les livraisons ont été vérifiées et les corrections terminées, puis que toutes les commandes ont été retirées.",
+      ],
       link: { href: "/admin?tab=ciclo", label: "Ouvrir Cycle" },
-      keywords: ["terminer le cycle", "anciens cycles", "rouvrir", "retraits", "tout reçu"],
+      keywords: ["terminer le cycle", "anciens cycles", "rouvrir", "retraits"],
     },
     {
       slug: "scadenza-passata",

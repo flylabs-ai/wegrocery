@@ -21,7 +21,7 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-Nothing.
+One "Complete cycle" step with the cycle's steps under its title, and card cycles that complete by themselves 7 days after the last pickup (no migration).
 
 ## Just released, to check
 

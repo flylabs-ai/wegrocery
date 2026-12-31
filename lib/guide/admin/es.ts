@@ -246,7 +246,7 @@ export const adminGuideEs: GuideContent = {
       title: "Marcar quién ha recogido",
       intro: "Con el ciclo cerrado, la pestaña **Recogidas** lista quién pidió: marcas quién pasa a recoger y arriba ves cómo vas, por ejemplo **8/10 recogidos**.",
       steps: [
-        "Abre el ciclo cerrado y toca **Recogidas**, o el contador 📦 junto al título.",
+        "Abre el ciclo cerrado y toca **Recogidas**, o las recogidas en los pasos bajo el título.",
         "Cuando un socio recoge, toca la marca junto al nombre: cuenta la hora de ahora.",
         "Para otra hora, para indicar quién recogió en lugar del socio o para una nota, toca el nombre y luego **Guardar**.",
       ],
@@ -275,15 +275,19 @@ export const adminGuideEs: GuideContent = {
       slug: "completare-ciclo",
       topic: "ciclo",
       title: "Completar un ciclo tras las recogidas",
-      intro: "Comprueba la entrega en **Resumen** y registra quién ha recogido su pedido en **Recogidas**.",
+      intro: "Cuando ha llegado la mercancía y todos han recogido, un solo paso termina el trabajo del ciclo.",
       steps: [
-        "Tras revisar la mercancía, elige **Todo recibido** si la entrega coincide con los pedidos o **Ajustes terminados** tras guardar las diferencias.",
-        "Cuando todos hayan recogido, elige **Completar ciclo**. Si falta alguna marca en **Recogidas**, confirma expresamente que todos recibieron su pedido.",
+        "Registra los pesos y los productos que faltan. En los ciclos con tarjeta usa después **Ajustar las cuentas**.",
+        "Marca quién recoge en **Recogidas**. Arriba, en el ciclo, ves siempre en qué punto estás.",
+        "Cuando no falte nada más, elige **Completar ciclo**. Si falta alguna marca, la confirmación te pregunta si todos han recogido de verdad.",
         "Si encuentras un error después de completar el ciclo, elige **Reabrir para ajustes** en **Resumen**. Los pedidos de los socios siguen cerrados.",
       ],
-      notes: ["En **Ciclo**, usa **Completar ciclos anteriores** para completar varios ciclos a la vez. Selecciónalos y confirma que has comprobado las entregas y terminado los ajustes, y que todos recogieron su pedido."],
+      notes: [
+        "Un ciclo con tarjeta se completa solo 7 días después de la última recogida, si las cuentas están ajustadas, todas las recogidas están marcadas y no hay reembolsos pendientes. Requiere la apertura automática de los ciclos. Un ciclo reabierto para ajustes se completa solo a mano.",
+        "En **Ciclo**, usa **Completar ciclos anteriores** para completar varios ciclos a la vez. Selecciónalos y confirma que has comprobado las entregas y terminado los ajustes, y que todos recogieron su pedido.",
+      ],
       link: { href: "/admin?tab=ciclo", label: "Abrir Ciclo" },
-      keywords: ["completar ciclo", "ciclos anteriores", "reabrir", "recogidas", "todo recibido"],
+      keywords: ["completar ciclo", "ciclos anteriores", "reabrir", "recogidas"],
     },
     {
       slug: "scadenza-passata",
