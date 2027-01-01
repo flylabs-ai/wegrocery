@@ -1,5 +1,5 @@
 {
-  "lib/actions/closed-order-family.integration.test.ts": 206,
+  "lib/actions/closed-order-family.integration.test.ts": 164,
   "lib/actions/draft-cycle.integration.test.ts": 9,
   "lib/actions/weighings.integration.test.ts": 54,
   "lib/admin/cycle-completion.integration.test.ts": 4,
@@ -41,7 +41,7 @@
   "lib/push/consents.integration.test.ts": 4,
   "lib/push/devices.integration.test.ts": 5,
   "lib/push/notification-queue.integration.test.ts": 33,
-  "lib/push/queue.integration.test.ts": 50,
+  "lib/push/queue.integration.test.ts": 56,
   "test/int/app-role.integration.test.ts": 4,
   "test/int/backup-role.integration.test.ts": 6,
   "test/int/data-export.integration.test.ts": 5,
