@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config";
 import path from "path";
+import DurationSequencer from "./test/int/sharding";
 
 // Integration tests (*.integration.test.ts): the real queries against a throwaway
 // Postgres. `npm run test:int`; see test/int/setup.ts for the database rules.
@@ -16,6 +17,8 @@ export default defineConfig({
     setupFiles: ["./test/int/setup.ts"],
     // One database for every file: run them one after the other.
     fileParallelism: false,
+    // --shard (CI) splits the files by how long they take.
+    sequence: { sequencer: DurationSequencer },
     testTimeout: 30_000,
     hookTimeout: 30_000,
   },
