@@ -4,20 +4,26 @@ WeGrocery runs as **Vercel deployments from this single repository**. They
 share 100% of the code and differ only in environment variables (and, for
 staging, in the Git branch they build from).
 
-| | Production | Staging | Demo |
-|---|---|---|---|
-| URL | `gas.portamoneta.org` | branch URL of `staging` on `porta-moneta` (see below) | `wegrocery-demo.vercel.app` |
-| Vercel project | `porta-moneta` (client: Porta Moneta) | `porta-moneta`, Preview deployment | `wegrocery-demo` |
-| Git branch | `main` | `staging` | `main` |
-| Database | production Neon (real members) | Neon branch `staging` (a copy of production, shared with local dev and previews) | separate demo Neon (fake data) |
-| `DEMO_MODE` | unset | unset | `true` |
-| Auth | Google OAuth + member whitelist | same, with the staging redirect URI | one-click Socio/Admin demo login |
-| Outbound email | Resend | redirected to `EMAIL_REDIRECT_TO` | disabled |
-| Data | real, persistent | real copy, resettable (reset on demand) | reseeded nightly |
+| | Production | WeGrocery | Staging | Demo |
+|---|---|---|---|---|
+| URL | `gas.portamoneta.org` | `wegrocery.flylabs.ai` | `wegrocery-staging.flylabs.ai` | `wegrocery-demo.flylabs.ai` |
+| Vercel project | `porta-moneta` (client: Porta Moneta) | `wegrocery` | `wegrocery`, Preview deployment | `wegrocery-demo` |
+| Git branch | `main` | `main` | `staging` | `main` |
+| Database | its own Neon project (real members) | Neon project `wegrocery`, branch `production` (invented data) | Neon project `wegrocery`, branch `staging` (invented data) | separate demo Neon (fake data) |
+| `DEMO_MODE` | unset | unset | unset | `true` |
+| Auth | Google OAuth + email link, member whitelist | email link, member whitelist | same as WeGrocery | one-click Socio/Admin demo login |
+| Outbound email | Resend | Resend | redirected to `EMAIL_REDIRECT_TO` | disabled |
+| Migrations | by hand at promotion | on build (`MIGRATE_ON_BUILD`) | by hand, before the merge to `staging` | by hand at promotion |
+| Data | real, persistent | invented, persistent | invented | reseeded nightly |
 
-The staging deployment, local dev and ordinary PR previews all use the Neon
-branch `staging` (called `dev` until 2026-11-06), which is why a reset of that
-branch resets all three (see [database.md](./agents/database.md), "Database environments & access").
+"WeGrocery" is the product's own installation, separate from Porta Moneta
+since 2026-12-30: no database, key or address is shared between the two.
+
+**Changeover.** The previous staging (`gas-staging.portamoneta.org`, the
+Preview deployment of `porta-moneta` on the Neon branch `staging` of
+`wegrocery-porta-moneta`) still builds on every push to `staging` until the new
+one has passed all its checks. While both run, a migration for staging goes to
+**both** `staging` branches.
 
 ## Names
 
@@ -29,7 +35,10 @@ vars and secrets did not either.
 | Installation | Vercel project | Neon organisation / project (id) | Neon branches | Repository |
 |---|---|---|---|---|
 | Porta Moneta | `porta-moneta` | WeGrocery / `wegrocery-porta-moneta` (`small-breeze-14972344`) | `production`, `staging`, `backup-YYYY-MM-DD-<reason>` | `wegrocery` (`main`, `staging`) |
-| Demo | `wegrocery-demo` | WeGrocery / `wegrocery-demo` (`flat-river-33694745`) | `production`; CI's throwaway `ci-*` | `wegrocery` (`main`) |
+| WeGrocery | `wegrocery` | FlyLabs.ai / `wegrocery` (`winter-union-96408543`) | `production`, `staging` | `wegrocery` (`main`, `staging`) |
+| Demo | `wegrocery-demo` | FlyLabs.ai / `wegrocery-demo` (`flat-river-33694745`) | `production` | `wegrocery` (`main`) |
+| Demo in Italian | `wegrocery-demo-it` | FlyLabs.ai / `wegrocery-demo-it` (`round-heart-59674933`) | `production` | `wegrocery` (`main`) |
+| CI | none | FlyLabs.ai / `wegrocery-ci` (`fancy-violet-07607612`) | throwaway `ci-*` | `wegrocery` (`ci.yml`) |
 | Example brand | `wegrocery-example-brand` | Vercel: WeGrocery / `wegrocery-example-brand` (`cold-sound-43697431`) | `main` (managed by Vercel) | `wegrocery-example-brand`, a copy updated from upstream |
 | Restore test | none | WeGrocery / `wegrocery-restore-test` (`late-frost-62618439`) | throwaway `restore-*` | `wegrocery` (`restore-test.yml`) |
 
@@ -53,20 +62,19 @@ flag:
 
 With the flag unset (production) none of that code path is reachable.
 
-Both Vercel projects are connected to this repo with **Production Branch `main`**
+All these Vercel projects are connected to this repo with **Production Branch `main`**
 and **Root Directory at repo root** (empty / not set). A merge to `main` rebuilds
-both deployments automatically, each with its own env. Features stay in sync by
+every one of them automatically, each with its own env. Features stay in sync by
 construction: it is the same commit.
 
 **When adding a feature, ask how it behaves under `DEMO_MODE` and outside
 production.** If it introduces an external side-effect (email, payments,
 third-party calls), add a demo guard like the one in `sendMail`, and make sure
-staging and previews cannot reach real people or real money: they run on a
-copy of the production member list.
+staging cannot reach real people or real money.
 
 ## Staging
 
-Staging is where a change is tested end to end, on a copy of real data, before
+Staging is where a change is tested end to end, on invented data, before
 it reaches `main` (and therefore production and the demo).
 
 ### Git flow
@@ -81,34 +89,28 @@ it reaches `main` (and therefore production and the demo).
 ### Vercel: Preview deployment of the `staging` branch
 
 Staging is **not** a separate Vercel project: it is the Preview deployment that
-`porta-moneta` builds for every push to `staging`. Vercel gives each Git branch
-a stable URL that always points to its latest deployment
-(`porta-moneta-git-staging-<scope-slug>.vercel.app`), and the project's
-Domains settings attach `gas-staging.portamoneta.org` to the `staging` branch
-(a CNAME to Vercel in the `portamoneta.org` zone). Both keep working; the
-custom domain is the one in `APP_BASE_URL`, Google's redirect and the cloud
-agents' allowed domains. Preview deployments sit behind Vercel's Deployment
-Protection: log in to Vercel first, or send a Protection Bypass for
-Automation key.
+`wegrocery` builds for every push to `staging`. The project's Domains settings
+attach `wegrocery-staging.flylabs.ai` to the `staging` branch; the same project
+serves `wegrocery.flylabs.ai` from `main`. The two custom domains are open;
+every other deployment address sits behind Vercel's Deployment Protection: log
+in to Vercel first, or send a Protection Bypass for Automation key.
 
-Environment variables on `porta-moneta` → Settings → Environment Variables,
-environment **Preview**, **Git branch `staging`**. A branch-specific value
-overrides the generic Preview value of the same name, so only the differences
-need to be set:
+Environment variables on `wegrocery` → Settings → Environment Variables,
+environment **Preview** (only the `staging` branch builds previews):
 
 | Variable | Staging value |
 |---|---|
-| `DATABASE_URL` | connection string of the Neon branch `staging` (the database every Preview uses) |
-| `EMAIL_REDIRECT_TO` | the tester's inbox (every email goes there, cc dropped, subject tagged `[STAGING -> <recipient>]`; broadcasts to all members are capped to 3 samples). Scoped to the `staging` branch only: ordinary PR previews, on the same `staging` database, have no value and refuse to send any email |
-| `APP_BASE_URL` | `https://gas-staging.portamoneta.org`, so email links do not point at production |
-| `PREVIEW_LOGIN_SECRET`, `PREVIEW_LOGIN_EMAILS` | the automated staging check's sign-in (next section). Branch `staging` only, never Production |
-| `WALLYFOR_*` | membership-check credentials (the same read-only check as production) |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe **sandbox** keys only (the app refuses live keys outside production). The sandbox webhook endpoint is `<staging URL>/api/stripe/webhook?x-vercel-protection-bypass=<secret>`, with the secret from Settings → Deployment Protection → Protection Bypass for Automation |
+| `DATABASE_URL` | `app_rw` connection string of the Neon branch `staging` |
+| `AUTH_SECRET` | its own random value, different from production |
+| `RESEND_API_KEY`, `MAIL_FROM` | a send-only key and a sender on `flylabs.ai` |
+| `EMAIL_REDIRECT_TO` | the tester's inbox (every email goes there, cc dropped, subject tagged `[STAGING -> <recipient>]`; broadcasts to all members are capped to 3 samples) |
+| `APP_BASE_URL` | `https://wegrocery-staging.flylabs.ai`, so email links do not point at production |
+| `PREVIEW_LOGIN_SECRET`, `PREVIEW_LOGIN_EMAILS` | the automated staging check's sign-in (next section). Preview only, never Production |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe **sandbox** keys only (the app refuses live keys outside production). The webhook endpoint is `https://wegrocery-staging.flylabs.ai/api/stripe/webhook` |
 
 `EMAIL_REDIRECT_TO` must **never** be set on Production. Outside
-`VERCEL_ENV=production` (staging, previews, local dev) the app refuses to send
-any email unless it is set: this is the safety net for the real addresses in
-the copied data.
+`VERCEL_ENV=production` (staging, local dev) the app refuses to send any email
+unless it is set.
 
 ### Automated staging check
 
@@ -121,8 +123,8 @@ reads. The route exists only when `VERCEL_ENV=preview` and both variables are
 set (`lib/auth/preview-login.ts`), accepts only `@example.com` addresses of
 members that already exist and are active, and gives a two-hour session.
 
-The two test members live in the Neon branch `staging` (a reset of the branch
-removes them: add them again with the SQL below, Neon console or MCP):
+The two test members live in the Neon branch `staging`. If they are missing,
+add them again with the SQL below (Neon console or MCP):
 
 ```sql
 INSERT INTO members (member_id, full_name, email, role, active, created_at, updated_at) VALUES
@@ -131,17 +133,19 @@ INSERT INTO members (member_id, full_name, email, role, active, created_at, upda
 ON CONFLICT (member_id) DO NOTHING;
 ```
 
-The agent needs `PREVIEW_LOGIN_SECRET` and the Deployment Protection bypass key
-(`VERCEL_STAGING_BYPASS`, a key of its own named `claude-staging`) in its
-environment, and `gas-staging.portamoneta.org` among its allowed domains.
+The agent needs `PREVIEW_LOGIN_SECRET` in its environment and
+`wegrocery-staging.flylabs.ai` among its allowed domains. The custom domain
+needs no Deployment Protection key; `VERCEL_STAGING_BYPASS` is only for a
+`vercel.app` address.
 
 ### Google OAuth
 
-In Google Cloud Console → the OAuth client used by production → *Authorized
-redirect URIs*, add:
+Google sign-in is off on `wegrocery`, staging included. To test it, create an
+OAuth client for this project (never Porta Moneta's) with this *Authorized
+redirect URI*:
 
 ```
-https://gas-staging.portamoneta.org/api/auth/callback/google
+https://wegrocery-staging.flylabs.ai/api/auth/callback/google
 ```
 
 Only a stable URL works (the custom domain or the branch URL): per-commit URLs
@@ -149,23 +153,14 @@ change on every push and cannot be whitelisted.
 
 ### Database: the Neon branch `staging`
 
-Staging runs on the Neon branch `staging` of project `wegrocery-porta-moneta`
-(`small-breeze-14972344`), a copy-on-write child of `production` that local
-development and ordinary PR previews use as well. It is throwaway data. It was
-called `dev` until 2026-11-06 (same id, `br-blue-morning-alztuzoj`). Because the data is a copy of
-production, the real member addresses are in it, and `EMAIL_REDIRECT_TO` is
-what keeps staging from mailing them.
+Staging runs on the Neon branch `staging` (`br-small-mode-bh5u5uxa`) of project
+`wegrocery` (`winter-union-96408543`). Its data is invented and was seeded for
+it: nothing comes from a real group, and nothing real may be copied into it.
 
-Refresh it from current production data (this **destroys** everything written
-on the `staging` branch, so on staging and on every preview too, including migrations not yet
-on production):
-
-```bash
-npx -y neonctl branches reset staging --parent \
-  --project-id small-breeze-14972344 --org-id org-gentle-violet-55538692
-```
-
-After a reset, re-apply the pending migrations to `staging` (next section).
+To start again from clean data, reset the branch from its parent, the
+`production` branch of the same project, also invented. This **destroys**
+everything written on staging, so it needs the maintainer's ok; afterwards add
+the two test members again and re-apply the migrations not yet on `production`.
 
 ### Test cycles kept ready on staging
 
@@ -199,10 +194,10 @@ records applied files in `_migrations`. Order: **staging first, then
 production**, then demo.
 
 ```bash
-# 1. staging = the Neon branch "dev" (what `npm run db:migrate` targets
-#    with .env.local)
-DATABASE_URL="…dev…" node scripts/db-migrate.mjs --dir drizzle --status
-DATABASE_URL="…dev…" node scripts/db-migrate.mjs --dir drizzle
+# 1. staging = the Neon branch "staging" of project `wegrocery`, with the
+#    owner's connection string (`app_rw` cannot change the schema)
+DATABASE_URL="…staging…" node scripts/db-migrate.mjs --dir drizzle --status
+DATABASE_URL="…staging…" node scripts/db-migrate.mjs --dir drizzle
 
 # 2. production — only at promotion time, with explicit confirmation,
 #    after running the pre-flight query from the file header
@@ -240,7 +235,7 @@ too, otherwise the nightly reset (`.github/workflows/demo-reset.yml`) will fail.
    run each file's pre-flight query (must return 0 rows), then apply. Then demo.
 4. **Changelog**: release cut in both `CHANGELOG.md` and `CHANGELOG.it.md`.
 5. **Merge** the `staging` → `main` PR (merge commit). Vercel redeploys
-   production and the demo.
+   production, WeGrocery (which migrates its own database on build) and the demo.
 6. **Smoke test production**: login, home balance, order page, admin panel,
    and the feature just shipped; check the Vercel runtime logs for errors. If
    something is wrong, use Vercel's Instant Rollback to the previous production
@@ -271,8 +266,8 @@ in the demo changelog.
 - **`gas.portamoneta.org` is private.** Login is whitelisted and the data is
   real. Share it only with cooperative members. Never use it for screenshots,
   demos, or public links.
-- **The staging URL is private too.** It serves a copy of the real data:
-  same rules as production.
-- **`wegrocery-demo.vercel.app` is the public showcase.** Use it in the
+- **`wegrocery.flylabs.ai` and `wegrocery-staging.flylabs.ai` hold invented
+  data**, but they are working environments: do not publish their links.
+- **`wegrocery-demo.flylabs.ai` is the public showcase.** Use it in the
   README, in any demo, and for all screenshots/GIFs (the `docs/demo.gif`
   walkthrough was recorded here).

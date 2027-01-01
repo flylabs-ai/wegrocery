@@ -79,7 +79,7 @@ export async function previewSettlement(
       SELECT p.payment_id, p.member_id, p.created_at, p.amount_cents, p.balance_cents, p.refunded_cents,
         coalesce((SELECT sum(r.amount_cents) FROM refunds r
                   WHERE r.payment_id = p.payment_id AND r.status = 'requested'), 0)::integer AS requested,
-        EXISTS (SELECT 1 FROM refunds r WHERE r.payment_id = p.payment_id AND r.status = 'failed') AS failed
+        EXISTS (SELECT 1 FROM refunds r WHERE r.payment_id = p.payment_id AND r.status IN ('failed', 'canceled')) AS failed
       FROM payments p
       WHERE p.cycle_id = ${cycleId} AND p.kind = 'order'
         AND p.status IN ('succeeded', 'partially_refunded', 'refunded')`),
@@ -292,11 +292,11 @@ export type SettlementStatus = "to_settle" | "refunds_pending" | "settled" | "ne
 export async function getSettlementStatus(db: Db, cycleId: string): Promise<SettlementStatus> {
   const [preview, { rows }] = await Promise.all([
     previewSettlement(db, cycleId),
-    // A failed refund shows until the admin runs Chiudi i conti again (which
+    // A refund Stripe rejected or canceled shows until the admin runs Chiudi i conti again (which
     // moves settled_at past it): the money then goes back from Cassa.
     db.execute<{ waiting: number; failed: number }>(sql`
       SELECT count(*) FILTER (WHERE ${cycleSettlementSql} AND status IN ('requested', 'pending'))::integer AS waiting,
-             count(*) FILTER (WHERE status = 'failed' AND (
+             count(*) FILTER (WHERE status IN ('failed', 'canceled') AND (
                (c.settled_at IS NULL AND NOT ${balanceExcessSql}) OR updated_at > c.settled_at
              ))::integer
                AS failed

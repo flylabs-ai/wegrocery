@@ -232,6 +232,9 @@ environment and redeploys; without it the route answers 404 and admins open
 planned cycles by hand. It works on the Hobby plan (Vercel then runs it at
 some minute of that hour).
 
+The same run completes the card cycles with nothing left to do: accounts
+settled, every pickup marked, no refund pending, 7 days since the last pickup.
+
 ### Unconfirmed order reminders
 
 After migration `0055_draft_reminders.sql`, the same `CRON_SECRET` also enables

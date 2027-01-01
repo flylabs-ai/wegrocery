@@ -168,7 +168,10 @@ jobs:
 
       # A copy-on-write branch of the project's default branch, deleted below
       # (and by Neon itself after two hours if the runner dies). NEON_PROJECT_ID
-      # must be a project with fake data only, e.g. the demo: never production.
+      # must be a project with fake data only: never production. Upstream it is
+      # wegrocery-ci, used by nothing else, so heavy CI cannot use up the demo's
+      # monthly compute. On Neon's free plan a project holds 10 branches: three
+      # PRs at a time, a fourth fails here and is run again.
       - name: Create a throwaway database branch
         if: steps.neon.outputs.available == 'true'
         id: branch

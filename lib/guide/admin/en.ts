@@ -246,7 +246,7 @@ export const adminGuideEn: GuideContent = {
       title: "Mark who collected",
       intro: "Once the cycle is closed, the **Pickups** tab lists who ordered: you tick who comes to collect and see how far you are at the top, for example **8/10 collected**.",
       steps: [
-        "Open the closed cycle and tap **Pickups**, or the 📦 counter next to the title.",
+        "Open the closed cycle and tap **Pickups**, or the pickups in the steps under the title.",
         "When a member collects, tap the tick next to the name: the time is now.",
         "For another time, to say who collected instead of the member or to add a note, tap the name and then **Save**.",
       ],
@@ -275,15 +275,19 @@ export const adminGuideEn: GuideContent = {
       slug: "completare-ciclo",
       topic: "ciclo",
       title: "Completing a cycle after pickup",
-      intro: "Check delivery in **Overview** and record who has collected in **Pickups**.",
+      intro: "Once the goods are in and everyone has collected, one step finishes the work on the cycle.",
       steps: [
-        "After checking the goods, choose **All received** if the delivery matches the orders or **Corrections complete** after saving any differences.",
-        "Once everyone has collected, choose **Complete cycle**. If any orders are still unmarked in **Pickups**, explicitly confirm that everyone received their order.",
+        "Record weights and missing products. In card cycles, then use **Settle accounts**.",
+        "Mark who collects in **Pickups**. The top of the cycle always shows where you are.",
+        "When nothing else is left, choose **Complete cycle**. If some pickups are unmarked, the confirmation asks whether everyone really collected.",
         "If you find an error after completion, choose **Reopen for corrections** in **Overview**. Member ordering stays closed.",
       ],
-      notes: ["In **Cycle**, use **Complete past cycles** to complete multiple cycles together. Select the cycles and confirm both that deliveries were checked and corrections finished, and that everyone collected."],
+      notes: [
+        "A card cycle completes by itself 7 days after the last pickup, if its accounts are settled, every pickup is marked and no refund is pending. It needs automatic opening of cycles to be on. A cycle reopened for corrections is completed only by hand.",
+        "In **Cycle**, use **Complete past cycles** to complete multiple cycles together. Select the cycles and confirm both that deliveries were checked and corrections finished, and that everyone collected.",
+      ],
       link: { href: "/admin?tab=ciclo", label: "Open Cycle" },
-      keywords: ["complete cycle", "past cycles", "reopen", "pickups", "everything received"],
+      keywords: ["complete cycle", "past cycles", "reopen", "pickups"],
     },
     {
       slug: "scadenza-passata",

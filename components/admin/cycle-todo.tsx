@@ -17,12 +17,13 @@ const VIEW: Record<CycleStep, CycleView> = {
   overdue: "ordini",
   to_open: "panoramica",
   to_fill: "prodotti",
-  verify: "panoramica",
   complete: "panoramica",
   to_confirm_pickup: "panoramica",
-
   to_settle: "conti",
 };
+
+/** Some pickups marked and some not: the register is where to go on. */
+const marksMissing = (task: CycleTask) => task.pickedUp > 0 && task.toCollect > 0;
 
 export function CycleTodo({
   tasks,
@@ -69,11 +70,11 @@ export function CycleTodo({
                 <p className="mt-1 text-sm text-secondary-foreground">{detail(task, step)}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-4">
                   <Link
-                    href={adminHref("ciclo", VIEW[step], { cycle: task.cycleId })}
+                    href={adminHref("ciclo", step === "complete" && marksMissing(task) ? "ritiri" : VIEW[step], { cycle: task.cycleId })}
                     onNavigate={() => setOpen(false)}
                     className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary-text hover:underline"
                   >
-                    {cta(step)}
+                    {cta(task, step)}
                     <ArrowRight aria-hidden className="size-4 shrink-0" />
                   </Link>
                 </div>
@@ -106,9 +107,9 @@ export function CycleTodo({
   );
 }
 
-function cta(step: CycleStep): string {
+function cta(task: CycleTask, step: CycleStep): string {
   const d = t.admin.workspace.todo;
-  return { overdue: d.overdueCta, to_open: d.openPlannedCta, to_fill: d.addProductsCta, verify: copy.verify, complete: copy.complete, to_confirm_pickup: d.confirmPickupCta, to_settle: d.settleCta }[step];
+  return { overdue: d.overdueCta, to_open: d.openPlannedCta, to_fill: d.addProductsCta, complete: marksMissing(task) ? copy.markCta : copy.complete, to_confirm_pickup: d.confirmPickupCta, to_settle: d.settleCta }[step];
 }
 
 function detail(task: CycleTask, step: CycleStep): string {
@@ -120,10 +121,9 @@ function detail(task: CycleTask, step: CycleStep): string {
       return d.openPlannedDetail(task.hours != null && task.hours >= 1);
     case "to_fill":
       return d.addProductsDetail;
-    case "verify":
-      return copy.check;
     case "complete":
-      return task.toCollect ? copy.missing(task.toCollect) : copy.ready;
+      if (task.toCollect === 0) return copy.ready(task.card, task.orderMembers);
+      return task.pickedUp > 0 ? copy.missing(task.toCollect) : copy.unmarked;
     case "to_confirm_pickup":
       return d.confirmPickupDetail(task.pickupDate ? formatLongDay(task.pickupDate) : "");
     case "to_settle":
