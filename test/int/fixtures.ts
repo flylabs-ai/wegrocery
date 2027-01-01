@@ -152,47 +152,32 @@ export function makeScope(label: string) {
         VALUES (${cycleId}, ${`${memberName} ${name}`}, 'fixed_per_member', ${opts.shippingCostPerMember ?? null},
           now(), now() + interval '1 day', 'open', 'admin', 'int-test', now(), ${mode}, ${fee?.type ?? null},
           ${fee?.value ?? null})`;
-      const productIds: string[] = [];
-      for (const [i, p] of (opts.products ?? []).entries()) {
-        const productId = `${cycleId}_p${i}`;
-        await sql`INSERT INTO products (product_id, cycle_id, name, unit_price, sort_order, active)
-          VALUES (${productId}, ${cycleId}, ${p.name}, ${p.unitPrice}, ${i}, true)`;
-        productIds.push(productId);
-      }
+      const products = opts.products ?? [];
+      const productIds = products.map((_, i) => `${cycleId}_p${i}`);
+      await Promise.all(products.map((p, i) => sql`INSERT INTO products (product_id, cycle_id, name, unit_price, sort_order, active)
+        VALUES (${productIds[i]}, ${cycleId}, ${p.name}, ${p.unitPrice}, ${i}, true)`));
       return { cycleId, productIds };
     },
 
     async cleanup(): Promise<void> {
       const like = `${prefix}%`;
-      // Keep cleanup round trips constant even for large family suites on Neon.
-      if (extraMembers.length) {
-        await sql`DELETE FROM notifications WHERE member_id = ANY(${extraMembers})`;
-        await rawClient().transaction((tx) => [
-          tx`SELECT set_config('wegrocery.ledger_maintenance', 'on', true)`,
-          tx`DELETE FROM ledger_entries WHERE member_id = ANY(${extraMembers})`,
-        ]);
-        await sql`DELETE FROM refunds WHERE member_id = ANY(${extraMembers})`;
-        await sql`DELETE FROM payments WHERE member_id = ANY(${extraMembers})`;
-        await sql`DELETE FROM orders WHERE member_id = ANY(${extraMembers})`;
-      }
-      await sql`DELETE FROM notifications WHERE member_id = ${memberId} OR body LIKE ${`%${memberName}%`}`;
-      await sql`DELETE FROM audit_log WHERE entity_id LIKE ${like}`;
-      // The ledger is append-only (drizzle/0023): the cleanup deletes in a
-      // transaction that switches the guard off for itself only.
+      const everyone = [memberId, ...extraMembers];
+      // One transaction, so one round trip to Neon for every file. The ledger
+      // is append-only (drizzle/0023): the guard is off for this transaction only.
       await rawClient().transaction((tx) => [
         tx`SELECT set_config('wegrocery.ledger_maintenance', 'on', true)`,
-        tx`DELETE FROM ledger_entries WHERE member_id = ${memberId} OR entry_id LIKE ${like}`,
+        tx`DELETE FROM notifications WHERE member_id = ANY(${everyone}) OR body LIKE ${`%${memberName}%`}`,
+        tx`DELETE FROM audit_log WHERE entity_id LIKE ${like}`,
+        tx`DELETE FROM ledger_entries WHERE member_id = ANY(${everyone}) OR entry_id LIKE ${like}`,
+        tx`DELETE FROM refunds WHERE member_id = ANY(${everyone})`,
+        tx`DELETE FROM payments WHERE member_id = ANY(${everyone})`,
+        tx`DELETE FROM order_drafts WHERE member_id = ${memberId} OR cycle_id LIKE ${like}`,
+        tx`DELETE FROM orders WHERE member_id = ANY(${everyone}) OR cycle_id LIKE ${like}`,
+        tx`DELETE FROM notification_preferences WHERE member_id = ${memberId}`,
+        tx`DELETE FROM members WHERE member_id = ANY(${everyone})`,
+        tx`DELETE FROM products WHERE cycle_id LIKE ${like}`,
+        tx`DELETE FROM order_cycles WHERE cycle_id LIKE ${like}`,
       ]);
-      await sql`DELETE FROM refunds WHERE member_id = ${memberId}`;
-      await sql`DELETE FROM payments WHERE member_id = ${memberId}`;
-      await sql`DELETE FROM order_drafts WHERE member_id = ${memberId}`;
-      await sql`DELETE FROM orders WHERE member_id = ${memberId}`;
-      await sql`DELETE FROM notification_preferences WHERE member_id = ${memberId}`;
-      await sql`DELETE FROM members WHERE member_id = ${memberId} OR member_id = ANY(${extraMembers})`;
-      await sql`DELETE FROM order_drafts WHERE cycle_id LIKE ${like}`;
-      await sql`DELETE FROM orders WHERE cycle_id LIKE ${like}`;
-      await sql`DELETE FROM products WHERE cycle_id LIKE ${like}`;
-      await sql`DELETE FROM order_cycles WHERE cycle_id LIKE ${like}`;
     },
   };
 }

@@ -27,9 +27,11 @@ describeDb("closed orders after joining a family", () => {
   afterAll(() => scope.cleanup());
 
   async function closedOrder(name: string, shipping = 0, paymentMode: "wallet" | "per_order" = "wallet") {
-    const holder = await scope.createExtraMember(name + "_holder");
-    const person = await scope.createExtraMember(name + "_person");
-    const { cycleId, productIds: [productId] } = await scope.createCycle(name, { paymentMode, shippingCostPerMember: shipping || null, products: [{ name: "Rice", unitPrice: 5 }] });
+    const [holder, person, { cycleId, productIds: [productId] }] = await Promise.all([
+      scope.createExtraMember(name + "_holder"),
+      scope.createExtraMember(name + "_person"),
+      scope.createCycle(name, { paymentMode, shippingCostPerMember: shipping || null, products: [{ name: "Rice", unitPrice: 5 }] }),
+    ]);
     const orderLineId = scope.id(name + "_line");
     await sql`INSERT INTO orders (order_line_id, cycle_id, member_id, product_id, quantity, unit_price_snapshot, line_total, updated_at)
       VALUES (${orderLineId}, ${cycleId}, ${person}, ${productId}, 2, 5, 10, now())`;
@@ -65,9 +67,14 @@ describeDb("closed orders after joining a family", () => {
         (SELECT count(*)::int FROM notifications WHERE member_id = ${holder}) AS notices
         FROM ledger_entries WHERE member_id IN (${person}, ${holder})`;
       expect(row).toEqual({ personal: 0, family: expected, notices });
-      for (const invariant of INVARIANT_CHECKS.filter(c => ["household_member_empty", "merged_member_empty", "reversal_pairs"].includes(c.name))) {
-        const { rows } = await getDb().execute(invariant.query);
-        const ids = await sql`SELECT entry_id FROM ledger_entries WHERE cycle_id = ${cycleId}`;
+      // Read only, so all at once: one wait on Neon instead of four.
+      const [ids, ...found] = await Promise.all([
+        sql`SELECT entry_id FROM ledger_entries WHERE cycle_id = ${cycleId}`,
+        ...INVARIANT_CHECKS.filter(c => ["household_member_empty", "merged_member_empty", "reversal_pairs"].includes(c.name))
+          .map(async invariant => (await getDb().execute(invariant.query)).rows),
+      ]);
+      expect(found).toHaveLength(3);
+      for (const rows of found) {
         expect(rows.filter(r => r.id === person || r.id === holder || ids.some(e => e.entry_id === r.id))).toEqual([]);
       }
     }
@@ -336,22 +343,22 @@ describeDb("closed orders after joining a family", () => {
     const second = await scope.createExtraMember(name + "_second");
     let expected = -10;
     const check = async () => {
-      const [row] = await sql`SELECT sum(l.amount)::float8 AS total,
+      const [[row], broken, refunds] = await Promise.all([sql`SELECT sum(l.amount)::float8 AS total,
         coalesce(sum(abs(debt)) FILTER (WHERE linked),0)::float8 AS hidden FROM (
           SELECT m.member_id,sum(amount) AS amount,sum(amount) AS debt,
             (household_of IS NOT NULL OR merged_into IS NOT NULL) AS linked
           FROM members m JOIN ledger_entries e USING(member_id)
           WHERE m.member_id IN (${s.person},${s.holder},${second}) GROUP BY m.member_id
-        ) l`;
-      expect(row).toEqual({ total: expected, hidden: 0 });
-      const broken = await sql`SELECT r.entry_id FROM ledger_entries r LEFT JOIN ledger_entries o ON o.entry_id=r.reverses
+        ) l`,
+      sql`SELECT r.entry_id FROM ledger_entries r LEFT JOIN ledger_entries o ON o.entry_id=r.reverses
         WHERE r.cycle_id=${s.cycleId} AND r.type='reversal' AND
-        (o.reversed_by IS DISTINCT FROM r.entry_id OR r.member_id<>o.member_id OR r.amount<>-o.amount)`;
+        (o.reversed_by IS DISTINCT FROM r.entry_id OR r.member_id<>o.member_id OR r.amount<>-o.amount)`,
+      sql`SELECT r.refund_id FROM refunds r JOIN payments p USING(payment_id)
+        WHERE r.cycle_id=${s.cycleId} AND (p.member_id<>r.member_id OR p.member_id<>${s.person})`,
+      card ? null : s.amountsMatch()]);
+      expect(row).toEqual({ total: expected, hidden: 0 });
       expect(broken).toEqual([]);
-      const refunds = await sql`SELECT r.refund_id FROM refunds r JOIN payments p USING(payment_id)
-        WHERE r.cycle_id=${s.cycleId} AND (p.member_id<>r.member_id OR p.member_id<>${s.person})`;
       expect(refunds).toEqual([]);
-      if (!card) await s.amountsMatch();
     };
     await check();
     if (card) {
