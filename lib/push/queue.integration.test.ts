@@ -23,9 +23,14 @@ describeDb("draft reminder push queue (WGR-03/04/05)", () => {
   });
   afterAll(() => scope.cleanup());
   beforeEach(async () => {
-    await sql`DELETE FROM push_subscriptions WHERE person_id IN (${scope.memberId}, ${relative})`;
-    await sql`DELETE FROM push_consents WHERE person_id IN (${scope.memberId}, ${relative})`;
-    await sql`DELETE FROM notification_preferences WHERE member_id IN (${scope.memberId}, ${relative})`;
+    // The reminder run reads every open cycle: without this each test also
+    // goes through the cycles of the tests before it.
+    await Promise.all([
+      sql`UPDATE order_cycles SET status = 'closed' WHERE cycle_id LIKE ${`${scope.prefix}%`} AND status = 'open'`,
+      sql`DELETE FROM push_subscriptions WHERE person_id IN (${scope.memberId}, ${relative})`,
+      sql`DELETE FROM push_consents WHERE person_id IN (${scope.memberId}, ${relative})`,
+      sql`DELETE FROM notification_preferences WHERE member_id IN (${scope.memberId}, ${relative})`,
+    ]);
   });
 
   const setDraftApp = (personId: string, appEnabled: boolean) => sql`
@@ -148,8 +153,6 @@ describeDb("draft reminder push queue (WGR-03/04/05)", () => {
     expect(await sendDraftReminders(getDb(), now)).toEqual({ sent: 0, cycles: 0 });
     expect(await sql`SELECT 1 FROM draft_reminders WHERE cycle_id = ${cycleId}`).toHaveLength(0);
     expect(await jobs(cycleId)).toHaveLength(0);
-    // Keep later tests on the same clock from seeing this draft again.
-    await sql`UPDATE order_cycles SET status = 'closed' WHERE cycle_id = ${cycleId}`;
   });
 
   it("skips a reminder if payment started after booking", async () => {
