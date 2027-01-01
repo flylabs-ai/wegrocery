@@ -128,7 +128,8 @@ jobs:
     # Most of the time goes in round trips to Neon (eu-central-1) from the
     # runner, one query after the other: the suite is split in three parts,
     # each on its own throwaway branch, run side by side. The new
-    # installation check runs once, in the last part.
+    # installation check runs once, in the last part. test/int/sharding.ts
+    # decides which file goes where, by how long each one takes.
     strategy:
       fail-fast: false
       matrix:
