@@ -25,6 +25,8 @@ dettagli tecnici", la release su GitHub la tiene.
 
 ## [Unreleased]
 
+## [1.71.0] - 2027-01-01
+
 *Finire un ciclo è un passo solo.*
 
 ### Aggiunte
@@ -36,6 +38,7 @@ dettagli tecnici", la release su GitHub la tiene.
 
 - ✅ **Un solo pulsante "Completa ciclo".** La verifica della consegna e il completamento sono un'unica conferma, proposta appena chiudi i conti o segni l'ultimo ritiro. **Da fare ora** dice cosa manca.
 - 🗂️ **I cicli vecchi si archiviano insieme.** Sono indicati "Da archiviare" invece che "In consegna" e si selezionano tutti con un tocco.
+- 🔐 [tecnico] **Librerie aggiornate.** Sentry 11.29, Resend 6.51 e gli altri aggiornamenti di routine.
 
 ### Risolto
 

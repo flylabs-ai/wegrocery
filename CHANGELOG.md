@@ -24,6 +24,8 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 ## [Unreleased]
 
+## [1.71.0] - 2027-01-01
+
 *Finishing a cycle takes one step.*
 
 ### Added
@@ -35,6 +37,7 @@ A bullet that only matters to whoever hosts, runs or develops the app
 
 - ✅ **A single "Complete cycle" button.** The delivery check and the completion are one confirmation, offered as soon as you settle the accounts or mark the last pickup. **To do now** says what is missing.
 - 🗂️ **Old cycles are archived together.** They show "To archive" instead of "In delivery" and one tap selects them all.
+- 🔐 [tech] **Dependencies up to date.** Sentry 11.29, Resend 6.51 and the other routine updates.
 
 ### Fixed
 

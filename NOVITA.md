@@ -2,21 +2,35 @@
 
 Ogni mese, le cose nuove che puoi usare. L'elenco completo delle versioni è in CHANGELOG.it.md.
 
-## [in-corso] Dicembre 2026
+## [in-corso] Gennaio 2027
+Versioni: 1.71.0 - 1.71.0
+
+- [admin] 🏁 **Completare un ciclo è un passo solo.** Il pulsante arriva quando non manca altro, e i passi del ciclo sono sempre sotto il titolo.
+- [admin] ⏳ **I cicli con carta si completano da soli.** Succede sette giorni dopo l'ultimo ritiro, se conti, ritiri e rimborsi sono a posto.
+
+## [2027-01-01] Dicembre 2026
 Versioni: 1.56.0 - 1.70.2
 
+*Prezzi giusti per ciò che si pesa, meno email e cicli preparati con calma.*
+
+### In evidenza
 - ⚖️ **Prodotti a peso, senza sorprese.** Leggi quanto pesa circa un pezzo. Dopo la consegna paghi il peso effettivo.
-- ⏱️ **Date e produttore nella pagina Ordine.** Trovi il conto alla rovescia, le date del ciclo e il sito del produttore se disponibile.
 - 🧾 **Una sola email a conti chiusi.** Scegli i canali nel Profilo. Se paghi per ordine, ricevi un riepilogo con costi finali, rimborsi e conguagli.
-- 👨‍👩‍👧 **Ognuno in famiglia sceglie le sue notifiche.** Chi è in una famiglia imposta da solo app, email e telefono e riceve gli avvisi sui suoi canali.
-- 📲 **Ti invitiamo a installare l'app, senza insistere.** Dall'app installata ti proponiamo le notifiche sul telefono; se dici di no, ti lasciamo in pace.
-- 🏦 **Addebito bancario senza sorprese.** Si sceglie solo se il ciclo chiude abbastanza tardi, e l'ordine dice che il pagamento è in attesa.
-- 📒 **Home e Storico più chiari.** In Home il totale comprende tutte le spese. Nello Storico ogni movimento indica il suo ordine.
 - [admin] 📝 **Prepara il ciclo in bozza.** Aggiungi i prodotti con calma: i soci lo vedono e ricevono l'avviso solo quando apri gli ordini.
-- [admin] 🧭 **Pagine Admin più ordinate.** Titolo, aiuto e azione principale sono sempre in alto. Se chiudi un ciclo in anticipo, ti avvisiamo.
+
+### Anche
+- ⏱️ **Date e produttore nella pagina Ordine.** Trovi il conto alla rovescia, le date del ciclo e il sito del produttore se disponibile.
+- 👨‍👩‍👧 **Ognuno in famiglia sceglie le sue notifiche.** Chi è in una famiglia imposta da solo app, email e telefono e riceve gli avvisi sui suoi canali.
+- 📒 **Home e Storico più chiari.** In Home il totale comprende tutte le spese. Nello Storico ogni movimento indica il suo ordine.
 - [admin] 🥕 **Pesate alla consegna.** Scrivi i chili di ogni socio o caricali da Excel: l'app calcola i costi.
 - [admin] 🧺 **Scegli cosa riceve il fornitore.** Solo i totali, solo i nomi per preparare le buste, o nome e cognome.
 - [admin] 📤 **Scarica tutti i dati del gruppo.** In Impostazioni, Tecniche, salvi soci, ordini, movimenti e catalogo in tabelle da aprire con Excel.
+
+### Correzioni
+- Quando cancelli un ordine, i pulsanti della conferma restano dentro la finestra anche su tablet e computer.
+- Se spegni gli avvisi nell'app per un gruppo, si fermano anche quelli sul telefono.
+- [admin] In Cassa un saldo negativo mostra il segno meno e la scritta "in debito".
+- [admin] Se un rimborso non riesce, l'avviso ti dice perché.
 
 ## [2026-12-01] Novembre 2026
 Versioni: 1.43.0 - 1.55.1
