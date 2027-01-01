@@ -2,21 +2,35 @@
 
 Every month, the new things you can use. The full list of releases is in CHANGELOG.md.
 
-## [in-progress] December 2026
+## [in-progress] January 2027
+Versions: 1.71.0 - 1.71.0
+
+- [admin] 🏁 **Completing a cycle takes one step.** The button comes up when nothing else is left, and the cycle's steps are always under its title.
+- [admin] ⏳ **Card cycles complete by themselves.** It happens seven days after the last pickup, if accounts, pickups and refunds are in order.
+
+## [2027-01-01] December 2026
 Versions: 1.56.0 - 1.70.2
 
+*Fair prices for what is weighed, fewer emails, cycles prepared at your own pace.*
+
+### Highlights
 - ⚖️ **Products by weight, no surprises.** See about how much one piece weighs. After the delivery you pay the actual weight.
-- ⏱️ **Dates and producer on the Order page.** See the countdown, cycle dates and the producer’s website when available.
 - 🧾 **One closing email.** Choose your channels in Profile. For pay-per-order cycles, one summary shows final costs, refunds and amounts due.
-- 👨‍👩‍👧 **Everyone in a family chooses their own notifications.** A person in a family sets app, email and phone alone and gets the notices on their own channels.
-- 📲 **Invites to install the app, kept gentle.** From the installed app we offer phone notifications; if you say no, we leave you alone.
-- 🏦 **Bank debit without surprises.** Offered only when the cycle closes late enough, and the order says the payment is pending.
-- 📒 **Clearer Home and History.** Home shows the total with all costs included. In History each movement names its order.
 - [admin] 📝 **Prepare the cycle as a draft.** Add the products at your own pace: members see it and are told only when you open the orders.
-- [admin] 🧭 **Tidier Admin pages.** Title, help and main action are always at the top. Closing a cycle early now shows a warning.
+
+### Also
+- ⏱️ **Dates and producer on the Order page.** See the countdown, cycle dates and the producer’s website when available.
+- 👨‍👩‍👧 **Everyone in a family chooses their own notifications.** A person in a family sets app, email and phone alone and gets the notices on their own channels.
+- 📒 **Clearer Home and History.** Home shows the total with all costs included. In History each movement names its order.
 - [admin] 🥕 **Weighings at delivery.** Write each member's kilos or upload them from Excel: the app works out the costs.
 - [admin] 🧺 **Choose what the supplier receives.** Totals only, first names to pack the bags, or full names.
 - [admin] 📤 **Download all your group's data.** In Settings, Technical, save members, orders, movements and catalogue as tables to open with Excel.
+
+### Fixes
+- When you cancel an order, the buttons of the confirmation stay inside the window on tablets and computers too.
+- If you turn off in-app notices for a group, the ones on your phone stop too.
+- [admin] In Treasury a negative balance shows the minus sign and the words "in debt".
+- [admin] If a refund fails, the notice tells you why.
 
 ## [2026-12-01] November 2026
 Versions: 1.43.0 - 1.55.1

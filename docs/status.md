@@ -2,18 +2,18 @@
 
 What is released, what waits on `staging` and what is planned. Any agent (Claude Code, Codex or another) reads it before starting and updates it in the PR that changes the picture: a release, a migration applied somewhere, a plan approved or dropped. It is a snapshot, not a history: what each version contains is in `CHANGELOG.md` and the release PRs, so replace lines here instead of adding a section per release.
 
-Last updated: 2026-12-30.
+Last updated: 2027-01-01.
 
 ## Versions and migrations
 
 | Installation | Version | Migrations applied |
 |---|---|---|
-| Production (`main`) | 1.70.2 (2026-12-30) | up to `0065` |
-| Public demos, English and Italian (`main`) | 1.70.2 | up to `0065` |
-| Example brand installation | 1.70.2 | up to `0065` (migrates on build) |
-| WeGrocery, `wegrocery.flylabs.ai` (`main`) | 1.70.2 | up to `0065` (migrates on build) |
-| Staging, `wegrocery-staging.flylabs.ai` (`staging`) | 1.70.2 | up to `0065` |
-| Previous staging, until the new one has passed its checks (`staging`) | 1.70.2 | up to `0065` |
+| Production (`main`) | 1.71.0 (2027-01-01) | up to `0065` |
+| Public demos, English and Italian (`main`) | 1.71.0 | up to `0065` |
+| Example brand installation | 1.71.0 | up to `0065` (migrates on build) |
+| WeGrocery, `wegrocery.flylabs.ai` (`main`) | 1.71.0 | up to `0065` (migrates on build) |
+| Staging, `wegrocery-staging.flylabs.ai` (`staging`) | 1.71.0 | up to `0065` |
+| Previous staging, until the new one has passed its checks (`staging`) | 1.71.0 | up to `0065` |
 
 FlyLabs Kit 0.40 (Playbook 10.1), profile `white-label`. See `flylabs-kit.json` for current versions, local adaptations and test evidence.
 
@@ -21,10 +21,11 @@ Web Push is live in production and off on the demo and the example brand ([push.
 
 ## On staging, not released
 
-One "Complete cycle" step with the cycle's steps under its title, and card cycles that complete by themselves 7 days after the last pickup (no migration).
+Nothing.
 
 ## Just released, to check
 
+- 1.71.0: the first daily run that completes card cycles by itself (audit `cycle_auto_completed`), 7 days after the last pickup of a cycle with accounts and pickups in order.
 - 1.70.2: on the next refund that Stripe reports as failed, the notice to admins shows the reason.
 - 1.70.1: "Aggiorna flotta" in the FlyLabs Console, which reads `docs/fleet-releases.json` from `main`, has been tried with invented groups only.
 - 1.70.0: the kg sheet of the distinta updates its amounts in Microsoft Excel (tried with LibreOffice only); the first nightly run of `weighed_line_cost` in production is green.
